@@ -16,6 +16,23 @@ public import Nyll.ProCGroups.CompletedGroupAlgebra.OpenFiniteQuotientTopology.A
 public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.All
 public import Nyll.ProCGroups.CompletedGroupAlgebra.Separation
 public import Nyll.ProCGroups.CompletedGroupAlgebra.UniversalProperty.All
+public import Nyll.ProCGroups.CompletedGroupAlgebra.CompletedCoefficientComparison
+public import Nyll.ProCGroups.CompletedGroupAlgebra.CompletedGroupAlgebraNilpotence
+public import Nyll.ProCGroups.CompletedGroupAlgebra.CompletedPowerSeriesEvaluation
+public import Nyll.ProCGroups.CompletedGroupAlgebra.CompletedPowerSeriesIsomorphism
+public import Nyll.ProCGroups.CompletedGroupAlgebra.CompletedPowerSeriesSurjectivity
+public import Nyll.ProCGroups.CompletedGroupAlgebra.PadicMonomialClassification
+public import Nyll.ProCGroups.CompletedGroupAlgebra.PadicMonomialLinearTerms
+public import Nyll.ProCGroups.CompletedGroupAlgebra.PadicMonomialSubstitution
+public import Nyll.ProCGroups.CompletedGroupAlgebra.PadicNonlinearSubstitution
+public import Nyll.ProCGroups.CompletedGroupAlgebra.PadicSeriesRigidity
+public import Nyll.ProCGroups.CompletedGroupAlgebra.PadicVariableReduction
+public import Nyll.ProCGroups.CompletedGroupAlgebra.PowerSeriesMonomials
+public import Nyll.ProCGroups.CompletedGroupAlgebra.CompletedCoefficientAugmentation
+public import Nyll.ProCGroups.CompletedGroupAlgebra.CyclicQuotientIdeal
+public import Nyll.ProCGroups.CompletedGroupAlgebra.CyclicTrace
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteCyclicDifference
+public import Nyll.ProCGroups.CompletedGroupAlgebra.TwoCoordinateSyzygy
 
 /-!
 # Completed group algebras

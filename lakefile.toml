@@ -28,4 +28,6 @@ globs = [
   "Nyll.All",
   "Nyll",
   "Nyll.ProCGroups.+",
+  "Nyll.GaloisCohomology.+",
+  "Nyll.SchemeTheory.+",
 ]

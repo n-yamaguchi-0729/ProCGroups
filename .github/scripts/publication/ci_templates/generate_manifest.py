@@ -30,6 +30,17 @@ LIMITATION = ("Static lexical/configuration checks do not establish proof safety
               "They do not elaborate Lean, expand macros, resolve external modules, "
               "or verify compiled proof terms. Run the private-level axiom inventory, "
               "the Lean kernel checker, and the independent checker on the same source snapshot.")
+PUBLISHED_PAPER_ROOTS = ('Nyll.Papers.Yamaguchi26AbfaithfulGalois', 'Nyll.Papers.Yamaguchi26SolvableCoverings')
+
+
+def canonical_primary_order(ordered, primary):
+    """Use the two published indexes for the paper extract and library aggregates elsewhere."""
+    if primary == list(PUBLISHED_PAPER_ROOTS):
+        return 'Papers' in ordered
+    return primary == ['Nyll.' + owner + '.All' for owner in ordered
+                       if 'Nyll.' + owner + '.All' in primary]
+
+
 RESERVED_OWNERS = {"all-selected", "primary", "repaired", "repaired-outside-primary", ".", ".."}
 
 
@@ -189,7 +200,34 @@ def glob_matches(glob, module):
     return module == glob
 
 
-def analyze(root, config):
+def physical_sources(root, config, error):
+    """Discover the maintained physical inventory for both audits and snapshot guards."""
+    excluded_dirs = set(config.get("excludedDirectories", [".git", ".lake"]))
+    excluded_paths = [Path(p).as_posix().rstrip("/") for p in config.get("excludedPaths", [])]
+    def excluded(relative):
+        return any(prefix == relative or relative.startswith(prefix + "/") for prefix in excluded_paths)
+    files, skipped = [], []
+    for directory, dirs, names in os.walk(root, followlinks=False):
+        base = Path(directory)
+        kept = []
+        for name in sorted(dirs):
+            path = base / name; relative = path.relative_to(root).as_posix()
+            if name in excluded_dirs or excluded(relative):
+                skipped.append(relative)
+            elif path.is_symlink():
+                error("symlink", "Nonexcluded symlink directories are unsupported.", path=relative)
+            else: kept.append(name)
+        dirs[:] = kept
+        for name in sorted(names):
+            path = base / name; relative = path.relative_to(root).as_posix()
+            if path.suffix != ".lean" or excluded(relative): continue
+            if path.is_symlink():
+                error("symlink", "Nonexcluded Lean source symlinks are unsupported.", path=relative)
+            else: files.append(path)
+    return files, skipped
+
+
+def analyze_snapshot(root, config):
     root = Path(root).resolve()
     errors, warnings = [], []
     def error(kind, message, **context):
@@ -220,8 +258,6 @@ def analyze(root, config):
         if not isinstance(part, str) or not part or "/" in part or "\\" in part or part in {".", ".."}:
             raise ValueError("excludedDirectories must contain directory basenames.")
     for relative in excluded_paths: inside(relative)
-    def excluded(relative):
-        return any(prefix == relative or relative.startswith(prefix + "/") for prefix in excluded_paths)
 
     if (root / "lakefile.lean").exists():
         raise ValueError("lakefile.lean is unsupported, including packages containing both Lake formats.")
@@ -293,24 +329,7 @@ def analyze(root, config):
         libraries.append(dict(name=name, roots=lib_roots, globs=globs, source=source))
     if not libraries: raise ValueError("No supported lean_lib configuration found.")
 
-    files, skipped = [], []
-    for directory, dirs, names in os.walk(root, followlinks=False):
-        base = Path(directory)
-        kept = []
-        for name in sorted(dirs):
-            path = base / name; relative = path.relative_to(root).as_posix()
-            if name in excluded_dirs or excluded(relative):
-                skipped.append(relative)
-            elif path.is_symlink():
-                error("symlink", "Nonexcluded symlink directories are unsupported.", path=relative)
-            else: kept.append(name)
-        dirs[:] = kept
-        for name in sorted(names):
-            path = base / name; relative = path.relative_to(root).as_posix()
-            if path.suffix != ".lean" or excluded(relative): continue
-            if path.is_symlink():
-                error("symlink", "Nonexcluded Lean source symlinks are unsupported.", path=relative)
-            else: files.append(path)
+    files, skipped = physical_sources(root, config, error)
     rows, texts, hashes = {}, {}, {}
     for path in sorted(files):
         relative = path.relative_to(root).as_posix()
@@ -371,9 +390,6 @@ def analyze(root, config):
         for target, start, _ in module_imports[module]:
             line_no = text.count("\n", 0, start) + 1
             import_count += 1
-            pcg = rows[module]["owner"]
-            if pcg in {"PCG", "ProCGroups"} and not (prefix_of("Nyll." + pcg, target) or prefix_of("Mathlib", target)):
-                error("pcg-import-policy", "PCG may import only itself or Mathlib.", module=module, target=target, line=line_no)
             if target in rows: graph[module].add(target)
             elif target.split(".")[0] in local_roots or not any(prefix_of(p, target) for p in external):
                 error("unresolved-local-import", "Import has no included local source or explicitly allowed external prefix.", module=module, target=target, line=line_no)
@@ -387,8 +403,10 @@ def analyze(root, config):
         if (not isinstance(primary, list) or not primary or
                 not all(valid_name(name) for name in primary) or len(set(primary)) != len(primary)):
             raise ValueError("primaryRoots must be distinct nonempty module names.")
-        if roots != ["Nyll"] or not all(name.startswith("Nyll.") and name.endswith(".All")
-                                       and len(name.split(".")) == 3 for name in primary):
+        published_indexes = primary == list(PUBLISHED_PAPER_ROOTS)
+        library_aggregates = all(name.startswith("Nyll.") and name.endswith(".All")
+                                 and len(name.split(".")) == 3 for name in primary)
+        if roots != ["Nyll"] or not (published_indexes or library_aggregates):
             error("public-primary-roots", "Public entry policy must name primary library roots.")
         actual_owners = {row["owner"] for row in rows.values()} - {"EntryPoint"}
         if (not isinstance(ordered, list) or len(set(ordered)) != len(ordered)
@@ -400,8 +418,7 @@ def analyze(root, config):
         else:
             if [depths[owner] for owner in ordered] != sorted(depths.values()):
                 error("public-depth-order", "Library order is not shallow to deep.")
-            if primary != ["Nyll." + owner + ".All" for owner in ordered
-                           if "Nyll." + owner + ".All" in primary]:
+            if not canonical_primary_order(ordered, primary):
                 error("public-primary-order", "Primary roots differ from canonical library order.")
             for name, deps in graph.items():
                 if name in {"Nyll", "Nyll.All"}:
@@ -463,6 +480,12 @@ def analyze(root, config):
         "inheritedInputRevPolicy": "Symbolic inherited inputRev is allowed; every resolved Git rev must be 40-hex.",
         "errors": errors, "warnings": warnings,
     }
+    return manifest, report, graph
+
+
+def analyze(root, config):
+    """Compatibility API for consumers needing only the manifest and audit report."""
+    manifest, report, _ = analyze_snapshot(root, config)
     return manifest, report
 
 

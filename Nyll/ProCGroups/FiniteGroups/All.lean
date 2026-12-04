@@ -21,6 +21,10 @@ public import Nyll.ProCGroups.FiniteGroups.TupleSuccAboveSortCompSuccAboveEq
 
 
 public import Nyll.ProCGroups.FiniteGroups.Actions.All
+public import Nyll.ProCGroups.FiniteGroups.AbelianSigmaByAbelian
+public import Nyll.ProCGroups.FiniteGroups.AbelianSigmaByAbelianCriterion
+public import Nyll.ProCGroups.FiniteGroups.TwoPrimeSetFormation
+public import Nyll.ProCGroups.FiniteGroups.FaithfulAbelianExtension
 
 /-!
 # Classes of finite groups

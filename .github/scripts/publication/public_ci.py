@@ -11,11 +11,12 @@ import hashlib
 import json
 import re
 from pathlib import Path
+from ci_templates.generate_manifest import canonical_primary_order
 from legacy_ci import legacy_workflow
 
 TEMPLATES = Path(__file__).resolve().with_name("ci_templates")
 SCRIPT_REPOS = {"AnabelianGeometry", "EtaleFundamentalGroupsAndCohomology",
-                "GeneralizedJacobianVarieties", "YamaguchiPapersFormalization"}
+                "GeneralizedJacobianVarieties", "YamaguchiPapersFormalization", "JannsenWingberg"}
 VERIFICATION_REPOS = {"ClassFieldTheory", "ProCGroups", "SawinTotallyRealTowers"}
 
 
@@ -98,7 +99,17 @@ def library_stages(ordered):
     return stages
 
 
-def library_workflow(ordered):
+def nyll_cft_checkpoint():
+    """Group only the final three existing CFT selectors, retaining their stage IDs."""
+    selectors = library_stages(["ClassFieldTheory"])[-3:]
+    if selectors != ["ClassFieldTheory.GlobalClassFieldTheory", "ClassFieldTheory.KroneckerWeber",
+                     "ClassFieldTheory"]:
+        raise ValueError("CFT stage policy changed; review the small final checkpoint")
+    return [{"stage": "depth2-classfield" + ("-" + selector.split(".", 1)[1].lower()
+              if "." in selector else ""), "library": selector} for selector in selectors]
+
+
+def library_workflow(ordered, *, modules=None, publish_cache=True, proof_only=False):
     """One library/sublibrary per job, with a cache handoff between jobs."""
     text = """name: Lean
 
@@ -119,6 +130,9 @@ jobs:
 """
     previous = None
     for library in library_stages(ordered):
+        if modules is not None and not any(m == 'Nyll.' + library or m.startswith('Nyll.' + library + '.')
+                                           for m in modules):
+            continue
         job = "library-" + library.lower().replace(".", "-")
         text += f"  {job}:\n    name: {library}\n"
         if previous:
@@ -141,7 +155,14 @@ jobs:
     needs: all
     if: github.event.repository.private == false
     uses: ./.github/workflows/proof-check.yml
-
+"""
+    if proof_only:
+        text = text.replace("    name: NanoDa and Lean kernel replay\n",
+                            "    name: NanoDa and strict declaration audit\n")
+        text += "    with:\n      kernel-replay: false\n"
+    if not publish_cache:
+        return text
+    text += """
   publish-cache:
     name: Publish verified Lean cache
     needs: verify
@@ -157,7 +178,7 @@ jobs:
 
 
 
-def desired_ci(repo, record):
+def desired_ci(repo, record, *, seed_config=None):
     """Return relative-path -> bytes updates for one immutable export record.
 
     The caller owns atomic application, source byte verification and publication.
@@ -171,7 +192,8 @@ def desired_ci(repo, record):
         raise ValueError("Missing public checkout: " + str(repo))
     directory = ".github/scripts" if name in SCRIPT_REPOS else ".github/verification"
     path = directory + "/manifest-config.json"
-    config = json.loads((repo / path).read_text(encoding="utf-8"))
+    config = (dict(seed_config) if seed_config is not None else
+              json.loads((repo / path).read_text(encoding="utf-8")))
     ordered = record["ordered_libraries"]
     primary = record["primary_roots"]
     depths = record["depths"]
@@ -183,8 +205,7 @@ def desired_ci(repo, record):
         raise ValueError("Unsupported depth in the export")
     if [depths[owner] for owner in ordered] != sorted(depths.values()):
         raise ValueError("Export libraries are not in depth order")
-    if primary != ["Nyll." + owner + ".All" for owner in ordered
-                   if "Nyll." + owner + ".All" in primary]:
+    if not canonical_primary_order(ordered, primary):
         raise ValueError("Export primary roots are missing or out of canonical order")
     config.update(owners={owner: ["Nyll." + owner] for owner in ordered} |
                   {"EntryPoint": ["Nyll"]}, roots=["Nyll"],
@@ -204,7 +225,14 @@ def desired_ci(repo, record):
             desired[directory + "/" + filename] = (TEMPLATES / filename).read_bytes()
         desired[".github/workflows/library-stage.yml"] = (TEMPLATES / "library-stage.yml").read_bytes()
         desired[".github/workflows/proof-check.yml"] = (TEMPLATES / "proof-check.yml").read_bytes()
-        desired[".github/workflows/lean.yml"] = library_workflow(ordered).encode()
+        manual = name == "JannsenWingberg"
+        caller = repo / ".github/workflows/lean.yml"
+        workflow = caller.read_text() if caller.is_file() else ""
+        verify = re.search(r"^  verify:\n.*?(?=^  [\w-]+:|\Z)", workflow, re.M | re.S)
+        proof_only = bool(verify and re.search(r"^      kernel-replay: false$", verify[0], re.M))
+        desired[".github/workflows/lean.yml"] = library_workflow(
+            ordered, modules=record["canonical_modules"] if manual else None,
+            publish_cache=not manual, proof_only=proof_only).encode()
     if name in VERIFICATION_REPOS:
         # Legacy runners retain their invocation/configuration, but these two
         # portable wrappers have one canonical owner. Keep name escaping fixes
@@ -215,6 +243,8 @@ def desired_ci(repo, record):
         desired[".github/workflows/build-library.yml"] = (TEMPLATES / "build-library.yml").read_bytes()
         desired[".github/workflows/lean.yml"] = legacy_workflow(
             (repo / ".github/workflows/lean.yml").read_text(), library_stages(ordered)).encode()
+    if name == "JannsenWingberg":
+        return desired
     desired[".github/workflows/cache-release.yml"] = (TEMPLATES / "cache-release.yml").read_bytes()
     desired[".github/scripts/cache-export.py"] = (TEMPLATES / "cache-export.py").read_bytes()
     desired[".github/workflows/cache-notes.yml"] = (TEMPLATES / "cache-notes.yml").read_bytes()
@@ -224,12 +254,22 @@ def desired_ci(repo, record):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--repo", type=Path, required=True)
-    parser.add_argument("--record", type=Path, required=True,
+    parser.add_argument("--repo", type=Path)
+    parser.add_argument("--record", type=Path,
                         help="JSON object for one repository from the exporter")
+    parser.add_argument("--nyll-cft-checkpoint", action="store_true")
     parser.add_argument("--output", type=Path, required=True,
                         help="Candidate directory; never writes into the public checkout")
     args = parser.parse_args()
+    if args.nyll_cft_checkpoint:
+        if args.repo or args.record:
+            parser.error("Checkpoint planning does not accept publication arguments")
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        with args.output.open("x") as stream:
+            stream.write(json.dumps(nyll_cft_checkpoint(), indent=2) + "\n")
+        return
+    if not args.repo or not args.record:
+        parser.error("Publication planning requires --repo and --record")
     repo, output = args.repo.resolve(), args.output.resolve()
     if output == repo or output.is_relative_to(repo):
         raise ValueError("Candidate output must be outside the public checkout")

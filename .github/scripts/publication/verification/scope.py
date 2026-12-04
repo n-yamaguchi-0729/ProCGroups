@@ -5,8 +5,10 @@ Copyright (c) 2026 Naganori Yamaguchi. Apache-2.0.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex).
 """
 from pathlib import Path
+from functools import cache
 import argparse
 import json
+import math
 import re
 import sys
 
@@ -39,12 +41,18 @@ def pure_imports(text):
             i += 1
     if depth:
         raise ValueError("Unterminated aggregate comment")
-    tokens = "".join(result).split()
-    if len(tokens) % 2 or any(tokens[i] != "import" or
-                             not generate_manifest.valid_name(tokens[i + 1])
-                             for i in range(0, len(tokens), 2)):
-        raise ValueError("Global entry contains declarations or unsupported commands")
-    return tokens[1::2]
+    words = "".join(result).split()
+    modular = words[:1] == ["module"]
+    tokens = iter(words[1:] if modular else words)
+    imports = []
+    for command in tokens:
+        if modular and command == "public":
+            command = next(tokens, "")
+        target = next(tokens, "")
+        if command != "import" or not generate_manifest.valid_name(target):
+            raise ValueError("Global entry contains declarations or unsupported commands")
+        imports.append(target)
+    return imports
 
 
 def partition(root, manifest, config):
@@ -58,8 +66,9 @@ def partition(root, manifest, config):
     graph = {name: [dep for dep, _, _ in generate_manifest.header_imports(
         (root / row["path"]).read_text()) if dep in rows] for name, row in rows.items()}
     shards, covered = {}, set()
+    published_indexes = primary == list(generate_manifest.PUBLISHED_PAPER_ROOTS)
     for entry in primary:
-        if entry not in rows or not re.fullmatch(r"Nyll\.[A-Za-z0-9_]+\.All", entry):
+        if entry not in rows or not (published_indexes or re.fullmatch(r"Nyll\.[A-Za-z0-9_]+\.All", entry)):
             raise ValueError("Missing or invalid primary root: " + entry)
         closure, todo = set(), [entry]
         while todo:
@@ -70,21 +79,105 @@ def partition(root, manifest, config):
             todo.extend(graph[name])
         if closure & {"Nyll", "Nyll.All"}:
             raise ValueError("A library imports a global aggregate")
-        shards[entry.split('.')[1]] = {"roots": [entry], "moduleRows": {
-            name: rows[name] for name in sorted(closure)}}
+        shard = shards.setdefault(entry.split('.')[1], {"roots": [], "moduleRows": {}})
+        shard["roots"].append(entry)
+        shard["moduleRows"].update((name, rows[name]) for name in sorted(closure))
         covered.update(closure)
     if covered | {"Nyll", "Nyll.All"} != set(rows):
         raise ValueError("Verification partition omits maintained sources")
     return shards
 
 
+def replay_partition(root, manifest, limit):
+    """Partition whole import closures, never the kernel declaration map."""
+    if type(limit) is not int or limit <= 0:
+        raise ValueError("Invalid replay closure limit")
+    rows = manifest["moduleRows"]
+    sources = {name: (root / row["path"]).read_text() for name, row in rows.items()}
+    graph = {name: [dep for dep, _, _ in generate_manifest.header_imports(text)]
+             for name, text in sources.items()}
+
+    @cache
+    def closure(entry):
+        found, todo = set(), [entry]
+        while todo:
+            name = todo.pop()
+            if name not in found:
+                found.add(name)
+                todo.extend(graph.get(name, []))
+        return frozenset(found)
+
+    complete = closure("Nyll")
+    if manifest["roots"] != ["Nyll"] or complete.intersection(rows) != set(rows):
+        raise ValueError("Unpartitionable full replay scope")
+    peeled = set()
+
+    def expand(entry):
+        if entry in rows and len(closure(entry)) > limit:
+            try:
+                imports = pure_imports(sources[entry])
+            except ValueError:
+                imports = []
+            if imports and imports == graph[entry] and all(i in rows for i in imports):
+                peeled.add(entry)
+                for child in imports:
+                    yield from expand(child)
+                return
+        yield entry
+
+    entries = list(dict.fromkeys(expand("Nyll")))
+    order = {entry: i for i, entry in enumerate(entries)}
+    candidates = set(entries)
+    # A root already imported by another candidate requires no separate job.
+    roots = candidates - set().union(*(closure(n) - {n} for n in candidates))
+    groups = []
+    for name in sorted(roots, key=lambda n: (-len(closure(n)), n)):
+        members = closure(name)
+        if len(members) > limit:
+            raise ValueError("Indivisible replay closure exceeds limit: " + name)
+        fits = [(len(modules | members), i) for i, (_, modules) in enumerate(groups)
+                if len(modules | members) <= limit]
+        if fits:
+            _, i = min(fits)
+            group_roots, modules = groups[i]
+            groups[i] = (group_roots + [name], modules | members)
+        else:
+            groups.append(([name], members))
+    covered = set().union(*(modules for _, modules in groups))
+    # This also checks the exact external import boundary, not merely local rows.
+    if not groups or covered | peeled != complete:
+        raise ValueError("Replay partition omits constituents of the full environment")
+    if len(groups) + 1 > 256:
+        raise ValueError("Replay verification exceeds the GitHub job matrix limit")
+    return {f"replay-{i:02d}": {"roots": sorted(names, key=order.__getitem__), "moduleRows": {
+        n: rows[n] for n in sorted(modules.intersection(rows))}}
+        for i, (names, modules) in enumerate(groups, 1)}
+
+
 def select_scope(root, manifest, config, shard):
+    if shard.startswith("replay-"):
+        shards = replay_partition(root, manifest, config["replayClosureLimit"])
+        if shard not in shards:
+            raise ValueError("Unknown replay shard: " + shard)
+        return shards[shard]
     if shard == "all":
         return manifest
     shards = partition(root, manifest, config)
     if shard not in shards:
         raise ValueError("Unknown verification shard: " + shard)
     return shards[shard]
+
+
+def prioritize(keys, durations):
+    """Order an audited shard set by measured duration without changing coverage."""
+    if not isinstance(durations, dict) or any(
+            not isinstance(key, str) or type(value) not in (int, float)
+            or not math.isfinite(value) or value < 0 for key, value in durations.items()):
+        raise ValueError("Shard durations must be finite, nonnegative seconds")
+    ordered = sorted(keys, key=lambda key: (-durations.get(key, -1), key))
+    if len(ordered) != len(set(ordered)) or set(ordered) != set(keys):
+        raise ValueError("Priority ordering changed verification coverage")
+    return ordered
 
 
 def main():
@@ -95,6 +188,8 @@ def main():
     parser.add_argument("--partition", action="store_true")
     parser.add_argument("--proof-only", action="store_true",
                         help="Require NanoDa and axiom/coverage audits, without optional official replay")
+    parser.add_argument("--duration-history", type=Path,
+                        help="Optional JSON object mapping shard names to measured elapsed seconds")
     args = parser.parse_args()
     config = generate_manifest.load_json(args.config)
     manifest, report = generate_manifest.analyze(args.root, config)
@@ -104,11 +199,19 @@ def main():
         raise ValueError("Physical source audit failed: " + str(report["errors"]))
     (args.output / "modules.json").write_text(json.dumps(manifest, indent=2) + "\n")
     keys = list(partition(args.root, manifest, config)) if args.partition else ["all"]
+    if args.duration_history:
+        keys = prioritize(keys, generate_manifest.load_json(args.duration_history))
     # The matrix is derived from the exact current source, never a maintained list
     # which could silently omit a newly added library.
     # Every shard retains NanoDa and the axiom/coverage audit. Official replay
     # is additionally required unless the caller explicitly selects proof-only.
     plan = {"shard": keys, "phase": ["proof"] if args.proof_only else ["proof", "replay"]}
+    if "replayClosureLimit" in config:
+        if args.partition or args.proof_only:
+            raise ValueError("Separate replay sharding requires full proof and mandatory replay")
+        shards = replay_partition(args.root, manifest, config["replayClosureLimit"])
+        plan = {"include": [{"shard": "all", "phase": "proof"}] + [
+            {"shard": name, "phase": "replay"} for name in shards]}
     (args.output / "matrix.json").write_text(json.dumps(plan) + "\n")
     print(json.dumps(plan))
 

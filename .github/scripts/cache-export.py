@@ -66,6 +66,20 @@ def safe_file(root, name):
     return path
 
 
+class HashingReader:
+    """Hash precisely the bytes supplied to tar, without rereading the source path."""
+    def __init__(self, stream):
+        self.stream = stream
+        self.sha256 = hashlib.sha256()
+        self.size = 0
+
+    def read(self, size=-1):
+        data = self.stream.read(size)
+        self.sha256.update(data)
+        self.size += len(data)
+        return data
+
+
 def package(root, output, sha, run_url, lean_version):
     sources = source_hashes(root)
     configurations = {name: digest(root / name) for name in CONFIGS}
@@ -102,10 +116,14 @@ def package(root, output, sha, run_url, lean_version):
                 info.uid = info.gid = info.mtime = 0
                 info.uname = info.gname = ''
                 info.mode = 0o644
+                if info.size != artifacts[member]['size']:
+                    raise ValueError('Artifact size changed while exporting')
                 with path.open('rb') as stream:
-                    tar.addfile(info, stream)
-                if digest(path) != artifacts[member]['sha256']:
-                    raise ValueError('Artifact changed while exporting')
+                    reader = HashingReader(stream)
+                    tar.addfile(info, reader)
+                if (reader.size != artifacts[member]['size']
+                        or reader.sha256.hexdigest() != artifacts[member]['sha256']):
+                    raise ValueError('Artifact stream changed while exporting')
         if archive.stat().st_size >= 2 * 1024 ** 3:
             raise ValueError('Release asset exceeds GitHub size limit')
         archives.append({'name': name, 'sha256': digest(archive), 'size': archive.stat().st_size,

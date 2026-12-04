@@ -34,7 +34,7 @@ open ProCGroups.ProC
 variable {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G]
 
-section Proposition244
+section QuotientGeneratorPairs
 
 /-- A quotient generator converging pair records compatible source and quotient generator data. -/
 structure QuotientGeneratorConvergingPair where
@@ -880,7 +880,7 @@ theorem QuotientGeneratorConvergingPair.toAmbientSet_generatesAndConvergesToOneA
     rw [QuotientGeneratorConvergingPair.toAmbientSet]
     exact hconv
 
-end Proposition244
+end QuotientGeneratorPairs
 section Generators
 
 variable {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]

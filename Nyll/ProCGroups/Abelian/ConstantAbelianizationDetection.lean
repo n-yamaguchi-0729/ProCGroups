@@ -136,7 +136,9 @@ private def arithmeticPreimageProjection
     map_mul' := fun x y => Subtype.ext (π.map_mul x.val y.val)
     continuous_toFun := (π.continuous.comp continuous_subtype_val).subtype_mk _ }
 
-private def arithmeticKernelIntoPreimage
+/-- The geometric kernel includes in the literal inverse image of every
+closed arithmetic subgroup. -/
+def arithmeticKernelIntoPreimage
     (π : P →ₜ* Γ) (H : ClosedSubgroup Γ) :
     π.toMonoidHom.ker →* H.toSubgroup.comap π.toMonoidHom :=
   { toFun := fun a => ⟨a.val, by
@@ -214,18 +216,24 @@ variable {P : Type u} [Group P] [TopologicalSpace P] [IsTopologicalGroup P]
     (γ : Γ) (hγ : TopologicallyGenerates ({γ} : Set Γ))
     (f g : P →ₜ* Q) (hf : ∀ x, π' (f x) = π x) (hg : ∀ x, π' (g x) = π x)
 
+omit [IsTopologicalGroup P] in
 include hs in
-/-- A family of actual constant-stage abelianizations whose degrees are
-cofinal for divisibility determines the original geometric map exactly.
-Only stages in the specified family are used. -/
-theorem markedHoms_geometric_eq_of_cofinalPowerAbelianizations
+/-- Agreement on the geometric classes in actual constant-stage
+abelianizations determines the original geometric map exactly when the
+stage degrees are cofinal for divisibility. No comparison on arithmetic
+classes at these stages is required. -/
+theorem markedHoms_geometric_eq_of_cofinalPowerKernelAbelianizations
     {ι : Type*} (degree : ι → ℕ+)
     (hcofinal : ∀ n : ℕ+, ∃ i, (n : ℕ) ∣ (degree i : ℕ))
-    (hab : ∀ i,
-      TopologicalAbelianization.map
-          (arithmeticPreimageMap π π' (arithmeticPowerSubgroup γ (degree i)) f hf) =
-        TopologicalAbelianization.map
-          (arithmeticPreimageMap π π' (arithmeticPowerSubgroup γ (degree i)) g hg)) :
+    (hab : ∀ (i : ι) (a : π.toMonoidHom.ker),
+      TopologicalAbelianization.mk
+          ((arithmeticPowerSubgroup γ (degree i)).toSubgroup.comap π'.toMonoidHom)
+          (arithmeticPreimageMap π π' (arithmeticPowerSubgroup γ (degree i)) f hf
+            (arithmeticKernelIntoPreimage π (arithmeticPowerSubgroup γ (degree i)) a)) =
+        TopologicalAbelianization.mk
+          ((arithmeticPowerSubgroup γ (degree i)).toSubgroup.comap π'.toMonoidHom)
+          (arithmeticPreimageMap π π' (arithmeticPowerSubgroup γ (degree i)) g hg
+            (arithmeticKernelIntoPreimage π (arithmeticPowerSubgroup γ (degree i)) a))) :
     ∀ a : π.toMonoidHom.ker, f a.val = g a.val := by
   let A := π'.toMonoidHom.ker
   let t : Γ →ₜ* Q := f.comp s
@@ -238,12 +246,10 @@ theorem markedHoms_geometric_eq_of_cofinalPowerAbelianizations
       δ.val ∈ conjugationDifferenceImage A ((t γ) ^ (degree i : ℕ)) := by
     let H := arithmeticPowerSubgroup γ (degree i)
     let aH := arithmeticKernelIntoPreimage π H a
-    have heq := DFunLike.congr_fun (hab i)
-      (TopologicalAbelianization.mk (H.toSubgroup.comap π.toMonoidHom) aH)
-    change TopologicalAbelianization.mk (H.toSubgroup.comap π'.toMonoidHom)
+    have heq : TopologicalAbelianization.mk (H.toSubgroup.comap π'.toMonoidHom)
         (arithmeticPreimageMap π π' H f hf aH) =
       TopologicalAbelianization.mk (H.toSubgroup.comap π'.toMonoidHom)
-        (arithmeticPreimageMap π π' H g hg aH) at heq
+        (arithmeticPreimageMap π π' H g hg aH) := hab i a
     have hzero : TopologicalAbelianization.mk (H.toSubgroup.comap π'.toMonoidHom)
         (arithmeticKernelIntoPreimage π' H δ) = 1 := by
       change TopologicalAbelianization.mk (H.toSubgroup.comap π'.toMonoidHom)
@@ -271,9 +277,34 @@ theorem markedHoms_geometric_eq_of_cofinalPowerAbelianizations
     exact Subgroup.mem_iInf.mpr fun n => Subgroup.mem_sup_right (hδ n)
   exact (div_eq_one.mp hδbot).symm
 
+include hs in
+/-- A family of actual constant-stage abelianizations whose degrees are
+cofinal for divisibility determines the original geometric map exactly.
+Only stages in the specified family are used. -/
+theorem markedHoms_geometric_eq_of_cofinalPowerAbelianizations
+    {ι : Type*} (degree : ι → ℕ+)
+    (hcofinal : ∀ n : ℕ+, ∃ i, (n : ℕ) ∣ (degree i : ℕ))
+    (hab : ∀ i,
+      TopologicalAbelianization.map
+          (arithmeticPreimageMap π π' (arithmeticPowerSubgroup γ (degree i)) f hf) =
+        TopologicalAbelianization.map
+          (arithmeticPreimageMap π π' (arithmeticPowerSubgroup γ (degree i)) g hg)) :
+    ∀ a : π.toMonoidHom.ker, f a.val = g a.val := by
+  apply markedHoms_geometric_eq_of_cofinalPowerKernelAbelianizations
+    π π' s hs γ f g hf hg degree hcofinal
+  intro i a
+  have heq := DFunLike.congr_fun (hab i)
+    (TopologicalAbelianization.mk
+      ((arithmeticPowerSubgroup γ (degree i)).toSubgroup.comap π.toMonoidHom)
+      (arithmeticKernelIntoPreimage π (arithmeticPowerSubgroup γ (degree i)) a))
+  simpa only [TopologicalAbelianization.map_apply_mk] using heq
+
 omit [IsTopologicalGroup P] [TotallyDisconnectedSpace Q] in
 include hs hγ hf hg in
-private theorem markedHoms_inner_of_geometric_eq_and_generatorAbelianization
+/-- Once the geometric maps agree, equality of the global abelianization
+classes of one chosen arithmetic lift gives one geometric conjugating
+element for the maps on the entire original group. -/
+theorem markedHoms_inner_of_geometric_eq_and_generatorAbelianization
     (hgeom : ∀ a : π.toMonoidHom.ker, f a.val = g a.val)
     (hglobal : TopologicalAbelianization.mk Q (f (s γ)) =
       TopologicalAbelianization.mk Q (g (s γ))) :

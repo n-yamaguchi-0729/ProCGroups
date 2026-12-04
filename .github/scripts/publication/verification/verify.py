@@ -14,11 +14,13 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import threading
 import sys
 import time
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ci_templates"))
 import generate_manifest
-from scope import select_scope
+from scope import replay_partition, select_scope
+import exact_replay
 
 LEAN = "leanprover/lean4:v4.36.0"
 LEAN_COMMIT = "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9"
@@ -199,11 +201,66 @@ def export_coverage(exported, inventory, selectors):
             "metadata": metadata, "lines": lines}
 
 
+def wait_command(proc, name, log, start):
+    """Reap this command once and record its own resource usage on Linux."""
+    finished = threading.Event()
+    result = {}
+
+    def reap():
+        try:
+            if hasattr(os, "wait4"):
+                _, status, usage = os.wait4(proc.pid, 0)
+                proc.returncode = os.waitstatus_to_exitcode(status)
+                result.update(userCPUSeconds=usage.ru_utime, systemCPUSeconds=usage.ru_stime,
+                              peakRSSBytes=usage.ru_maxrss * (1024 if sys.platform != "darwin" else 1),
+                              memoryScope="largest process RSS in the waited command and its waited children")
+            else:
+                proc.wait()
+                result.update(userCPUSeconds=None, systemCPUSeconds=None,
+                              peakRSSBytes=None, memoryScope="unavailable")
+            result["elapsedSeconds"] = round(time.monotonic() - start, 6)
+        except BaseException as error:
+            result["error"] = error
+        finally:
+            finished.set()
+
+    worker = threading.Thread(target=reap)
+    worker.start()
+    while not finished.wait(60):
+        print(f"{utc()} {name}: running, {int(time.monotonic()-start)}s, "
+              f"log {log.stat().st_size} bytes", flush=True)
+    worker.join()
+    if "error" in result:
+        raise result["error"]
+    return result
+
+
+def nanoda_config(exported, threads):
+    require(type(threads) is int and threads in (1, 2), "NanoDa threads must be 1 or 2")
+    return {"export_file_path": str(exported), "use_stdin": False,
+            "permitted_axioms": sorted(ALLOWED), "unpermitted_axiom_hard_error": True,
+            "unsafe_permit_all_axioms": False, "num_threads": threads,
+            "nat_extension": True, "string_extension": True, "pp_declars": [],
+            "unknown_pp_declar_hard_error": True, "print_success_message": True,
+            "print_axioms": True, "pp_to_stdout": True}
+
+
+def check_nanoda_output(path, selected_count):
+    text = path.read_text()
+    counts = re.findall(r"^Checked ([0-9]+) declarations with no errors\.?$", text, re.MULTILINE)
+    require(len(counts) == 1 and int(counts[0]) >= selected_count, "Missing exact nanoda completion")
+    require("skipping" not in text.lower(), "nanoda skipped declarations")
+    return {"checkedDeclarationsIncludingDependencies": int(counts[0]), "strictThreeAxioms": True}
+
+
 class Pipeline:
     def __init__(self, args):
         self.args = args
         self.phase = getattr(args, "phase", "full")
         require(self.phase in PHASE_STAGES, "Invalid verification phase")
+        self.nanoda_threads = getattr(args, "nanoda_threads", 1)
+        require(type(self.nanoda_threads) is int and self.nanoda_threads in (1, 2),
+                "NanoDa threads must be 1 or 2")
         self.root = args.package_root.resolve()
         self.manifest_path = args.manifest.resolve()
         self.config_path = args.config.resolve()
@@ -215,6 +272,7 @@ class Pipeline:
         self.environment.pop("LEAN_PATH", None)
         self.environment.pop("LEAN_SYSROOT", None)
         self.paths, self.baseline, self.sealed, self.stages = [], {}, {}, []
+        self.baseline_digest = None
         self.provenance = {}
 
     def capture(self, command):
@@ -227,6 +285,8 @@ class Pipeline:
         self.full_manifest, self.paths = physical_manifest(self.root, self.manifest_path)
         self.config = generate_manifest.load_json(self.config_path)
         self.manifest = select_scope(self.root, self.full_manifest, self.config, self.args.shard)
+        if self.args.shard.startswith("replay-"):
+            require(self.phase == "replay", "A replay shard cannot stand in for the whole proof")
         self.scope_path = self.out / "scope.json"
         write_json(self.scope_path, self.manifest)
         self.paths.extend([self.config_path, self.scope_path,
@@ -268,9 +328,12 @@ class Pipeline:
         require(not missing, "Missing pinned input artifacts: " + ", ".join(missing))
         self.paths = sorted(set(self.paths))
         self.baseline = {str(p): digest(p) for p in self.paths}
+        self.baseline_digest = hashlib.sha256(
+            json.dumps(self.baseline, sort_keys=True).encode()).hexdigest()
         self.provenance.update(leanVersion=version, leanExecutable=str(self.lean),
                                sourceCommit=self.capture(["git", "rev-parse", "HEAD"]),
-                               shard=self.args.shard, phase=self.phase, fullModuleManifest=self.full_manifest,
+                               shard=self.args.shard, phase=self.phase, nanodaThreads=self.nanoda_threads,
+                               fullModuleManifest=self.full_manifest,
                                fileSha256=self.baseline, moduleManifest=self.manifest)
         write_json(self.out / "inputs.json", self.provenance)
         self.sealed[str(self.out / "inputs.json")] = digest(self.out / "inputs.json")
@@ -293,25 +356,44 @@ class Pipeline:
         require(current == self.baseline, "Source/config/tool input changed")
         require(all(Path(p).is_file() and digest(p) == sha for p, sha in self.sealed.items()),
                 "A previous stage artifact changed")
-        return hashlib.sha256(json.dumps(current, sort_keys=True).encode()).hexdigest()
+        # Rehash every input and sealed artifact above; only serialization is cached.
+        if self.baseline_digest is None:
+            self.baseline_digest = hashlib.sha256(
+                json.dumps(self.baseline, sort_keys=True).encode()).hexdigest()
+        return self.baseline_digest
 
     def stage(self, name, command=None, *, output=None, validate=None, artifacts=(), environment=None):
         start = time.monotonic()
         print(f"::group::{name} ({self.args.shard})", flush=True)
         print(f"{utc()} starting {name}", flush=True)
         receipt = {"stage": name, "passed": False, "status": "started", "startedUtc": utc(),
-                   "command": command, "exitCode": None}
+                   "command": command, "exitCode": None, "compilerExecutions": None,
+                   "timingsSeconds": {key: None for key in
+                       ("guardBefore", "command", "validation", "guardAfter", "artifactSeal")}}
+        if name == "nanoda":
+            receipt["checker"] = {"commit": NANODA_COMMIT, "threads": self.nanoda_threads,
+                "exportSha256": self.sealed[str(self.exported)],
+                "exportBytes": self.exported.stat().st_size,
+                "selectedDeclarations": len(self.selectors)}
         path = self.out / (name + ".json")
         write_json(path, receipt)
         log = self.out / (name + ".log")
+        def timed(key, action):
+            before = time.monotonic()
+            try:
+                return action()
+            finally:
+                receipt["timingsSeconds"][key] = round(time.monotonic() - before, 6)
+
         try:
-            receipt["inputsBeforeSha256"] = self.guard()
+            receipt["inputsBeforeSha256"] = timed("guardBefore", self.guard)
             settings = dict(self.environment, **(environment or {}))
             receipt["environment"] = {"LEAN_NUM_THREADS": "1"}
             if environment:
                 receipt["environment"].update(environment)
             with log.open("wb") as stderr:
                 if command is not None:
+                    command_start = time.monotonic()
                     if output is None:
                         proc = subprocess.Popen(command, cwd=self.root, env=settings,
                                                 stdout=stderr, stderr=subprocess.STDOUT)
@@ -319,25 +401,19 @@ class Pipeline:
                         with output.open("wb") as stdout:
                             proc = subprocess.Popen(command, cwd=self.root, env=settings,
                                                     stdout=stdout, stderr=stderr)
-                    # Keep machine-readable export stdout in its file. Announce the
-                    # active stage every minute even when a checker is silent.
-                    while True:
-                        try:
-                            proc.wait(timeout=60)
-                            break
-                        except subprocess.TimeoutExpired:
-                            print(f"{utc()} {name}: running, {int(time.monotonic()-start)}s, "
-                                  f"log {log.stat().st_size} bytes", flush=True)
+                    receipt["commandResources"] = wait_command(proc, name, log, command_start)
+                    receipt["timingsSeconds"]["command"] = receipt["commandResources"]["elapsedSeconds"]
                     receipt["exitCode"] = proc.returncode
                     require(proc.returncode == 0, name + " process failed")
                 else:
                     receipt["exitCode"] = 0
             if validate is not None:
-                receipt["validation"] = validate()
-            receipt["inputsAfterSha256"] = self.guard()
+                receipt["validation"] = timed("validation", validate)
+            receipt["inputsAfterSha256"] = timed("guardAfter", self.guard)
             generated = [log, *artifacts] + ([output] if output else [])
             require(all(p.is_file() for p in generated), "Missing stage output: " + name)
-            receipt["artifactSha256"] = {str(p): digest(p) for p in generated}
+            receipt["artifactSha256"] = timed("artifactSeal",
+                lambda: {str(p): digest(p) for p in generated})
             self.sealed.update(receipt["artifactSha256"])
             receipt.update(passed=True, status="finished")
         except BaseException as error:
@@ -414,11 +490,7 @@ class Pipeline:
         return {"completeSafeUnion": True, "selectedRootCount": len(self.selectors)}
 
     def check_nanoda(self):
-        text = (self.out / "nanoda.log").read_text()
-        counts = re.findall(r"^Checked ([0-9]+) declarations with no errors\.?$", text, re.MULTILINE)
-        require(len(counts) == 1 and int(counts[0]) >= len(self.selectors), "Missing exact nanoda completion")
-        require("skipping" not in text.lower(), "nanoda skipped declarations")
-        return {"checkedDeclarationsIncludingDependencies": int(counts[0]), "strictThreeAxioms": True}
+        return check_nanoda_output(self.out / "nanoda.log", len(self.selectors))
 
     def check_replay(self):
         records = []
@@ -434,6 +506,10 @@ class Pipeline:
         require(imports[0]["roots"] == self.manifest["roots"], "Replay root mismatch")
         require(set(self.manifest["moduleRows"]) <= set(imports[0]["loaded_modules"]),
                 "Replay omitted physical manifest modules")
+        if self.args.shard.startswith("replay-"):
+            receipt = exact_replay.replay_receipt(self.out / "replay.log", self.args.shard, imports[0]["loaded_modules"])
+            require(receipt == self.replay_snapshot_before, "Replay imported artifacts changed during verification")
+            write_json(self.out / "exact-replay.json", receipt)
         return {"officialKernelReplay": "PASS", "axiomPolicyEnforcedBySeparateInventory": True,
                 "unsafeSkippedInImportClosure": imports[0]["unsafe_skipped_count"],
                 "partialSkippedInImportClosure": imports[0]["partial_skipped_count"]}
@@ -451,6 +527,15 @@ class Pipeline:
         try:
             self.inputs()
             roots = self.manifest["roots"]
+            exact_audit = self.phase == "proof" and "replayClosureLimit" in self.config
+            exact_replay_shard = self.phase == "replay" and self.args.shard.startswith("replay-")
+            required = list(PHASE_STAGES[self.phase])
+            if exact_audit:
+                required.append("exact-replay-audit")
+            if exact_replay_shard:
+                required.insert(-1, "exact-replay-before")
+            final["requiredStages"] = required
+            write_json(self.out / "final.json", final)
             self.stage("build", ["lake", "--no-ansi", "--rehash", "--wfail", "build", *roots])
             if self.phase in ("full", "proof"):
                 self.stage("inventory", ["lake", "env", str(self.lean), "-j1", "-DautoImplicit=false", "--run",
@@ -465,23 +550,49 @@ class Pipeline:
                 self.stage("export", [str(self.lean), "-j1", "-DautoImplicit=false", "--run", str(HERE / "ExportSelected.lean"),
                            str(self.selector_path), *roots], output=self.exported, environment=export_env)
                 self.stage("coverage", validate=self.check_export, artifacts=[self.out / "coverage-report.json"])
-                config = {"export_file_path": str(self.exported), "use_stdin": False,
-                          "permitted_axioms": sorted(ALLOWED), "unpermitted_axiom_hard_error": True,
-                          "unsafe_permit_all_axioms": False, "num_threads": 1,
-                          "nat_extension": True, "string_extension": True, "pp_declars": [],
-                          "unknown_pp_declar_hard_error": True, "print_success_message": True,
-                          "print_axioms": True, "pp_to_stdout": True}
+                config = nanoda_config(self.exported, self.nanoda_threads)
                 config_path = self.out / "nanoda-config.json"
                 write_json(config_path, config)
                 self.sealed[str(config_path)] = digest(config_path)
                 self.stage("nanoda", [str(self.nanoda), str(config_path)], validate=self.check_nanoda)
+            replay_cmd = ["lake", "env", str(self.lean), "-j1", "-DautoImplicit=false", "--run",
+                          str(HERE / "ReplayKernel.lean")]
+            if exact_audit:
+                groups = replay_partition(self.root, self.full_manifest, self.config["replayClosureLimit"])
+                plan = self.out / "exact-replay-plan.json"
+                log = self.out / "exact-replay-audit.ndjson"
+                receipt = self.out / "exact-replay.json"
+                write_json(plan, [(label, group["roots"]) for label, group in groups.items()])
+                self.sealed[str(plan)] = digest(plan)
+
+                def seal_exact_audit():
+                    write_json(receipt, exact_replay.audit_receipt(log, list(groups)))
+                    return {"exactShardCount": len(groups)}
+
+                self.stage("exact-replay-audit", [*replay_cmd, "--audit-coverage", str(plan)],
+                           output=log, validate=seal_exact_audit, artifacts=[plan, receipt])
             if self.phase in ("full", "replay"):
-                self.stage("replay", ["lake", "env", str(self.lean), "-j1", "-DautoImplicit=false", "--run",
-                           str(HERE / "ReplayKernel.lean"), *roots], validate=self.check_replay)
+                args = roots
+                evidence = []
+                if exact_replay_shard:
+                    log = self.out / "replay-before.ndjson"
+
+                    def seal_pre_replay():
+                        rows = exact_replay.records(log)
+                        require(len(rows) == 1 and rows[0]["phase"] == "artifacts", "Missing pre-replay artifacts")
+                        self.replay_snapshot_before = exact_replay.replay_receipt(
+                            log, self.args.shard, [row["module"] for row in rows[0]["modules"]])
+                        return {"artifactModules": len(self.replay_snapshot_before["artifacts"])}
+
+                    self.stage("exact-replay-before", [*replay_cmd, "--attest", self.args.shard, *roots],
+                               output=log, validate=seal_pre_replay)
+                    args = ["--replay-attested", self.args.shard, *roots]
+                    evidence.append(self.out / "exact-replay.json")
+                self.stage("replay", [*replay_cmd, *args], validate=self.check_replay, artifacts=evidence)
             self.guard()
             self.check_physical_snapshot()
             require([r["stage"] for r in self.stages] ==
-                    PHASE_STAGES[self.phase]
+                    required
                     and all(r["passed"] for r in self.stages), "Missing mandatory successful stage")
             final.update(passed=self.phase == "full", fullPassed=self.phase == "full",
                          phasePassed=True, status="finished" if self.phase == "full" else "phase_finished",
@@ -504,6 +615,8 @@ def main(argv=None):
     for flag in ("package-root", "manifest", "config", "output", "exporter-checkout", "nanoda-checkout", "nanoda-binary"):
         parser.add_argument("--" + flag, type=Path, required=True)
     parser.add_argument("--shard", default="all")
+    parser.add_argument("--nanoda-threads", type=int, choices=(1, 2), default=1,
+                        help="NanoDa checker threads only; does not change Lean or job parallelism")
     parser.add_argument("--phase", choices=tuple(PHASE_STAGES), default="full",
                         help="CI runs both proof and replay; only full can issue a full PASS receipt")
     args = parser.parse_args(argv)

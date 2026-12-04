@@ -26,6 +26,14 @@ import verify
 
 
 class ScopeTests(unittest.TestCase):
+    def test_measured_priority_preserves_unknown_shards_and_ties(self):
+        keys = ["unknown", "short", "long", "tied"]
+        self.assertEqual(scope.prioritize(keys, {"long": 20, "tied": 20, "short": 3}),
+                         ["long", "tied", "short", "unknown"])
+        for value in (-1, float("nan"), float("inf"), "20", True):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                scope.prioritize(keys, {"long": value})
+
     def setUp(self):
         scratch = Path.cwd() / "tmp/publication-tests"
         scratch.mkdir(parents=True, exist_ok=True)
@@ -191,6 +199,9 @@ class PipelineTests(unittest.TestCase):
         self.assertFalse(receipt["passed"])
         self.assertEqual(receipt["exitCode"], 4)
         self.assertIn("diagnostic", log.getvalue())
+        self.assertGreaterEqual(receipt["timingsSeconds"]["command"], 0)
+        self.assertIsNone(receipt["timingsSeconds"]["validation"])
+        self.assertIsNone(receipt["compilerExecutions"])
 
     def test_export_stdout_stays_in_artifact_and_receipt_is_sealed(self):
         output = self.pipeline.out / "export.ndjson"
@@ -200,6 +211,33 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(output.read_text(), "export data\n")
         self.assertNotIn("export data", log.getvalue())
         self.assertEqual(self.pipeline.sealed[str(output)], verify.digest(output))
+        self.assertGreaterEqual(receipt["commandResources"]["peakRSSBytes"], 0)
+        self.assertGreaterEqual(receipt["commandResources"]["userCPUSeconds"], 0)
+        self.assertLessEqual(receipt["timingsSeconds"]["command"], receipt["elapsedSeconds"] + 0.001)
+
+    def test_cached_input_digest_still_checks_input_and_sealed_artifact_bytes(self):
+        source, sealed = self.root / "input", self.root / "sealed"
+        source.write_text("first")
+        sealed.write_text("artifact")
+        self.pipeline.paths = [source]
+        self.pipeline.baseline = {str(source): verify.digest(source)}
+        self.pipeline.sealed = {str(sealed): verify.digest(sealed)}
+        with patch.object(verify, "git_identity", return_value={}):
+            identity = self.pipeline.guard()
+            with patch.object(verify.json, "dumps", side_effect=AssertionError("reserialized")):
+                self.assertEqual(identity, self.pipeline.guard())
+                sealed.write_text("modified")
+                with self.assertRaisesRegex(verify.VerificationError, "artifact changed"):
+                    self.pipeline.guard()
+
+    def test_nanoda_threads_are_bounded_without_changing_lean_threads(self):
+        for threads in (1, 2):
+            pipeline = verify.Pipeline(Namespace(**{**vars(self.pipeline.args), "nanoda_threads": threads}))
+            self.assertEqual(pipeline.nanoda_threads, threads)
+            self.assertEqual(pipeline.environment["LEAN_NUM_THREADS"], "1")
+        for threads in (0, 3, True, "2"):
+            with self.subTest(threads=threads), self.assertRaises(verify.VerificationError):
+                verify.Pipeline(Namespace(**{**vars(self.pipeline.args), "nanoda_threads": threads}))
 
     def test_validator_failure_is_not_command_success(self):
         def fail():
@@ -228,6 +266,7 @@ class PipelineTests(unittest.TestCase):
 
         def inputs():
             pipeline.manifest = {"roots": ["Nyll"]}
+            pipeline.config = {}
             pipeline.lean = Path("lean")
             pipeline.scope_path = output / "scope.json"
             pipeline.export_core_dir = Path("exporter")
@@ -390,7 +429,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertNotIn('continue-on-error', template)
         self.assertIn('timeout-minutes: 360', template)
         # Execute the actual final gate: all non-success outcomes must fail.
-        gate = template.split('          set -euo pipefail\n')[-1]
+        gate = template.split('          set -euo pipefail\n')[-1].split('\n      - ', 1)[0]
         for plan in ('success', 'failure', 'cancelled', 'skipped'):
             for verify_result in ('success', 'failure', 'cancelled', 'skipped'):
                 result = subprocess.run(['bash', '-c', 'set -euo pipefail\n' + gate],
@@ -400,7 +439,8 @@ class WorkflowTests(unittest.TestCase):
     def test_preserves_three_existing_verification_workflows(self):
         self.assertEqual(public_ci.VERIFICATION_REPOS,
                          {"ProCGroups", "ClassFieldTheory", "SawinTotallyRealTowers"})
-        self.assertEqual(len(public_ci.SCRIPT_REPOS), 4)
+        self.assertEqual(len(public_ci.SCRIPT_REPOS), 5)
+        self.assertIn("JannsenWingberg", public_ci.SCRIPT_REPOS)
 
 
 if __name__ == "__main__":

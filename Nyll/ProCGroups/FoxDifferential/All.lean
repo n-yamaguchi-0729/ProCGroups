@@ -10,6 +10,12 @@ public import Nyll.ProCGroups.FoxDifferential.Common.All
 public import Nyll.ProCGroups.FoxDifferential.Completed.All
 public import Nyll.ProCGroups.FoxDifferential.Discrete.All
 public import Nyll.ProCGroups.FoxDifferential.RightDerivative.All
+public import Nyll.ProCGroups.FoxDifferential.FoxAugmentation
+public import Nyll.ProCGroups.FoxDifferential.ProPFoxConjugacyTail
+public import Nyll.ProCGroups.FoxDifferential.ProPFoxFirstOrderConjugation
+public import Nyll.ProCGroups.FoxDifferential.ProPFoxPowerSeriesAction
+public import Nyll.ProCGroups.FoxDifferential.ProPFoxReduction
+public import Nyll.ProCGroups.FoxDifferential.ProPIACommutingRigidity
 
 /-!
 # Fox differential calculus

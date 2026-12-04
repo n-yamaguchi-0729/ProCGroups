@@ -10,6 +10,7 @@ public import Nyll.ProCGroups.CompletedGroupAlgebra.UniversalProperty.Basic
 public import Nyll.ProCGroups.CompletedGroupAlgebra.UniversalProperty.FiniteQuotient
 public import Nyll.ProCGroups.CompletedGroupAlgebra.UniversalProperty.OpenSubmoduleQuotient
 public import Nyll.ProCGroups.CompletedGroupAlgebra.UniversalProperty.ProfiniteModule
+public import Nyll.ProCGroups.CompletedGroupAlgebra.UniversalProperty.CompletedAlgebraLift
 
 /-!
 # Universal properties of completed group algebras

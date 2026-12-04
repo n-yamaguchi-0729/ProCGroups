@@ -8,6 +8,16 @@ import re
 
 NYLL = '[NYLL](https://github.com/n-yamaguchi-0729/NYLL)'
 GUIDES = 'https://n-yamaguchi-0729.github.io/NYLL/libraries/'
+from ci_templates.generate_manifest import PUBLISHED_PAPER_ROOTS
+
+
+# Published revisions can precede the move to the conjecture directories.
+GENUS_ZERO_WEAK_ISOM_PATHS = (
+    'Nyll/AnabelianGeometry/GrothendieckConjecture/Full/GenusZero/PuncturedCurves/GenusZeroWeakIsom.lean',
+    'Nyll/AnabelianGeometry/GrothendieckConjecture/Full/GenusZero/GenusZeroWeakIsom.lean',
+    'Nyll/AnabelianGeometry/WeightFiltration/GenusZeroNakamura.lean',
+)
+
 INTRODUCTIONS = {
     ('ProCGroups',): ('pro-c-groups',
         'Developed as part of {nyll}, this Lean library studies profinite and pro-C groups,\n'
@@ -24,24 +34,19 @@ INTRODUCTIONS = {
         'of unbounded degree and bounded root discriminant, together with Martinet’s\n'
         'corollary and Shafarevich’s relation-rank bound. The {guide} describes these\n'
         'three results and their relationship to the formalized benchmark statements.'),
-    ('EtaleFundamentalGroups', 'EtaleCohomology'): ('etale-fundamental-groups-and-cohomology',
-        'These Lean libraries develop étale fundamental groups and étale cohomology\n'
-        'within {nyll}, following the Stacks Project from finite étale covers and Galois\n'
-        'categories to cohomological comparisons and trace constructions. The {guide}\n'
-        'introduces selected results; the chapter inventory below distinguishes completed\n'
-        'statements from partial results and the remaining goals.'),
+    ('EtaleFundamentalGroups', 'EtaleCohomology'): (None,
+        'These Lean libraries develop étale fundamental groups and étale cohomology within {nyll}. '
+        'The Stacks Project inventory below links finite étale covers, Galois categories, comparison theorems '
+        'and trace constructions to the corresponding formal statements.'),
     ('JacobianVarieties',): ('jacobian-varieties',
         'This Lean component of {nyll} develops generalized Jacobians of algebraic\n'
         'curves, with ordinary Jacobians as the zero-modulus case. It includes\n'
         'Abel–Jacobi maps, unique factorization through generalized Jacobians,\n'
         'torsion and cohomological comparisons. The {guide} explains the main results\n'
         'and their hypotheses.'),
-    ('Yamaguchi26AbfaithfulGalois', 'Yamaguchi26SolvableCoverings'): ('research-papers',
-        'Developed within {nyll}, this Lean library formalizes Naganori Yamaguchi’s\n'
-        'papers on ab-faithfulness of absolute Galois groups and extension of solvable\n'
-        'coverings across horizontal divisors. The {guide} explains the selected arithmetic\n'
-        'and geometric results, while the sections below relate them to the papers\n'
-        'and identify the parts that remain unfinished.'),
+    ('Papers',): (None,
+        'This collection in {nyll} relates results from Naganori Yamaguchi’s papers to their Lean declarations. '
+        'The tables below give the hypotheses and the available formal statements.'),
     ('AnabelianGeometry',): ('anabelian-geometry',
         'This Lean component of {nyll} studies the recovery of algebraic curves from\n'
         'their étale fundamental groups, with results on genus-zero reconstruction\n'
@@ -186,16 +191,18 @@ def concise_results(text, primary):
         text = text.replace('## Goal and coverage', '## Stacks Project coverage')
     elif key == ('JacobianVarieties',) and 'nyll-publication:jacobian-main-results' in text:
         text = section(text, 'Scope')
-    elif key == ('Yamaguchi26AbfaithfulGalois', 'Yamaguchi26SolvableCoverings'):
+    elif key == ('Papers',):
         drop = ('Theorem3Dot6MixedCharacteristic', 'Theorem6Dot6AbsoluteCenter',
+                '[Center-freeness (Corollary 6.6)]',
                 'Theorem6Dot4RelativeCriterion', 'Theorem1Dot1BoundaryQuotient',
                 'Theorem1Dot3BoundaryInvariance', 'Theorem1Dot4FundamentalGroupIntegers')
         text = '\n'.join(line for line in text.splitlines()
                          if not (line.startswith('| [') and any(x in line for x in drop))) + '\n'
         text = re.sub(r'^The formalization includes numbered results.*?(?=^## |\Z)',
                       '', text, flags=re.M | re.S)
-    elif key == ('AnabelianGeometry',) and 'GenusZeroNakamura.lean' in text:
-        link = re.search(r'\]\((Nyll/AnabelianGeometry/WeightFiltration/GenusZeroNakamura\.lean#L\d+)\)', text)
+    elif key == ('AnabelianGeometry',) and (
+            path := next((path for path in GENUS_ZERO_WEAK_ISOM_PATHS if path in text), None)):
+        link = re.search(r'\]\((' + re.escape(path) + r'#L\d+)\)', text)
         if not link:
             raise ValueError('Missing source-backed genus-zero theorem')
         rows = [
@@ -219,8 +226,9 @@ REPOSITORIES = {
     ('SawinTotallyRealTowers',): 'SawinTotallyRealTowers',
     ('EtaleFundamentalGroups', 'EtaleCohomology'): 'EtaleFundamentalGroupsAndCohomology',
     ('JacobianVarieties',): 'GeneralizedJacobianVarieties',
-    ('Yamaguchi26AbfaithfulGalois', 'Yamaguchi26SolvableCoverings'): 'YamaguchiPapersFormalization',
+    ('Papers',): 'YamaguchiPapersFormalization',
     ('AnabelianGeometry',): 'AnabelianGeometry',
+    ('JannsenWingberg',): 'JannsenWingberg',
 }
 
 
@@ -234,7 +242,9 @@ def installation(text, primary, files):
     version = toolchain.removeprefix('leanprover/lean4:v')
     text = re.sub(r'\A(# [^\n]*?) \(Lean [^)\n]+\)(?=\n|$)',
                   lambda match: match[1] + ' (Lean ' + version + ')', text, count=1)
-    imports = '\n'.join('import Nyll.' + name + '.All' for name in primary)
+    roots = (PUBLISHED_PAPER_ROOTS if primary == ['Papers'] else
+             ('Nyll.' + family + '.All' for family in primary))
+    imports = '\n'.join('import ' + root for root in roots)
     repository = REPOSITORIES[tuple(primary)]
     content = (
         'Use [' + toolchain + '](lean-toolchain) and the Mathlib revision pinned in\n'

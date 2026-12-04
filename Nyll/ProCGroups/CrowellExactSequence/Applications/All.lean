@@ -7,6 +7,20 @@ Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 module
 
 public import Nyll.ProCGroups.CrowellExactSequence.Applications.FiniteRank
+public import Nyll.ProCGroups.CrowellExactSequence.Applications.ActualFreeProPBasisNormalizer
+public import Nyll.ProCGroups.CrowellExactSequence.Applications.ActualFreeProPBasisOuterRigidity
+public import Nyll.ProCGroups.CrowellExactSequence.Applications.ActualFreeProPBasisRigidity
+public import Nyll.ProCGroups.CrowellExactSequence.Applications.ActualFreeProPGeneratorLine
+public import Nyll.ProCGroups.CrowellExactSequence.Applications.ConcreteMagnus
+public import Nyll.ProCGroups.CrowellExactSequence.Applications.MetabelianCenter
+public import Nyll.ProCGroups.CrowellExactSequence.Applications.ProPConjugacy
+public import Nyll.ProCGroups.CrowellExactSequence.Applications.ProPFoxPrincipalConjugacy
+public import Nyll.ProCGroups.CrowellExactSequence.Applications.ProPGeneratorCentralizer
+public import Nyll.ProCGroups.CrowellExactSequence.Applications.ProPGeneratorNormalization
+public import Nyll.ProCGroups.CrowellExactSequence.Applications.ProPGeneratorNormalizer
+public import Nyll.ProCGroups.CrowellExactSequence.Applications.ProPIANormalizedCommutator
+public import Nyll.ProCGroups.CrowellExactSequence.Applications.ProPIAOuterRigidity
+public import Nyll.ProCGroups.CrowellExactSequence.Applications.ProPIARigidity
 
 /-!
 # Applications of Crowell exact sequences

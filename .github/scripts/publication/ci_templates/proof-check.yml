@@ -12,6 +12,12 @@ on:
       kernel-replay:
         type: boolean
         default: true
+      nanoda-threads:
+        type: number
+        default: 1
+      duration-history:
+        type: string
+        default: ''
       cache-prefix:
         type: string
         default: proof-build-v4
@@ -35,11 +41,13 @@ jobs:
           SCOPE_CONFIG: ${{ inputs.config }}
           PARTITION: ${{ inputs.partition }}
           KERNEL_REPLAY: ${{ inputs.kernel-replay }}
+          DURATION_HISTORY: ${{ inputs.duration-history }}
         run: |
           set -euo pipefail
           args=()
           if [[ "$PARTITION" == true ]]; then args+=(--partition); fi
           if [[ "$KERNEL_REPLAY" == false ]]; then args+=(--proof-only); fi
+          if [[ -n "$DURATION_HISTORY" ]]; then args+=(--duration-history "$DURATION_HISTORY"); fi
           python3 -B .github/scripts/publication/verification/scope.py \
             --root . --config "$SCOPE_CONFIG" --output "$RUNNER_TEMP/scope" "${args[@]}"
           echo "matrix=$(cat "$RUNNER_TEMP/scope/matrix.json")" >> "$GITHUB_OUTPUT"
@@ -66,6 +74,7 @@ jobs:
       PYTHONDONTWRITEBYTECODE: '1'
       SCOPE_CONFIG: ${{ inputs.config }}
       VERIFY_SHARD: ${{ matrix.shard }}
+      NANODA_THREADS: ${{ inputs.nanoda-threads }}
       VERIFY_PHASE: ${{ matrix.phase }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -98,7 +107,19 @@ jobs:
           set -euo pipefail
           lake --wfail exe cache get Mathlib
           lake --wfail exe cache clean!
+      - name: Prefer this run's complete all checkpoint, then earlier attempts
+        id: cache-plan
+        env:
+          CACHE_PREFIX: ${{ inputs.cache-prefix }}
+          CACHE_PARTIAL_PREFIX: unused-verification-partial-v1
+          CACHE_INCLUDE_PARTIAL: 'false'
+          CACHE_CONFIG_HASH: ${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}
+          CACHE_STAGE: all
+        run: |
+          python3 -B .github/scripts/publication/cache_restore.py \
+            --output "$RUNNER_TEMP/verification/cache-plan.json"
       - name: Restore the completed incremental build outputs
+        id: restore
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: |
@@ -110,10 +131,15 @@ jobs:
             .lake/build/ir/**/*.bc.hash
             .lake/build/ir/**/*.o
             .lake/build/ir/**/*.o.*
-          key: ${{ inputs.cache-prefix }}-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ github.sha }}-verification-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}-${{ matrix.phase }}
-          restore-keys: |
-            ${{ inputs.cache-prefix }}-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ github.sha }}-
-            ${{ inputs.cache-prefix }}-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-
+          key: ${{ steps.cache-plan.outputs.primary }}
+          restore-keys: ${{ steps.cache-plan.outputs.restore }}
+      - name: Record the actual cache match
+        env:
+          RESTORED_CACHE_KEY: ${{ steps.restore.outputs.cache-matched-key }}
+        run: |
+          python3 -B .github/scripts/publication/cache_restore.py \
+            --classify "$RUNNER_TEMP/verification/cache-plan.json" \
+            --output "$RUNNER_TEMP/verification/cache-match.json"
       - name: Build pinned lean4export and NanoDa revisions
         run: |
           python3 -B .github/scripts/publication/verification/setup_tools.py \
@@ -124,7 +150,7 @@ jobs:
           python3 -u -B .github/scripts/publication/verification/verify.py \
             --package-root "$GITHUB_WORKSPACE" \
             --manifest "$RUNNER_TEMP/verification/modules.json" \
-            --config "$SCOPE_CONFIG" --shard "$VERIFY_SHARD" --phase "$VERIFY_PHASE" \
+            --config "$SCOPE_CONFIG" --shard "$VERIFY_SHARD" --nanoda-threads "$NANODA_THREADS" --phase "$VERIFY_PHASE" \
             --output "$RUNNER_TEMP/verification/checks" \
             --exporter-checkout "$RUNNER_TEMP/verification-tools/lean4export" \
             --nanoda-checkout "$RUNNER_TEMP/verification-tools/nanoda_lib" \
@@ -137,6 +163,15 @@ jobs:
           path: |
             ${{ runner.temp }}/verification/
             !${{ runner.temp }}/verification/checks/selected.ndjson
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload exact replay binding receipt
+        if: contains(needs.plan.outputs.matrix, '"include"')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: exact-replay-${{ matrix.shard }}-${{ matrix.phase }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/verification/checks/exact-replay.json
           if-no-files-found: error
           retention-days: 14
 
@@ -154,3 +189,19 @@ jobs:
           set -euo pipefail
           test "$PLAN_RESULT" = success
           test "$VERIFY_RESULT" = success
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Download exact replay coverage and artifact receipts
+        if: contains(needs.plan.outputs.matrix, '"include"')
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          pattern: exact-replay-*-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/exact-replay
+      - name: Require exact replay equivalence with the whole environment
+        env:
+          SCOPE_CONFIG: ${{ inputs.config }}
+          REPLAY_MATRIX: ${{ needs.plan.outputs.matrix }}
+        run: |
+          python3 -B .github/scripts/publication/verification/exact_replay.py \
+            "$SCOPE_CONFIG" "$REPLAY_MATRIX" "$RUNNER_TEMP/exact-replay"

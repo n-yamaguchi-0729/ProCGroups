@@ -13,6 +13,9 @@ public import Nyll.ProCGroups.Generation.QuotientCriteria
 public import Nyll.ProCGroups.Generation.QuotientGeneratorConvergingPairs
 public import Nyll.ProCGroups.Generation.WordProductsAndClosure
 public import Nyll.ProCGroups.Generation.Procyclic
+public import Nyll.ProCGroups.Generation.ProPFoxChainRule
+public import Nyll.ProCGroups.Generation.ProPFoxScalarMonomial
+public import Nyll.ProCGroups.Generation.ProcyclicProfinitePowers
 
 /-!
 # Topological generation

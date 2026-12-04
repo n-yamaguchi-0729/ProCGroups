@@ -14,7 +14,8 @@ def legacy_workflow(existing, libraries):
     prefix, separator, body = existing.partition("jobs:\n")
     if not separator or "\n  verify:\n" not in body:
         raise ValueError("Missing legacy workflow build/verify boundary")
-    verify = "  verify:\n" + body.split("\n  verify:\n", 1)[1]
+    first_verify = "  verify-phase:\n" if "\n  verify-phase:\n" in body else "  verify:\n"
+    verify = first_verify + body.split("\n" + first_verify, 1)[1]
     verify = verify.split("\n  publish-cache:\n", 1)[0].rstrip() + "\n"
     selectors = list(libraries) + ["EntryPoint"]
     if len(selectors) < 2 or len(selectors) != len(set(selectors)):

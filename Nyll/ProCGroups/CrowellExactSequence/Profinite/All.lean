@@ -14,6 +14,10 @@ public import Nyll.ProCGroups.CrowellExactSequence.Profinite.KernelBoundary
 public import Nyll.ProCGroups.CrowellExactSequence.Profinite.KernelInjectivity
 public import Nyll.ProCGroups.CrowellExactSequence.Profinite.MainTheorem
 public import Nyll.ProCGroups.CrowellExactSequence.Profinite.SequenceMaps.All
+public import Nyll.ProCGroups.CrowellExactSequence.Profinite.ChosenCompletedFoxCoordinates
+public import Nyll.ProCGroups.CrowellExactSequence.Profinite.RankTwoCompletedFoxCoordinates
+public import Nyll.ProCGroups.CrowellExactSequence.Profinite.RankTwoDerivedBasis
+public import Nyll.ProCGroups.CrowellExactSequence.Profinite.RankTwoRelationBasis
 
 /-!
 # Profinite Crowell exact sequence

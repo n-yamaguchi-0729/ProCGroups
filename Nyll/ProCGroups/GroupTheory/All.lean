@@ -27,6 +27,15 @@ public import Nyll.ProCGroups.GroupTheory.Subgroups
 public import Nyll.ProCGroups.GroupTheory.DirectLimitCofinalTail
 
 public import Nyll.ProCGroups.GroupTheory.MarkedHomOpenRigidity
+public import Nyll.ProCGroups.GroupTheory.ArithmeticCoverActionCorrection
+public import Nyll.ProCGroups.GroupTheory.ArithmeticNormalizerCyclotomic
+public import Nyll.ProCGroups.GroupTheory.OuterAutomorphismWitness
+public import Nyll.ProCGroups.GroupTheory.PrimeTorsionCriterion
+public import Nyll.ProCGroups.GroupTheory.RestrictedProductTransport
+public import Nyll.ProCGroups.GroupTheory.EquivalenceOfSurjectiveFamilies
+public import Nyll.ProCGroups.GroupTheory.AbelianKernelConjugation
+public import Nyll.ProCGroups.GroupTheory.EquivariantActions
+public import Nyll.ProCGroups.GroupTheory.RegularWreathKernel
 
 /-!
 # Group-theoretic tools

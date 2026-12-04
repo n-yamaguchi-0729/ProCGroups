@@ -10,6 +10,7 @@ public import Nyll.ProCGroups.CrowellExactSequence.Applications.All
 public import Nyll.ProCGroups.CrowellExactSequence.Basic
 public import Nyll.ProCGroups.CrowellExactSequence.Discrete.All
 public import Nyll.ProCGroups.CrowellExactSequence.Profinite.All
+public import Nyll.ProCGroups.CrowellExactSequence.FoxBoundary
 
 /-!
 # Crowell exact sequences for pro-\(C\) groups

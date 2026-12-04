@@ -120,7 +120,7 @@ class PublicationPolicyTests(unittest.TestCase):
         inputs = source_fixture()
         desired, ordered = core.desired_extract(*inputs, ['JacobianVarieties'])
         self.assertEqual(core.DEPTH['AbelianVarieties'], 2)
-        self.assertEqual(core.TOPICS[1][-1], 'AbelianVarieties')
+        self.assertEqual(core.TOPICS[1][-2:], ['AbelianVarieties', 'ArithmeticProjectiveLine'])
         self.assertEqual(ordered, ['AbelianVarieties', 'JacobianVarieties'])
         self.assertEqual({p for p in desired if p.endswith('.lean')}, {
             'Nyll.lean', 'Nyll/All.lean', 'Nyll/AbelianVarieties/Needed.lean',
@@ -130,6 +130,32 @@ class PublicationPolicyTests(unittest.TestCase):
         for path in desired:
             if path.endswith('.lean') and path != 'Nyll/All.lean':
                 self.assertEqual(desired[path], inputs[0][path])
+
+    def test_public_import_closures_keep_the_two_published_papers(self):
+        root = Path(__file__).resolve().parents[4]
+        if not (root / '.github/scripts/proof-manifest-config.json').is_file():
+            self.skipTest('The complete NYLL source tree is needed for this check')
+        paper_roots = core.PRIMARY['YamaguchiPapersFormalization']
+        self.assertEqual(paper_roots, ['Papers'])
+        indexes = {'Nyll.Papers.Yamaguchi26AbfaithfulGalois', 'Nyll.Papers.Yamaguchi26SolvableCoverings'}
+        dependencies = {}
+        for repository, primary in core.PRIMARY.items():
+            pending = core.primary_targets(list(core.DEPTH), primary)
+            selected = set()
+            while pending:
+                module = pending.pop()
+                if module in selected:
+                    continue
+                selected.add(module)
+                if module not in dependencies:
+                    source = root / (module.replace('.', '/') + '.lean')
+                    dependencies[module] = [name for name, _, _ in core.imports(source.read_text())
+                                            if name.startswith('Nyll.') or name == 'Nyll']
+                pending.extend(dependencies[module])
+            with self.subTest(repository=repository):
+                expected = indexes if repository == 'YamaguchiPapersFormalization' else set()
+                self.assertEqual({m for m in selected if m.startswith('Nyll.Papers.')}, expected)
+                self.assertFalse(any(m.startswith('Nyll.ArithmeticProjectiveLine.') for m in selected))
 
     def test_removes_internal_documents_before_the_managed_inventory_existed(self):
         with self.mocks():

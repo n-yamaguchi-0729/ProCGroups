@@ -11,3 +11,4 @@ public import Nyll.ProCGroups.FiniteGroups.Actions.EquivariantOrbitDescent
 public import Nyll.ProCGroups.FiniteGroups.Actions.FixedPointRecognition
 public import Nyll.ProCGroups.FiniteGroups.Actions.KernelOrbitAction
 public import Nyll.ProCGroups.FiniteGroups.Actions.KernelOrbitRestriction
+public import Nyll.ProCGroups.FiniteGroups.Actions.StabilizerOrbitTransport

@@ -27,6 +27,10 @@ public import Nyll.ProCGroups.ProP.Presentation.All
 public import Nyll.ProCGroups.ProP.ProfiniteFrattini
 public import Nyll.ProCGroups.ProP.Zassenhaus.All
 public import Nyll.ProCGroups.ProP.MinimalEpimorphism
+public import Nyll.ProCGroups.ProP.ProPCharacterRank
+public import Nyll.ProCGroups.ProP.ProPCharacterSchreier
+public import Nyll.ProCGroups.ProP.ProPFrattiniDetection
+public import Nyll.ProCGroups.ProP.ProPNormalFrattiniDetection
 
 /-!
 # Pro-p aggregate

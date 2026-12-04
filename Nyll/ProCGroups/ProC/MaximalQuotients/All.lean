@@ -27,6 +27,12 @@ public import Nyll.ProCGroups.ProC.MaximalQuotients.ResidualAbelianizationPrimeP
 public import Nyll.ProCGroups.ProC.MaximalQuotients.ResidualPowerDetection
 public import Nyll.ProCGroups.ProC.MaximalQuotients.ResidualFiniteDescent
 public import Nyll.ProCGroups.ProC.MaximalQuotients.ResidualPrimeToDescent
+public import Nyll.ProCGroups.ProC.MaximalQuotients.ArithmeticCyclicCharacters
+public import Nyll.ProCGroups.ProC.MaximalQuotients.ArithmeticProPQuotient
+public import Nyll.ProCGroups.ProC.MaximalQuotients.CofinalCyclicStabilizers
+public import Nyll.ProCGroups.ProC.MaximalQuotients.ResidualAbelianKernelIntersection
+public import Nyll.ProCGroups.ProC.MaximalQuotients.ResidualAllPrimes
+public import Nyll.ProCGroups.ProC.MaximalQuotients.SigmaFixedPrimeCharacters
 
 /-!
 # Maximal pro-\(C\) quotients

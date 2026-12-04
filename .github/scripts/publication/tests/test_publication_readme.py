@@ -85,16 +85,20 @@ class ReadmeEndpointTests(unittest.TestCase):
 
     @staticmethod
     def paper_endpoints():
-        base = 'Nyll/Yamaguchi26AbfaithfulGalois/'
+        ab = 'Nyll/GaloisCohomology/FieldTheory/AbFaithfulness/'
+        boundary = 'Nyll/EtaleFundamentalGroups/Inertia/CartierBoundary/'
         declarations = {
-            'Theorem6Dot6AbsoluteCenter': [
+            ab + 'HigherLocalFields': ['higher_local_field_roots_and_abFaithful'],
+            ab + 'SolvableQuotients': [
                 'absoluteGalois_finiteStepSolvable_centerfree',
                 'absoluteGalois_finiteStepSolvable_slim_of_cyclotomic_and_cyclic_extensions'],
-            'Theorem6Dot7FieldSlimExamples': [
-                'torallyKummerFaithful_finiteStepSolvable_slim',
-                'finitelyGenerated_finiteStepSolvable_slim',
-                'subpadic_finiteStepSolvable_slim', 'higherLocalField_finiteStepSolvable_slim']}
-        return {base + path + '.lean': ''.join(
+            ab + 'TorallyKummerFaithful': ['torallyKummerFaithful_finiteStepSolvable_slim'],
+            ab + 'FinitelyGeneratedSolvableQuotients': ['finitelyGenerated_finiteStepSolvable_slim'],
+            ab + 'SubpadicSolvableQuotients': ['subpadic_finiteStepSolvable_slim'],
+            ab + 'HigherLocalSolvableQuotients': ['higherLocalField_finiteStepSolvable_slim'],
+            boundary + 'PerfectKernel': ['boundaryKernel_topologicallyPerfect_and_prosolvableEquiv'],
+            boundary + 'ResidualRepresentationExtension': ['representationExtension_iff_residue_and_unique']}
+        return {path + '.lean': ''.join(
             'theorem ' + name + ' : True := by trivial\n' for name in names).encode()
                 for path, names in declarations.items()}
 
@@ -110,9 +114,14 @@ class ReadmeEndpointTests(unittest.TestCase):
                 'import Nyll.Yamaguchi26AbfaithfulGalois.All\n'
                 'import Nyll.ShimizuYamaguchi26BranchedCoverings.All\n```\n\n'
                 '## Authorship\n\nKeep attribution.\n')
-        primary = ['Yamaguchi26AbfaithfulGalois', 'Yamaguchi26SolvableCoverings']
+        primary = ['Papers']
         files = self.paper_endpoints()
-        rows = '\n'.join('| [Old](' + path + ') | Old description. |' for path in files)
+        ab = 'Nyll/Yamaguchi26AbfaithfulGalois/'
+        coverings = 'Nyll/Yamaguchi26SolvableCoverings/'
+        old_paths = [ab + 'Theorem4Dot2HigherLocalFields.lean', ab + 'Theorem6Dot6AbsoluteCenter.lean',
+                     ab + 'Theorem6Dot7FieldSlimExamples.lean', coverings + 'Theorem2Dot5PerfectKernel.lean',
+                     coverings + 'Theorem2Dot6ResidualExtension.lean']
+        rows = '\n'.join('| [Old](' + path + '#L37) | Old description. |' for path in old_paths)
         text = text.replace('Keep the public results.\n', 'Keep the public results.\n' + rows + '\n')
         result = readme.current_mathematics_readme(text, files, set(files), primary)
         self.assertNotIn('ShimizuYamaguchi', result)
@@ -129,8 +138,11 @@ class ReadmeEndpointTests(unittest.TestCase):
                       'every open subgroup has trivial centralizer'):
             self.assertIn(claim, result)
         for path in files:
+            self.assertIn('](' + path + '#L1)', result)
             with self.subTest(missing=path), self.assertRaises(ValueError):
                 readme.current_mathematics_readme(text, files, set(files) - {path}, primary)
+        for path in old_paths:
+            self.assertNotIn(path, result)
 
     def test_jacobian_conductor_domain_is_not_confused_with_arbitrary_field_factorization(self):
         base = 'Nyll/JacobianVarieties/Generalized/'
@@ -195,6 +207,35 @@ class ReadmeEndpointTests(unittest.TestCase):
         self.assertEqual(result, readme.current_mathematics_readme(result, files, set(files), primary))
         with self.assertRaises(ValueError):
             readme.current_mathematics_readme(text, files, {base + 'GenusZeroNakamura.lean'}, primary)
+
+    def test_anabelian_readme_links_genus_zero_results_after_directory_move(self):
+        base = 'Nyll/AnabelianGeometry/GrothendieckConjecture/Full/GenusZero/'
+        geometry = 'Nyll/AnabelianGeometry/GeometricFundamentalGroup/'
+        text = ('# AnabelianGeometry\n\n## Scope\n\n## Main results\n\n'
+                f'| [Proper slimness]({geometry}ProperCurveSlim.lean#L37) | Proper curves. |\n'
+                f'| [Open slimness]({geometry}OpenCurveSlim.lean) | Open curves. |\n'
+                '\n## Incomplete results\n\n## Public API\n')
+        primary = ['AnabelianGeometry']
+        for subgroup, open_dir, proper_dir in (
+                ('PuncturedCurves/', 'OpenCurves/', 'ProperCurves/'), ('', '', '')):
+            with self.subTest(subgroup=subgroup):
+                genus = base + subgroup + 'GenusZeroWeakIsom.lean'
+                rational = base + subgroup + 'RationalConfigurationReconstruction.lean'
+                open_slim = geometry + open_dir + 'OpenCurveSlim.lean'
+                proper_slim = geometry + proper_dir + 'ProperCurveSlim.lean'
+                files = {
+                    genus: b'theorem exists_schemeIso_of_genusZero_arithmeticFundamentalGroupEquiv : True := by trivial',
+                    rational: b'theorem exists_projectiveTransformation_with_inertia_of_arithmeticFundamentalGroupEquiv : True := by trivial',
+                    open_slim: b'',
+                    proper_slim: b'',
+                }
+                migrated = readme.current_mathematics_readme(text, files, set(files), primary)
+                self.assertIn(rational + '#L1', migrated)
+                result = readme.presentation(migrated, primary)
+                self.assertIn('weak reconstruction](' + genus + '#L1)', result)
+                self.assertIn('](' + open_slim + ')', result)
+                self.assertIn('](' + proper_slim + '#L37)', result)
+                self.assertEqual(readme.presentation(result, primary), result)
 
     def test_stacks_inventory_keeps_partial_theorems_out_of_completed_column(self):
         declarations = {
@@ -262,6 +303,13 @@ class ReadmeEndpointTests(unittest.TestCase):
                 readme.current_stacks_readme(text, files, set(files) - {path})
         self.assertIn('are not yet proved', result)
         self.assertEqual(result, readme.current_stacks_readme(result, files, set(files)))
+
+    def test_published_anonymous_instance_link_survives_line_changes(self):
+        path = 'Nyll/SchemeTheory/Pi1/FiniteEtale/Basic.lean'
+        files = {path: b'\ninstance : HasTerminal (FiniteEtale X) := by infer_instance\n'}
+        current = f'[`HasTerminal`]({path}#L2)'
+        for link in (f'[Lean]({path}#L319)', f'[`HasTerminal`]({path}#L323)', current):
+            self.assertEqual(current, readme.refresh_stacks_lean_links(link, files, {path}))
 
     def test_legacy_links_resolve_declaration_and_relocated_module(self):
         path = 'Nyll/SchemeTheory/RingTheory/Dimension/PrimeContainingAtHeightOne.lean'

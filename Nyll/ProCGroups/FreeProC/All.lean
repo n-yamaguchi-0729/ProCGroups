@@ -12,11 +12,40 @@ public import Nyll.ProCGroups.FreeProC.CanonicalData
 public import Nyll.ProCGroups.FreeProC.Characterization.All
 public import Nyll.ProCGroups.FreeProC.Criteria.All
 public import Nyll.ProCGroups.FreeProC.FiniteBasis
+public import Nyll.ProCGroups.FreeProC.FreeBasisComparison
+public import Nyll.ProCGroups.FreeProC.FreeMetabelianOuterTopology
+public import Nyll.ProCGroups.FreeProC.FreeProPBasisAcrossUniverses
 public import Nyll.ProCGroups.FreeProC.FiniteRankSourceData
 public import Nyll.ProCGroups.FreeProC.FinitelyGenerated
 public import Nyll.ProCGroups.FreeProC.SolvableQuotients
 public import Nyll.ProCGroups.FreeProC.Universe
 public import Nyll.ProCGroups.FreeProC.Construction
+public import Nyll.ProCGroups.FreeProC.ActualFreeProPAbelianCoordinates
+public import Nyll.ProCGroups.FreeProC.MetabelianMatrixAction
+public import Nyll.ProCGroups.FreeProC.MetabelianClosedSubgroupAction
+public import Nyll.ProCGroups.FreeProC.PadicAbelianization
+public import Nyll.ProCGroups.FreeProC.ProPChosenCoordinateInjectivity
+public import Nyll.ProCGroups.FreeProC.ProPChosenGenerators
+public import Nyll.ProCGroups.FreeProC.ProPConverseSchreier
+public import Nyll.ProCGroups.FreeProC.ProPPrimitiveBasis
+public import Nyll.ProCGroups.FreeProC.ProPPrimitiveSourceTransport
+public import Nyll.ProCGroups.FreeProC.ProfiniteNielsenShears
+public import Nyll.ProCGroups.FreeProC.CyclicAbelianCoordinates
+public import Nyll.ProCGroups.FreeProC.DerivedCyclicCoordinates
+public import Nyll.ProCGroups.FreeProC.FreeMetabelianFromAbelianCoverCharacters
+public import Nyll.ProCGroups.FreeProC.FreeOpenSubgroupCharacterCardinality
+public import Nyll.ProCGroups.FreeProC.FreeProfiniteMetabelianUnitPowers
+public import Nyll.ProCGroups.FreeProC.FreeProfiniteRankTwoMatrixLifts
+public import Nyll.ProCGroups.FreeProC.MarkedFreeProfiniteSurjection
+public import Nyll.ProCGroups.FreeProC.PeripheralNormalGenerator
+public import Nyll.ProCGroups.FreeProC.ProfiniteAbelianCoordinates
+public import Nyll.ProCGroups.FreeProC.ProfiniteBasisPowers
+public import Nyll.ProCGroups.FreeProC.RankTwoMaxSolvPeripheral
+public import Nyll.ProCGroups.FreeProC.RankTwoMetabelianCenter
+public import Nyll.ProCGroups.FreeProC.RankTwoMetabelianCoverMarking
+public import Nyll.ProCGroups.FreeProC.RankTwoMetabelianDerivedBasis
+public import Nyll.ProCGroups.FreeProC.RankTwoMetabelianNormalGenerator
+public import Nyll.ProCGroups.FreeProC.RankTwoMetabelianPeripheral
 
 /-!
 # Free pro-`C` groups

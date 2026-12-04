@@ -2,6 +2,7 @@
 import importlib.util
 import json
 from pathlib import Path
+import tarfile
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -17,7 +18,9 @@ class CacheExportTests(unittest.TestCase):
         compiler = patch.object(cache_export.subprocess, 'check_output', return_value='Lean 4.35.0\n')
         compiler.start()
         self.addCleanup(compiler.stop)
-        self.temp = tempfile.TemporaryDirectory()
+        scratch = Path.cwd() / 'tmp/cft-ci-tests'
+        scratch.mkdir(parents=True, exist_ok=True)
+        self.temp = tempfile.TemporaryDirectory(dir=scratch)
         self.addCleanup(self.temp.cleanup)
         self.base = Path(self.temp.name)
         self.root = self.base / 'project'
@@ -85,6 +88,46 @@ class CacheExportTests(unittest.TestCase):
         path.write_text(json.dumps(manifest))
         with self.assertRaisesRegex(ValueError, 'platform differs'):
             cache_export.restore(self.root, self.directory)
+
+    def test_changed_tar_stream_is_rejected_even_if_source_is_restored(self):
+        original = self.olean.read_bytes()
+        addfile = tarfile.TarFile.addfile
+
+        def changed_stream(tar, info, reader=None):
+            self.olean.write_bytes(b'X' * len(original))
+            try:
+                return addfile(tar, info, reader)
+            finally:
+                self.olean.write_bytes(original)
+
+        with patch.object(tarfile.TarFile, 'addfile', changed_stream):
+            with self.assertRaisesRegex(ValueError, 'Artifact stream changed'):
+                self.package()
+        self.assertEqual(self.olean.read_bytes(), original)
+        self.assertFalse((self.directory / 'cache-manifest.json').exists())
+
+    def test_artifact_size_change_is_rejected_before_tar_read(self):
+        gettarinfo = tarfile.TarFile.gettarinfo
+
+        def resized(tar, *args, **kwargs):
+            self.olean.write_bytes(b'longer proof artifact')
+            return gettarinfo(tar, *args, **kwargs)
+
+        with patch.object(tarfile.TarFile, 'gettarinfo', resized):
+            with self.assertRaisesRegex(ValueError, 'Artifact size changed'):
+                self.package()
+
+    def test_all_olean_companions_roundtrip(self):
+        companions = ['.private', '.server']
+        for suffix in companions:
+            self.olean.with_name(self.olean.name + suffix).write_bytes(suffix.encode())
+        manifest = self.package()
+        self.assertEqual(len(manifest['artifacts']), 3)
+        for suffix in ['', *companions]:
+            self.olean.with_name(self.olean.name + suffix).unlink()
+        self.assertEqual(cache_export.restore(self.root, self.directory), 3)
+        for suffix in companions:
+            self.assertEqual(self.olean.with_name(self.olean.name + suffix).read_bytes(), suffix.encode())
 
 
 if __name__ == '__main__':

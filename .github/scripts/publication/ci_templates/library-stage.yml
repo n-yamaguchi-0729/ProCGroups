@@ -10,6 +10,14 @@ on:
         required: false
         type: string
         default: ''
+      checkpoint:
+        required: false
+        type: string
+        default: ''
+      predecessor:
+        required: false
+        type: string
+        default: ''
       target:
         required: false
         type: string
@@ -89,6 +97,18 @@ jobs:
 
       # The pinned Lake creates setup.json only when compiling. It is not a
       # traced output. Cache real Lean/native artifacts and hashes, not setup.json.
+      - name: Order complete checkpoints before partial incremental caches
+        id: cache-plan
+        env:
+          CACHE_PREFIX: proof-build-v4
+          CACHE_PARTIAL_PREFIX: proof-partial-v4
+          CACHE_CONFIG_HASH: ${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}
+          CACHE_STAGE: ${{ inputs.stage }}
+          CACHE_PREDECESSOR: ${{ inputs.predecessor }}
+        run: |
+          python3 -B .github/scripts/publication/cache_restore.py \
+            --output "tmp/ci-libraries/$CACHE_STAGE-cache-plan.json"
+
       - name: Restore reusable project artifacts
         id: restore
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
@@ -102,10 +122,8 @@ jobs:
             .lake/build/ir/**/*.bc.hash
             .lake/build/ir/**/*.o
             .lake/build/ir/**/*.o.*
-          key: proof-build-v4-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.stage }}
-          restore-keys: |
-            proof-build-v4-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ github.sha }}-
-            proof-build-v4-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-
+          key: ${{ steps.cache-plan.outputs.primary }}
+          restore-keys: ${{ steps.cache-plan.outputs.restore }}
 
       - name: Build library
         id: build
@@ -114,10 +132,16 @@ jobs:
         shell: bash
         env:
           LIBRARY_STAGE: ${{ inputs.stage }}
+          LIBRARY_CHECKPOINT: ${{ inputs.checkpoint }}
           LIBRARY_SELECTOR: ${{ inputs.library }}
           LIBRARY_TARGET: ${{ inputs.target }}
         run: |
-          if [[ -n "$LIBRARY_SELECTOR" ]]; then
+          if [[ -n "$LIBRARY_CHECKPOINT" ]]; then
+            test "$LIBRARY_CHECKPOINT" = cft-global
+            python3 -B .github/scripts/publication/public_ci.py --nyll-cft-checkpoint \
+              --output "tmp/ci-libraries/$LIBRARY_STAGE-group.json"
+            bash .github/scripts/library-build.sh "$LIBRARY_STAGE" --group "tmp/ci-libraries/$LIBRARY_STAGE-group.json"
+          elif [[ -n "$LIBRARY_SELECTOR" ]]; then
             bash .github/scripts/library-build.sh "$LIBRARY_STAGE" --library "$LIBRARY_SELECTOR"
           elif [[ -n "$LIBRARY_TARGET" ]]; then
             bash .github/scripts/library-build.sh "$LIBRARY_STAGE" "$LIBRARY_TARGET"
@@ -131,8 +155,21 @@ jobs:
         shell: bash
         run: python3 .github/scripts/library-cache-capacity.py
 
+      - name: Record complete or partial cache selection
+        id: cache-state
+        if: always() && steps.build.outcome != 'skipped'
+        env:
+          LIBRARY_STAGE: ${{ inputs.stage }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+          COMPLETE_CACHE_KEY: ${{ steps.restore.outputs.cache-primary-key }}
+          PARTIAL_CACHE_KEY: proof-partial-v4-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.stage }}
+          RESTORED_CACHE_KEY: ${{ steps.restore.outputs.cache-matched-key }}
+        run: |
+          python3 -B .github/scripts/build_stage.py --root . --cache-state --stage "$LIBRARY_STAGE" \
+            --output "tmp/ci-libraries/$LIBRARY_STAGE-cache.json"
+
       - name: Save reusable artifacts for the next job
-        if: always() && steps.capacity.outputs.save == 'true' && steps.restore.outputs.cache-hit != 'true'
+        if: always() && steps.capacity.outputs.save == 'true' && steps.cache-state.outcome == 'success' && (steps.build.outcome != 'success' || steps.restore.outputs.cache-hit != 'true')
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: |
@@ -144,7 +181,7 @@ jobs:
             .lake/build/ir/**/*.bc.hash
             .lake/build/ir/**/*.o
             .lake/build/ir/**/*.o.*
-          key: ${{ steps.restore.outputs.cache-primary-key }}
+          key: ${{ steps.cache-state.outputs.key }}
 
       - name: Upload build logs and cache measurements
         if: always()
@@ -152,9 +189,8 @@ jobs:
         with:
           name: library-build-logs-${{ inputs.stage }}-${{ github.run_attempt }}
           path: |
-            tmp/ci-libraries/*.log
-            tmp/ci-libraries/*.json
-            tmp/ci-libraries/*-plan/receipt.json
-            tmp/ci-libraries/*-plan/targets.txt
+            tmp/ci-libraries/**/*.log
+            tmp/ci-libraries/**/*.json
+            tmp/ci-libraries/**/*.txt
           if-no-files-found: ignore
           retention-days: 7

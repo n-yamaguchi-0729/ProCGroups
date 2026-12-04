@@ -44,6 +44,17 @@ jobs:
         self.assertIn('    needs: library-procgroups\n', result)
         self.assertIn('    needs: library-classfieldtheory-localfieldtheory\n', result)
 
+    def test_separate_proof_phase_remains_a_dependency_of_its_audit(self):
+        phase = "  verify-phase:\n    needs: build-depth1\n    steps:\n      - run: verify-proof\n"
+        original = self.workflow.replace("  verify:\n", phase + "\n  verify:\n")
+        original = original.replace("    needs: build-depth1\n    steps:\n      - run: python3",
+                                    "    needs: verify-phase\n    steps:\n      - run: python3")
+        result = legacy_workflow(original, ["ProCGroups"])
+        self.assertIn("  verify-phase:\n    needs: [library-procgroups, library-entrypoint]", result)
+        self.assertIn("    needs: verify-phase\n", result)
+        self.assertIn("      - run: verify-proof\n", result)
+        self.assertEqual(result, legacy_workflow(result, ["ProCGroups"]))
+
     def test_publication_waits_for_verification_and_is_idempotent(self):
         result = legacy_workflow(self.workflow, ['ProCGroups'])
         self.assertEqual(legacy_workflow(result, ['ProCGroups']), result)

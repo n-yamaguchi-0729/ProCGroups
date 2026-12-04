@@ -23,6 +23,7 @@ import tomllib
 from public_ci import desired_ci
 from public_extract_provenance import (provenance_files, managed_provenance_paths,
     readme_for_extract, sawin_verification_readme, local_markdown_links)
+from public_readme_presentation import PUBLISHED_PAPER_ROOTS
 from public_sawin import desired_sawin
 from ci_templates.generate_manifest import header_imports
 
@@ -34,9 +35,8 @@ SOURCE = ''
 TOPICS = [
     ['ProCGroups', 'ValuedFieldTheory', 'GaloisCohomology', 'SchemeTheory'],
     ['ClassFieldTheory', 'AlgebraicCurves', 'EtaleFundamentalGroups', 'EtaleCohomology',
-     'AbelianVarieties'],
-    ['SawinTotallyRealTowers', 'JacobianVarieties', 'Yamaguchi26AbfaithfulGalois',
-     'Yamaguchi26SolvableCoverings', 'AnabelianGeometry'],
+     'AbelianVarieties', 'ArithmeticProjectiveLine'],
+    ['SawinTotallyRealTowers', 'JacobianVarieties', 'AnabelianGeometry', 'JannsenWingberg', 'Papers'],
 ]
 DEPTH = {topic: depth for depth, topics in enumerate(TOPICS, 1) for topic in topics}
 
@@ -47,9 +47,9 @@ PRIMARY = {
     'SawinTotallyRealTowers': ['SawinTotallyRealTowers'],
     'EtaleFundamentalGroupsAndCohomology': ['EtaleFundamentalGroups', 'EtaleCohomology'],
     'GeneralizedJacobianVarieties': ['JacobianVarieties'],
-    'YamaguchiPapersFormalization': ['Yamaguchi26AbfaithfulGalois',
-        'Yamaguchi26SolvableCoverings'],
+    'YamaguchiPapersFormalization': ['Papers'],
     'AnabelianGeometry': ['AnabelianGeometry'],
+    'JannsenWingberg': ['JannsenWingberg'],
 }
 
 def mask_comments_and_strings(text: str) -> str:
@@ -138,7 +138,8 @@ def canonical():
     require(re.fullmatch('[0-9a-f]{40}', SOURCE), 'Source is not immutable SHA')
     data = git(ROOT, 'archive', '--format=tar', SOURCE, 'Nyll', 'Nyll.lean',
         'lakefile.toml', 'lake-manifest.json', 'lean-toolchain', 'LICENSE',
-        '.github/scripts/publication')
+        '.github/scripts/publication', '.github/scripts/library-cache-capacity.py',
+        '.github/scripts/proof-manifest-config.json')
     with tarfile.open(fileobj=io.BytesIO(data)) as archive:
         files = {}
         for entry in archive:
@@ -148,7 +149,11 @@ def canonical():
             files[entry.name] = archive.extractfile(entry).read()
     cfg = tomllib.loads(files['lakefile.toml'].decode())
     order = [s.split('.')[1] for s in cfg['lean_lib'][0]['globs'] if s.endswith('.+')]
-    require(set(order) == set(DEPTH), 'Canonical library order/depth map differs')
+    expected = set(DEPTH)
+    # Official NYLL may omit the private branched-coverings development entirely.
+    if not any(path.startswith('Nyll/ArithmeticProjectiveLine/') and path.endswith('.lean') for path in files):
+        expected.remove('ArithmeticProjectiveLine')
+    require(set(order) == expected, 'Canonical library order/depth map differs')
     # The distributed publication package also contains Lean checker programs.
     # Only the mathematical library belongs to the import/closure graph.
     lean = {module(p): data for p, data in files.items()
@@ -175,11 +180,17 @@ def canonical():
     require(visited == set(graph), 'Canonical source is not all reachable')
     return files, cfg, order, graph, source_imports
 
+def primary_targets(order, primary):
+    roots = ['Nyll.' + family + '.All' for family in order if family in primary]
+    require(len(roots) == len(primary), 'Unknown or duplicate primary library')
+    if primary == ['Papers']:
+        return list(PUBLISHED_PAPER_ROOTS)
+    return roots
+
+
 def desired_extract(files, cfg, order, graph, source_imports, primary):
-    # Primary library aggregates retain all target-library source. Dependencies
-    # are selected by actual module imports, never by the dependency's family.
-    primary_roots = ['Nyll.' + f + '.All' for f in order if f in primary]
-    require(len(primary_roots) == len(primary), 'Unknown or duplicate primary library')
+    # Keep the exact dependency closure of the public entry points.
+    primary_roots = primary_targets(order, primary)
     selected = set()
     def collect(m):
         require(m not in ('Nyll', 'Nyll.All'), 'Whole NYLL imported by target: ' + m)
@@ -191,10 +202,10 @@ def desired_extract(files, cfg, order, graph, source_imports, primary):
             collect(d)
     for m in primary_roots:
         collect(m)
-    # Every maintained primary source must be reachable from its existing All.
-    primary_modules = {m for m in graph if m not in ('Nyll', 'Nyll.All')
-        and m.split('.')[1] in primary}
-    require(primary_modules <= selected, 'Primary library aggregate omits source')
+    if primary != ['Papers']:
+        primary_modules = {m for m in graph if m not in ('Nyll', 'Nyll.All')
+            and m.split('.')[1] in primary}
+        require(primary_modules <= selected, 'Primary library aggregate omits source')
     families = {m.split('.')[1] for m in selected}
     ordered = [f for f in order if f in families]
     desired = {m.replace('.', '/') + '.lean': files[m.replace('.', '/') + '.lean']
@@ -202,10 +213,19 @@ def desired_extract(files, cfg, order, graph, source_imports, primary):
     # Preserve the canonical header and module order. No dependency All is
     # introduced just to expose its unrelated leaves or to schedule CI.
     source_all = files['Nyll/All.lean'].decode()
-    desired['Nyll/All.lean'] = ''.join(line for line in source_all.splitlines(True)
-        if not line.startswith('import Nyll.') or line.split('.')[1] in primary).replace(
-            'Workspace-wide aggregate of all maintained Lean source libraries.',
-            'Public entry point for the primary libraries of this extract.').encode()
+    def render_import(match):
+        prefix, name = match.groups()
+        if name in primary_roots:
+            return match[0]
+        if name == 'Nyll.Papers.All' and primary == ['Papers']:
+            return ''.join(prefix + root + '\n' for root in primary_roots)
+        return ''
+
+    source_all = re.sub(r'(?m)^((?:public )?import )(Nyll\.[\w.]+)[ \t]*(?:\n|$)',
+                        render_import, source_all)
+    desired['Nyll/All.lean'] = source_all.replace(
+        'Workspace-wide aggregate of all maintained Lean source libraries.',
+        'Public entry point for the primary libraries of this extract.').encode()
     desired['Nyll.lean'] = files['Nyll.lean']
     for rel in ('lake-manifest.json', 'lean-toolchain', 'LICENSE'):
         desired[rel] = files[rel]
@@ -246,6 +266,7 @@ SAWIN_MANIFEST = '.github/verification/source-manifest.json'
 # Audited private planning/operations documents, including their historical paths.
 # Keep this explicit: public source and attribution documents are not work plans.
 INTERNAL_DOCUMENT_PATHS = {
+    'docs/mochizuki/MochizukiThmFormalizationPlan_20261113.md',
     'Nyll/AbelianVarieties/IMPLEMENTATION_PLAN.md',
     'Nyll/AlgebraicCurves/LibraryScope.md',
     'Nyll/AlgebraicCurves/SharedLibraryMigrationCandidates.md',
@@ -308,7 +329,24 @@ def changed_items(repo, desired, deletes):
     return rows
 
 
-def prepare_repository(name, files, cfg, order, graph, source_imports):
+def check_empty_target(repo):
+    require(not git(repo, 'for-each-ref') and not git(repo, 'ls-files', '-z'),
+            'Initial publication requires an empty local repository and index')
+    require(set(repo.iterdir()) == {repo / '.git'},
+            'Initial publication requires an empty worktree, including ignored files')
+    require(not git(repo, 'ls-remote', '--refs', 'origin'),
+            'Initial publication requires an empty GitHub repository')
+
+
+def require_verified_jannsen_source():
+    from auto_sync import GitHub, verified_main
+    import os
+    api = GitHub(os.environ.get('GITHUB_TOKEN', ''))
+    require(verified_main(api) == SOURCE,
+            'JannsenWingberg requires the current NYLL main and its successful libraries workflow')
+
+
+def prepare_repository(name, files, cfg, order, graph, source_imports, *, initialize_empty=False):
     require(name in PRIMARY, 'Unknown public repository')
     repo = CLONES / name
     require(repo.is_dir() and not repo.is_symlink(), 'Unsafe public checkout: ' + name)
@@ -316,9 +354,14 @@ def prepare_repository(name, files, cfg, order, graph, source_imports):
     validate_remote(repo, name)
     require(git(repo, 'branch', '--show-current').decode().strip() == 'main',
             'Public checkout must be on main: ' + name)
-    head = git(repo, 'rev-parse', 'HEAD').decode().strip()
-    require(head == git(repo, 'rev-parse', 'origin/main').decode().strip(),
-            'Public main differs from the fetched origin/main: ' + name)
+    if initialize_empty:
+        require(name == 'JannsenWingberg', 'Initial publication is supported only for JannsenWingberg')
+        check_empty_target(repo)
+        head = None
+    else:
+        head = git(repo, 'rev-parse', 'HEAD').decode().strip()
+        require(head == git(repo, 'rev-parse', 'origin/main').decode().strip(),
+                'Public main differs from the fetched origin/main: ' + name)
     primary = PRIMARY[name]
     desired, ordered = desired_extract(files, cfg, order, graph, source_imports, primary)
     source_paths = {p for p in desired if p.endswith('.lean')}
@@ -328,7 +371,7 @@ def prepare_repository(name, files, cfg, order, graph, source_imports):
     mathlib = next(x for x in cfg['require'] if x['name'] == 'mathlib')
     record = {'repository': name, 'path': str(repo), 'base_head': head,
         'primary_libraries': primary,
-        'primary_roots': ['Nyll.' + f + '.All' for f in order if f in primary],
+        'primary_roots': primary_targets(order, primary),
         'canonical_modules': sorted(module(p) for p in selected_paths),
         'ordered_libraries': ordered, 'depths': {f: DEPTH[f] for f in ordered},
         'source_count': len(source_paths), 'owner_counts': dict(sorted(counts.items())),
@@ -339,10 +382,22 @@ def prepare_repository(name, files, cfg, order, graph, source_imports):
         'static_checks': {'missing_local_imports': 0, 'reverse_imports': 0,
             'cycles': 0, 'unreachable_sources': 0, 'lake_options_unchanged': True,
             'exact_primary_import_closure': True, 'extra_dependency_aggregates': 0}}
-    desired.update(desired_ci(repo, record))
+    if initialize_empty:
+        policy = json.loads(files['.github/scripts/proof-manifest-config.json'])
+        seed_config = {key: policy[key] for key in ('externalModuleRoots', 'excludedDirectories',
+                                                    'enforceSourcePolicy')}
+        require(seed_config['enforceSourcePolicy'] is True, 'Canonical source policy is disabled')
+        desired.update(desired_ci(repo, record, seed_config=seed_config))
+        readme = files[PACKAGE + 'jannsen-wingberg-readme.md.in'].decode()
+        desired['.gitignore'] = b'/.lake/\n/tmp/\n__pycache__/\n'
+    else:
+        desired.update(desired_ci(repo, record))
+        readme = (repo / 'README.md').read_text(encoding='utf-8')
+    if name == 'JannsenWingberg':
+        helper = '.github/scripts/library-cache-capacity.py'
+        desired[helper] = files[helper]
     desired.update(provenance_files(files, selected_paths))
-    desired['README.md'] = readme_for_extract((repo / 'README.md').read_text(encoding='utf-8'),
-                                             files, selected_paths, primary)
+    desired['README.md'] = readme_for_extract(readme, files, selected_paths, primary)
     package_files = {p: data for p, data in files.items() if p.startswith(PACKAGE)}
     require(PACKAGE + 'auto_sync.py' in package_files and PACKAGE + 'public7_sync.py' in package_files,
             'Canonical SHA does not include the publication owner package')
@@ -351,7 +406,9 @@ def prepare_repository(name, files, cfg, order, graph, source_imports):
     desired.update(package_files)
     workflow_source = PACKAGE + 'workflow_templates/auto-sync.yml'
     require(workflow_source in files, 'Canonical auto-sync workflow template is missing')
-    desired['.github/workflows/sync-nyll.yml'] = files[workflow_source]
+    sync_workflow = '.github/workflows/sync-nyll.yml'
+    if name != 'JannsenWingberg' and (repo / sync_workflow).is_file():
+        desired[sync_workflow] = files[workflow_source]
     if name == 'SawinTotallyRealTowers':
         desired.update(desired_sawin(repo, desired, SOURCE, ordered, imports))
         verification_readme = '.github/verification/README.md'
@@ -397,9 +454,10 @@ def prepare_repository(name, files, cfg, order, graph, source_imports):
     return repo, desired, deletes, record
 
 
-def prepare(names):
+def prepare(names, *, initialize_empty=False):
     files, cfg, order, graph, source_imports = canonical()
-    return [prepare_repository(name, files, cfg, order, graph, source_imports) for name in names]
+    return [prepare_repository(name, files, cfg, order, graph, source_imports,
+                               initialize_empty=initialize_empty) for name in names]
 
 
 def apply_prepared(prepared):
@@ -407,7 +465,11 @@ def apply_prepared(prepared):
     for repo, desired, deletes, record in prepared:
         require_source_clean(repo)
         validate_remote(repo, record['repository'])
-        require(git(repo, 'rev-parse', 'HEAD').decode().strip() == record['base_head'], 'HEAD changed')
+        if record['base_head'] is None:
+            require(git(repo, 'branch', '--show-current').decode().strip() == 'main', 'Branch changed')
+            check_empty_target(repo)
+        else:
+            require(git(repo, 'rev-parse', 'HEAD').decode().strip() == record['base_head'], 'HEAD changed')
         for item in record['changes']:
             path = safe_path(repo, item['path'])
             old = path.read_bytes() if path.exists() else None
@@ -448,18 +510,27 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--repository', choices=sorted(PRIMARY))
     parser.add_argument('--apply', action='store_true')
+    parser.add_argument('--initialize-empty', action='store_true',
+                        help='Prepare the first commit in an empty JannsenWingberg clone')
     args = parser.parse_args()
+    if args.initialize_empty and args.repository != 'JannsenWingberg':
+        parser.error('--initialize-empty requires --repository JannsenWingberg')
     configure(args.root, args.clones, args.source)
     output = args.output.resolve()
     require(output != ROOT and not output.is_relative_to(ROOT / 'Nyll')
             and not output.is_relative_to(CLONES), 'Report directory overlaps managed source')
     output.mkdir(parents=True, exist_ok=True)
-    prepared = prepare([args.repository] if args.repository else list(PRIMARY))
+    names = [args.repository] if args.repository else [name for name in PRIMARY if name != 'JannsenWingberg']
+    if 'JannsenWingberg' in names:
+        require_verified_jannsen_source()
+    prepared = prepare(names, initialize_empty=args.initialize_empty)
     report = {'source_commit': SOURCE, 'mode': 'apply' if args.apply else 'plan',
         'source_tree': git(ROOT, 'rev-parse', SOURCE + '^{tree}').decode().strip(),
         'builds_run': False, 'repositories': [x[3] for x in prepared]}
     (output / 'public7-plan.json').write_bytes(json_bytes(report))
     if args.apply:
+        if 'JannsenWingberg' in names:
+            require_verified_jannsen_source()
         apply_prepared(prepared)
         (output / 'public7-result.json').write_bytes(json_bytes(report))
     print(json.dumps({'source_commit': SOURCE, 'mode': report['mode'],

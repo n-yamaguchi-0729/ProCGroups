@@ -16,7 +16,7 @@ import json
 import posixpath
 import re
 from urllib.parse import unquote, urlsplit
-from public_readme_presentation import presentation, installation
+from public_readme_presentation import GENUS_ZERO_WEAK_ISOM_PATHS, presentation, installation
 
 PI1 = 'Nyll/EtaleFundamentalGroups/Pi1/'
 ANTHROPIC = 'https://github.com/anthropics/fermats-last-theorem/'
@@ -40,7 +40,7 @@ def encoded(text):
 
 def header(data, path=None):
     text = data.decode('utf-8')
-    match = re.match(r'\s*/-(?!!)(.*?)\-/', text, flags=re.S)
+    match = re.match(r'\s*(?:module[ \t]*\r?\n\s*)?/-(?!!)(.*?)\-/', text, flags=re.S)
     require(match is not None, 'Missing source attribution header' + (': ' + path if path else ''))
     return match.group(1).strip()
 
@@ -424,19 +424,23 @@ def refresh_stacks_lean_links(text, files, selected_paths):
             ('π₁ᵉᵗ', 'notation:arg "π₁ᵉᵗ"'),
         ('Nyll/EtaleFundamentalGroups/Pi1/GeometricFiber/FieldPoints.lean', 89):
             ('MulAction', 'instance : MulAction (K ≃ₐ[k] K) (Over.mk (ξ k K) ⟶ X.toComma)')}
+    anonymous_by_name = {(path, name): (name, pattern)
+                         for (path, _), (name, pattern) in anonymous.items()}
+
     def replace(match):
         label, path, old_line = match.groups()
         key = (path, int(old_line))
-        if key in anonymous:
-            name, pattern = anonymous[key]
+        name = label[1:-1] if label.startswith('`') and label.endswith('`') else None
+        endpoint = anonymous_by_name.get((path, name)) if name else anonymous.get(key)
+        if endpoint:
+            name, pattern = endpoint
             require(path in selected_paths and path in files, 'Missing README source: ' + path)
             source = files[path].decode('utf-8')
             require(source.count(pattern) == 1, 'Missing reviewed instance or notation: ' + name)
             line = source.count('\n', 0, source.index(pattern)) + 1
             return f'[`{name}`]({path}#L{line})'
-        name = _STACKS_LEGACY_ENDPOINTS.get(key)
-        if name is None and label.startswith('`') and label.endswith('`'):
-            name = label[1:-1]
+        if name is None:
+            name = _STACKS_LEGACY_ENDPOINTS.get(key)
         if name is None:
             return match.group(0)
         if path == moved:
@@ -560,6 +564,52 @@ def current_stacks_readme(text, files, selected_paths):
                           'etale-current-endpoints', summary,
                           before='Use and build' if '## Use and build\n' in text else 'Public API')
     return refresh_stacks_lean_links(text, files, selected_paths)
+
+
+NUMBER_FIELD_AFFINE = 'Nyll/AnabelianGeometry/GrothendieckConjecture/Full/NumberField/AffineCurves/NumberFieldFullAffineIsom.lean'
+
+
+def anabelian_readme(text, files, selected_paths):
+    root = 'Nyll/AnabelianGeometry/'
+    full = 'GrothendieckConjecture/Full/'
+    steps = 'GrothendieckConjecture/MStep/'
+    geo = 'GeometricFundamentalGroup/'
+    results = (
+        ('Affine étale Isom over a number field', NUMBER_FIELD_AFFINE,
+         'numberFieldEtaleAffineCurveIsomEquiv',
+         'For hyperbolic affine curves over a number field, curve isomorphisms correspond bijectively to continuous outer isomorphisms of the full étale fundamental groups over the absolute Galois group.'),
+        ('Geometric three-step quotient in characteristic zero', root + steps + 'NumberField/ThreeStep/AffineCurves/NumberFieldThreeStepAffineIsom.lean',
+         'finitelyGeneratedEtaleThreeStepAffineCurveIsomEquiv',
+         'Over a field finitely generated over the rationals, the affine theorem relates curve isomorphisms to the actions on geometric abelianization induced by three-step outer isomorphisms.'),
+        ('Marked full group over a finite field', root + full + 'FiniteField/AffineCurves/MarkedAffineCurveIsom.lean',
+         'finiteField_marked_full_isomMap_bijective',
+         'The affine curve isomorphism map is bijective for the marked full fundamental-group classes in the finite-field theorem.'),
+        ('Three-step reconstruction over a finite field', root + steps + 'FiniteField/ThreeStep/AffineCurves/ThreeStepAffineCurveReconstruction.lean',
+         'finiteField_threeStep_affine_scheme_isomorphism',
+         'A compatible three-step group isomorphism yields an affine curve isomorphism under the hypotheses of the finite-field theorem.'),
+        ('Mixed quotients over finitely generated fields', root + steps + 'NumberField/MixedQuotient/PuncturedCurves/FinitelyGeneratedMixedPuncturedCurveReconstruction.lean',
+         'finitelyGeneratedMixedCurveReconstruction_of_isSepClosure',
+         'With at least three geometric punctures on the source, a marked mixed isomorphism gives the full geometric abelian action of a unique curve isomorphism over a characteristic-zero finitely generated field.'),
+        ('Mixed quotients over finite fields', root + steps + 'FiniteField/MixedQuotient/AffineCurves/MixedAffineCurveReconstruction.lean',
+         'finiteField_mixed_reconstruction',
+         'With at least three geometric punctures on the source and a prime in the selected set different from the characteristic, the reconstructed semilinear isomorphism realizes the marked first quotient up to geometric conjugation.'),
+        ('The pro-ℓ metabelian Isom theorem', root + steps + 'GenusZero/Metabelian/PuncturedCurves/PuncturedGenusZeroIsom.lean',
+         'genusZeroProPMetabelianIsomEquiv',
+         'For hyperbolic genus-zero curves over a field finitely generated over the rationals, curve isomorphisms correspond to marked outer isomorphisms of the geometrically pro-ℓ metabelian groups.'),
+    )
+    title = text.splitlines()[0]
+    badges = '\n'.join(line for line in text.splitlines() if line.startswith('[!['))
+    overview = ('This Lean library studies how arithmetic étale fundamental groups determine curves. '
+                'It includes affine reconstruction over number fields and finite fields, results for geometrically solvable quotients, '
+                'and the structure of geometric fundamental groups in characteristic zero. '
+                'The [mathematical guide](https://n-yamaguchi-0729.github.io/NYLL/libraries/anabelian-geometry/) gives the statements and hypotheses.')
+    rows = ['| Result | Mathematical content |', '| --- | --- |']
+    for label, path, name, statement in results:
+        target = readme_lean_link(files, selected_paths, path, name)
+        rows.append('| ' + target.replace(f'[`{name}`]', f'[{label}]') + ' | ' + statement + ' |')
+    api = re.search(r'^## Public API\s*$', text, re.M)
+    require(api is not None, 'AnabelianGeometry README has no public API section')
+    return '\n\n'.join([title, badges, overview, '## Main results', '\n'.join(rows), text[api.start():].lstrip()])
 
 
 def current_mathematics_readme(text, files, selected_paths, primary):
@@ -688,7 +738,7 @@ def current_mathematics_readme(text, files, selected_paths, primary):
             'analytic uniformization and pinching comparisons also remain open.')
         if 'Nyll/AlgebraicCurves/All.lean' not in selected_paths:
             text = text.replace('import Nyll.AlgebraicCurves.All\n', '')
-    if primary == ['Yamaguchi26AbfaithfulGalois', 'Yamaguchi26SolvableCoverings']:
+    if primary == ['Papers']:
         # This paper moved to the private, unmaintained progress area. Its old
         # public prose and imports must not survive removal of the source tree.
         text = re.sub(r'The collection also includes an ongoing formalization of\n.*?\n\n',
@@ -698,43 +748,79 @@ def current_mathematics_readme(text, files, selected_paths, primary):
         text = re.sub(r'^\*\*Branched coverings of the projective line over the integers\*\*\n'
                       r'.*?(?=^## |\Z)', '', text, flags=re.M | re.S)
         text = text.replace('import Nyll.ShimizuYamaguchi26BranchedCoverings.All\n', '')
-        absolute = 'Nyll/Yamaguchi26AbfaithfulGalois/Theorem6Dot6AbsoluteCenter.lean'
-        examples = 'Nyll/Yamaguchi26AbfaithfulGalois/Theorem6Dot7FieldSlimExamples.lean'
+        former_ab = 'Nyll/Yamaguchi26AbfaithfulGalois/'
+        former_coverings = 'Nyll/Yamaguchi26SolvableCoverings/'
+        ab = 'Nyll/GaloisCohomology/FieldTheory/AbFaithfulness/'
+        boundary = 'Nyll/EtaleFundamentalGroups/Inertia/CartierBoundary/'
         def named(path, name, label):
             return readme_lean_link(files, selected_paths, path, name).replace(
                 '[`' + name + '`]', '[' + label + ']')
+        # Keep the published labels and update both legacy and current line anchors.
+        for former, path, name in (
+            (former_ab + 'Theorem4Dot2HigherLocalFields.lean', ab + 'HigherLocalFields.lean',
+             'higher_local_field_roots_and_abFaithful'),
+            (former_coverings + 'Theorem2Dot5PerfectKernel.lean', boundary + 'PerfectKernel.lean',
+             'boundaryKernel_topologicallyPerfect_and_prosolvableEquiv'),
+            (former_coverings + 'Theorem2Dot6ResidualExtension.lean',
+             boundary + 'ResidualRepresentationExtension.lean', 'representationExtension_iff_residue_and_unique')):
+            paths = re.escape(former) + '|' + re.escape(path)
+            pattern = r'\[([^\]\n]+)\]\((?:' + paths + r')(?:#L\d+)?\)'
+            text = re.sub(pattern, lambda m: named(path, name, m[1]), text)
+        absolute = ab + 'SolvableQuotients.lean'
         center = named(absolute, 'absoluteGalois_finiteStepSolvable_centerfree',
-                       'Theorem 6.6: center-freeness')
+                       'Center-freeness (Corollary 6.6)')
         slim = named(absolute, 'absoluteGalois_finiteStepSolvable_slim_of_cyclotomic_and_cyclic_extensions',
                      'slimness')
-        fields = '; '.join(named(examples, name, label) for name, label in zip((
-            'torallyKummerFaithful_finiteStepSolvable_slim',
-            'finitelyGenerated_finiteStepSolvable_slim',
-            'subpadic_finiteStepSolvable_slim', 'higherLocalField_finiteStepSolvable_slim'),
-            ('Toral fields', 'Finitely generated fields', 'Sub-p-adic fields', 'Higher local fields')))
+        toral = ab + 'TorallyKummerFaithful.lean'
+        fields = '; '.join(named(path, name, label) for path, name, label in (
+            (toral, 'torallyKummerFaithful_finiteStepSolvable_slim', 'Toral fields'),
+            (ab + 'FinitelyGeneratedSolvableQuotients.lean', 'finitelyGenerated_finiteStepSolvable_slim',
+             'Finitely generated fields'),
+            (ab + 'SubpadicSolvableQuotients.lean', 'subpadic_finiteStepSolvable_slim', 'Sub-p-adic fields'),
+            (ab + 'HigherLocalSolvableQuotients.lean', 'higherLocalField_finiteStepSolvable_slim',
+             'Higher local fields')))
         rows = [
-            (absolute, '| ' + center + ' ; ' + slim + ' | For every m ≥ 2, ab-faithfulness '
+            (former_ab + 'Theorem6Dot6AbsoluteCenter.lean', absolute,
+             '| ' + center + ' ; ' + slim + ' | For every m ≥ 2, ab-faithfulness '
              'of the absolute Galois group implies center-freeness of its maximal m-step solvable '
              'quotient in any characteristic. Slimness additionally assumes infinite p-primary '
              'cyclotomic extensions for p different from the characteristic, and a cyclic '
               'degree-p extension in characteristic p. |'),
-            (examples, '| ' + fields + ' | For every m ≥ 2, slimness is proved directly for '
+            (former_ab + 'Theorem6Dot7FieldSlimExamples.lean', toral,
+             '| ' + fields + ' | For every m ≥ 2, slimness is proved directly for '
              'infinite fields finitely generated over their prime field, fields embedding into '
              'a finitely generated extension of Q_p, and positive-dimensional higher local fields. '
              'The separate toral application assumes characteristic zero, toral '
              'Kummer-faithfulness and ab-faithfulness. Slimness means every open subgroup '
              'has trivial centralizer in the ambient quotient. |')]
-        for path, row in rows:
-            if path not in text:
+        for former, path, row in rows:
+            if former not in text and path not in text:
                 continue
-            pattern = r'^\| [^\n]*' + re.escape(path) + r'[^\n]*\|$'
+            paths = re.escape(former) + '|' + re.escape(path)
+            pattern = r'^\| [^\n]*\]\((?:' + paths + r')(?:#L\d+)?\)[^\n]*\|$'
             text, count = re.subn(pattern, lambda _: row, text, flags=re.M)
             require(count == 1, 'Expected one research-paper result row: ' + path)
     if primary == ['AnabelianGeometry']:
-        genus_zero = link('AnabelianGeometry', 'WeightFiltration/GenusZeroNakamura',
-                         'exists_schemeIso_of_genusZero_arithmeticFundamentalGroupEquiv')
-        rational = link('AnabelianGeometry', 'WeightFiltration/RationalConfigurationNakamura',
-                       'exists_projectiveTransformation_with_inertia_of_arithmeticFundamentalGroupEquiv')
+        def relocated_link(paths, declaration):
+            path = next((path for path in paths if path in files), paths[0])
+            return readme_lean_link(files, selected_paths, path, declaration)
+
+        genus_zero = relocated_link(
+            GENUS_ZERO_WEAK_ISOM_PATHS, 'exists_schemeIso_of_genusZero_arithmeticFundamentalGroupEquiv')
+        genus_zero_dir = 'Nyll/AnabelianGeometry/GrothendieckConjecture/Full/GenusZero/'
+        rational = relocated_link(
+            (genus_zero_dir + 'PuncturedCurves/RationalConfigurationReconstruction.lean',
+             genus_zero_dir + 'RationalConfigurationReconstruction.lean',
+             'Nyll/AnabelianGeometry/WeightFiltration/RationalConfigurationNakamura.lean'),
+            'exists_projectiveTransformation_with_inertia_of_arithmeticFundamentalGroupEquiv')
+        geometry = 'Nyll/AnabelianGeometry/GeometricFundamentalGroup/'
+        for curves, name in (('OpenCurves', 'OpenCurveSlim'), ('ProperCurves', 'ProperCurveSlim')):
+            old_path = geometry + name + '.lean'
+            new_path = geometry + curves + '/' + name + '.lean'
+            if new_path in files and old_path in text:
+                require(new_path in selected_paths, 'README endpoint is not included: ' + new_path)
+                text = re.sub(r'\]\(' + re.escape(old_path) + r'(?=#L\d+\)|\))',
+                              '](' + new_path, text)
         text = text.replace(
             'A Lean 4 library **under development**, aiming to formalize the Grothendieck\n'
             'conjecture for hyperbolic curves. It currently develops geometric étale\n'
@@ -761,8 +847,15 @@ def current_mathematics_readme(text, files, selected_paths, primary):
                    '[Nakamura’s genus-zero theorem](https://doi.org/10.1515/crll.1990.411.205):\n'
                    'the conclusion produces a curve isomorphism. It does not identify its\n'
                    'induced fundamental-group map with the supplied isomorphism.')
-        text = readme_section(text, 'Genus-zero arithmetic reconstruction',
-                              'anabelian-genus-zero', content, before='Main results')
+        if '\n### Existing main results\n' in text:
+            paths = '|'.join(re.escape(path) for path in GENUS_ZERO_WEAK_ISOM_PATHS)
+            target = genus_zero.split('](', 1)[1]
+            text, count = re.subn(r'\]\((?:' + paths + r')(?:#L\d+)?\)',
+                                  lambda _: '](' + target, text)
+            require(count > 0, 'Missing existing genus-zero reconstruction link')
+        else:
+            text = readme_section(text, 'Genus-zero arithmetic reconstruction',
+                                  'anabelian-genus-zero', content, before='Main results')
         text = readme_section(text, 'Incomplete results', 'anabelian-reconstruction',
             'Realization of a prescribed arithmetic fundamental-group isomorphism by the\n'
             'reconstructed curve map, uniqueness in that correspondence, and reconstruction\n'
@@ -788,8 +881,11 @@ def readme_for_extract(text, files, selected_paths, primary, source_sha=None):
     text = text.replace('Bundled dependencies use the same `Nyll` imports as the complete library.', '')
     text = re.sub(r'The class-field-theory modules use Mathlib and the bundled\n.*?foundations\.\n',
                   '', text, flags=re.S)
-    text = current_mathematics_readme(text, files, selected_paths, primary)
-    text = presentation(text, primary)
+    if primary == ['AnabelianGeometry'] and NUMBER_FIELD_AFFINE in selected_paths:
+        text = anabelian_readme(text, files, selected_paths)
+    else:
+        text = current_mathematics_readme(text, files, selected_paths, primary)
+        text = presentation(text, primary)
     text = installation(text, primary, files)
     license_lines = ['Apache License 2.0. See [LICENSE](LICENSE).']
     credits = []

@@ -12,6 +12,7 @@ public import Nyll.ProCGroups.FoxDifferential.Common.FiniteFamilyLinearMap
 public import Nyll.ProCGroups.FoxDifferential.Common.FoxBoundary
 public import Nyll.ProCGroups.FoxDifferential.Common.FreeCrossedDifferential
 public import Nyll.ProCGroups.FoxDifferential.Common.Jacobian
+public import Nyll.ProCGroups.FoxDifferential.Common.MagnusCentralizer
 
 /-!
 # Common Fox-differential interface

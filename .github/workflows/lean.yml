@@ -21,17 +21,33 @@ jobs:
     with:
       library: ProCGroups
 
+  library-galoiscohomology:
+    name: GaloisCohomology
+    if: github.event.repository.private == false
+    needs: library-procgroups
+    uses: ./.github/workflows/build-library.yml
+    with:
+      library: GaloisCohomology
+
+  library-schemetheory:
+    name: SchemeTheory
+    if: github.event.repository.private == false
+    needs: library-galoiscohomology
+    uses: ./.github/workflows/build-library.yml
+    with:
+      library: SchemeTheory
+
   library-entrypoint:
     name: EntryPoint
     if: github.event.repository.private == false
-    needs: library-procgroups
+    needs: library-schemetheory
     uses: ./.github/workflows/build-library.yml
     with:
       library: EntryPoint
 
   verify:
     if: github.event.repository.private == false
-    needs: [library-procgroups, library-entrypoint]
+    needs: [library-procgroups, library-galoiscohomology, library-schemetheory, library-entrypoint]
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     env:

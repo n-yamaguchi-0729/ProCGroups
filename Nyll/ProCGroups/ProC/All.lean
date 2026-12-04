@@ -21,6 +21,10 @@ public import Nyll.ProCGroups.ProC.ProPOfFiniteEmbedding
 
 
 public import Nyll.ProCGroups.ProC.LocallyConstantResidualCore
+public import Nyll.ProCGroups.ProC.ArithmeticProPCoverRestriction
+public import Nyll.ProCGroups.ProC.ClosedInertiaFamilies
+public import Nyll.ProCGroups.ProC.MatchedAbelianCoverSections
+public import Nyll.ProCGroups.ProC.PrimaryBoundaryCharacterTransport
 
 /-!
 # Pro C Groups / Pro C

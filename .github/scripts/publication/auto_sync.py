@@ -33,7 +33,7 @@ def require(condition, message):
 def repository_name(full_name):
     prefix = OWNER + '/'
     require(full_name.startswith(prefix) and full_name[len(prefix):] in PRIMARY,
-            'Repository is not one of the seven configured public libraries')
+            'Repository is not a configured public library')
     return full_name[len(prefix):]
 
 

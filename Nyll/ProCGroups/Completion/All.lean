@@ -17,6 +17,16 @@ public import Nyll.ProCGroups.Completion.SameFiniteQuotients
 public import Nyll.ProCGroups.Completion.UniversalProperty
 public import Nyll.ProCGroups.Completion.Construction
 public import Nyll.ProCGroups.Completion.ProfiniteIntegerRecognition
+public import Nyll.ProCGroups.Completion.ActualFreeProPBasisNormalizerImage
+public import Nyll.ProCGroups.Completion.ActualPrimitiveInertiaLines
+public import Nyll.ProCGroups.Completion.CanonicalPeripheralParameter
+public import Nyll.ProCGroups.Completion.PadicCoefficients
+public import Nyll.ProCGroups.Completion.PadicPowerCommute
+public import Nyll.ProCGroups.Completion.PadicPowerRange
+public import Nyll.ProCGroups.Completion.PadicPowers
+public import Nyll.ProCGroups.Completion.ProfinitePowers
+public import Nyll.ProCGroups.Completion.ProfiniteIntegerUnitPivot
+public import Nyll.ProCGroups.Completion.ProfiniteMatrixTwoFactorization
 
 /-!
 # Pro C Groups / Completion

@@ -3,6 +3,12 @@
     "ProCGroups": [
       "Nyll.ProCGroups"
     ],
+    "GaloisCohomology": [
+      "Nyll.GaloisCohomology"
+    ],
+    "SchemeTheory": [
+      "Nyll.SchemeTheory"
+    ],
     "EntryPoint": [
       "Nyll"
     ]
@@ -33,10 +39,14 @@
   ],
   "enforceSourcePolicy": true,
   "orderedLibraries": [
-    "ProCGroups"
+    "ProCGroups",
+    "GaloisCohomology",
+    "SchemeTheory"
   ],
   "depths": {
-    "ProCGroups": 1
+    "ProCGroups": 1,
+    "GaloisCohomology": 1,
+    "SchemeTheory": 1
   },
   "primaryRoots": [
     "Nyll.ProCGroups.All"
