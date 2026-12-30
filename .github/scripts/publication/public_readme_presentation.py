@@ -34,19 +34,19 @@ INTRODUCTIONS = {
         'of unbounded degree and bounded root discriminant, together with Martinet’s\n'
         'corollary and Shafarevich’s relation-rank bound. The {guide} describes these\n'
         'three results and their relationship to the formalized benchmark statements.'),
-    ('EtaleFundamentalGroups', 'EtaleCohomology'): (None,
+    ('EtaleFundamentalGroups', 'EtaleCohomology'): ('etale-cohomology',
         'These Lean libraries develop étale fundamental groups and étale cohomology within {nyll}. '
         'The Stacks Project inventory below links finite étale covers, Galois categories, comparison theorems '
-        'and trace constructions to the corresponding formal statements.'),
+        'and trace constructions to the corresponding formal statements. See the {guide} for étale cohomology.'),
     ('JacobianVarieties',): ('jacobian-varieties',
         'This Lean component of {nyll} develops generalized Jacobians of algebraic\n'
         'curves, with ordinary Jacobians as the zero-modulus case. It includes\n'
         'Abel–Jacobi maps, unique factorization through generalized Jacobians,\n'
         'torsion and cohomological comparisons. The {guide} explains the main results\n'
         'and their hypotheses.'),
-    ('Papers',): (None,
+    ('Papers',): ('nyll',
         'This collection in {nyll} relates results from Naganori Yamaguchi’s papers to their Lean declarations. '
-        'The tables below give the hypotheses and the available formal statements.'),
+        'The tables below give hypotheses and formal statements. The {guide} covers related results in NYLL.'),
     ('AnabelianGeometry',): ('anabelian-geometry',
         'This Lean component of {nyll} studies the recovery of algebraic curves from\n'
         'their étale fundamental groups, with results on genus-zero reconstruction\n'
@@ -73,11 +73,6 @@ def presentation(text, primary):
     badges = '\n'.join(line for line in prefix.splitlines() if line.startswith('[!['))
     slug, prose = INTRODUCTIONS[key]
     intro = prose.format(nyll=NYLL, guide=f'[mathematical guide]({GUIDES}{slug}/)')
-    if key == ('JacobianVarieties',):
-        intro += ('\n\nThe curve and Jacobian development builds substantially on\n'
-                  '[Anthropic’s Fermat’s Last Theorem project](https://github.com/anthropics/fermats-last-theorem),\n'
-                  'whose code is adapted and extended here. The original source credits\n'
-                  'are retained in the files and in [NOTICE](NOTICE).')
     text = '\n\n'.join(part for part in (title, badges, intro) if part) + '\n\n' + body
     text = re.sub(r'Elaboration and linter options are shared in `lakefile.toml`:\n'
                   r'.*?Maintained sources do not override these options\.\n', '', text, flags=re.S)

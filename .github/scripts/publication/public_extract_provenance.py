@@ -52,7 +52,14 @@ def urls(text):
 def selected_records(files, selected_paths):
     selected = sorted(p for p in selected_paths if p.endswith('.lean'))
     require(all(p in files for p in selected), 'Selected source missing from canonical snapshot')
-    manifest = json.loads(files[PI1 + 'UPSTREAM.json'])
+    # Current distributions do not bundle a historical import manifest.
+    manifest_path = PI1 + 'UPSTREAM.json'
+    if manifest_path in files:
+        manifest = json.loads(files[manifest_path])
+    else:
+        require(not any(p.startswith(PI1) for p in files),
+                'Incomplete attribution records for a legacy import')
+        manifest = {'local_source_snapshot': {'files': []}}
     indexed = {r['path']: r for r in manifest['local_source_snapshot']['files']}
     pi1, anthropic, other = [], {}, []
     for path in selected:
@@ -888,16 +895,7 @@ def readme_for_extract(text, files, selected_paths, primary, source_sha=None):
         text = presentation(text, primary)
     text = installation(text, primary, files)
     license_lines = ['Apache License 2.0. See [LICENSE](LICENSE).']
-    credits = []
-    if pi1:
-        credits.append('[pi1](https://github.com/chrisflav/pi1)')
-    if anthropic:
-        credits.append("[Anthropic’s Fermat’s Last Theorem project](https://github.com/anthropics/fermats-last-theorem)")
-    if credits:
-        license_lines += ['', 'Included adaptations from ' + ' and '.join(credits) +
-                          ' retain their source-specific copyrights and authors.',
-                          'The included-file inventories and preserved upstream notices are in [NOTICE](NOTICE).']
-    elif other:
+    if pi1 or anthropic or other:
         license_lines += ['', 'Additional source-specific credits are preserved in [NOTICE](NOTICE).']
     def initial_license(text, block):
         text, count = re.subn(r'(^## License(?: and acknowledgements)?\n).*?(?=^## |\Z)',

@@ -7,48 +7,4 @@ This distribution is part of NYLL. It uses Lean, Mathlib and Stacks as
 external dependencies. Their licenses and attribution apply separately.
 https://github.com/leanprover/lean4
 https://github.com/leanprover-community/mathlib4
-https://github.com/n-yamaguchi-0729/Stacks
-
-The following credits preserve source history from the public NYLL snapshot
-https://github.com/n-yamaguchi-0729/NYLL/blob/62bbd45d58434d117905b0afd54fd487db8dd101/NOTICE
-Current proofs and imports may differ. Credits for files that moved or
-left the distribution are marked as historical. Retaining these records
-does not reassign ownership or certify the current build.
-
-Anthropic FLT: ProCGroups
--------------------------
-
-Copyright 2026 Anthropic, PBC.
-License: Apache License, Version 2.0.
-Included-file source mapping: Nyll/ProCGroups/ANTHROPIC_FLT_SOURCE.md
-Preserved upstream NOTICE: Nyll/ProCGroups/ANTHROPIC_FLT_NOTICE
-Preserved earlier-source attribution: Nyll/ProCGroups/ANTHROPIC_FLT_ATTRIBUTION.md
-Earlier copyright holders and authors are not replaced by Anthropic.
-
-Current paths with earlier attribution
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Nyll/ProCGroups/Abelian/AddCommGroupApplyZsmulAddEq.lean
-Nyll/ProCGroups/Abelian/AddCommGroupBasisSmulEq.lean
-Nyll/ProCGroups/Abelian/AddCommGroupBasisZmodPow.lean
-Nyll/ProCGroups/Abelian/AddCommGroupFiniteNatCardTorsionByLe.lean
-Nyll/ProCGroups/Abelian/AddCommGroupMemTorsionBySmulEq.lean
-Nyll/ProCGroups/Abelian/AddCommGroupNatCardPrimaryComponentKerAeval.lean
-Nyll/ProCGroups/Abelian/AddCommGroupNatCardTorsionByPowEqPow.lean
-Nyll/ProCGroups/Abelian/AddMonoidHomMemRangeSmulEqZero.lean
-Nyll/ProCGroups/Abelian/AddMonoidHomNatCardKerCompEqMul.lean
-Nyll/ProCGroups/Abelian/AddMonoidHomNsmulEqZeroApplyEq.lean
-Nyll/ProCGroups/Abelian/CardTorsionMulDivisible.lean
-Nyll/ProCGroups/Abelian/FinsuppListEqSumSingleSubSingle.lean
-Nyll/ProCGroups/Abelian/SubmoduleFiniteTorsionByPow.lean
-Nyll/ProCGroups/Abelian/SubmoduleNatCardTorsionByQuotientEqPowFinrank.lean
-Nyll/ProCGroups/Abelian/SubtractionMonoidZsmulEqPrime.lean
-Nyll/ProCGroups/Abelian/TorsionPresentation.lean
-Nyll/ProCGroups/FiniteGroups/EquivPermCompSuccAboveEqSuccAboveCompSignEq.lean
-Nyll/ProCGroups/FiniteGroups/TupleSuccAboveSortCompSuccAboveEq.lean
-Nyll/ProCGroups/GroupTheory/FinSubSubModEqFlowSumMulModEqZero.lean
-Nyll/ProCGroups/GroupTheory/FinVertexLawEdgeLawPow.lean
-Nyll/ProCGroups/GroupTheory/MonoidHomMapTransferEqTransferComp.lean
-Nyll/ProCGroups/GroupTheory/MonoidHomSubfieldUnitsCoeEq.lean
-Nyll/ProCGroups/GroupTheory/MulActionNcardOrbitInterOrbitMulCard.lean
-Nyll/ProCGroups/GroupTheory/SubgroupEqMulIndexInfEq.lean
+https://github.com/n-yamaguchi-0729/Stacks/tree/eb0a4de82637b391b4d9847df34c25de628507db
