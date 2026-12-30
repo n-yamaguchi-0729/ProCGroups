@@ -1,0 +1,52 @@
+name: Publish Lean cache
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Existing main Lean run ID (no build)
+        required: true
+        type: string
+  workflow_run:
+    workflows: [Lean]
+    types: [in_progress, completed]
+    branches: [main]
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: publish-cache-${{ github.event.workflow_run.id || inputs.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.head_repository.full_name == github.repository &&
+       (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    permissions:
+      actions: read
+      contents: write
+    env:
+      BUILD_RUN: ${{ github.event.workflow_run.id || inputs.run_id }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - name: Locate the exact successful main build
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/publish_cache.py locate
+      - name: Validate and publish the original build objects
+        if: steps.source.outputs.ready == 'true'
+        timeout-minutes: 55
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/publish_cache.py publish
