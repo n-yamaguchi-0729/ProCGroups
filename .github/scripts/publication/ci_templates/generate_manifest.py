@@ -31,7 +31,7 @@ FORBIDDEN = re.compile(r"(?<![\w'.])(?:sorry|admit|native_decide|axiom)(?![\w'])
 # again in the elaborated environment, including those introduced by macros.
 CONSTANT_COMMAND = re.compile(
     r"(?m)^[ \t]*(?:(?:@\[[^\n\]]*\]|public|private|protected|noncomputable)\s+)*"
-    r"constant\s+[\w'][\w'.]*\s*(?=[:({\[])"
+    r"constant\s+[\w'][\w'.]*\s*(?=:|\([^()\n]*:[^()\n]*\)\s*:|\{[^{}\n]*:[^{}\n]*\}\s*:)"
 )
 LIMITATION = ("Static lexical/configuration checks do not establish proof safety. "
               "They do not elaborate Lean, expand macros, resolve external modules, "

@@ -7,11 +7,11 @@ from scope import proof_groups
 
 class Guards(unittest.TestCase):
     def test_commands(self):
-        for text in ["def constant := 1", "example := (constant P X).obj U", "constant P X",
+        for text in ["def constant := 1", "example := (constant P X).obj U", "constant P X", "  constant π (𝟙 X) (K) U x := by",
                      "/- axiom a : False -/\nexample := \"sorry\""]:
             code = gm.mask_noncode(text)
             self.assertFalse(gm.CONSTANT_COMMAND.search(code) or gm.FORBIDDEN.search(code))
-        for text in ["constant fake : False", "private constant t : Nat", "axiom t : False",
+        for text in ["constant fake : False", "private constant t : Nat", "constant bad (n : Nat) : False", "axiom t : False",
                      "theorem t : False := by sorry", "example : False := by admit", "by native_decide"]:
             self.assertTrue(gm.CONSTANT_COMMAND.search(text) or gm.FORBIDDEN.search(text))
 
