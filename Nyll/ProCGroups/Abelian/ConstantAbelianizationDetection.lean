@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -71,7 +71,7 @@ theorem arithmeticPowerSubgroup_eq_of_generator
     let zH : H.toSubgroup := ⟨z, hz⟩
     let ι : H.toSubgroup →ₜ* Γ :=
       { toMonoidHom := H.toSubgroup.subtype
-        continuous_toFun := continuous_subtype_val }
+        continuous_toFun := continuous_subtypeVal }
     have hzgen : zH ∈ (closedSubgroupGenerated ({δ} : Set H.toSubgroup)).toSubgroup := by
       change zH ∈ (Subgroup.closure ({δ} : Set H.toSubgroup)).topologicalClosure
       rw [hδ]
@@ -126,7 +126,7 @@ def arithmeticPreimageMap
         { toFun := fun x => ⟨f x.val, hmem x⟩
           map_one' := Subtype.ext f.map_one
           map_mul' := fun x y => Subtype.ext (f.map_mul x.val y.val) }
-      continuous_toFun := (f.continuous.comp continuous_subtype_val).subtype_mk hmem }
+      continuous_toFun := (f.continuous.comp continuous_subtypeVal).subtype_mk hmem }
 
 private def arithmeticPreimageProjection
     (π : P →ₜ* Γ) (H : ClosedSubgroup Γ) :
@@ -134,7 +134,7 @@ private def arithmeticPreimageProjection
   { toFun := fun x => ⟨π x.val, x.property⟩
     map_one' := Subtype.ext π.map_one
     map_mul' := fun x y => Subtype.ext (π.map_mul x.val y.val)
-    continuous_toFun := (π.continuous.comp continuous_subtype_val).subtype_mk _ }
+    continuous_toFun := (π.continuous.comp continuous_subtypeVal).subtype_mk _ }
 
 /-- The geometric kernel includes in the literal inverse image of every
 closed arithmetic subgroup. -/
@@ -191,7 +191,7 @@ private theorem mem_displacement_of_preimage_abelianization_eq_one
     { toFun := fun g => ⟨s g.val, htmem g⟩
       map_one' := Subtype.ext s.map_one
       map_mul' := fun g h => Subtype.ext (s.map_mul g.val h.val)
-      continuous_toFun := (s.continuous.comp continuous_subtype_val).subtype_mk htmem }
+      continuous_toFun := (s.continuous.comp continuous_subtypeVal).subtype_mk htmem }
   have ht (g : H.toSubgroup) : ρ (t g) = g := Subtype.ext (hs g.val)
   let aE : ρ.toMonoidHom.ker :=
     ⟨arithmeticKernelIntoPreimage π H a, Subtype.ext a.property⟩
@@ -426,7 +426,7 @@ theorem markedHoms_geometric_eq_and_inner_of_powerAbelianizations
     (TopologicalAbelianization.mk (H.toSubgroup.comap π.toMonoidHom) d)
   let ι : H.toSubgroup.comap π'.toMonoidHom →ₜ* Q :=
     { toMonoidHom := (H.toSubgroup.comap π'.toMonoidHom).subtype
-      continuous_toFun := continuous_subtype_val }
+      continuous_toFun := continuous_subtypeVal }
   have hglobal := congrArg (TopologicalAbelianization.map ι) heq
   change TopologicalAbelianization.mk Q (f (s γ)) =
     TopologicalAbelianization.mk Q (g (s γ)) at hglobal

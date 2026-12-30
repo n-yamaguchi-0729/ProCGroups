@@ -68,18 +68,19 @@ theorem exists_eq_top_of_monotone_closedSubgroups
     apply (Subgroup.mem_iSup_of_directed hdir).mp
     rw [← Subgroup.map_iSup, hmapTop]
     exact Subgroup.mem_top x
-  let stage : Q → ℕ := fun x ↦ Classical.choose (hcovers x)
+  obtain ⟨stage, hstage⟩ := Classical.axiomOfChoice hcovers
   let N : ℕ := Finset.univ.sup stage
   have hN : (H N).map q.toMonoidHom = ⊤ := by
     apply top_unique
     intro x _
-    have hx : x ∈ (H (stage x)).map q.toMonoidHom := Classical.choose_spec (hcovers x)
+    have hx : x ∈ (H (stage x)).map q.toMonoidHom := hstage x
     have hxN : stage x ≤ N := Finset.le_sup (Finset.mem_univ x)
     exact Subgroup.map_mono (hmono hxN) hx
   have hqgen : TopologicallyGenerates (G := Q) (q '' (H N : Set G)) := by
     change TopologicallyGenerates (q.toMonoidHom '' (H N : Set G))
     rw [← Subgroup.coe_map q.toMonoidHom (H N), hN]
-    simp [TopologicallyGenerates]
+    simp only [TopologicallyGenerates, Subgroup.coe_top, Subgroup.closure_univ,
+      Subgroup.topologicalClosure_eq_self_of_discrete]
   have hgen : TopologicallyGenerates (G := G) (H N : Set G) :=
     (topologicallyGenerates_iff_powerCommutatorQuotient_image hpro).mpr hqgen
   refine ⟨N, ?_⟩

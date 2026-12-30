@@ -52,30 +52,30 @@ theorem exists_crossedHom_lift_of_map_surjective
   obtain ⟨b, hb⟩ := exists_boundary_of_π_eq_zero Y 0 w hw
   let e := crossedHomOfCocycle X z
   have hvalue (g : G) : f.hom (e.toFun g) - c.toFun g =
-      Y.ρ g (b.1 1) - b.1 1 := by
-    have hbi := congrArg (fun τ => τ g) (b.2 g)
-    have hbi' : Y.ρ g (b.1 1) = b.1 g := by
+      Y.ρ g (b.val 1) - b.val 1 := by
+    have hbi := congrArg (fun τ => τ g) (b.property g)
+    have hbi' : Y.ρ g (b.val 1) = b.val g := by
       simpa only [coind₁_apply_apply, inv_mul_cancel] using hbi
     rw [hbi']
-    have hbd := congrArg (fun τ => τ.1 1 g) hb
+    have hbd := congrArg (fun τ => τ.val 1 g) hb
     have hd := congrArg (fun τ => τ 1 g) (homogeneousCochains.d_apply Y 0 b)
     rw [hd] at hbd
-    simp only [d_succ, d_zero, TopRep.hom_sub, ContIntertwiningMap.sub_apply,
+    simp only [d_succ, d_zero, TopRep.hom_sub, sub_apply,
       coind₁ι_toFun, coind₁Map_toFun, ConcreteCategory.hom_ofHom,
-      ContinuousMap.sub_apply] at hbd
+      sub_apply] at hbd
     have hmap := ConcreteCategory.congr_hom
       (HomologicalComplex.cyclesMap_i (cochainsMap (ContinuousMonoidHom.id G) f) 1) z
     have hmap' : (homogeneousCochains Y).iCycles 1
         (cocyclesMap (ContinuousMonoidHom.id G) f 1 z) =
       (cochainsMap (ContinuousMonoidHom.id G) f).f 1
         ((homogeneousCochains X).iCycles 1 z) := hmap
-    change b.1 g - b.1 1 = ((homogeneousCochains Y).iCycles 1 w).1 1 g at hbd
+    change b.val g - b.val 1 = ((homogeneousCochains Y).iCycles 1 w).val 1 g at hbd
     dsimp only [w] at hbd
     rw [map_sub, hmap', c.iCycles_toCocycle] at hbd
-    change b.1 g - b.1 1 = f.hom (e.toFun g) - (c.toFun g - c.toFun 1) at hbd
+    change b.val g - b.val 1 = f.hom (e.toFun g) - (c.toFun g - c.toFun 1) at hbd
     rw [c.map_one, sub_zero] at hbd
     exact hbd.symm
-  obtain ⟨t, ht⟩ := hf (b.1 1)
+  obtain ⟨t, ht⟩ := hf (b.val 1)
   let d : CrossedHom X :=
     { toFun := fun g => e.toFun g - (X.ρ g t - t)
       continuous_toFun := e.continuous_toFun.sub ((horbit t).sub continuous_const)

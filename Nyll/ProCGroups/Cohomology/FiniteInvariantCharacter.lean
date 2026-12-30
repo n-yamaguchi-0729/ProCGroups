@@ -129,7 +129,7 @@ theorem exists_conjugationInvariant_character_killing_of_lt_finite
     (K N : Subgroup P) [K.Normal] [N.Normal] (hKN : K < N) :
     ∃ χ : N →* Multiplicative (ZMod p),
       χ ≠ 1 ∧
-        (∀ k : K, χ ⟨k, hKN.le k.2⟩ = 1) ∧
+        (∀ k : K, χ ⟨k, hKN.le k.property⟩ = 1) ∧
         ∀ (g : P) (n : N), χ (MulAut.conjNormal g n) = χ n := by
   let q : P →* HasQuotient.Quotient P K := QuotientGroup.mk' K
   let Nbar : Subgroup (HasQuotient.Quotient P K) := N.map q
@@ -143,18 +143,18 @@ theorem exists_conjugationInvariant_character_killing_of_lt_finite
           exact (QuotientGroup.comap_map_mk' K N).symm
         _ = (⊥ : Subgroup (HasQuotient.Quotient P K)).comap q := by
           rw [hbot]
-        _ = K := by simp [q]
+        _ = K := by simp only [MonoidHom.comap_bot, QuotientGroup.ker_mk', q]
     exact hKN.2 (by rw [← hsup]; exact le_sup_right)
   have hQp : IsPGroup p (HasQuotient.Quotient P K) := hP.to_quotient K
   obtain ⟨χbar, hχbarNe, hχbarInv⟩ :=
     exists_nontrivial_conjugationInvariant_character_finite hQp Nbar hNbar
   let qN : N →* Nbar :=
-    { toFun := fun n ↦ ⟨q n.1, ⟨n.1, n.2, rfl⟩⟩
+    { toFun := fun n ↦ ⟨q n.val, ⟨n.val, n.property, rfl⟩⟩
       map_one' := Subtype.ext (map_one q)
-      map_mul' := fun x y ↦ Subtype.ext (map_mul q x.1 y.1) }
+      map_mul' := fun x y ↦ Subtype.ext (map_mul q x.val y.val) }
   have hqNsur : Function.Surjective qN := by
     intro y
-    obtain ⟨x, hxN, hx⟩ := y.2
+    obtain ⟨x, hxN, hx⟩ := y.property
     exact ⟨⟨x, hxN⟩, Subtype.ext hx⟩
   let χ : N →* Multiplicative (ZMod p) := χbar.comp qN
   have hχNe : χ ≠ 1 := by
@@ -167,17 +167,17 @@ theorem exists_conjugationInvariant_character_killing_of_lt_finite
     exact DFunLike.congr_fun hχ n
   refine ⟨χ, hχNe, ?_, ?_⟩
   · intro k
-    change χbar (qN ⟨k, hKN.le k.2⟩) = 1
-    rw [show qN ⟨k, hKN.le k.2⟩ = 1 by
+    change χbar (qN ⟨k, hKN.le k.property⟩) = 1
+    rw [show qN ⟨k, hKN.le k.property⟩ = 1 by
       apply Subtype.ext
-      exact (QuotientGroup.eq_one_iff (N := K) (x := k.1)).2 k.2]
+      exact (QuotientGroup.eq_one_iff (N := K) (x := k.val)).2 k.property]
     exact map_one χbar
   · intro g n
     change χbar (qN (MulAut.conjNormal g n)) = χbar (qN n)
     rw [show qN (MulAut.conjNormal g n) =
         MulAut.conjNormal (q g) (qN n) by
       apply Subtype.ext
-      change q (g * n.1 * g⁻¹) = q g * q n.1 * (q g)⁻¹
+      change q (g * n.val * g⁻¹) = q g * q n.val * (q g)⁻¹
       simp only [map_mul, map_inv]]
     exact hχbarInv (q g) (qN n)
 

@@ -48,7 +48,7 @@ The index map that sends a target finite quotient to its pullback finite quotien
 def completedGroupAlgebraComapIndex
     (ψ : ContinuousMonoidHom G H) (U : _root_.CompletedGroupAlgebra.CompletedGroupAlgebraIndex H) :
     _root_.CompletedGroupAlgebra.CompletedGroupAlgebraIndex G := by
-  let V : OpenNormalSubgroup H := (OrderDual.ofDual U).1
+  let V : OpenNormalSubgroup H := (OrderDual.ofDual U).val
   let W : OpenNormalSubgroup G := OpenNormalSubgroup.comap ψ.toMonoidHom ψ.continuous_toFun V
   refine OrderDual.toDual ⟨W, ?_⟩
   let q : G →* H ⧸ (V : Subgroup H) :=
@@ -66,7 +66,7 @@ def completedGroupAlgebraComapIndex
     have hv : (ψ a)⁻¹ * ψ b ∈ (V : Subgroup H) := QuotientGroup.eq.1 hxy
     simpa using hv
   exact
-    letI : Finite (H ⧸ (V : Subgroup H)) := (OrderDual.ofDual U).2
+    letI : Finite (H ⧸ (V : Subgroup H)) := (OrderDual.ofDual U).property
     Finite.of_injective f hf
 
 omit [IsTopologicalGroup G] in
@@ -74,10 +74,10 @@ omit [IsTopologicalGroup G] in
 @[simp]
 theorem completedGroupAlgebraComapIndex_subgroup
     (ψ : ContinuousMonoidHom G H) (U : _root_.CompletedGroupAlgebra.CompletedGroupAlgebraIndex H) :
-    (((OrderDual.ofDual (completedGroupAlgebraComapIndex (G := G) (H := H) ψ U)).1 :
+    (((OrderDual.ofDual (completedGroupAlgebraComapIndex (G := G) (H := H) ψ U)).val :
         OpenNormalSubgroup G) : Subgroup G) =
       Subgroup.comap ψ.toMonoidHom
-        (((OrderDual.ofDual U).1 : OpenNormalSubgroup H) : Subgroup H) := by
+        (((OrderDual.ofDual U).val : OpenNormalSubgroup H) : Subgroup H) := by
   rfl
 
 /--
@@ -103,7 +103,7 @@ theorem completedGroupAlgebraComapQuotientMap_mk
         H) (g : G) :
     completedGroupAlgebraComapQuotientMap (G := G) (H := H) ψ U
         (QuotientGroup.mk' _ g) =
-      QuotientGroup.mk' (((OrderDual.ofDual U).1 : OpenNormalSubgroup H) : Subgroup H) (ψ g) := by
+      QuotientGroup.mk' (((OrderDual.ofDual U).val : OpenNormalSubgroup H) : Subgroup H) (ψ g) := by
   rfl
 
 
@@ -119,12 +119,12 @@ theorem completedGroupAlgebraComapQuotientMap_surjective
       (completedGroupAlgebraComapQuotientMap (G := G) (H := H) ψ U) := by
   intro q
   rcases QuotientGroup.mk'_surjective
-      ((((OrderDual.ofDual U).1 : OpenNormalSubgroup H) : Subgroup H)) q with
+      ((((OrderDual.ofDual U).val : OpenNormalSubgroup H) : Subgroup H)) q with
     ⟨h, rfl⟩
   rcases hψ h with ⟨g, rfl⟩
   refine ⟨QuotientGroup.mk'
       ((((OrderDual.ofDual
-        (completedGroupAlgebraComapIndex (G := G) (H := H) ψ U)).1 :
+        (completedGroupAlgebraComapIndex (G := G) (H := H) ψ U)).val :
           OpenNormalSubgroup G) : Subgroup G)) g, ?_⟩
   rw [completedGroupAlgebraComapQuotientMap_mk]
 
@@ -137,9 +137,9 @@ theorem completedGroupAlgebraComapIndex_mono
       completedGroupAlgebraComapIndex (G := G) (H := H) ψ V := by
   change
     Subgroup.comap ψ.toMonoidHom
-        (((OrderDual.ofDual V).1 : OpenNormalSubgroup H) : Subgroup H) ≤
+        (((OrderDual.ofDual V).val : OpenNormalSubgroup H) : Subgroup H) ≤
       Subgroup.comap ψ.toMonoidHom
-        (((OrderDual.ofDual U).1 : OpenNormalSubgroup H) : Subgroup H)
+        (((OrderDual.ofDual U).val : OpenNormalSubgroup H) : Subgroup H)
   exact Subgroup.comap_mono hUV
 
 /-- The comap quotient maps are compatible with refinement of finite quotients. -/
@@ -162,7 +162,7 @@ theorem completedGroupAlgebraComapQuotientMap_compatible
   ext q
   rcases QuotientGroup.mk'_surjective
       ((((OrderDual.ofDual
-        (completedGroupAlgebraComapIndex (G := G) (H := H) ψ V)).1 :
+        (completedGroupAlgebraComapIndex (G := G) (H := H) ψ V)).val :
           OpenNormalSubgroup G) : Subgroup G)) q with ⟨g, rfl⟩
   rfl
 

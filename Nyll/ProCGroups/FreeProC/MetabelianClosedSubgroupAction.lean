@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -47,7 +47,7 @@ theorem map_closedSubgroup_eq_of_conj
     refine ⟨K x, hx, ?_⟩
     change K (f (K.symm (K x))) = y
     rw [K.symm_apply_apply]
-    exact (congrArg K heq).trans (K.apply_symm_apply y)
+    exact K.toMulEquiv.eq_symm_apply.mp heq
 
 /-- A comparison of the underlying groups transports the fact that the
 induced action on abelianization fixes all closed subgroups. -/

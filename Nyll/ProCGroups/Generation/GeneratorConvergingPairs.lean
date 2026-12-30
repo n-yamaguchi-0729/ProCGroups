@@ -140,16 +140,16 @@ theorem exists_pair_le_openSubgroup_of_chain_iInf_le
     {c : Set (GeneratorConvergingPair (G := G))}
     (hc : IsChain (· ≤ ·) c) (hcne : c.Nonempty)
     (U : OpenSubgroup G)
-    (hInf : iInf (fun p : c => p.1.N) ≤ (U : Subgroup G)) :
-    ∃ p : c, p.1.N ≤ (U : Subgroup G) := by
+    (hInf : iInf (fun p : c => p.val.N) ≤ (U : Subgroup G)) :
+    ∃ p : c, p.val.N ≤ (U : Subgroup G) := by
   classical
   have hInter :
-      (⋂ p : c, (((p.1.N : Subgroup G) : Set G))) ⊆ ((U : Subgroup G) : Set G) := by
+      (⋂ p : c, (((p.val.N : Subgroup G) : Set G))) ⊆ ((U : Subgroup G) : Set G) := by
     intro x hx
     exact hInf (by simpa [Subgroup.mem_iInf] using hx)
   rcases finite_iInter_subgroup_subset_openSubgroup (G := G)
-      (H := fun p : c => p.1.N)
-      (hclosed := fun p => p.1.closed_N)
+      (H := fun p : c => p.val.N)
+      (hclosed := fun p => p.val.closed_N)
       U hInter with ⟨s, hs⟩
   by_cases hsne : s.Nonempty
   · have hc' : IsChain (· ≤ ·) (Set.univ : Set c) := by
@@ -157,13 +157,13 @@ theorem exists_pair_le_openSubgroup_of_chain_iInf_le
       have hne' : (a : GeneratorConvergingPair (G := G)) ≠ b := by
         intro h
         exact hne (Subtype.ext h)
-      simpa using hc a.2 b.2 hne'
+      simpa using hc a.property b.property hne'
     rcases finite_subset_chain_has_upper hc' s (by intro z hz; simp only [mem_univ]) hsne with
         ⟨m, hm, hmax⟩
     refine ⟨m, ?_⟩
     intro x hx
     have hx' :
-        x ∈ ⋂ p ∈ s, (((p.1.N : Subgroup G) : Set G)) := by
+        x ∈ ⋂ p ∈ s, (((p.val.N : Subgroup G) : Set G)) := by
       refine mem_iInter₂.2 ?_
       intro p hp
       exact (hmax p hp).1 hx
@@ -171,7 +171,7 @@ theorem exists_pair_le_openSubgroup_of_chain_iInf_le
   · rcases hcne with ⟨p, hp⟩
     refine ⟨⟨p, hp⟩, ?_⟩
     have htop : ((⊤ : Subgroup G) : Set G) ⊆ ((U : Subgroup G) : Set G) := by
-      have : (⋂ p ∈ s, (((p.1.N : Subgroup G) : Set G))) ⊆ ((U : Subgroup G) : Set G) := hs
+      have : (⋂ p ∈ s, (((p.val.N : Subgroup G) : Set G))) ⊆ ((U : Subgroup G) : Set G) := hs
       simpa [Finset.not_nonempty_iff_eq_empty.mp hsne] using this
     intro x hx
     exact htop (by simp only [Subgroup.coe_top, mem_univ])
@@ -181,68 +181,68 @@ noncomputable def chainUpperBoundOfNonempty
     {c : Set (GeneratorConvergingPair (G := G))}
     (hc : IsChain (· ≤ ·) c) (hcne : c.Nonempty) :
     GeneratorConvergingPair (G := G) where
-  N := iInf fun p : c => p.1.N
+  N := iInf fun p : c => p.val.N
   normal_N := by
     classical
-    exact Subgroup.normal_iInf_normal fun p : c => p.1.normal_N
+    exact Subgroup.normal_iInf_normal fun p : c => p.val.normal_N
   closed_N := by
     classical
-    simpa using isClosed_iInter (fun p : c => p.1.closed_N)
-  X := ⋃ p : c, p.1.X
+    simpa using isClosed_iInter (fun p : c => p.val.closed_N)
+  X := ⋃ p : c, p.val.X
   subset_compl := by
     intro x hx
     rcases mem_iUnion.mp hx with ⟨p, hpx⟩
     refine by
       intro hxK
-      exact p.1.subset_compl hpx ((iInf_le (fun q : c => q.1.N) p) hxK)
+      exact p.val.subset_compl hpx ((iInf_le (fun q : c => q.val.N) p) hxK)
   convergesToOneAlongOpenSubgroups_mod := by
     intro U hKU
     rcases exists_pair_le_openSubgroup_of_chain_iInf_le (G := G) hc hcne U
       hKU with ⟨p, hpU⟩
-    have hEq : ((⋃ q : c, q.1.X) \ (U : Set G)) = (p.1.X \ (U : Set G)) := by
+    have hEq : ((⋃ q : c, q.val.X) \ (U : Set G)) = (p.val.X \ (U : Set G)) := by
       ext x
       constructor
       · intro hx
         rcases hx with ⟨hxX, hxU⟩
         rcases mem_iUnion.mp hxX with ⟨q, hqx⟩
         have hcmp :
-            (q.1 ≤ p.1) ∨ (p.1 ≤ q.1) := by
+            (q.val ≤ p.val) ∨ (p.val ≤ q.val) := by
           by_cases hqp : q = p
           · exact Or.inl (hqp ▸ le_rfl)
           · have hqp' : (q : GeneratorConvergingPair (G := G)) ≠ p := by
               intro h
               exact hqp (Subtype.ext h)
-            exact hc q.2 p.2 hqp'
+            exact hc q.property p.property hqp'
         cases hcmp with
         | inl hqp =>
             exact ⟨hqp.2.1 hqx, hxU⟩
         | inr hpq =>
-            by_cases hxp : x ∈ p.1.X
+            by_cases hxp : x ∈ p.val.X
             · exact ⟨hxp, hxU⟩
-            · have hxN : x ∈ (p.1.N : Set G) := hpq.2.2 ⟨hqx, hxp⟩
+            · have hxN : x ∈ (p.val.N : Set G) := hpq.2.2 ⟨hqx, hxp⟩
               exact False.elim (hxU (hpU hxN))
       · intro hx
         exact ⟨mem_iUnion.mpr ⟨p, hx.1⟩, hx.2⟩
     rw [hEq]
-    exact p.1.convergesToOneAlongOpenSubgroups_mod U hpU
+    exact p.val.convergesToOneAlongOpenSubgroups_mod U hpU
   generates := by
-    let K : Subgroup G := iInf fun p : c => p.1.N
-    have : K.Normal := Subgroup.normal_iInf_normal fun p : c => p.1.normal_N
+    let K : Subgroup G := iInf fun p : c => p.val.N
+    have : K.Normal := Subgroup.normal_iInf_normal fun p : c => p.val.normal_N
     apply (topologicallyGenerates_union_subgroup_iff_forall_openNormalQuotient
       (G := G)
-      (N := K) (X := ⋃ p : c, p.1.X)).2
+      (N := K) (X := ⋃ p : c, p.val.X)).2
     intro U hKU
     rcases exists_pair_le_openSubgroup_of_chain_iInf_le (G := G) hc hcne U.toOpenSubgroup
       (by simpa [K] using hKU) with ⟨p, hpU⟩
     have hpgen :
         TopologicallyGenerates (G := G ⧸ (U : Subgroup G))
-          ((QuotientGroup.mk' (U : Subgroup G)) '' p.1.X) := by
-      have : p.1.N.Normal := p.1.normal_N
+          ((QuotientGroup.mk' (U : Subgroup G)) '' p.val.X) := by
+      have : p.val.N.Normal := p.val.normal_N
       exact
         (topologicallyGenerates_union_subgroup_iff_forall_openNormalQuotient
           (G := G)
-          (N := p.1.N) (X := p.1.X)).1
-          p.1.generates U hpU
+          (N := p.val.N) (X := p.val.X)).1
+          p.val.generates U hpU
     exact topologicallyGenerates_mono hpgen (by
       intro y hy
       rcases hy with ⟨x, hx, rfl⟩
@@ -260,7 +260,7 @@ theorem chain_bounded_generatorConvergingPair
   · refine ⟨chainUpperBoundOfNonempty (G := G) hc hcne, ?_⟩
     intro p hp
     refine ⟨?_, ?_, ?_⟩
-    · exact iInf_le (fun q : {q // q ∈ c} => q.1.N) ⟨p, hp⟩
+    · exact iInf_le (fun q : {q // q ∈ c} => q.val.N) ⟨p, hp⟩
     · intro x hx
       exact mem_iUnion.mpr ⟨⟨p, hp⟩, hx⟩
     · intro x hx
@@ -271,7 +271,7 @@ theorem chain_bounded_generatorConvergingPair
       · have hqp' : (q : GeneratorConvergingPair (G := G)) ≠ p := by
           intro h
           exact hqp (Subtype.ext h)
-        rcases hc q.2 hp hqp' with hqle | hple
+        rcases hc q.property hp hqp' with hqle | hple
         · exact False.elim (hxpX (hqle.2.1 hqx))
         · exact hple.2.2 ⟨hqx, hxpX⟩
 
@@ -290,7 +290,7 @@ theorem exists_finite_subset_generating_subgroup_mod_openNormal
   classical
   have : CompactSpace M := hMclosed.isClosedEmbedding_subtypeVal.compactSpace
   let UM : OpenNormalSubgroup M :=
-    OpenNormalSubgroup.comap (M.subtype) continuous_subtype_val U
+    OpenNormalSubgroup.comap (M.subtype) continuous_subtypeVal U
   obtain ⟨σ, -, hσright, -⟩ :=
     quotient_openNormalSubgroup_hasContinuousSection (G := M) UM
   let q1 : M ⧸ (UM : Subgroup M) := ((1 : M) : M ⧸ (UM : Subgroup M))
@@ -303,7 +303,7 @@ theorem exists_finite_subset_generating_subgroup_mod_openNormal
   · intro x hx
     rcases hx with ⟨y, hy, rfl⟩
     rcases hy with ⟨q, hq, rfl⟩
-    refine ⟨(σ q).2, ?_⟩
+    refine ⟨(σ q).property, ?_⟩
     intro hxUM
     have hσUM : σ q ∈ (UM : Subgroup M) := by
       change (((σ q : M) : G) ∈ (U : Subgroup G))
@@ -345,7 +345,7 @@ theorem exists_finite_subset_generating_subgroup_mod_openNormal
         exact hdiv'
       have hdivM : (((σ q : M) : G)⁻¹ * m) ∈ M := by
         change ((((σ q)⁻¹ * mM : M) : G) ∈ M)
-        exact (((σ q)⁻¹ * mM : M)).2
+        exact (((σ q)⁻¹ * mM : M)).property
       have hN' : (((σ q : M) : G)⁻¹ * m) ∈ ((U : Subgroup G) ⊓ M : Subgroup G) := by
         exact ⟨hdivU, hdivM⟩
       have hσ' :

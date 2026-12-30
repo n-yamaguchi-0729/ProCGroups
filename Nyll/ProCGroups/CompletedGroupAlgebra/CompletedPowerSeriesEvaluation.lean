@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -63,7 +63,7 @@ theorem continuous_zcCompletedGroupAlgebraCoeffMap :
   intro i
   exact (continuous_of_discreteTopology : Continuous
     (fun a : ZMod i.1.modulus => (MonoidAlgebra.single
-      (1 : H ⧸ ((OrderDual.ofDual i.2).1 : Subgroup H)) a :
+      (1 : H ⧸ ((OrderDual.ofDual i.2).val : Subgroup H)) a :
       ZCCompletedGroupAlgebraStage C H i))).comp
     (continuous_proCIntegerProj (C := C) i.1)
 

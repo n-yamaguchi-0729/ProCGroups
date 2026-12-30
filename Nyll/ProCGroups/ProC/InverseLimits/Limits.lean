@@ -101,30 +101,28 @@ theorem quotient_closedNormalSubgroup
     ⟨OrderDual.toDual ⟨topU, le_top⟩⟩
   let S : InverseSystems.InverseSystem
       (I := OrderDual {U : OpenNormalSubgroup G // K ≤ (U : Subgroup G)}) := {
-    X := fun U => G ⧸ (((OrderDual.ofDual U).1 : OpenNormalSubgroup G) : Subgroup G)
+    X := fun U => G ⧸ (((OrderDual.ofDual U).val : OpenNormalSubgroup G) : Subgroup G)
     topologicalSpace := fun _ => inferInstance
     map := fun {U V} hUV =>
       QuotientGroup.map
-        (((OrderDual.ofDual V).1 : OpenNormalSubgroup G) : Subgroup G)
-        (((OrderDual.ofDual U).1 : OpenNormalSubgroup G) : Subgroup G)
+        (((OrderDual.ofDual V).val : OpenNormalSubgroup G) : Subgroup G)
+        (((OrderDual.ofDual U).val : OpenNormalSubgroup G) : Subgroup G)
         (MonoidHom.id G)
         hUV
-    continuous_map := by
-      intro U V hUV
-      exact continuous_of_discreteTopology
+    continuous_map := fun _ => continuous_of_discreteTopology
     map_id := by
       intro U
       funext x
-      exact QuotientGroup.map_id_apply ((OrderDual.ofDual U).1 : Subgroup G)
+      exact QuotientGroup.map_id_apply ((OrderDual.ofDual U).val : Subgroup G)
         (h := fun _ hx => hx) x
     map_comp := by
       intro U V W hUV hVW
       funext x
       simpa [Function.comp] using congrArg (fun f => f x)
         (QuotientGroup.map_comp_map
-          (N := (((OrderDual.ofDual W).1 : OpenNormalSubgroup G) : Subgroup G))
-          (M := (((OrderDual.ofDual V).1 : OpenNormalSubgroup G) : Subgroup G))
-          (O := (((OrderDual.ofDual U).1 : OpenNormalSubgroup G) : Subgroup G))
+          (N := (((OrderDual.ofDual W).val : OpenNormalSubgroup G) : Subgroup G))
+          (M := (((OrderDual.ofDual V).val : OpenNormalSubgroup G) : Subgroup G))
+          (O := (((OrderDual.ofDual U).val : OpenNormalSubgroup G) : Subgroup G))
           (f := MonoidHom.id G) (g := MonoidHom.id G) hVW hUV) }
   let : InverseSystems.IsGroupSystem S := {
     map_one := by
@@ -134,57 +132,59 @@ theorem quotient_closedNormalSubgroup
       intro i j hij x y
       change
         QuotientGroup.map
-            ((((OrderDual.ofDual j).1 : OpenNormalSubgroup G) : Subgroup G))
-            ((((OrderDual.ofDual i).1 : OpenNormalSubgroup G) : Subgroup G))
+            ((((OrderDual.ofDual j).val : OpenNormalSubgroup G) : Subgroup G))
+            ((((OrderDual.ofDual i).val : OpenNormalSubgroup G) : Subgroup G))
             (MonoidHom.id G) hij (x * y) =
           QuotientGroup.map
-              ((((OrderDual.ofDual j).1 : OpenNormalSubgroup G) : Subgroup G))
-              ((((OrderDual.ofDual i).1 : OpenNormalSubgroup G) : Subgroup G))
+              ((((OrderDual.ofDual j).val : OpenNormalSubgroup G) : Subgroup G))
+              ((((OrderDual.ofDual i).val : OpenNormalSubgroup G) : Subgroup G))
               (MonoidHom.id G) hij x *
             QuotientGroup.map
-              ((((OrderDual.ofDual j).1 : OpenNormalSubgroup G) : Subgroup G))
-              ((((OrderDual.ofDual i).1 : OpenNormalSubgroup G) : Subgroup G))
+              ((((OrderDual.ofDual j).val : OpenNormalSubgroup G) : Subgroup G))
+              ((((OrderDual.ofDual i).val : OpenNormalSubgroup G) : Subgroup G))
               (MonoidHom.id G) hij y
       exact
         (QuotientGroup.map
-          ((((OrderDual.ofDual j).1 : OpenNormalSubgroup G) : Subgroup G))
-          ((((OrderDual.ofDual i).1 : OpenNormalSubgroup G) : Subgroup G))
+          ((((OrderDual.ofDual j).val : OpenNormalSubgroup G) : Subgroup G))
+          ((((OrderDual.ofDual i).val : OpenNormalSubgroup G) : Subgroup G))
           (MonoidHom.id G) hij).map_mul x y
     map_inv := by
       intro i j hij x
       change
         QuotientGroup.map
-            ((((OrderDual.ofDual j).1 : OpenNormalSubgroup G) : Subgroup G))
-            ((((OrderDual.ofDual i).1 : OpenNormalSubgroup G) : Subgroup G))
+            ((((OrderDual.ofDual j).val : OpenNormalSubgroup G) : Subgroup G))
+            ((((OrderDual.ofDual i).val : OpenNormalSubgroup G) : Subgroup G))
             (MonoidHom.id G) hij x⁻¹ =
           (QuotientGroup.map
-            ((((OrderDual.ofDual j).1 : OpenNormalSubgroup G) : Subgroup G))
-            ((((OrderDual.ofDual i).1 : OpenNormalSubgroup G) : Subgroup G))
+            ((((OrderDual.ofDual j).val : OpenNormalSubgroup G) : Subgroup G))
+            ((((OrderDual.ofDual i).val : OpenNormalSubgroup G) : Subgroup G))
             (MonoidHom.id G) hij x)⁻¹
       exact
         (QuotientGroup.map
-          ((((OrderDual.ofDual j).1 : OpenNormalSubgroup G) : Subgroup G))
-          ((((OrderDual.ofDual i).1 : OpenNormalSubgroup G) : Subgroup G))
+          ((((OrderDual.ofDual j).val : OpenNormalSubgroup G) : Subgroup G))
+          ((((OrderDual.ofDual i).val : OpenNormalSubgroup G) : Subgroup G))
           (MonoidHom.id G) hij).map_inv x }
   have hdir :
       Directed (· ≤ ·) (id : OrderDual {U : OpenNormalSubgroup G // K ≤ (U : Subgroup G)} →
         OrderDual {U : OpenNormalSubgroup G // K ≤ (U : Subgroup G)}) := by
     intro i j
-    refine ⟨OrderDual.toDual ⟨(OrderDual.ofDual i).1 ⊓ (OrderDual.ofDual j).1, ?_⟩, ?_, ?_⟩
+    refine ⟨OrderDual.toDual ⟨(OrderDual.ofDual i).val ⊓ (OrderDual.ofDual j).val, ?_⟩, ?_, ?_⟩
     · intro x hx
-      exact ⟨(OrderDual.ofDual i).2 hx, (OrderDual.ofDual j).2 hx⟩
+      exact ⟨(OrderDual.ofDual i).property hx, (OrderDual.ofDual j).property hx⟩
     · exact show
-        (((OrderDual.ofDual i).1 ⊓ (OrderDual.ofDual j).1 : OpenNormalSubgroup G) : Subgroup G) ≤
-          ((OrderDual.ofDual i).1 : Subgroup G) from inf_le_left
+        (((OrderDual.ofDual i).val ⊓
+          (OrderDual.ofDual j).val : OpenNormalSubgroup G) : Subgroup G) ≤
+          ((OrderDual.ofDual i).val : Subgroup G) from inf_le_left
     · exact show
-        (((OrderDual.ofDual i).1 ⊓ (OrderDual.ofDual j).1 : OpenNormalSubgroup G) : Subgroup G) ≤
-          ((OrderDual.ofDual j).1 : Subgroup G) from inf_le_right
+        (((OrderDual.ofDual i).val ⊓
+          (OrderDual.ofDual j).val : OpenNormalSubgroup G) : Subgroup G) ≤
+          ((OrderDual.ofDual j).val : Subgroup G) from inf_le_right
   have hX :
       ∀ i : OrderDual {U : OpenNormalSubgroup G // K ≤ (U : Subgroup G)},
           HasOpenNormalBasisInClass C (S.X i) :=
       by
     intro i
-    let U : OpenNormalSubgroup G := (OrderDual.ofDual i).1
+    let U : OpenNormalSubgroup G := (OrderDual.ofDual i).val
     exact HasOpenNormalBasisInClass.of_finite_discrete (C := C) (G := G ⧸ (U : Subgroup G))
       hQuot
       (HasOpenNormalBasisInClass.hasAllOpenNormalQuotientsInClass_of_basis_of_quotientClosed
@@ -192,12 +192,12 @@ theorem quotient_closedNormalSubgroup
   let : ∀ i : OrderDual {U : OpenNormalSubgroup G // K ≤ (U : Subgroup G)},
       Finite (S.X i) := fun i => by
     dsimp [S]
-    exact openNormalSubgroup_finiteQuotient (G := G) (OrderDual.ofDual i).1
+    exact openNormalSubgroup_finiteQuotient (G := G) (OrderDual.ofDual i).val
   let : ∀ i : OrderDual {U : OpenNormalSubgroup G // K ≤ (U : Subgroup G)},
       DiscreteTopology (S.X i) := fun i => by
     dsimp [S]
     exact QuotientGroup.discreteTopology
-      (openNormalSubgroup_isOpen (G := G) (OrderDual.ofDual i).1)
+      (openNormalSubgroup_isOpen (G := G) (OrderDual.ofDual i).val)
   have hSinv : HasOpenNormalBasisInClass C S.inverseLimit :=
     inverseLimit (C := C) (S := S) hIso hQuot hdir hX
   let ψ :
@@ -205,20 +205,20 @@ theorem quotient_closedNormalSubgroup
         G ⧸ K → S.X i := fun i =>
           QuotientGroup.map
             K
-            (((OrderDual.ofDual i).1 : OpenNormalSubgroup G) : Subgroup G)
+            (((OrderDual.ofDual i).val : OpenNormalSubgroup G) : Subgroup G)
             (MonoidHom.id G)
-            (OrderDual.ofDual i).2
+            (OrderDual.ofDual i).property
   have hψcont :
       ∀ i : OrderDual {U : OpenNormalSubgroup G // K ≤ (U : Subgroup G)}, Continuous (ψ i) := by
     intro i
-    let U : Subgroup G := (((OrderDual.ofDual i).1 : OpenNormalSubgroup G) : Subgroup G)
+    let U : Subgroup G := (((OrderDual.ofDual i).val : OpenNormalSubgroup G) : Subgroup G)
     have hmk : Continuous (QuotientGroup.mk' U : G → G ⧸ U) := continuous_quotient_mk'
     have hconst :
         ∀ a b : G, QuotientGroup.leftRel K a b →
           (QuotientGroup.mk' U) a = (QuotientGroup.mk' U) b := by
       intro a b hab
       apply QuotientGroup.eq.2
-      exact (OrderDual.ofDual i).2 (by simpa using (QuotientGroup.leftRel_apply.mp hab))
+      exact (OrderDual.ofDual i).property (by simpa using (QuotientGroup.leftRel_apply.mp hab))
     refine (QuotientGroup.isQuotientMap_mk K).continuous_iff.2 ?_
     change Continuous fun g : G => QuotientGroup.mk' U g
     exact hmk
@@ -247,7 +247,7 @@ theorem quotient_closedNormalSubgroup
       (fun i => by
         intro x
         rcases QuotientGroup.mk'_surjective
-            ((((OrderDual.ofDual i).1 : OpenNormalSubgroup G) : Subgroup G)) x with ⟨g, rfl⟩
+            ((((OrderDual.ofDual i).val : OpenNormalSubgroup G) : Subgroup G)) x with ⟨g, rfl⟩
         exact ⟨QuotientGroup.mk' K g, rfl⟩)
       hdir
   have hφinj : Function.Injective φ := by

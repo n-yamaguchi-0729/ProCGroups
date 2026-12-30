@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -107,7 +107,7 @@ theorem primaryBoundary_character_transport_eq_pow
   let χ₀ := finitePrimaryCharacter p χ n hkill
   let q := QuotientGroup.mk' (proCResidualCore (FiniteGroupClass.pGroup p) R)
   let f := (χ₀.comp (primaryQuotientMap p c)).comp
-    (ContinuousMonoidHom.toContinuousMonoidHom e)
+    (ContinuousMonoidHom.ofClass e)
   obtain ⟨x, hx⟩ := e.surjective (q t)
   let a := x.toAdd
   have ha : e (Multiplicative.ofAdd a) = q t := hx

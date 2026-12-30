@@ -57,8 +57,8 @@ theorem primePowerCompletedCoeffProjection_mul
     primePowerCompletedCoeffProjection (ℓ := ℓ) (G := G) i (x * y) =
       primePowerCompletedCoeffProjection (ℓ := ℓ) (G := G) i x *
         primePowerCompletedCoeffProjection (ℓ := ℓ) (G := G) i y := by
-  change (show ZMod (ℓ ^ i.1) from (x * y).1 i) =
-    (show ZMod (ℓ ^ i.1) from x.1 i) * (show ZMod (ℓ ^ i.1) from y.1 i)
+  change (show ZMod (ℓ ^ i.1) from (x * y).val i) =
+    (show ZMod (ℓ ^ i.1) from x.val i) * (show ZMod (ℓ ^ i.1) from y.val i)
   rfl
 
 omit [Fact (0 < ℓ)] [IsTopologicalGroup G] in
@@ -100,8 +100,8 @@ theorem primePowerCompletedCoeffProjection_add
     primePowerCompletedCoeffProjection (ℓ := ℓ) (G := G) i (x + y) =
       primePowerCompletedCoeffProjection (ℓ := ℓ) (G := G) i x +
         primePowerCompletedCoeffProjection (ℓ := ℓ) (G := G) i y := by
-  change (show ZMod (ℓ ^ i.1) from (x + y).1 i) =
-    (show ZMod (ℓ ^ i.1) from x.1 i) + (show ZMod (ℓ ^ i.1) from y.1 i)
+  change (show ZMod (ℓ ^ i.1) from (x + y).val i) =
+    (show ZMod (ℓ ^ i.1) from x.val i) + (show ZMod (ℓ ^ i.1) from y.val i)
   rfl
 
 omit [Fact (0 < ℓ)] [IsTopologicalGroup G] in
@@ -112,8 +112,8 @@ theorem primePowerCompletedCoeffProjection_neg
     (x : PrimePowerCompletedCoeff ℓ G) :
     primePowerCompletedCoeffProjection (ℓ := ℓ) (G := G) i (-x) =
       -primePowerCompletedCoeffProjection (ℓ := ℓ) (G := G) i x := by
-  change (show ZMod (ℓ ^ i.1) from (-x).1 i) =
-    -(show ZMod (ℓ ^ i.1) from x.1 i)
+  change (show ZMod (ℓ ^ i.1) from (-x).val i) =
+    -(show ZMod (ℓ ^ i.1) from x.val i)
   rfl
 
 omit [Fact (0 < ℓ)] [IsTopologicalGroup G] in
@@ -125,8 +125,8 @@ theorem primePowerCompletedCoeffProjection_sub
     primePowerCompletedCoeffProjection (ℓ := ℓ) (G := G) i (x - y) =
       primePowerCompletedCoeffProjection (ℓ := ℓ) (G := G) i x -
         primePowerCompletedCoeffProjection (ℓ := ℓ) (G := G) i y := by
-  change (show ZMod (ℓ ^ i.1) from (x - y).1 i) =
-    (show ZMod (ℓ ^ i.1) from x.1 i) - (show ZMod (ℓ ^ i.1) from y.1 i)
+  change (show ZMod (ℓ ^ i.1) from (x - y).val i) =
+    (show ZMod (ℓ ^ i.1) from x.val i) - (show ZMod (ℓ ^ i.1) from y.val i)
   rfl
 
 omit [Fact (0 < ℓ)] [IsTopologicalGroup G] in
@@ -164,32 +164,32 @@ theorem primePowerCompletedCoeffProjection_eq_of_same_exponent
       Subsingleton.elim _ _
     rw [hproof]
     exact modNCompletedCoeffMap_rfl (n := ℓ ^ a)
-  have hU := z.2 (a, T) (a, U) hTU
-  have hV := z.2 (a, T) (a, V) hTV
+  have hU := z.property (a, T) (a, U) hTU
+  have hV := z.property (a, T) (a, V) hTV
   have hU' :
       primePowerCompletedCoeffProjection (ℓ := ℓ) (G := G) (a, U) z =
         primePowerCompletedCoeffProjection (ℓ := ℓ) (G := G) (a, T) z := by
-    change (show ZMod (ℓ ^ a) from z.1 (a, U)) =
-      (show ZMod (ℓ ^ a) from z.1 (a, T))
+    change (show ZMod (ℓ ^ a) from z.val (a, U)) =
+      (show ZMod (ℓ ^ a) from z.val (a, T))
     change
       (modNCompletedCoeffMap
           (n := ℓ ^ a) (m := ℓ ^ a)
           (primePow_dvd_primePow (ℓ := ℓ) hTU.1))
-          (show ZMod (ℓ ^ a) from z.1 (a, U)) =
-        (show ZMod (ℓ ^ a) from z.1 (a, T)) at hU
+          (show ZMod (ℓ ^ a) from z.val (a, U)) =
+        (show ZMod (ℓ ^ a) from z.val (a, T)) at hU
     rw [hTU_coeff, RingHom.id_apply] at hU
     exact hU
   have hV' :
       primePowerCompletedCoeffProjection (ℓ := ℓ) (G := G) (a, V) z =
         primePowerCompletedCoeffProjection (ℓ := ℓ) (G := G) (a, T) z := by
-    change (show ZMod (ℓ ^ a) from z.1 (a, V)) =
-      (show ZMod (ℓ ^ a) from z.1 (a, T))
+    change (show ZMod (ℓ ^ a) from z.val (a, V)) =
+      (show ZMod (ℓ ^ a) from z.val (a, T))
     change
       (modNCompletedCoeffMap
           (n := ℓ ^ a) (m := ℓ ^ a)
           (primePow_dvd_primePow (ℓ := ℓ) hTV.1))
-          (show ZMod (ℓ ^ a) from z.1 (a, V)) =
-        (show ZMod (ℓ ^ a) from z.1 (a, T)) at hV
+          (show ZMod (ℓ ^ a) from z.val (a, V)) =
+        (show ZMod (ℓ ^ a) from z.val (a, T)) at hV
     rw [hTV_coeff, RingHom.id_apply] at hV
     exact hV
   exact hU'.trans hV'.symm

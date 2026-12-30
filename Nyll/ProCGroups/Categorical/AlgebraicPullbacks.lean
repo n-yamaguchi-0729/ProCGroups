@@ -57,7 +57,7 @@ abbrev FiberProduct.carrier (β₁ : H₁ →* H) (β₂ : H₂ →* H) :=
 
 /-- The first projection from the concrete pullback. -/
 def FiberProduct.fst (β₁ : H₁ →* H) (β₂ : H₂ →* H) : FiberProduct.carrier β₁ β₂ →* H₁ where
-  toFun := fun x => x.1.1
+  toFun := fun x => x.val.1
   map_one' := rfl
   map_mul' := by
     intro x y
@@ -65,7 +65,7 @@ def FiberProduct.fst (β₁ : H₁ →* H) (β₂ : H₂ →* H) : FiberProduct.
 
 /-- The second projection from the concrete pullback. -/
 def FiberProduct.snd (β₁ : H₁ →* H) (β₂ : H₂ →* H) : FiberProduct.carrier β₁ β₂ →* H₂ where
-  toFun := fun x => x.1.2
+  toFun := fun x => x.val.2
   map_one' := rfl
   map_mul' := by
     intro x y
@@ -93,7 +93,7 @@ def FiberProduct.cone (β₁ : H₁ →* H) (β₂ : H₂ →* H) :
     (by
       apply GrpCat.hom_ext
       ext x
-      exact x.2)
+      exact x.property)
 
 /-- The concrete group pullback cone is a limit cone in GrpCat. -/
 def FiberProduct.isLimitCone (β₁ : H₁ →* H) (β₂ : H₂ →* H) :
@@ -101,7 +101,7 @@ def FiberProduct.isLimitCone (β₁ : H₁ →* H) (β₂ : H₂ →* H) :
   refine PullbackCone.IsLimit.mk (by
     apply GrpCat.hom_ext
     ext x
-    exact x.2) ?lift ?fac_left ?fac_right ?uniq
+    exact x.property) ?lift ?fac_left ?fac_right ?uniq
   · intro s
     exact GrpCat.ofHom <|
       FiberProduct.lift β₁ β₂ s.fst.hom s.snd.hom (fun x => by
@@ -218,12 +218,12 @@ theorem pullbackLift_surjective_iff_ker_comp_le_sup_ker
         ((le_sup_left : φ₁.ker ≤ φ₁.ker ⊔ φ₂.ker) ha_inv_mul_ker₁)
     simpa [mul_assoc] using hprod
   · intro hker_le z
-    rcases hφ₁ z.1.1 with ⟨a₁, ha₁⟩
-    rcases hφ₂ z.1.2 with ⟨a₂, ha₂⟩
+    rcases hφ₁ z.val.1 with ⟨a₁, ha₁⟩
+    rcases hφ₂ z.val.2 with ⟨a₂, ha₂⟩
     have hEq : β₁ (φ₁ a₁) = β₁ (φ₁ a₂) := by
       calc
-        β₁ (φ₁ a₁) = β₁ z.1.1 := by simp only [ha₁]
-        _ = β₂ z.1.2 := z.2
+        β₁ (φ₁ a₁) = β₁ z.val.1 := by simp only [ha₁]
+        _ = β₂ z.val.2 := z.property
         _ = β₂ (φ₂ a₂) := by simp only [ha₂]
         _ = β₁ (φ₁ a₂) := by
           exact (DFunLike.congr_fun hcomp a₂).symm
@@ -252,11 +252,11 @@ theorem pullbackLift_surjective_iff_ker_comp_le_sup_ker
         φ₁ (k₂ * a₂) = φ₁ (k₁ * k₂ * a₂) := by
           simp only [map_mul, mul_assoc, hk₁', one_mul]
         _ = φ₁ a₁ := by rw [haeq]
-        _ = z.1.1 := ha₁
+        _ = z.val.1 := ha₁
     · calc
         φ₂ (k₂ * a₂) = φ₂ k₂ * φ₂ a₂ := by rw [map_mul]
         _ = 1 * φ₂ a₂ := by simp only [hk₂', one_mul]
-        _ = z.1.2 := by simp only [ha₂, one_mul]
+        _ = z.val.2 := by simp only [ha₂, one_mul]
 
 /-- Surjectivity of the algebraic pullback lift is equivalent to the required kernel equality. -/
 theorem pullbackLift_surjective_iff_ker_eq
@@ -350,7 +350,7 @@ end FiberProduct
     FiberProduct.lift β₁ β₂
       ((FiberProduct.fst β₁ β₂).comp ψ)
       ((FiberProduct.snd β₁ β₂).comp ψ)
-      (fun k => by exact (ψ k).2) = ψ := by
+      (fun k => by exact (ψ k).property) = ψ := by
   apply FiberProduct.hom_ext
   · intro k
     rfl
@@ -360,8 +360,8 @@ end FiberProduct
 /-- Symmetry of the concrete pullback. -/
 def pullbackSwap (β₁ : H₁ →* H) (β₂ : H₂ →* H) :
     FiberProduct.carrier β₁ β₂ ≃* FiberProduct.carrier β₂ β₁ where
-  toFun := fun x => ⟨(x.1.2, x.1.1), x.2.symm⟩
-  invFun := fun x => ⟨(x.1.2, x.1.1), x.2.symm⟩
+  toFun := fun x => ⟨(x.val.2, x.val.1), x.property.symm⟩
+  invFun := fun x => ⟨(x.val.2, x.val.1), x.property.symm⟩
   left_inv := by
     intro x
     apply Subtype.ext
@@ -426,12 +426,12 @@ theorem pullbackFst_injective_of_right_injective
   apply Subtype.ext
   exact Prod.ext hxy <| hβ₂ <| by
     calc
-      β₂ x.1.2 = β₁ x.1.1 := x.2.symm
-      _ = β₁ y.1.1 := by
+      β₂ x.val.2 = β₁ x.val.1 := x.property.symm
+      _ = β₁ y.val.1 := by
         have h := congrArg β₁ hxy
-        change β₁ x.1.1 = β₁ y.1.1 at h
+        change β₁ x.val.1 = β₁ y.val.1 at h
         exact h
-      _ = β₂ y.1.2 := y.2
+      _ = β₂ y.val.2 := y.property
 
 /-- If \(\beta_1\) is injective, then the second pullback projection is injective. -/
 theorem pullbackSnd_injective_of_left_injective
@@ -442,12 +442,12 @@ theorem pullbackSnd_injective_of_left_injective
   apply Subtype.ext
   exact Prod.ext (hβ₁ <| by
       calc
-        β₁ x.1.1 = β₂ x.1.2 := x.2
-        _ = β₂ y.1.2 := by
+        β₁ x.val.1 = β₂ x.val.2 := x.property
+        _ = β₂ y.val.2 := by
           have h := congrArg β₂ hxy
-          change β₂ x.1.2 = β₂ y.1.2 at h
+          change β₂ x.val.2 = β₂ y.val.2 at h
           exact h
-        _ = β₁ y.1.1 := y.2.symm) hxy
+        _ = β₁ y.val.1 := y.property.symm) hxy
 
 /-- Surjective coordinate maps whose composite kernel is the supremum of their kernels induce a
 surjective map into the concrete fiber product. -/

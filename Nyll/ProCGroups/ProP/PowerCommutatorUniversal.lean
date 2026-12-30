@@ -31,8 +31,7 @@ variable {G : Type u} {A : Type v}
 variable [TopologicalSpace G] [Group G] [IsTopologicalGroup G]
 variable [TopologicalSpace A] [CommGroup A] [T1Space A]
 
-local instance : (closedPowerCommutator p G).Normal :=
-  closedPowerCommutator_normal p G
+attribute [local instance] closedPowerCommutator_normal
 
 /-- Universal lift from the power--commutator quotient to a commutative
 exponent-`p` target. -/

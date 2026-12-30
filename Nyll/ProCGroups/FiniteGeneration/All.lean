@@ -9,6 +9,9 @@ module
 public import Nyll.ProCGroups.FiniteGeneration.OpenSubgroups
 public import Nyll.ProCGroups.FiniteGeneration.Basic
 public import Nyll.ProCGroups.FiniteGeneration.CharacteristicChainsAndIndices
+public import Nyll.ProCGroups.FiniteGeneration.QuotientTuples
+public import Nyll.ProCGroups.FiniteGeneration.GeneratingLifts
+public import Nyll.ProCGroups.FiniteGeneration.StableRank
 
 /-!
 # Topological finite generation

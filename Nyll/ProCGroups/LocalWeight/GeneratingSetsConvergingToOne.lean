@@ -87,7 +87,7 @@ theorem cardinal_le_aleph0_iff_hasCountableDescendingOpenNormalChainAtOne
             (G := G) X hX hXinfinite
         _ ≤ ℵ₀ := hlocal
     · let : Finite X := Set.not_infinite.mp hXinfinite
-      exact ((Cardinal.lt_aleph0_iff_finite (α := X)).2 inferInstance).le
+      exact ((Cardinal.mk_lt_aleph0_iff (α := X)).2 inferInstance).le
 
 /--
 A profinite group is metrizable exactly when it admits a countable generating set converging to

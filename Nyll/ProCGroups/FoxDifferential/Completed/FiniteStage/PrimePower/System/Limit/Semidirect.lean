@@ -52,7 +52,7 @@ def foxAlgebraicStagePrimePowerSemidirectLimitToFamily
     (N : Subgroup (FreeGroup X)) [N.Normal] :
     FoxAlgebraicStagePrimePowerSemidirectLimit (ℓ := ℓ) (X := X) N →
       ((a : ℕ) → FoxAlgebraicStageSemidirect (X := X) N (ℓ ^ a)) :=
-  fun z a => z.1 a
+  fun z a => z.val a
 
 omit [Fact (0 < ℓ)] [DecidableEq X] in
 /-- The family map out of the semidirect inverse limit is injective. -/
@@ -80,7 +80,7 @@ The prime-power semidirect inverse-limit projection returns the coordinate at th
 theorem foxAlgebraicStagePrimePowerSemidirectLimitProjection_apply
     (N : Subgroup (FreeGroup X)) [N.Normal]
     (z : FoxAlgebraicStagePrimePowerSemidirectLimit (ℓ := ℓ) (X := X) N) (a : ℕ) :
-    foxAlgebraicStagePrimePowerSemidirectLimitProjection (ℓ := ℓ) (X := X) N a z = z.1 a :=
+    foxAlgebraicStagePrimePowerSemidirectLimitProjection (ℓ := ℓ) (X := X) N a z = z.val a :=
   rfl
 
 omit [Fact (0 < ℓ)] [DecidableEq X] in

@@ -147,9 +147,9 @@ theorem freeKernelTransversalRelatorSet_normalClosure_eq_conjugateRelatorSet
     intro z hz
     rcases hz with ⟨g, r, hr, hzval⟩
     rcases (hT.existsUnique g).exists with ⟨kt, hkt⟩
-    let k : L := ⟨kt.1.1, kt.1.2⟩
-    let t : FreeGroup X := kt.2.1
-    have ht : t ∈ T := kt.2.2
+    let k : L := ⟨kt.1.val, kt.1.property⟩
+    let t : FreeGroup X := kt.2.val
+    have ht : t ∈ T := kt.2.property
     have hg : (k : FreeGroup X) * t = g := hkt
     have hwL : t * r * t⁻¹ ∈ L := by
       change FreeGroup.lift f (t * r * t⁻¹) = 1

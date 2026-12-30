@@ -62,12 +62,7 @@ theorem exact_foxBoundaryMap_zcGroupLike_sub_one_of_topologicallyGenerates
     change IsClosed (Set.range L)
     have hrange :
         Set.range L = (fun v : X → ZCCompletedGroupAlgebra C H => L v) '' Set.univ := by
-      ext y
-      constructor
-      · rintro ⟨v, rfl⟩
-        exact ⟨v, trivial, rfl⟩
-      · rintro ⟨v, _hv, rfl⟩
-        exact ⟨v, rfl⟩
+      exact Set.image_univ.symm
     rw [hrange]
     simpa [L] using
       (isCompact_univ.image (continuous_foxBoundaryMap

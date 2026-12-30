@@ -300,18 +300,7 @@ A topologically characteristic subgroup is fixed by the image of every continuou
 lemma map_eq
     (hH : H.TopologicallyCharacteristic) (e : G ≃ₜ* G) :
     H.map (e.toMulEquiv.toMonoidHom) = H := by
-  calc
-    H.map (e.toMulEquiv.toMonoidHom)
-        = H.comap (e.symm.toMulEquiv.toMonoidHom) := by
-            ext x
-            constructor
-            · rintro ⟨y, hy, rfl⟩
-              change e.symm (e y) ∈ H
-              simpa using hy
-            · intro hx
-              change e.symm x ∈ H at hx
-              exact ⟨e.symm x, hx, e.apply_symm_apply x⟩
-    _ = H := hH.comap_eq e.symm
+  exact (Subgroup.map_equiv_eq_comap_symm' e.toMulEquiv H).trans (hH.comap_eq e.symm)
 
 omit [IsTopologicalGroup G] in
 /--

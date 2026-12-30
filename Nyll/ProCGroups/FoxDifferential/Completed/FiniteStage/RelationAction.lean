@@ -46,10 +46,10 @@ def foxAlgebraicStageRelationConjBySource
     (s : FreeGroup X ⧸ foxCommutatorPowerSubgroup (F := FreeGroup X) N n)
     (q : foxAlgebraicStageRelationGroup (X := X) N n) :
     foxAlgebraicStageRelationGroup (X := X) N n :=
-  ⟨s * q.1 * s⁻¹, by
+  ⟨s * q.val * s⁻¹, by
     change foxCommutatorPowerQuotientMapToNormalQuotient
-      (F := FreeGroup X) N n (s * q.1 * s⁻¹) = 1
-    rw [map_mul, map_mul, map_inv, q.2]
+      (F := FreeGroup X) N n (s * q.val * s⁻¹) = 1
+    rw [map_mul, map_mul, map_inv, q.property]
     simp only [mul_one, mul_inv_cancel]⟩
 
 omit [DecidableEq X] in
@@ -58,7 +58,7 @@ omit [DecidableEq X] in
 theorem foxAlgebraicStageRelationConjBySource_val
     (s : FreeGroup X ⧸ foxCommutatorPowerSubgroup (F := FreeGroup X) N n)
     (q : foxAlgebraicStageRelationGroup (X := X) N n) :
-    (foxAlgebraicStageRelationConjBySource (X := X) N n s q).1 = s * q.1 * s⁻¹ :=
+    (foxAlgebraicStageRelationConjBySource (X := X) N n s q).val = s * q.val * s⁻¹ :=
   rfl
 
 /-- Relation-boundary equivariance for conjugation by a source-quotient element. -/
@@ -75,25 +75,25 @@ theorem foxAlgebraicStageRelationBoundary_conjBySource
   have hconj :=
     ScalarCrossedHom.map_conj
       (foxAlgebraicStageQuotientDerivativeVector (X := X) N n)
-      s q.1
+      s q.val
   have hcoeff :
-      foxAlgebraicStageQuotientCoefficient (X := X) N n (s * q.1 * s⁻¹) = 1 := by
+      foxAlgebraicStageQuotientCoefficient (X := X) N n (s * q.val * s⁻¹) = 1 := by
     have htarget :
         foxCommutatorPowerQuotientMapToNormalQuotient
-            (F := FreeGroup X) N n (s * q.1 * s⁻¹) = 1 := by
-      rw [map_mul, map_mul, map_inv, q.2]
+            (F := FreeGroup X) N n (s * q.val * s⁻¹) = 1 := by
+      rw [map_mul, map_mul, map_inv, q.property]
       simp only [mul_one, mul_inv_cancel]
     rw [foxAlgebraicStageQuotientCoefficient_apply, htarget]
     rfl
   calc
-    foxAlgebraicStageQuotientDerivativeVector (X := X) N n (s * q.1 * s⁻¹) =
+    foxAlgebraicStageQuotientDerivativeVector (X := X) N n (s * q.val * s⁻¹) =
         foxAlgebraicStageQuotientDerivativeVector (X := X) N n s +
           foxAlgebraicStageQuotientCoefficient (X := X) N n s •
-            foxAlgebraicStageQuotientDerivativeVector (X := X) N n q.1 -
-          foxAlgebraicStageQuotientCoefficient (X := X) N n (s * q.1 * s⁻¹) •
+            foxAlgebraicStageQuotientDerivativeVector (X := X) N n q.val -
+          foxAlgebraicStageQuotientCoefficient (X := X) N n (s * q.val * s⁻¹) •
             foxAlgebraicStageQuotientDerivativeVector (X := X) N n s := hconj
     _ = foxAlgebraicStageQuotientCoefficient (X := X) N n s •
-          foxAlgebraicStageQuotientDerivativeVector (X := X) N n q.1 := by
+          foxAlgebraicStageQuotientDerivativeVector (X := X) N n q.val := by
           rw [hcoeff, one_smul]
           abel
 

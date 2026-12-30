@@ -47,26 +47,26 @@ def primePowerCompletedGroupAlgebraAugmentation :
     PrimePowerCompletedGroupAlgebra ℓ G → PrimePowerCompletedCoeff ℓ G := by
   intro x
   refine ⟨fun i => ?_, ?_⟩
-  · exact modNCompletedGroupAlgebraStageAugmentation (ℓ ^ i.1) G i.2 (x.1 i)
+  · exact modNCompletedGroupAlgebraStageAugmentation (ℓ ^ i.1) G i.2 (x.val i)
   · intro i j hij
     calc
       modNCompletedCoeffMap
           (n := ℓ ^ i.1) (m := ℓ ^ j.1)
           (primePow_dvd_primePow (ℓ := ℓ) hij.1)
-          (modNCompletedGroupAlgebraStageAugmentation (ℓ ^ j.1) G j.2 (x.1 j))
+          (modNCompletedGroupAlgebraStageAugmentation (ℓ ^ j.1) G j.2 (x.val j))
         =
       modNCompletedGroupAlgebraStageAugmentation (ℓ ^ i.1) G i.2
-        (primePowerCompletedGroupAlgebraTransition (ℓ := ℓ) (G := G) hij (x.1 j)) := by
+        (primePowerCompletedGroupAlgebraTransition (ℓ := ℓ) (G := G) hij (x.val j)) := by
           symm
           exact congrFun
             (congrArg DFunLike.coe
               (primePowerCompletedGroupAlgebraStageAugmentation_comp_transition
-                (ℓ := ℓ) (G := G) hij)) (x.1 j)
+                (ℓ := ℓ) (G := G) hij)) (x.val j)
       _ =
-      modNCompletedGroupAlgebraStageAugmentation (ℓ ^ i.1) G i.2 (x.1 i) := by
+      modNCompletedGroupAlgebraStageAugmentation (ℓ ^ i.1) G i.2 (x.val i) := by
           have hx :
-              primePowerCompletedGroupAlgebraTransition (ℓ := ℓ) (G := G) hij (x.1 j) = x.1 i :=
-            x.2 i j hij
+              primePowerCompletedGroupAlgebraTransition (ℓ := ℓ) (G := G) hij (x.val j) = x.val i :=
+            x.property i j hij
           exact congrArg (modNCompletedGroupAlgebraStageAugmentation (ℓ ^ i.1) G i.2) hx
 
 omit [Fact (0 < ℓ)] in

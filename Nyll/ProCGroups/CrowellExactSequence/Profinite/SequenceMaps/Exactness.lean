@@ -603,11 +603,11 @@ theorem presentedCompletedDifferentialToCompletedGroupAlgebraProCInteger_d_of_me
     (C : ProCGroups.FiniteGroupClass.{u}) (psi : ContinuousMonoidHom G H)
     (n : psi.toMonoidHom.ker) :
     presentedCompletedDifferentialToCompletedGroupAlgebraProCInteger (G := G) (H := H) C psi
-        (zcUniversalDifferential C psi.toMonoidHom n.1) =
+        (zcUniversalDifferential C psi.toMonoidHom n.val) =
       0 := by
   rw [presentedCompletedDifferentialToCompletedGroupAlgebraProCInteger_d]
   exact zcCompletedGroupAlgebraBoundary_eq_zero_of_mem_ker
-    (C := C) (H := H) psi.toMonoidHom n.2
+    (C := C) (H := H) psi.toMonoidHom n.property
 
 omit [IsTopologicalGroup G] in
 /--
@@ -621,11 +621,11 @@ theorem presentedSeparatedDifferentialToCompletedGroupAlgebraProCInteger_d_of_me
     (psi : ContinuousMonoidHom G H) (n : psi.toMonoidHom.ker) :
     presentedSeparatedDifferentialToCompletedGroupAlgebraProCInteger
         (G := G) (H := H) C hC psi
-        (zcSeparatedUniversalDifferential C psi.toMonoidHom n.1) =
+        (zcSeparatedUniversalDifferential C psi.toMonoidHom n.val) =
       0 := by
   rw [presentedSeparatedDifferentialToCompletedGroupAlgebraProCInteger_d]
   exact zcCompletedGroupAlgebraBoundary_eq_zero_of_mem_ker
-    (C := C) (H := H) psi.toMonoidHom n.2
+    (C := C) (H := H) psi.toMonoidHom n.property
 
 end
 

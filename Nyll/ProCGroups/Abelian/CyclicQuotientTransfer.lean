@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -89,8 +89,8 @@ theorem openNormalTransferTopologicalAbelianization_eq_pow_of_generator
       have hlist (l : List (Quotient (orbitRel (Subgroup.zpowers g) (G ⧸ H)))) :
           (l.map fun z => g ^ k z).prod = g ^ (l.map k).sum := by
         induction l with
-        | nil => simp
-        | cons z l ih => simp [ih, pow_add]
+        | nil => simp only [List.map_nil, List.prod_nil, List.sum_nil, pow_zero]
+        | cons z l ih => simp only [List.map_cons, List.prod_cons, ih, List.sum_cons, pow_add]
       rw [show Subtype.val ∘ a = (fun z => g ^ k z) by rfl, hlist, Finset.sum_map_toList]
       exact congrArg (g ^ ·) (Subgroup.index_eq_sum_minimalPeriod H g).symm
 

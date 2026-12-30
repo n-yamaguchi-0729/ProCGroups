@@ -58,7 +58,7 @@ def homogeneous (c : CrossedHom X) : (homogeneousCochains X).X 1 := by
   abel
 
 theorem homogeneous_apply (c : CrossedHom X) (g h : G) :
-    c.homogeneous.1 g h = c.toFun h - c.toFun g := rfl
+    c.homogeneous.val g h = c.toFun h - c.toFun g := rfl
 
 theorem homogeneous_mem_cycles (c : CrossedHom X) :
     ((homogeneousCochains X).d 1 2).hom c.homogeneous = 0 := by
@@ -68,7 +68,7 @@ theorem homogeneous_mem_cycles (c : CrossedHom X) :
   have hdh := congrArg (fun τ => τ g h k) hd
   rw [hdh]
   simp only [d_succ, d_zero, TopRep.hom_sub,
-    ContIntertwiningMap.sub_apply, coind₁ι_toFun, coind₁Map_toFun,
+    sub_apply, coind₁ι_toFun, coind₁Map_toFun,
     ConcreteCategory.hom_ofHom]
   change (c.toFun k - c.toFun h) -
     ((c.toFun k - c.toFun g) - (c.toFun h - c.toFun g)) = 0
@@ -123,22 +123,21 @@ end CrossedHom
 noncomputable def crossedHomOfCocycle (X : TopRep.{u} ℤ G) (z : cocycles X 1) :
     CrossedHom X := by
   let σ := (homogeneousCochains X).iCycles 1 z
-  have hσ (g h k : G) : σ.1 h k - (σ.1 g k - σ.1 g h) = 0 := by
+  have hσ (g h k : G) : σ.val h k - (σ.val g k - σ.val g h) = 0 := by
     have hz := ConcreteCategory.congr_hom ((homogeneousCochains X).iCycles_d 1 2) z
     have hd := homogeneousCochains.d_apply X 1 σ
     have hdh := congrArg (fun τ => τ g h k) hd
-    have hz' := congrArg (fun τ => τ.1 g h k) hz
-    change (((homogeneousCochains X).d 1 2).hom σ).1 g h k = 0 at hz'
+    have hz' := congrArg (fun τ => τ.val g h k) hz
+    change (((homogeneousCochains X).d 1 2).hom σ).val g h k = 0 at hz'
     rw [hdh] at hz'
     simp only [d_succ, d_zero, TopRep.hom_sub,
-      ContIntertwiningMap.sub_apply, coind₁ι_toFun, coind₁Map_toFun,
-      ContinuousMap.const_apply, ContinuousMap.comp_apply, ConcreteCategory.hom_ofHom,
-      ContinuousMap.sub_apply] at hz'
+      sub_apply, coind₁ι_toFun, coind₁Map_toFun,
+      ContinuousMap.const_apply, ContinuousMap.comp_apply, ConcreteCategory.hom_ofHom] at hz'
     exact hz'
-  refine ⟨fun g => σ.1 1 g, (σ.1 1).continuous, ?_⟩
+  refine ⟨fun g => σ.val 1 g, (σ.val 1).continuous, ?_⟩
   intro g h
-  have hinv := congrArg (fun τ => τ g (g * h)) (σ.2 g)
-  have hinv' : X.ρ g (σ.1 1 h) = σ.1 g (g * h) := by
+  have hinv := congrArg (fun τ => τ g (g * h)) (σ.property g)
+  have hinv' : X.ρ g (σ.val 1 h) = σ.val g (g * h) := by
     simpa only [coind₁_apply_apply, inv_mul_cancel, inv_mul_cancel_left] using hinv
   have hc := hσ 1 g (g * h)
   rw [← hinv'] at hc
@@ -146,7 +145,7 @@ noncomputable def crossedHomOfCocycle (X : TopRep.{u} ℤ G) (z : cocycles X 1) 
 
 theorem crossedHomOfCocycle_toCocycle (X : TopRep.{u} ℤ G) (c : CrossedHom X) (g : G) :
     (crossedHomOfCocycle X c.toCocycle).toFun g = c.toFun g := by
-  change ((homogeneousCochains X).iCycles 1 c.toCocycle).1 1 g = c.toFun g
+  change ((homogeneousCochains X).iCycles 1 c.toCocycle).val 1 g = c.toFun g
   rw [c.iCycles_toCocycle]
   change c.toFun g - c.toFun 1 = c.toFun g
   rw [c.map_one, sub_zero]

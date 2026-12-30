@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -141,8 +141,8 @@ theorem transfer_character_natural_of_coset_surjective
       exact QuotientGroup.leftRel_apply.mp hxy)
   have hqf : Function.Bijective qf := by
     constructor
-    · refine Quotient.ind' (fun x => ?_)
-      refine Quotient.ind' (fun y hxy => ?_)
+    · refine Quotient.ind (fun x => ?_)
+      refine Quotient.ind (fun y hxy => ?_)
       apply Quotient.sound'
       rw [QuotientGroup.leftRel_apply]
       have hrel : QuotientGroup.leftRel J (f x) (f y) :=
@@ -152,13 +152,13 @@ theorem transfer_character_natural_of_coset_surjective
         exact QuotientGroup.leftRel_apply.mp hrel
       have hmem : x⁻¹ * y ∈ J.comap f := hmap
       rwa [hcomap] at hmem
-    · refine Quotient.ind' (fun q => ?_)
+    · refine Quotient.ind (fun q => ?_)
       obtain ⟨x, hx⟩ := hquot q
       exact ⟨QuotientGroup.mk x, hx⟩
   let e : P ⧸ H ≃ Q ⧸ J := Equiv.ofBijective qf hqf
   have he (x : P) : e (QuotientGroup.mk x) = QuotientGroup.mk (f x) := rfl
   have hsmul (x : P) (q : P ⧸ H) : e (x • q) = f x • e q := by
-    refine Quotient.inductionOn' q ?_
+    refine Quotient.inductionOn q ?_
     intro y
     simp only [MulAction.Quotient.smul_mk, he, smul_eq_mul, map_mul]
   let T : H.LeftTransversal := default
@@ -166,8 +166,7 @@ theorem transfer_character_natural_of_coset_surjective
     f (T.property.leftQuotientEquiv (e.symm q) : P)
   have hρ (q : Q ⧸ J) : (ρ q : Q ⧸ J) = q := by
     change e (QuotientGroup.mk (T.property.leftQuotientEquiv (e.symm q) : P)) = q
-    exact (congrArg e (T.property.leftQuotientEquiv.symm_apply_apply (e.symm q))).trans
-      (e.apply_symm_apply q)
+    exact e.eq_symm_apply.mp (T.property.leftQuotientEquiv.symm_apply_apply (e.symm q))
   let T' : J.LeftTransversal :=
     ⟨Set.range ρ, Subgroup.isComplement_range_left hρ⟩
   have hrep (q : P ⧸ H) :
@@ -237,7 +236,7 @@ def quotientSubgroupCharacter
     (N : Subgroup G) →ₜ* A where
   toMonoidHom := χ.comp (f.toMonoidHom.subgroupMap (N : Subgroup G))
   continuous_toFun := (continuous_of_discreteTopology : Continuous χ).comp
-    (Continuous.subtype_mk (f.continuous_toFun.comp continuous_subtype_val)
+    (Continuous.subtype_mk (f.continuous_toFun.comp continuous_subtypeVal)
       (fun n => ⟨n.val, n.property, rfl⟩))
 
 /-- Every finite/discrete quotient computes the original topological

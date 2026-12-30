@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -80,7 +80,7 @@ theorem arithmeticKernel_eq_comap_of_ker_le_mixedKernel :
     { toFun x := ⟨f x.val, (h x.val).trans x.property⟩
       map_one' := Subtype.ext f.map_one
       map_mul' x y := Subtype.ext (f.map_mul x.val y.val)
-      continuous_toFun := (f.continuous_toFun.comp continuous_subtype_val).subtype_mk _ }
+      continuous_toFun := (f.continuous_toFun.comp continuous_subtypeVal).subtype_mk _ }
   have hd : Function.Surjective d := by
     intro y
     obtain ⟨x, hx⟩ := hf y.val

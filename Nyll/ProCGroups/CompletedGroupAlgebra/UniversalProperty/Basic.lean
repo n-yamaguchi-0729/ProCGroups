@@ -391,10 +391,7 @@ variable {R : ProfiniteCommRing.{u}} {G : ProfiniteGrp.{v}}
 
 /-- Expose the bundled model's finite-stage inverse-limit certificate. -/
 def certificate (M : CompletedGroupAlgebraModel R G) :
-    CanonicalCompletedGroupAlgebraModel R G M.carrier M.algebraicMap where
-  stageProjection := M.stageProjection
-  stageProjection_comp_algebraicMap := M.stageProjection_comp_algebraicMap
-  isInverseLimit := M.isInverseLimit
+    CanonicalCompletedGroupAlgebraModel R G M.carrier M.algebraicMap := { M with }
 
 /-- Package a finite-stage certificate as a completed-group-algebra model. -/
 def ofCertificate (carrier : ProfiniteRing.{w})

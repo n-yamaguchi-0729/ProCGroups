@@ -243,7 +243,7 @@ theorem topologicallyGeneratedByAtMost_of_topologicalRank_eq_nat
       Cardinal.mk X = topologicalRank G := hXcard
       _ = n := hd
       _ < Cardinal.aleph0 := Cardinal.natCast_lt_aleph0 (n := n)
-  have : Finite X := (Cardinal.lt_aleph0_iff_finite (α := X)).mp hXlt
+  have : Finite X := (Cardinal.mk_lt_aleph0_iff (α := X)).mp hXlt
   have hXfin : X.Finite := Set.toFinite X
   let s : Finset G := hXfin.toFinset
   have hs_card : s.card = n := by
@@ -283,7 +283,7 @@ theorem exists_generatingTuple_of_topologicalRank_le_of_finite
         Cardinal.mk X = topologicalRank G := hXcard
         _ = m := hm
         _ < Cardinal.aleph0 := Cardinal.natCast_lt_aleph0 (n := m)
-    have : Finite X := (Cardinal.lt_aleph0_iff_finite (α := X)).mp hXlt
+    have : Finite X := (Cardinal.mk_lt_aleph0_iff (α := X)).mp hXlt
     exact Set.toFinite X
   let s : Finset G := hXfin.toFinset
   have hs_gen : TopologicallyGenerates (G := G) (↑s : Set G) := by
@@ -307,12 +307,12 @@ theorem exists_generatingTuple_of_topologicalRank_le_of_finite
   have hg0 : TopologicallyGenerates (G := G) (Set.range g0) :=
     topologicallyGenerates_mono hs_gen hs_subset_range
   let g : Fin n → G := fun i =>
-    if hi : i.1 < s.card then g0 ⟨i.1, hi⟩ else 1
+    if hi : i.val < s.card then g0 ⟨i.val, hi⟩ else 1
   have hg0_subset : Set.range g0 ⊆ Set.range g := by
     intro x hx
     rcases hx with ⟨i, rfl⟩
     refine ⟨Fin.castLE hs_le i, ?_⟩
-    have hi : (Fin.castLE hs_le i).1 < s.card := i.2
+    have hi : (Fin.castLE hs_le i).val < s.card := i.isLt
     simp only [Fin.val_castLE, Fin.is_lt, ↓reduceDIte, Fin.eta, g]
   exact ⟨g, topologicallyGenerates_mono hg0 hg0_subset⟩
 
@@ -338,7 +338,7 @@ theorem topologicalRank_inverseLimit_le_of_componentBound
     X := fun i => { g : Fin n → S.X i // TopologicallyGenerates (G := S.X i) (Set.range g) }
     topologicalSpace := fun _ => inferInstance
     map := fun {i j} hij g =>
-      ⟨fun a => S.map hij (g.1 a), by
+      ⟨fun a => S.map hij (g.val a), by
         let φij : ContinuousMonoidHom (S.X j) (S.X i) :=
           { toMonoidHom :=
               { toFun := S.map hij
@@ -347,9 +347,9 @@ theorem topologicalRank_inverseLimit_le_of_componentBound
             continuous_toFun := S.continuous_map hij }
         have hgen :=
           topologicallyGenerates_range_comp_of_surjective
-            (G := S.X j) (H := S.X i) φij (hsurj hij) g.1 g.2
+            (G := S.X j) (H := S.X i) φij (hsurj hij) g.val g.property
         change TopologicallyGenerates (G := S.X i)
-          (Set.range (fun a => S.map hij (g.1 a))) at hgen
+          (Set.range (fun a => S.map hij (g.val a))) at hgen
         exact hgen⟩
     continuous_map := fun {_i _j} _hij => by
       exact continuous_of_discreteTopology
@@ -369,18 +369,18 @@ theorem topologicalRank_inverseLimit_le_of_componentBound
   rcases ProCGroups.InverseSystems.InverseSystem.nonempty_inverseLimit_of_finite
       (S := T) hdir with ⟨x⟩
   let g : Fin n → S.inverseLimit := fun a =>
-    ⟨fun i => (x.1 i).1 a, by
+    ⟨fun i => (x.val i).val a, by
       intro i j hij
-      have hcompat := congrArg Subtype.val (x.2 i j hij)
+      have hcompat := congrArg Subtype.val (x.property i j hij)
       exact congrArg (fun f => f a) hcompat⟩
   have hgproj : ∀ i, TopologicallyGenerates (G := S.X i) (S.projection i '' Set.range g) := by
     intro i
     rw [← Set.range_comp (S.projection i) g]
-    have hfun : S.projection i ∘ g = (x.1 i).1 := by
+    have hfun : S.projection i ∘ g = (x.val i).val := by
       funext a
       rfl
     rw [hfun]
-    exact (x.1 i).2
+    exact (x.val i).property
   have hggen : TopologicallyGenerates (G := S.inverseLimit) (Set.range g) := by
     exact
       (topologicallyGenerates_iff_forall_projection_inverseLimit

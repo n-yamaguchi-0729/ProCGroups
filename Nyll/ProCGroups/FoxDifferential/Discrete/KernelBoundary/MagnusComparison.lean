@@ -55,11 +55,11 @@ theorem mem_commutator_ker_of_relFreeFoxDeriv_eq_zero_of_surj
     (ψ : FreeGroup X →* H) (hψ : Function.Surjective ψ) (n : ψ.ker)
     (hn :
       FoxDifferential.FoxCalculus.relativeFreeGroupFoxDerivative
-        (H := H) X ψ n.1 = 0) :
+        (H := H) X ψ n.val = 0) :
     n ∈ commutator ψ.ker :=
   mem_commutator_ker_of_d_eq_zero_of_surjective (ψ := ψ) hψ n
     (d_eq_zero_of_foxDifferential_relativeFreeGroupFoxDerivative_eq_zero
-      (X := X) (H := H) ψ n.1 hn)
+      (X := X) (H := H) ψ n.val hn)
 
 end
 

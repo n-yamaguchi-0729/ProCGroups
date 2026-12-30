@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -57,7 +57,7 @@ theorem proP_ker_of_primaryQuotientMap_injective
   let : IsClosed (N : Set A) := hN
   let : T2Space (A ⧸ N) := QuotientGroup.instT2Space (H := N)
   let π : K →ₜ* A ⧸ N :=
-    (ContinuousMonoidHom.quotientMk N).comp ⟨K.subtype, continuous_subtype_val⟩
+    (ContinuousMonoidHom.quotientMk N).comp ⟨K.subtype, continuous_subtypeVal⟩
   have hinj : Function.Injective π := by
     apply (injective_iff_map_eq_one π).mpr
     intro a ha

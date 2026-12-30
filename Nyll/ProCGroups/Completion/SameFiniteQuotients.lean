@@ -65,13 +65,13 @@ theorem
   let : ∀ U : OrderDual (ProC.OpenNormalSubgroupInClass C G₂),
       Finite (S₂.X U) := fun U => by
     dsimp [S₂, ProC.openNormalSubgroupInClassSystem]
-    exact (OrderDual.ofDual U).2
+    exact (OrderDual.ofDual U).property
   let : ∀ U : OrderDual (ProC.OpenNormalSubgroupInClass C G₂),
       DiscreteTopology (S₂.X U) := fun U => by
     dsimp [S₂, ProC.openNormalSubgroupInClassSystem]
     exact QuotientGroup.discreteTopology
       (openNormalSubgroup_isOpen (G := G₂)
-        ((OrderDual.ofDual U).1 : OpenNormalSubgroup G₂))
+        ((OrderDual.ofDual U).val : OpenNormalSubgroup G₂))
   let : ∀ U : OrderDual (ProC.OpenNormalSubgroupInClass C G₂),
       Finite (ContinuousMonoidHom G₁ (S₂.X U)) := fun U => by
     exact
@@ -86,7 +86,7 @@ theorem
     { X := SurjHom
       topologicalSpace := fun U => inferInstanceAs (TopologicalSpace (SurjHom U))
       map := fun {U V} hUV φ => by
-        have hUV' : ((OrderDual.ofDual V).1 : Subgroup G₂) ≤ (OrderDual.ofDual U).1 := hUV
+        have hUV' : ((OrderDual.ofDual V).val : Subgroup G₂) ≤ (OrderDual.ofDual U).val := hUV
         let qUV : ContinuousMonoidHom (S₂.X V) (S₂.X U) :=
           { toMonoidHom := by
               dsimp [S₂, ProC.openNormalSubgroupInClassSystem]
@@ -94,15 +94,15 @@ theorem
                 (C := C) (G := G₂)
                 (U := OrderDual.ofDual U) (V := OrderDual.ofDual V) hUV'
             continuous_toFun := continuous_of_discreteTopology }
-        refine ⟨qUV.comp φ.1, ?_⟩
+        refine ⟨qUV.comp φ.val, ?_⟩
         intro x
         rcases (ProC.OpenNormalSubgroupInClass.map_surjective
             (C := C) (G := G₂)
             (U := OrderDual.ofDual U) (V := OrderDual.ofDual V) hUV') x with ⟨y, hy⟩
-        rcases φ.2 y with ⟨z, hz⟩
+        rcases φ.property y with ⟨z, hz⟩
         refine ⟨z, ?_⟩
         calc
-          (qUV.comp φ.1) z = qUV (φ.1 z) := rfl
+          (qUV.comp φ.val) z = qUV (φ.val z) := rfl
           _ = qUV y := by rw [hz]
           _ = x := hy
       continuous_map := by
@@ -117,16 +117,16 @@ theorem
         change ProC.OpenNormalSubgroupInClass.map
             (C := C) (G := G₂)
             (U := OrderDual.ofDual U) (V := OrderDual.ofDual U) (le_rfl)
-            (φ.1 x) = φ.1 x
+            (φ.val x) = φ.val x
         exact congrFun
           (congrArg DFunLike.coe
             (ProC.OpenNormalSubgroupInClass.map_id
               (C := C) (G := G₂) (U := OrderDual.ofDual U)))
-          (φ.1 x)
+          (φ.val x)
       map_comp := by
         intro U V W hUV hVW
-        have hUV' : ((OrderDual.ofDual V).1 : Subgroup G₂) ≤ (OrderDual.ofDual U).1 := hUV
-        have hVW' : ((OrderDual.ofDual W).1 : Subgroup G₂) ≤ (OrderDual.ofDual V).1 := hVW
+        have hUV' : ((OrderDual.ofDual V).val : Subgroup G₂) ≤ (OrderDual.ofDual U).val := hUV
+        have hVW' : ((OrderDual.ofDual W).val : Subgroup G₂) ≤ (OrderDual.ofDual V).val := hVW
         funext φ
         apply Subtype.ext
         apply ContinuousMonoidHom.ext
@@ -136,16 +136,16 @@ theorem
             (U := OrderDual.ofDual U) (V := OrderDual.ofDual V) hUV'
             (ProC.OpenNormalSubgroupInClass.map
               (C := C) (G := G₂)
-              (U := OrderDual.ofDual V) (V := OrderDual.ofDual W) hVW' (φ.1 x)) =
+              (U := OrderDual.ofDual V) (V := OrderDual.ofDual W) hVW' (φ.val x)) =
           ProC.OpenNormalSubgroupInClass.map
             (C := C) (G := G₂)
             (U := OrderDual.ofDual U) (V := OrderDual.ofDual W) (hVW'.trans hUV')
-            (φ.1 x)
+            (φ.val x)
         exact
           congrArg
-            (fun f : G₂ ⧸ (((OrderDual.ofDual W).1 : OpenNormalSubgroup G₂) : Subgroup G₂) →*
-              G₂ ⧸ (((OrderDual.ofDual U).1 : OpenNormalSubgroup G₂) : Subgroup G₂) =>
-              f (φ.1 x))
+            (fun f : G₂ ⧸ (((OrderDual.ofDual W).val : OpenNormalSubgroup G₂) : Subgroup G₂) →*
+              G₂ ⧸ (((OrderDual.ofDual U).val : OpenNormalSubgroup G₂) : Subgroup G₂) =>
+              f (φ.val x))
             (ProC.OpenNormalSubgroupInClass.map_comp
               (C := C) (G := G₂)
               (U := OrderDual.ofDual U) (V := OrderDual.ofDual V) (W := OrderDual.ofDual W)
@@ -159,7 +159,7 @@ theorem
         continuous_toFun := by
           change Continuous
             (QuotientGroup.mk'
-              (((OrderDual.ofDual U).1 : OpenNormalSubgroup G₂) : Subgroup G₂))
+              (((OrderDual.ofDual U).val : OpenNormalSubgroup G₂) : Subgroup G₂))
           exact continuous_quotient_mk' }
     have hqUsurj : Function.Surjective qU :=
       ProC.openNormalSubgroupInClassProj_surjective
@@ -172,32 +172,28 @@ theorem
         (· ≤ ·) (fun U => U) := by
     intro U V
     let W : ProC.OpenNormalSubgroupInClass C G₂ :=
-      ⟨(OrderDual.ofDual U).1 ⊓ (OrderDual.ofDual V).1,
+      ⟨(OrderDual.ofDual U).val ⊓ (OrderDual.ofDual V).val,
         FiniteGroupClass.Formation.quotient_inf_mem
           (C := C) (G := G₂)
           FiniteGroupClass.allFinite_formation
-          (OrderDual.ofDual U).1 (OrderDual.ofDual V).1
-          (OrderDual.ofDual U).2 (OrderDual.ofDual V).2⟩
+          (OrderDual.ofDual U).val (OrderDual.ofDual V).val
+          (OrderDual.ofDual U).property (OrderDual.ofDual V).property⟩
     refine ⟨OrderDual.toDual W, ?_, ?_⟩
-    · change ((W.1 : Subgroup G₂) ≤ ((OrderDual.ofDual U).1 : Subgroup G₂))
+    · change ((W.val : Subgroup G₂) ≤ ((OrderDual.ofDual U).val : Subgroup G₂))
       exact inf_le_left
-    · change ((W.1 : Subgroup G₂) ≤ ((OrderDual.ofDual V).1 : Subgroup G₂))
+    · change ((W.val : Subgroup G₂) ≤ ((OrderDual.ofDual V).val : Subgroup G₂))
       exact inf_le_right
   rcases InverseSystems.InverseSystem.nonempty_inverseLimit_of_finite (S := X₂) hdir₂ with ⟨x₂⟩
   let ψ₂ : ∀ U : OrderDual (ProC.OpenNormalSubgroupInClass C G₂),
-      G₁ → S₂.X U := fun U => (x₂.1 U).1
-  have hψ₂cont : ∀ U, Continuous (ψ₂ U) := by
-    intro U
-    exact ((x₂.1 U).1).continuous_toFun
+      G₁ → S₂.X U := fun U => (x₂.val U).val
+  have hψ₂cont : ∀ U, Continuous (ψ₂ U) := fun U => (x₂.val U).val.continuous
   have hψ₂compat : S₂.CompatibleMaps ψ₂ := by
     intro U V hUV
     funext x
-    have hEq : X₂.map hUV (x₂.1 V) = x₂.1 U := x₂.2 U V hUV
-    have hEq' : (X₂.map hUV (x₂.1 V)).1 = (x₂.1 U).1 := congrArg Subtype.val hEq
+    have hEq : X₂.map hUV (x₂.val V) = x₂.val U := x₂.property U V hUV
+    have hEq' : (X₂.map hUV (x₂.val V)).val = (x₂.val U).val := congrArg Subtype.val hEq
     exact congrArg (fun φ : ContinuousMonoidHom G₁ (S₂.X U) => φ x) hEq'
-  have hψ₂surj : ∀ U, Function.Surjective (ψ₂ U) := by
-    intro U
-    exact (x₂.1 U).2
+  have hψ₂surj : ∀ U, Function.Surjective (ψ₂ U) := fun U => (x₂.val U).property
   let fToInv : ContinuousMonoidHom G₁ S₂.inverseLimit :=
     { toMonoidHom :=
         { toFun := S₂.inverseLimitLift ψ₂ hψ₂compat
@@ -232,16 +228,7 @@ theorem
     ProC.HasOpenNormalBasisInClass.openNormalSubgroupInClassMulEquivInverseLimit
       (C := C) (G := G₂)
       FiniteGroupClass.allFinite_formation hG₂proC
-  let e₂symmHom : ContinuousMonoidHom S₂.inverseLimit G₂ :=
-    { toMonoidHom := e₂.symm.toMonoidHom
-      continuous_toFun := e₂.symm.continuous_toFun }
-  refine ⟨e₂symmHom.comp fToInv, ?_⟩
-  intro y
-  rcases hfToInv_surj (e₂ y) with ⟨x, hx⟩
-  refine ⟨x, ?_⟩
-  change e₂.symm (S₂.inverseLimitLift ψ₂ hψ₂compat x) = y
-  rw [hx]
-  exact e₂.symm_apply_apply y
+  exact ⟨(ContinuousMonoidHom.ofClass e₂.symm).comp fToInv, e₂.symm.surjective.comp hfToInv_surj⟩
 
 /--
 Topologically finitely generated profinite groups are determined by their continuous finite

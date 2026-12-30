@@ -208,7 +208,7 @@ theorem exists_openNormalSubgroup_inf_eq_bot_of_finite
   by_cases hs : s.Nonempty
   · let t : Finset s := s.attach
     have ht : t.Nonempty := by simpa [t] using hs
-    let V : OpenNormalSubgroup G := t.inf' ht fun k => U k.1 ((Finset.mem_filter.mp k.2).2)
+    let V : OpenNormalSubgroup G := t.inf' ht fun k => U k.val ((Finset.mem_filter.mp k.property).2)
     refine ⟨V, ?_⟩
     rw [Subgroup.eq_bot_iff_forall]
     intro x hx
@@ -222,7 +222,7 @@ theorem exists_openNormalSubgroup_inf_eq_bot_of_finite
         exact (show (V : OpenNormalSubgroup G) ≤ U k hk from by
           dsimp [V]
           exact Finset.inf'_le (s := t)
-            (f := fun k => U k.1 ((Finset.mem_filter.mp k.2).2))
+            (f := fun k => U k.val ((Finset.mem_filter.mp k.property).2))
             (h := by
               change ⟨k, hk_mem⟩ ∈ s.attach
               simp only [Finset.mem_attach])) hx.1

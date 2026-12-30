@@ -143,7 +143,7 @@ theorem finite_continuousMonoidHom_to_finite_of_topologicallyFinitelyGenerated
     Finite (ContinuousMonoidHom G R) := by
   classical
   rcases hG with ⟨s, hsgen⟩
-  let eval : ContinuousMonoidHom G R → ((↑s : Set G) → R) := fun φ x => φ x.1
+  let eval : ContinuousMonoidHom G R → ((↑s : Set G) → R) := fun φ x => φ x.val
   have heval : Function.Injective eval := by
     intro φ ψ hφψ
     apply continuousMonoidHom_eq_of_eqOn_topologicalGenerators (G := G) hsgen
@@ -251,8 +251,8 @@ theorem hasFiniteOpenSubgroupsOfIndex_of_topologicallyFinitelyGenerated
   let S : Type u :=
     { H : Subgroup G // IsOpen (H : Set G) ∧ Finite (G ⧸ H) ∧ Nat.card (G ⧸ H) = n }
   let code : S → ContinuousMonoidHom G (Equiv.Perm (Fin n)) × Fin n := fun H =>
-    (openSubgroupIndexContinuousHom (G := G) H.1 H.2.1 H.2.2.1 H.2.2.2,
-      openSubgroupIndexBasepoint (G := G) H.1 H.2.2.1 H.2.2.2)
+    (openSubgroupIndexContinuousHom (G := G) H.val H.property.1 H.property.2.1 H.property.2.2,
+      openSubgroupIndexBasepoint (G := G) H.val H.property.2.1 H.property.2.2)
   have hhomfinite : Finite (ContinuousMonoidHom G (Equiv.Perm (Fin n))) :=
     finite_continuousMonoidHom_to_finite_of_topologicallyFinitelyGenerated
       (G := G) hG
@@ -260,17 +260,19 @@ theorem hasFiniteOpenSubgroupsOfIndex_of_topologicallyFinitelyGenerated
     intro H K hHK
     apply Subtype.ext
     ext g
-    rw [mem_openSubgroup_iff_indexAction_fix_basepoint (G := G) (H := H.1) H.2.2.1 H.2.2.2
+    rw [mem_openSubgroup_iff_indexAction_fix_basepoint (G := G)
+      (H := H.val) H.property.2.1 H.property.2.2
         (g := g),
-      mem_openSubgroup_iff_indexAction_fix_basepoint (G := G) (H := K.1) K.2.2.1 K.2.2.2
+      mem_openSubgroup_iff_indexAction_fix_basepoint (G := G)
+        (H := K.val) K.property.2.1 K.property.2.2
         (g := g)]
     have hφg := DFunLike.congr_fun
       (congrArg ContinuousMonoidHom.toMonoidHom (congrArg Prod.fst hHK)) g
     have hb := congrArg Prod.snd hHK
-    change openSubgroupIndexAction (G := G) H.1 H.2.2.1 H.2.2.2 g =
-      openSubgroupIndexAction (G := G) K.1 K.2.2.1 K.2.2.2 g at hφg
-    change openSubgroupIndexBasepoint (G := G) H.1 H.2.2.1 H.2.2.2 =
-      openSubgroupIndexBasepoint (G := G) K.1 K.2.2.1 K.2.2.2 at hb
+    change openSubgroupIndexAction (G := G) H.val H.property.2.1 H.property.2.2 g =
+      openSubgroupIndexAction (G := G) K.val K.property.2.1 K.property.2.2 g at hφg
+    change openSubgroupIndexBasepoint (G := G) H.val H.property.2.1 H.property.2.2 =
+      openSubgroupIndexBasepoint (G := G) K.val K.property.2.1 K.property.2.2 at hb
     rw [hφg, hb]
   have hSfinite :
       Finite
@@ -450,16 +452,16 @@ theorem Finite.surjOn_of_injOn_mapsTo {α : Type*} {s : Set α}
     (hf : MapsTo f s s) (hinj : InjOn f s) :
     SurjOn f s s := by
   classical
-  let g : s → s := fun x => ⟨f x.1, hf x.2⟩
+  let g : s → s := fun x => ⟨f x.val, hf x.property⟩
   have hg_inj : Function.Injective g := by
     intro x y hxy
     apply Subtype.ext
-    exact hinj x.2 y.2 (congrArg Subtype.val hxy)
+    exact hinj x.property y.property (congrArg Subtype.val hxy)
   have : Finite s := hs.to_subtype
   have hg_surj : Function.Surjective g := Finite.surjective_of_injective hg_inj
   intro y hy
   rcases hg_surj ⟨y, hy⟩ with ⟨x, hx⟩
-  refine ⟨x.1, x.2, ?_⟩
+  refine ⟨x.val, x.property, ?_⟩
   exact congrArg Subtype.val hx
 
 end Set

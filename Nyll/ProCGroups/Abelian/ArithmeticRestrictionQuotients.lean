@@ -75,7 +75,7 @@ def quotientPreimageEquiv [CompactSpace P] [T2Space P]
     { toFun x := ⟨q x.val, x.property⟩
       map_one' := Subtype.ext q.map_one
       map_mul' x y := Subtype.ext (q.map_mul x.val y.val)
-      continuous_toFun := (q.continuous_toFun.comp continuous_subtype_val).subtype_mk _ }
+      continuous_toFun := (q.continuous_toFun.comp continuous_subtypeVal).subtype_mk _ }
   have hker : f.toMonoidHom.ker = K := by
     ext x
     change f x = 1 ↔ x ∈ K

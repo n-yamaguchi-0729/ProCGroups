@@ -46,11 +46,11 @@ theorem of_closedSubgroup
   rcases mem_nhds_iff.mp hW₀_nhds with ⟨W', hW'W₀, hW'open, h1W'⟩
   rcases hG W' hW'open h1W' with ⟨V, hVW', hCV⟩
   let VH : OpenNormalSubgroup H :=
-    OpenNormalSubgroup.comap ((H : Subgroup G).subtype) continuous_subtype_val V
+    OpenNormalSubgroup.comap ((H : Subgroup G).subtype) continuous_subtypeVal V
   have hVHW : (((VH : Subgroup H) : Set H)) ⊆ W := by
     intro x hx
     exact hW₀W <| by
-      change x.1 ∈ W₀
+      change x.val ∈ W₀
       exact hW'W₀ (hVW' hx)
   let ψ : H →* G ⧸ (V : Subgroup G) :=
     (QuotientGroup.mk' (V : Subgroup G)).comp ((H : Subgroup G).subtype)
@@ -59,15 +59,15 @@ theorem of_closedSubgroup
     ext x
     constructor
     · intro hx
-      change x.1 ∈ (V : Subgroup G) at hx
+      change x.val ∈ (V : Subgroup G) at hx
       rw [MonoidHom.mem_ker]
-      change QuotientGroup.mk' (V : Subgroup G) x.1 = 1
-      exact (QuotientGroup.eq_one_iff (N := (V : Subgroup G)) x.1).2 hx
+      change QuotientGroup.mk' (V : Subgroup G) x.val = 1
+      exact (QuotientGroup.eq_one_iff (N := (V : Subgroup G)) x.val).2 hx
     · intro hx
       rw [MonoidHom.mem_ker] at hx
-      change QuotientGroup.mk' (V : Subgroup G) x.1 = 1 at hx
-      change x.1 ∈ (V : Subgroup G)
-      exact (QuotientGroup.eq_one_iff (N := (V : Subgroup G)) x.1).1
+      change QuotientGroup.mk' (V : Subgroup G) x.val = 1 at hx
+      change x.val ∈ (V : Subgroup G)
+      exact (QuotientGroup.eq_one_iff (N := (V : Subgroup G)) x.val).1
         hx
   have hQuotVH : C (H ⧸ (VH : Subgroup H)) := by
     let e1 : H ⧸ (VH : Subgroup H) ≃* H ⧸ ψ.ker :=
@@ -144,7 +144,7 @@ theorem HasOpenNormalBasisInClass.of_surjective
       exact isCompact_range f.continuous_toFun)
   let e : R ≃ₜ* H :=
     ContinuousMulEquiv.ofBijectiveCompactToT2 (Subgroup.subtype R)
-      continuous_subtype_val
+      continuous_subtypeVal
       ⟨by
         intro x y hxy
         exact Subtype.ext hxy,
@@ -211,7 +211,7 @@ theorem extension
       (HasOpenNormalBasisInClass.hasAllOpenNormalQuotientsInClass_of_basis_of_quotientClosed
         hIso hQuot hQ W)
   let KU : OpenNormalSubgroup K :=
-    OpenNormalSubgroup.comap (K.subtype) continuous_subtype_val U
+    OpenNormalSubgroup.comap (K.subtype) continuous_subtypeVal U
   let ψ : K →* E ⧸ (U : Subgroup E) :=
     (QuotientGroup.mk' (U : Subgroup E)).comp K.subtype
   have hKerEq : (KU : Subgroup K) = ψ.ker := by
@@ -219,9 +219,9 @@ theorem extension
     constructor
     · intro hx
       simpa [MonoidHom.mem_ker, KU, ψ] using
-        (QuotientGroup.eq_one_iff (N := (U : Subgroup E)) x.1).2 hx
+        (QuotientGroup.eq_one_iff (N := (U : Subgroup E)) x.val).2 hx
     · intro hx
-      exact (QuotientGroup.eq_one_iff (N := (U : Subgroup E)) x.1).1
+      exact (QuotientGroup.eq_one_iff (N := (U : Subgroup E)) x.val).1
         (by simpa [MonoidHom.mem_ker, KU, ψ] using hx)
   have hKernelC : C ψ.range := by
     have hQuotKU : C (K ⧸ (KU : Subgroup K)) :=

@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -36,7 +36,7 @@ def arithmeticGeometricRestriction : D →ₜ* D' where
   map_one' := Subtype.ext (arithmeticMk sigma D).map_one
   map_mul' x y := Subtype.ext ((arithmeticMk sigma D).map_mul (x : P) (y : P))
   continuous_toFun := ((arithmeticMk sigma D).continuous_toFun.comp
-    continuous_subtype_val).subtype_mk _
+    continuous_subtypeVal).subtype_mk _
 
 /-- Exactly the geometric mixed kernel is killed by the arithmetic quotient. -/
 theorem arithmeticGeometricRestriction_ker :

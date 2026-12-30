@@ -60,9 +60,9 @@ theorem exists_presentation_of_relator_mem_others
     · simpa [hji, rel'] using hi
     · let k : Fin n := (finSuccAboveEquiv i).symm ⟨j, hji⟩
       have hk : i.succAbove k = j := by
-        change ((finSuccAboveEquiv i) k).1 = j
-        simp [k]
-      exact subset_closedNormalClosure (Set.range rel') ⟨k, by simp [rel', hk]⟩
+        change ((finSuccAboveEquiv i) k).val = j
+        simp only [ne_eq, Equiv.apply_symm_apply, k]
+      exact subset_closedNormalClosure (Set.range rel') ⟨k, by simp only [hk, rel']⟩
   have hclosure : closedNormalClosure (Set.range rel') =
       closedNormalClosure (Set.range P.relator) := by
     apply le_antisymm

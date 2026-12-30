@@ -120,7 +120,7 @@ noncomputable def invariantResidualAbelianQuotientKernel
   toSubgroup := (invariantResidualAbelianQuotientMap hC N U).toMonoidHom.ker.map
     (N : Subgroup H).subtype
   isOpen' := by
-    exact N.isOpen'.isOpenMap_subtype_val
+    exact N.isOpen'.isOpenMap_subtypeVal
       ((invariantResidualAbelianQuotientMap hC N U).toMonoidHom.ker : Set (N : Subgroup H))
       (ProC.OpenNormalSubgroup.ker (invariantResidualAbelianQuotientMap hC N U)).isOpen'
   isNormal' := by

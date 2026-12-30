@@ -61,13 +61,13 @@ theorem rightCoset_eq_basepoint_iff_mem
       rw [QuotientGroup.rightRel_apply] at hab ⊢
       simpa [mul_assoc] using hab
   one_smul q := by
-    refine Quotient.inductionOn' q ?_
+    refine Quotient.inductionOn q ?_
     intro a
     apply Quotient.sound'
     rw [QuotientGroup.rightRel_apply]
     simp only [inv_one, mul_one, mul_inv_cancel, one_mem]
   mul_smul g h q := by
-    refine Quotient.inductionOn' q ?_
+    refine Quotient.inductionOn q ?_
     intro a
     apply Quotient.sound'
     rw [QuotientGroup.rightRel_apply]

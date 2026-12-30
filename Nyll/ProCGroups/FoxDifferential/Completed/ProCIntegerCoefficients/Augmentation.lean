@@ -56,7 +56,7 @@ omit [IsTopologicalGroup H] in
 theorem zcCompletedGroupAlgebraTopIndex_le
     (U : CompletedGroupAlgebraIndexInClass H C) :
     zcCompletedGroupAlgebraTopIndex C H ≤ U := by
-  change ((OrderDual.ofDual U).1 : Subgroup H) ≤ (⊤ : Subgroup H)
+  change ((OrderDual.ofDual U).val : Subgroup H) ≤ (⊤ : Subgroup H)
   exact le_top
 
 /--
@@ -82,31 +82,31 @@ theorem zcCompletedGroupAlgebraAugmentationFamily_compatible
   let : Fact (0 < i.modulus) := ⟨i.positive⟩
   let : Fact (0 < j.modulus) := ⟨j.positive⟩
   let U := zcCompletedGroupAlgebraTopIndex C H
-  have hx := x.2 (i, U) (j, U) ⟨hij, le_rfl⟩
+  have hx := x.property (i, U) (j, U) ⟨hij, le_rfl⟩
   dsimp [zcCompletedGroupAlgebraAugmentationFamily]
   change
     modNCompletedCoeffMap (n := i.modulus) (m := j.modulus) hij
         ((modNCompletedGroupAlgebraStageAugmentationInClass j.modulus H C U)
-          (x.1 (j, U))) =
+          (x.val (j, U))) =
       (modNCompletedGroupAlgebraStageAugmentationInClass i.modulus H C U)
-        (x.1 (i, U))
+        (x.val (i, U))
   rw [← hx]
   simp only [zcCompletedGroupAlgebraTransition, RingHom.comp_apply,
     modNCompletedGroupAlgebraTransitionInClass_id, RingHom.id_apply]
   change
     modNCompletedCoeffMap (n := i.modulus) (m := j.modulus) hij
         ((modNCompletedGroupAlgebraStageAugmentationInClass j.modulus H C U)
-          (x.1 (j, U))) =
+          (x.val (j, U))) =
       (modNCompletedGroupAlgebraStageAugmentationInClass i.modulus H C U)
         ((modNCompletedGroupAlgebraStageCoeffMapInClass
           (n := i.modulus) (m := j.modulus) (G := H) C U hij)
-          (x.1 (j, U)))
+          (x.val (j, U)))
   exact
     (congrFun
       (congrArg DFunLike.coe
         (modNCompletedGroupAlgebraStageAugmentationInClass_comp_stageCoeffMap
           (n := i.modulus) (G := H) C U (m := j.modulus) hij))
-      (x.1 (j, U))).symm
+      (x.val (j, U))).symm
 
 /--
 The completed augmentation \(\mathbb{Z}_C\llbracket H\rrbracket \to \mathbb{Z}_C\), obtained by
@@ -168,18 +168,18 @@ theorem proCIntegerProj_zcCompletedGroupAlgebraAugmentation_eq_stage
   let T := zcCompletedGroupAlgebraTopIndex C H
   let : Fact (0 < i.1.modulus) := ⟨i.1.positive⟩
   have hT : T ≤ i.2 := zcCompletedGroupAlgebraTopIndex_le C H i.2
-  have hx := x.2 (i.1, T) i ⟨le_rfl, hT⟩
+  have hx := x.property (i.1, T) i ⟨le_rfl, hT⟩
   dsimp [zcCompletedGroupAlgebraAugmentationFamily]
   change
-    (modNCompletedGroupAlgebraStageAugmentationInClass i.1.modulus H C T) (x.1 (i.1, T)) =
-      (modNCompletedGroupAlgebraStageAugmentationInClass i.1.modulus H C i.2) (x.1 i)
+    (modNCompletedGroupAlgebraStageAugmentationInClass i.1.modulus H C T) (x.val (i.1, T)) =
+      (modNCompletedGroupAlgebraStageAugmentationInClass i.1.modulus H C i.2) (x.val i)
   rw [← hx]
   simp only [zcCompletedGroupAlgebraTransition, RingHom.comp_apply,
     modNCompletedGroupAlgebraStageCoeffMapInClass_rfl, RingHom.id_apply]
   exact congrFun
     (congrArg DFunLike.coe
       (modNCompletedGroupAlgebraStageAugmentationInClass_compatible
-        (n := i.1.modulus) (G := H) C hT)) (x.1 i)
+        (n := i.1.modulus) (G := H) C hT)) (x.val i)
 
 /-- The completed augmentation sends every group-like element to \(1\). -/
 @[simp]

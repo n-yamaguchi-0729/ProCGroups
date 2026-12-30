@@ -112,7 +112,12 @@ def replay_partition(root, manifest, limit):
         raise ValueError("Unpartitionable full replay scope")
     peeled = set()
 
+    expanded = set()
+
     def expand(entry):
+        if entry in expanded:
+            return
+        expanded.add(entry)
         if entry in rows and len(closure(entry)) > limit:
             try:
                 imports = pure_imports(sources[entry])
@@ -133,7 +138,7 @@ def replay_partition(root, manifest, limit):
     groups = []
     for name in sorted(roots, key=lambda n: (-len(closure(n)), n)):
         members = closure(name)
-        if len(members) > limit:
+        if len(members) > limit and not manifest.get("retainLargeRoots", False):
             raise ValueError("Indivisible replay closure exceeds limit: " + name)
         fits = [(len(modules | members), i) for i, (_, modules) in enumerate(groups)
                 if len(modules | members) <= limit]
@@ -154,7 +159,17 @@ def replay_partition(root, manifest, limit):
         for i, (names, modules) in enumerate(groups, 1)}
 
 
+def proof_groups(root, manifest, config):
+    # Keep every indivisible large proof intact. The limit is a packing
+    # target, never a licence to drop imports or to split a declaration.
+    audit = {**manifest, "retainLargeRoots": True}
+    groups = replay_partition(root, audit, config["proofGroupSize"])
+    return {name.replace("replay-", "check-"): payload for name, payload in groups.items()}
+
+
 def select_scope(root, manifest, config, shard):
+    if shard.startswith("check-"):
+        return proof_groups(root, manifest, config)[shard]
     if shard.startswith("replay-"):
         shards = replay_partition(root, manifest, config["replayClosureLimit"])
         if shard not in shards:

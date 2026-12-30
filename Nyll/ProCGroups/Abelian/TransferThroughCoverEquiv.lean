@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -51,7 +51,7 @@ theorem openNormalTransfer_through_cover_equivalences
   have hNindex : N.toSubgroup.FiniteIndex := Subgroup.finiteIndex_of_finite_quotient
   have hMindex : M.toSubgroup.FiniteIndex := Subgroup.finiteIndex_of_finite_quotient
   let r : N.toSubgroup →ₜ* P' :=
-    g.comp (ContinuousMonoidHom.toContinuousMonoidHom eG.symm)
+    g.comp (ContinuousMonoidHom.ofClass eG.symm)
   have hr : Function.Surjective r := hg.comp eG.symm.surjective
   have hsq (n : N.toSubgroup) : (eP (r n)).val = f n.val := by
     exact (hsquare (eG.symm n)).trans
@@ -61,16 +61,16 @@ theorem openNormalTransfer_through_cover_equivalences
         TopologicalAbelianization.map r a := by
     change TopologicalAbelianization.map g
       (TopologicalAbelianization.map
-        (ContinuousMonoidHom.toContinuousMonoidHom eG.symm) a) = _
+        (ContinuousMonoidHom.ofClass eG.symm) a) = _
     exact (DFunLike.congr_fun (TopologicalAbelianization.map_comp g
-      (ContinuousMonoidHom.toContinuousMonoidHom eG.symm)) a).symm
+      (ContinuousMonoidHom.ofClass eG.symm)) a).symm
   rw [hcomp]
   obtain ⟨x, rfl⟩ := TopologicalAbelianization.surjective_mk G z
   rw [TopologicalAbelianization.map_apply_mk]
   change TopologicalAbelianization.lift ((TopologicalAbelianization.mkₜ P').comp r)
       (openNormalTransferTopologicalAbelianization N (TopologicalAbelianization.mk G x)) =
     TopologicalAbelianization.lift ((TopologicalAbelianization.mkₜ P').comp
-      (ContinuousMonoidHom.toContinuousMonoidHom eP.symm))
+      (ContinuousMonoidHom.ofClass eP.symm))
       (openNormalTransferTopologicalAbelianization M (TopologicalAbelianization.mk P (f x)))
   rw [lift_openNormalTransfer_apply_mk, lift_openNormalTransfer_apply_mk]
   exact ClassFormation.transfer_character_through_range_equiv f.toMonoidHom hf

@@ -103,13 +103,7 @@ theorem mem_centralizerOf_zpow_natAbs_of_mem_zpow {x y : G} {n : ℤ} (hn : n �
 theorem right_factor_mem_centralizerOf_of_mul_mem_and_left_mem {x c d : G}
     (hc : c ∈ centralizerOf x) (hcd : c * d ∈ centralizerOf x) :
     d ∈ centralizerOf x := by
-  rw [mem_centralizerOf_iff] at hc hcd ⊢
-  calc
-    d * x = c⁻¹ * (c * d * x) := by rw [mul_assoc c d x, inv_mul_cancel_left]
-    _ = c⁻¹ * (x * (c * d)) := by rw [hcd]
-    _ = c⁻¹ * ((x * c) * d) := by rw [mul_assoc x c d]
-    _ = c⁻¹ * ((c * x) * d) := by rw [← hc]
-    _ = x * d := by rw [mul_assoc c x d, inv_mul_cancel_left]
+  exact ((centralizerOf x).mul_mem_cancel_left hc).mp hcd
 
 
 /-- In a Hausdorff topological group, the centralizer of one element is closed. -/

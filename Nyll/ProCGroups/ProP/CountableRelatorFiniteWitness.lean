@@ -102,7 +102,7 @@ private theorem exists_stage_eq_of_closed_sup
     exact Subgroup.comap_mono (hmono hmn)
   have hKclosed : ∀ n, IsClosed (K n : Set R) := by
     intro n
-    exact (hclosed n).preimage continuous_subtype_val
+    exact (hclosed n).preimage continuous_subtypeVal
   have hmap : (⨆ n, K n).map R.subtype = ⨆ n, H n := by
     rw [Subgroup.map_iSup]
     congr 1

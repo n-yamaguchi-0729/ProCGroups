@@ -217,7 +217,7 @@ theorem foxAlgebraicStageBifilteredSemidirectLimitProjection_apply
     (j : J)
     (y : FoxAlgebraicStageBifilteredSemidirectLimit (X := X) Nstage nstage hN hn) :
     foxAlgebraicStageBifilteredSemidirectLimitProjection
-        (X := X) Nstage nstage hN hn j y = y.1 j :=
+        (X := X) Nstage nstage hN hn j y = y.val j :=
   rfl
 
 /--

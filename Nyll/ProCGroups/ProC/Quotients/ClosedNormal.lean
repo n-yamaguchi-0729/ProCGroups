@@ -93,7 +93,7 @@ theorem totallyDisconnectedSpace_quotient_closedNormal
         ⟨(Subgroup.isClosed_of_isOpen Kbar hKbarOpen).preimage hcont,
           hKbarOpen.preimage hcont⟩
     refine ⟨U, hUclopen, ?_, ?_⟩
-    · simp [U, q]
+    · simp only [QuotientGroup.mk'_apply, mem_ofPred_eq, inv_mul_cancel, one_mem, U, q]
     · change (q x)⁻¹ * q y ∉ Kbar
       simpa [g, q] using hqgKbar
   let : TotallySeparatedSpace (G ⧸ N) :=

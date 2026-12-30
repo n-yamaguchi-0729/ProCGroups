@@ -42,10 +42,8 @@ def characterLinearizationMonoidHom (χ : Additive Q →+ ZMod p) :
       TrivSqZeroExt.inl_one]
   map_mul' := by
     intro a b
-    apply TrivSqZeroExt.ext
-    · change (1 + 0 : ZMod p) = (1 + 0) * (1 + 0)
-      rw [add_zero, mul_one]
-    · simp [add_comm]
+    rw [ofMul_mul, map_add, TrivSqZeroExt.inr_add, TrivSqZeroExt.inl_one,
+      mul_one_add, one_add_mul, TrivSqZeroExt.inr_mul_inr, add_zero, add_assoc]
 
 /-- The group-algebra map recording augmentation and a character to first order. -/
 def characterLinearization (χ : Additive Q →+ ZMod p) :
@@ -73,7 +71,7 @@ theorem characterLinearization_fst (χ : Additive Q →+ ZMod p)
     simp only [TrivSqZeroExt.fst_add,
       TrivSqZeroExt.fst_inl, TrivSqZeroExt.fst_inr, add_zero]
   · intro a b ha hb
-    simp [ha, hb]
+    simp only [map_add, TrivSqZeroExt.fst_add, ha, hb]
   · intro r a ha
     rw [map_smul]
     change r • (characterLinearization p Q χ a).fst =

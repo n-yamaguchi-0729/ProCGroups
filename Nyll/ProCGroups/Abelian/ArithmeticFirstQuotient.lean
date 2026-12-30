@@ -39,7 +39,7 @@ instance arithmeticFirstKernel_normal : (arithmeticFirstKernel D).Normal := by
   refine ⟨?_⟩
   rintro x ⟨d, hd, rfl⟩ g
   let c : D →ₜ* D :=
-    ContinuousMonoidHom.toContinuousMonoidHom (Subgroup.conjNormalContinuousMulEquiv D g)
+    ContinuousMonoidHom.ofClass (Subgroup.conjNormalContinuousMulEquiv D g)
   exact ⟨c d, Subgroup.closedCommutator_map_le c ⟨d, hd, rfl⟩, rfl⟩
 
 /-- The arithmetic quotient with the entire first geometric abelian layer. -/

@@ -37,7 +37,7 @@ variable (D : Subgroup P) [CompactSpace D]
 theorem arithmeticFirstKernel_isCompact : IsCompact (arithmeticFirstKernel D : Set P) := by
   change IsCompact (D.subtype '' (Subgroup.closedCommutator D : Set D))
   exact (Subgroup.isClosed_closedCommutator D).isCompact.image
-    (show Continuous (D.subtype : D → P) from continuous_subtype_val)
+    (show Continuous (D.subtype : D → P) from continuous_subtypeVal)
 
 /-- The embedded closed geometric commutator is closed in a Hausdorff arithmetic group. -/
 theorem arithmeticFirstKernel_isClosed [T2Space P] :
@@ -76,7 +76,7 @@ def arithmeticFirstCongr [D.Normal] [T2Space P]
     (hDE : D.map e.toMulEquiv.toMonoidHom = E) :
     ArithmeticFirstQuotient D ≃ₜ* ArithmeticFirstQuotient E :=
   QuotientGroup.congrₜ (arithmeticFirstKernel D) (arithmeticFirstKernel E) e (by
-    have h := arithmeticFirstKernel_map D (ContinuousMonoidHom.toContinuousMonoidHom e)
+    have h := arithmeticFirstKernel_map D (ContinuousMonoidHom.ofClass e)
     change (arithmeticFirstKernel D).map e.toMulEquiv.toMonoidHom =
       arithmeticFirstKernel (D.map e.toMulEquiv.toMonoidHom) at h
     exact h.trans (congrArg arithmeticFirstKernel hDE))

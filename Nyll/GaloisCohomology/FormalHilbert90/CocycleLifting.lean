@@ -86,12 +86,10 @@ theorem finiteCocycle_lift_padic_of_fixed_group
     ∃ d : PadicCocycle θ H,
       ∀ x : H, PadicInt.toZModPow n (d.toFun x) = c.toFun x := by
   classical
-  let lift (m : ℕ) (hm : 1 ≤ m) (b : FiniteCocycle θ H m) :=
-    Classical.choose (finiteCocycle_lift_succ_of_fixed_group θ H hH m hm b)
-  have hlift (m : ℕ) (hm : 1 ≤ m) (b : FiniteCocycle θ H m) (x : H) :
-      ZMod.castHom (pow_dvd_pow ℓ (Nat.le_succ m)) (ZMod (ℓ ^ m))
-        ((lift m hm b).toFun x) = b.toFun x :=
-    Classical.choose_spec (finiteCocycle_lift_succ_of_fixed_group θ H hH m hm b) x
+  obtain ⟨lift, hlift⟩ := Classical.axiomOfChoice (fun m : ℕ =>
+    Classical.axiomOfChoice (fun hm : 1 ≤ m =>
+      Classical.axiomOfChoice (fun b : FiniteCocycle θ H m =>
+        finiteCocycle_lift_succ_of_fixed_group θ H hH m hm b)))
   let seq : ∀ k : ℕ, FiniteCocycle θ H (n + k) :=
     fun k => Nat.rec c (fun k b => lift (n + k) (hn.trans (Nat.le_add_right n k)) b) k
   have hseq (k : ℕ) (x : H) :

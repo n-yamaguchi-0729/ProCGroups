@@ -143,14 +143,14 @@ theorem primePowerCompletedGroupAlgebraMapStage_targetQuotient_transition_source
       have hsourceComap :
           (((OrderDual.ofDual
               (foxAlgebraicStagePrimePowerSourceCompletedIndex
-                (ℓ := ℓ) (X := X) N hfinite j.1)).1 :
+                (ℓ := ℓ) (X := X) N hfinite j.1)).val :
                 OpenNormalSubgroup (FreeGroup X)) : Subgroup (FreeGroup X)) ≤
             (((OrderDual.ofDual
               (completedGroupAlgebraComapIndex
                 (G := FreeGroup X)
                 (H := foxAlgebraicStageTargetQuotient (X := X) N)
                 (foxAlgebraicStageTargetQuotientContinuousMonoidHom (X := X) N)
-                j.2)).1 : OpenNormalSubgroup (FreeGroup X)) : Subgroup (FreeGroup X)) := by
+                j.2)).val : OpenNormalSubgroup (FreeGroup X)) : Subgroup (FreeGroup X)) := by
         change
           completedGroupAlgebraComapIndex
               (G := FreeGroup X)
@@ -273,7 +273,7 @@ theorem primePowerCompletedGAProj_map_targetQuotient_eq_freeDerivativeSource
       foxAlgebraicStagePrimePowerSourceCompletedIndex_le_targetQuotientComap
         (ℓ := ℓ) (X := X) N hfinite j⟩
   rw [primePowerCompletedGroupAlgebraProjection_map]
-  have hz := z.2
+  have hz := z.property
     (j.1, completedGroupAlgebraComapIndex
       (G := FreeGroup X) (H := foxAlgebraicStageTargetQuotient (X := X) N)
       (foxAlgebraicStageTargetQuotientContinuousMonoidHom (X := X) N) j.2)

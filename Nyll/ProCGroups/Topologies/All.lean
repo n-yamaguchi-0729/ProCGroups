@@ -6,6 +6,7 @@ Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 
 module
 
+public import Nyll.ProCGroups.Topologies.CommonQuotient
 public import Nyll.ProCGroups.Topologies.DenseSubgroupPullback
 public import Nyll.ProCGroups.Topologies.FiniteQuotientLift
 public import Nyll.ProCGroups.Topologies.Conjugation

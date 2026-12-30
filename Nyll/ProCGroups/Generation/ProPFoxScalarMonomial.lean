@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -151,10 +151,7 @@ theorem freeProPMetabelianReducedScalar_eq_monomial (i₀ : ULift.{u} (Fin r)) (
   rw [freeProPMetabelianReducedScalar_apply, freeProPMetabelianPowerSeriesScalar_eq_monomial,
     eraseVariable_padicMonomial]
 
-local instance : TotallyDisconnectedSpace 𝓐 :=
-  ProCGroups.totallyDisconnectedSpace_quotient_closedNormal
-    (Subgroup.closedCommutator sourceData.carrier)
-    (Subgroup.isClosed_closedCommutator sourceData.carrier)
+attribute [local instance] totallyDisconnectedSpace_topologicalAbelianization
 
 /-- Every tuple of chosen p-adic coordinates is realized by the actual abelian quotient. -/
 theorem freeProPChosenAbelianCoordinatesLifted_surjective :

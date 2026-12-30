@@ -127,7 +127,7 @@ theorem HasFiniteSplitAbelianKernelEmbeddingSolutions.openSubgroup
     { toMonoidHom :=
         (σ.toMonoidHom.comp (H : Subgroup G).subtype).codRestrict N hσH
       continuous_toFun :=
-        (σ.continuous_toFun.comp continuous_subtype_val).subtype_mk hσH }
+        (σ.continuous_toFun.comp continuous_subtypeVal).subtype_mk hσH }
   have hσHsurj : Function.Surjective σH := by
     intro w
     obtain ⟨x, hx⟩ := hσ (w : W)

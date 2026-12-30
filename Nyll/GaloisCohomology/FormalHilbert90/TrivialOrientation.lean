@@ -67,7 +67,7 @@ theorem h1Reduction_trivial_of_no_prime_torsion
         intro a b
         change c.toFun (a * b) = c.toFun a + c.toFun b
         exact c.cocycle a b |>.trans (by
-          rw [ContinuousMonoidHom.coe_one, Pi.one_apply, Units.val_one, map_one, one_mul])
+          rw [FunLike.coe_one, Pi.one_apply, Units.val_one, map_one, one_mul])
       continuous_toFun := c.continuous_toFun }
   let χ := TopologicalAbelianization.lift χH
   cases n with
@@ -87,7 +87,7 @@ theorem h1Reduction_trivial_of_no_prime_torsion
         continuous_toFun := ψ.continuous.comp (TopologicalAbelianization.mkₜ H).continuous
         cocycle := by
           intro a b
-          rw [ContinuousMonoidHom.coe_one, Pi.one_apply, Units.val_one, map_one, one_mul]
+          rw [FunLike.coe_one, Pi.one_apply, Units.val_one, map_one, one_mul]
           rw [map_mul]
           exact congrArg (fun z : Multiplicative (ZMod (ℓ ^ (k + 1))) => z.toAdd)
             (map_mul ψ _ _) }
@@ -122,7 +122,7 @@ theorem no_prime_torsion_of_h1Reduction_trivial
       continuous_toFun := χH.continuous
       cocycle := by
         intro x y
-        rw [ContinuousMonoidHom.coe_one, Pi.one_apply, Units.val_one, map_one, one_mul]
+        rw [FunLike.coe_one, Pi.one_apply, Units.val_one, map_one, one_mul]
         exact congrArg Multiplicative.toAdd (map_mul χH x y) }
   obtain ⟨d, hd⟩ := finiteCocycle_lift_padic_of_fixed_group (1 : Orientation ℓ G) H hH n hn c
   let f : H →ₜ* Multiplicative (PadicInt ℓ) :=
@@ -132,7 +132,7 @@ theorem no_prime_torsion_of_h1Reduction_trivial
         intro x y
         change d.toFun (x * y) = d.toFun x + d.toFun y
         exact d.cocycle x y |>.trans (by
-          rw [ContinuousMonoidHom.coe_one, Pi.one_apply, Units.val_one, one_mul])
+          rw [FunLike.coe_one, Pi.one_apply, Units.val_one, one_mul])
       continuous_toFun := d.continuous_toFun }
   let fA := TopologicalAbelianization.lift f
   have hfa : fA a = 1 := by
@@ -175,7 +175,7 @@ theorem exists_padic_character_detecting_primary_of_h1_trivial
       continuous_toFun := χH.continuous
       cocycle := by
         intro x y
-        rw [ContinuousMonoidHom.coe_one, Pi.one_apply, Units.val_one, map_one, one_mul]
+        rw [FunLike.coe_one, Pi.one_apply, Units.val_one, map_one, one_mul]
         exact congrArg Multiplicative.toAdd (map_mul χH x y) }
   obtain ⟨d, hd⟩ := finiteCocycle_lift_padic_of_fixed_group (1 : Orientation ℓ G) H hH n hn c
   let f : H →ₜ* Multiplicative (PadicInt ℓ) :=
@@ -185,7 +185,7 @@ theorem exists_padic_character_detecting_primary_of_h1_trivial
         intro x y
         change d.toFun (x * y) = d.toFun x + d.toFun y
         exact d.cocycle x y |>.trans (by
-          rw [ContinuousMonoidHom.coe_one, Pi.one_apply, Units.val_one, one_mul])
+          rw [FunLike.coe_one, Pi.one_apply, Units.val_one, one_mul])
       continuous_toFun := d.continuous_toFun }
   let fA := liftPadicCharacter (TopologicalAbelianization.lift f)
   refine ⟨fA, ?_⟩

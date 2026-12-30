@@ -1,78 +1,51 @@
 /-
-Anthropic FLT upstream notice: Copyright 2026 Anthropic, PBC.
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Adapted Anthropic FLT source (pinned comparison revision):
-https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b34692b16c70f699536de0d8e75b9a3e9ef/P2M/Sol/S_Equiv_Perm_exists_comp_succAbove_eq_succAbove_comp_and_sign_eq.lean
-Upstream NOTICE: https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b34692b16c70f699536de0d8e75b9a3e9ef/NOTICE
-Upstream per-file ATTRIBUTION (earlier FLT and Mathlib notices): https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b34692b16c70f699536de0d8e75b9a3e9ef/ATTRIBUTION.md
-
-Local adaptation and maintenance: Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
-AI assistance in local adaptation and maintenance: OpenAI Codex.
+Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
 module
 
 public import Mathlib.GroupTheory.Perm.Fin
-public import Mathlib.Tactic.Conv
-public import Mathlib.Tactic.Group
 
-/-!
-# Equiv Perm exists comp succ Above eq succ Above comp and sign eq
--/
+/-! # Deleting an index from a finite permutation -/
 
 @[expose] public section
 
-section ProofImplementation
-
-namespace AlgebraicCurves.Foundations.Algebra.Proofs
-namespace Equiv_Perm_exists_comp_succAbove_eq_succAbove_comp_and_sign_eq
-
-open Equiv
-
-theorem _root_.Equiv.Perm.exists_comp_succAbove_eq_succAbove_comp_and_sign_eq
+/-- Deleting an input and its image changes the sign by the parity of their indices. -/
+theorem Equiv.Perm.exists_comp_succAbove_eq_succAbove_comp_and_sign_eq
     {n : ℕ} (σ : Equiv.Perm (Fin (n + 1))) (j : Fin (n + 1)) :
     ∃ τ : Equiv.Perm (Fin n), (∀ k : Fin n, σ (j.succAbove k) = (σ j).succAbove (τ k)) ∧
       Equiv.Perm.sign σ = (-1) ^ ((j : ℕ) + ((σ j) : ℕ)) * Equiv.Perm.sign τ := by
-  classical
-  set σ' : Equiv.Perm (Fin (n + 1)) := Fin.cycleRange (σ j) * σ * (Fin.cycleRange j)⁻¹ with hσ'
-  have hσ'0 : σ' 0 = 0 := by
-    change Fin.cycleRange (σ j) (σ ((Fin.cycleRange j).symm 0)) = 0
-    rw [Fin.cycleRange_symm_zero, Fin.cycleRange_self]
-  set d := Equiv.Perm.decomposeFin σ' with hd
-  have hσ'd : σ' = Equiv.Perm.decomposeFin.symm (d.1, d.2) := by
-    rw [Prod.mk.eta, hd, Equiv.symm_apply_apply]
-  have hd1 : d.1 = 0 := by
-    have := Equiv.Perm.decomposeFin_symm_apply_zero d.1 d.2
-    rw [← hσ'd, hσ'0] at this
-    exact this.symm
-  have hsucc : ∀ x : Fin n, σ' x.succ = (d.2 x).succ := by
-    intro x
-    rw [hσ'd, Equiv.Perm.decomposeFin_symm_apply_succ, hd1, Equiv.swap_self, Equiv.refl_apply]
-  refine ⟨d.2, fun k => ?_, ?_⟩
-  · have h1 : σ = (Fin.cycleRange (σ j))⁻¹ * σ' * Fin.cycleRange j := by
-      rw [hσ']; group
-    conv_lhs => rw [h1]
-    change (Fin.cycleRange (σ j)).symm (σ' (Fin.cycleRange j (j.succAbove k))) = (σ j).succAbove
-      (d.2 k)
-    rw [Fin.cycleRange_succAbove, hsucc, Fin.cycleRange_symm_succ]
-  · have hs : Equiv.Perm.sign σ' = Equiv.Perm.sign d.2 := by
-      rw [hσ'd, Equiv.Perm.decomposeFin.symm_sign, hd1, ite_eq_left rfl, one_mul]
-    have hs' : Equiv.Perm.sign σ' = (-1) ^ ((σ j : Fin (n + 1)) : ℕ) * Equiv.Perm.sign σ * (-1) ^
-      (j : ℕ) := by
-      simp only [hσ', Equiv.Perm.sign_mul, Equiv.Perm.sign_inv, Fin.sign_cycleRange]
-    rw [hs'] at hs
-    have hu : ∀ m : ℕ, ((-1 : ℤˣ) ^ m) * ((-1 : ℤˣ) ^ m) = 1 := fun m => Int.units_mul_self _
-    calc Equiv.Perm.sign σ
-        = ((-1) ^ ((σ j : Fin (n + 1)) : ℕ) * (-1) ^ ((σ j : Fin (n + 1)) : ℕ)) * Equiv.Perm.sign σ
-          * ((-1) ^ (j : ℕ) * (-1) ^ (j : ℕ)) := by
-          rw [hu, hu, one_mul, mul_one]
-      _ = (-1) ^ (j : ℕ) * (-1) ^ ((σ j : Fin (n + 1)) : ℕ) * ((-1) ^ ((σ j : Fin (n + 1)) : ℕ) *
-        Equiv.Perm.sign σ * (-1) ^ (j : ℕ)) := by
-          simp only [mul_comm, mul_assoc, mul_left_comm]
-      _ = (-1) ^ ((j : ℕ) + ((σ j : Fin (n + 1)) : ℕ)) * Equiv.Perm.sign d.2 := by
-          rw [hs]
-          congr 1
-          exact (pow_add _ _ _).symm
-end Equiv_Perm_exists_comp_succAbove_eq_succAbove_comp_and_sign_eq
-end AlgebraicCurves.Foundations.Algebra.Proofs
-end ProofImplementation
+  cases n with
+  | zero =>
+    refine ⟨1, fun k ↦ k.elim0, ?_⟩
+    have hσ : σ = 1 := Equiv.ext fun i ↦
+      (Fin.eq_zero (σ i)).trans (Fin.eq_zero i).symm
+    have hj : j = 0 := Fin.eq_zero j
+    simp only [hσ, hj, Equiv.Perm.one_apply, Fin.val_zero, Nat.add_zero, pow_zero, map_one,
+      one_mul]
+  | succ n =>
+    let ρ : Equiv.Perm (Fin (n + 2)) := σ * (Fin.cycleRange j)⁻¹
+    obtain ⟨⟨i, τ⟩, hρ⟩ := (Equiv.Perm.decomposeFin' (n := n)).symm.surjective ρ
+    rw [Equiv.Perm.decomposeFin'_symm] at hρ
+    have hi : i = σ j := by
+      have h := congrArg (fun e : Equiv.Perm (Fin (n + 2)) ↦ e 0) hρ
+      change Equiv.Perm.decomposeFin'Symm i τ 0 = σ ((Fin.cycleRange j).symm 0) at h
+      simpa only [Equiv.Perm.decomposeFin'Symm_zero, Fin.cycleRange_symm_zero] using h
+    rw [hi] at hρ
+    refine ⟨τ, fun k ↦ ?_, ?_⟩
+    · have h := congrArg (fun e : Equiv.Perm (Fin (n + 2)) ↦ e k.succ) hρ
+      change Equiv.Perm.decomposeFin'Symm (σ j) τ k.succ = σ ((Fin.cycleRange j).symm k.succ) at h
+      simpa only [Equiv.Perm.decomposeFin'Symm_succ, Fin.cycleRange_symm_succ] using h.symm
+    · have hσ : σ = Equiv.Perm.decomposeFin'Symm (σ j) τ * Fin.cycleRange j := by
+        rw [hρ]
+        change σ = σ * (Fin.cycleRange j)⁻¹ * Fin.cycleRange j
+        rw [mul_assoc, inv_mul_cancel, mul_one]
+      calc
+        Equiv.Perm.sign σ =
+            Equiv.Perm.sign (Equiv.Perm.decomposeFin'Symm (σ j) τ * Fin.cycleRange j) :=
+          congrArg Equiv.Perm.sign hσ
+        _ = _ := by
+          rw [map_mul, Equiv.Perm.sign_decomposeFin'Symm, Fin.sign_cycleRange, pow_add]
+          ac_rfl

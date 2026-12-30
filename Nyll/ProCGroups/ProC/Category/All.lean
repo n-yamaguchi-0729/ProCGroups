@@ -8,7 +8,6 @@ module
 
 public import Nyll.ProCGroups.ProC.Category.Basic
 public import Nyll.ProCGroups.ProC.Category.Pullbacks
-public import Nyll.ProCGroups.ProC.Category.Pushouts
 
 /-!
 # Pro C Groups / pro-C / Category

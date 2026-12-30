@@ -85,20 +85,20 @@ theorem freeGroupPresentationRelativeDerivativeHeadMap_of
     letI := kernelAbelianizationModuleOfSurjective ψ hψ
     freeGroupPresentationRelativeDerivativeHeadMap (H := H) r ψ hψ
         (Additive.ofMul (Group.Abelianization.of n)) =
-      FoxDifferential.FoxCalculus.relativeFreeGroupFoxDerivative (H := H) (Fin r) ψ n.1 := by
+      FoxDifferential.FoxCalculus.relativeFreeGroupFoxDerivative (H := H) (Fin r) ψ n.val := by
   let := kernelAbelianizationModuleOfSurjective ψ hψ
   change
     (freeGroupPresentationMiddleCoordinateEquiv (H := H) r ψ).toLinearMap
         (kernelAbelianizationBoundaryLinearOfSurjective ψ hψ
           (Additive.ofMul (Group.Abelianization.of n))) =
-      FoxDifferential.FoxCalculus.relativeFreeGroupFoxDerivative (H := H) (Fin r) ψ n.1
+      FoxDifferential.FoxCalculus.relativeFreeGroupFoxDerivative (H := H) (Fin r) ψ n.val
   rw [kernelAbelianizationBoundaryLinearOfSurjective_of]
   change
     FoxDifferential.FoxCalculus.relativeDifferentialToFreeFoxCoordinates
-        (H := H) (Fin r) ψ (universalDifferential ψ n.1) =
-      FoxDifferential.FoxCalculus.relativeFreeGroupFoxDerivative (H := H) (Fin r) ψ n.1
+        (H := H) (Fin r) ψ (universalDifferential ψ n.val) =
+      FoxDifferential.FoxCalculus.relativeFreeGroupFoxDerivative (H := H) (Fin r) ψ n.val
   exact FoxDifferential.FoxCalculus.relativeDifferentialToFreeFoxCoordinates_d
-    (H := H) (Fin r) ψ n.1
+    (H := H) (Fin r) ψ n.val
 
 end FoxCalculus
 

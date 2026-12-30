@@ -255,8 +255,8 @@ def equiv (delete : Z → Prop) [DecidablePred delete] :
       Sum.inl ⟨z, hz⟩
   invFun z :=
     match z with
-    | Sum.inl x => x.1
-    | Sum.inr y => y.1
+    | Sum.inl x => x.val
+    | Sum.inr y => y.val
   left_inv z := by
     by_cases hz : delete z <;> simp only [hz, ↓reduceDIte]
   right_inv z := by
@@ -294,7 +294,7 @@ theorem equiv_apply_of_not_delete
 theorem equiv_symm_inl
     (delete : Z → Prop) [DecidablePred delete]
     (z : Kept delete) :
-    (equiv delete).symm (Sum.inl z) = z.1 :=
+    (equiv delete).symm (Sum.inl z) = z.val :=
   rfl
 
 /-- The inverse partition equivalence forgets the proof attached to a deleted generator. -/
@@ -302,7 +302,7 @@ theorem equiv_symm_inl
 theorem equiv_symm_inr
     (delete : Z → Prop) [DecidablePred delete]
     (z : Deleted delete) :
-    (equiv delete).symm (Sum.inr z) = z.1 :=
+    (equiv delete).symm (Sum.inr z) = z.val :=
   rfl
 
 end GeneratorPartition

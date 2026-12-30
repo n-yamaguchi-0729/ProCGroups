@@ -44,8 +44,7 @@ section PowerCommutatorRank
 variable {p : ℕ} {G : Type u} [TopologicalSpace G] [Group G] [IsTopologicalGroup G]
   [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] [Fact (Nat.Prime p)]
 
-local instance : (closedPowerCommutator p G).Normal :=
-  closedPowerCommutator_normal p G
+attribute [local instance] closedPowerCommutator_normal
 
 local instance : IsClosed (closedPowerCommutator p G : Set G) :=
   isClosed_closedPowerCommutator p G
@@ -135,8 +134,8 @@ theorem topologicallyGeneratedByAtMost_iff_powerCommutatorQuotientRank_le
     have himage :
         (powerCommutatorQuotientMk p G) '' (t : Set G) =
           (s : Set (powerCommutatorQuotient p G)) := by
-      ext y
-      simp [t, liftQ, Function.surjInv_eq]
+      dsimp only [t, liftQ]
+      rw [Finset.coe_image, ← Set.image_comp, Function.comp_surjInv, Set.image_id]
     rw [himage]
     exact hs_gen
 

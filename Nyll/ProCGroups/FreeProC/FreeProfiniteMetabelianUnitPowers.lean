@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -106,9 +106,9 @@ theorem exists_freeProfinite_metabelianUnitPowerCommutatorLift
   let b (i : ULift.{u} (Fin 2)) : ProfiniteIntegerˣ := if i.down = 0 then a else 1
   obtain ⟨e₀, he₀⟩ := exists_freeProfinite_metabelianBasisPowerEquiv hμ b
   have hp : (ab.comp g).toMonoidHom =
-      ((ab.comp (ContinuousMonoidHom.toContinuousMonoidHom e₀)).comp q).toMonoidHom := by
+      ((ab.comp (ContinuousMonoidHom.ofClass e₀)).comp q).toMonoidHom := by
     apply hμ.hom_ext hasOpenNormalBasisInClass_allFinite (ab.comp g).continuous
-      ((ab.comp (ContinuousMonoidHom.toContinuousMonoidHom e₀)).comp q).continuous
+      ((ab.comp (ContinuousMonoidHom.ofClass e₀)).comp q).continuous
     intro i
     change ab (g (μ i)) = ab (e₀ (q (μ i)))
     rw [hgen i]
@@ -133,7 +133,7 @@ theorem exists_freeProfinite_metabelianUnitPowerCommutatorLift
     change ab (g r) = ab m
     have h := DFunLike.congr_fun hp r
     change ab (g r) = ab (e₀ (q r)) at h
-    exact h.trans (congrArg ab ((congrArg e₀ hr).trans (e₀.apply_symm_apply m)))
+    exact h.trans (congrArg ab (e₀.toMulEquiv.eq_symm_apply.mp hr))
   have hcontains : ⁅x, y⁆ ∈ f.toMonoidHom.range := by
     refine ⟨profinitePowerHom ⁅x, y⁆ (Multiplicative.ofAdd (↑a⁻¹ : ProfiniteInteger)), ?_⟩
     change f (profinitePowerHom ⁅x, y⁆ (Multiplicative.ofAdd (↑a⁻¹ : ProfiniteInteger))) = _

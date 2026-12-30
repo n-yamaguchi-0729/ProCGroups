@@ -72,21 +72,21 @@ theorem isPerfect_kernel_image_of_openNormalAbelianizationInjective
   let r : Q →ₜ* S ⧸ N := ⟨r₀, hr⟩
   let H : OpenNormalSubgroup Q := ProCGroups.ProC.OpenNormalSubgroup.ker r
   let P : Subgroup G := (H : Subgroup Q).comap f.toMonoidHom
-  have hq_mem_N : ∀ x : P, q x.1 ∈ N := by
+  have hq_mem_N : ∀ x : P, q x.val ∈ N := by
     intro x
-    have hrf : r (f x.1) = 1 :=
-      (ProCGroups.ProC.OpenNormalSubgroup.mem_ker (f := r)).1 x.2
-    have hqNx : qN x.1 = 1 :=
-      (DFunLike.congr_fun hcomp x.1).symm.trans hrf
-    exact (QuotientGroup.eq_one_iff (N := N) (q x.1)).1 hqNx
+    have hrf : r (f x.val) = 1 :=
+      (ProCGroups.ProC.OpenNormalSubgroup.mem_ker (f := r)).1 x.property
+    have hqNx : qN x.val = 1 :=
+      (DFunLike.congr_fun hcomp x.val).symm.trans hrf
+    exact (QuotientGroup.eq_one_iff (N := N) (q x.val)).1 hqNx
   let qP : P →ₜ* N :=
     { toMonoidHom := (q.toMonoidHom.comp P.subtype).codRestrict N hq_mem_N
       continuous_toFun :=
-        (q.continuous_toFun.comp continuous_subtype_val).subtype_mk hq_mem_N }
+        (q.continuous_toFun.comp continuous_subtypeVal).subtype_mk hq_mem_N }
   have hNderived : topDerivedTop N 1 = ⊤ := by
     apply top_unique
     intro n _
-    rcases n.2 with ⟨k, hkK, hkq⟩
+    rcases n.property with ⟨k, hkK, hkq⟩
     have hkP : k ∈ P := by
       change f k ∈ (H : Subgroup Q)
       have hfk : f k = 1 := MonoidHom.mem_ker.mp hkK
@@ -127,7 +127,7 @@ theorem kernel_topologicallyPerfect_of_openNormalAbelianizationInjective
   let T : Set G := K.subtype '' (C : Set K)
   have hTclosed : IsClosed T :=
     ((Subgroup.isClosed_topologicalClosure (commutator K)).isCompact.image
-      continuous_subtype_val).isClosed
+      continuous_subtypeVal).isClosed
   apply top_unique
   intro k _
   have hkT : (k : G) ∈ T := by
@@ -142,7 +142,7 @@ theorem kernel_topologicallyPerfect_of_openNormalAbelianizationInjective
       isPerfect_kernel_image_of_openNormalAbelianizationInjective f hf hAb q
         (ProCGroups.ProC.OpenNormalSubgroup.quotientProj_surjective U)
     let qK : K →* N :=
-      (q.toMonoidHom.comp K.subtype).codRestrict N (fun a => ⟨a, a.2, rfl⟩)
+      (q.toMonoidHom.comp K.subtype).codRestrict N (fun a => ⟨a, a.property, rfl⟩)
     have hqK : Function.Surjective qK := by
       rintro ⟨s, a, ha, has⟩
       exact ⟨⟨a, ha⟩, Subtype.ext has⟩

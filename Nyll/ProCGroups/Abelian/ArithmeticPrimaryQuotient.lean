@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -35,7 +35,7 @@ instance arithmeticPrimaryKernel_normal (D : Subgroup P) [D.Normal] [CompactSpac
   refine ⟨?_⟩
   rintro x ⟨d, hd, rfl⟩ g
   let e := Subgroup.conjNormalContinuousMulEquiv D g
-  let f := ContinuousMonoidHom.toContinuousMonoidHom e
+  let f := ContinuousMonoidHom.ofClass e
   refine ⟨e d, AbelianProPQuotient.map_kernel_le p f ⟨d, hd, rfl⟩, rfl⟩
 
 /-- The geometric kernel projects to its full abelian pro-p quotient
@@ -64,7 +64,7 @@ def arithmeticPrimaryGeometricMap : π.toMonoidHom.ker →ₜ* ρ.toMonoidHom.ke
   toFun x := ⟨f x.val, (hbase x.val).trans x.property⟩
   map_one' := Subtype.ext (map_one f)
   map_mul' x y := Subtype.ext (map_mul f x.val y.val)
-  continuous_toFun := (f.continuous.comp continuous_subtype_val).subtype_mk _
+  continuous_toFun := (f.continuous.comp continuous_subtypeVal).subtype_mk _
 
 /-- A marked arithmetic homomorphism induces a continuous homomorphism
 on the quotients retaining the primary geometric abelianization. -/
@@ -175,7 +175,7 @@ def retainedArithmeticPrimaryEquiv
     exact (Subgroup.mem_bot).mpr ((AbelianProPQuotient.mem_kernel p _).mp (hsub hd))
   have : IsClosed (arithmeticPrimaryKernel p ρ.toMonoidHom.ker : Set Q) :=
     (AbelianProPQuotient.kernel_isClosed p ρ.toMonoidHom.ker).isCompact.image
-      continuous_subtype_val |>.isClosed
+      continuous_subtypeVal |>.isClosed
   exact QuotientGroup.mapContinuousMulEquivOfSurjective f hf
     (arithmeticPrimaryKernel_map_eq p π ρ f hf hbase hinj) hker
 
@@ -192,7 +192,7 @@ theorem retainedArithmeticPrimaryEquiv_apply_mk
 same marked homomorphism. -/
 theorem retainedArithmeticPrimaryEquiv_toContinuousMonoidHom
     (hker : f.toMonoidHom.ker ≤ arithmeticPrimaryKernel p π.toMonoidHom.ker) :
-    ContinuousMonoidHom.toContinuousMonoidHom
+    ContinuousMonoidHom.ofClass
         (retainedArithmeticPrimaryEquiv p π ρ f hf hbase hker) =
       arithmeticPrimaryMap p π ρ f hbase := by
   apply ContinuousMonoidHom.ext
@@ -245,9 +245,10 @@ their primary arithmetic quotients. -/
 def arithmeticPrimaryCongr :
     ArithmeticPrimaryQuotient p π.toMonoidHom.ker ≃ₜ*
       ArithmeticPrimaryQuotient p ρ.toMonoidHom.ker :=
-  retainedArithmeticPrimaryEquiv p π ρ (ContinuousMonoidHom.toContinuousMonoidHom e) e.surjective he
-    (fun x hx => (e.injective ((show e x = 1 from hx).trans (map_one e).symm)).symm ▸
-      (arithmeticPrimaryKernel p π.toMonoidHom.ker).one_mem)
+  retainedArithmeticPrimaryEquiv p π ρ (ContinuousMonoidHom.ofClass e) e.surjective he
+    (fun x hx =>
+      ((_root_.map_eq_one_iff e e.injective).mp (show e x = 1 from hx)).symm ▸
+        (arithmeticPrimaryKernel p π.toMonoidHom.ker).one_mem)
 
 /-- The induced equivalence is the quotient map on the original arithmetic
 representatives. -/
@@ -260,7 +261,7 @@ theorem arithmeticPrimaryCongr_over_base (x : ArithmeticPrimaryQuotient p π.toM
     arithmeticPrimaryProjection p ρ (arithmeticPrimaryCongr p π ρ e he x) =
       arithmeticPrimaryProjection p π x :=
   retainedArithmeticPrimaryEquiv_over_base p π ρ
-    (ContinuousMonoidHom.toContinuousMonoidHom e) e.surjective he _ x
+    (ContinuousMonoidHom.ofClass e) e.surjective he _ x
 
 end Congr
 

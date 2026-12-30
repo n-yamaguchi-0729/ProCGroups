@@ -8,6 +8,9 @@ module
 
 public import Nyll.ProCGroups.ProC.Subgroups.Closed
 public import Nyll.ProCGroups.ProC.Subgroups.Products
+public import Nyll.ProCGroups.ProC.Subgroups.ExactExtensions
+public import Nyll.ProCGroups.ProC.Subgroups.Normal
+public import Nyll.ProCGroups.ProC.Subgroups.SubdirectQuotients
 
 /-!
 # Subgroups and products of pro-\(C\) groups

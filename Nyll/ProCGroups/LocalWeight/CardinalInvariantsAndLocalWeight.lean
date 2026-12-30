@@ -113,10 +113,10 @@ theorem familyCardinal_mono {B C : Set (Set X)} (hBC : B ⊆ C) :
     familyCardinal (X := X) B ≤ familyCardinal (X := X) C := by
   unfold familyCardinal
   exact Cardinal.mk_le_of_injective
-    (f := fun U : { U : Set X // U ∈ B } => ⟨U.1, hBC U.2⟩)
+    (f := fun U : { U : Set X // U ∈ B } => ⟨U.val, hBC U.property⟩)
     (by
       intro U V hUV
-      exact Subtype.ext (congrArg (fun W : { U : Set X // U ∈ C } => W.1) hUV))
+      exact Subtype.ext (congrArg (fun W : { U : Set X // U ∈ C } => W.val) hUV))
 
 /--
 Any family of clopen sets injects into the type of all clopen subsets, so its cardinality is
@@ -127,10 +127,10 @@ theorem familyCardinal_le_rho_of_clopenFamily {B : Set (Set X)}
     familyCardinal (X := X) B ≤ rho X := by
   unfold familyCardinal rho
   let f : { U : Set X // U ∈ B } → { U : Set X // IsClopen U } :=
-    fun U => ⟨U.1, hB U.1 U.2⟩
+    fun U => ⟨U.val, hB U.val U.property⟩
   refine Cardinal.mk_le_of_injective (f := f) ?_
   intro U V hUV
-  exact Subtype.ext (congrArg (fun W : { U : Set X // IsClopen U } => W.1) hUV)
+  exact Subtype.ext (congrArg (fun W : { U : Set X // IsClopen U } => W.val) hUV)
 
 /-- A finite basis on a \(T_1\) space forces the underlying space itself to be finite. -/
 theorem finite_of_finite_basisSubtype [T1Space X] {B : Set (Set X)}
@@ -196,24 +196,17 @@ theorem rho_le_familyCardinal_of_basis [CompactSpace X] [T2Space X] [Infinite X]
   classical
   let β : Type u := { U : Set X // U ∈ B }
   have hβinf : Infinite β := infinite_familySubtype_of_basis (X := X) hB
-  let encode : { U : Set X // IsClopen U } → Finset β :=
-    fun U =>
-      Classical.choose
-        (exists_finset_basisSUnion_eq_of_isClopen (X := X) hB (U := U.1) U.2)
-  have hencode :
-      ∀ U : { U : Set X // IsClopen U },
-        U.1 = ⋃₀ (Subtype.val '' (↑(encode U) : Set β)) := by
-    intro U
-    exact Classical.choose_spec
-      (exists_finset_basisSUnion_eq_of_isClopen (X := X) hB (U := U.1) U.2)
+  obtain ⟨encode, hencode⟩ := Classical.axiomOfChoice
+    (fun U : { U : Set X // IsClopen U } =>
+      exists_finset_basisSUnion_eq_of_isClopen (X := X) hB (U := U.val) U.property)
   have henc_inj : Function.Injective encode := by
     intro U V hUV
     apply Subtype.ext
     calc
-      U.1 = ⋃₀ (Subtype.val '' (↑(encode U) : Set β)) := hencode U
+      U.val = ⋃₀ (Subtype.val '' (↑(encode U) : Set β)) := hencode U
       _ = ⋃₀ (Subtype.val '' (↑(encode V) : Set β)) := by simp only [hUV, sUnion_image,
           SetLike.mem_coe, iUnion_coe_set]
-      _ = V.1 := (hencode V).symm
+      _ = V.val := (hencode V).symm
   unfold rho familyCardinal
   calc
     Cardinal.mk { U : Set X // IsClopen U } ≤ Cardinal.mk (Finset β) :=
@@ -484,9 +477,9 @@ theorem cardinal_continuousMap_to_finite_le_rho
     have hencode_inj : Function.Injective encode := by
       intro f g hfg
       ext x
-      have hx : x ∈ (encode f (f x)).1 := by
+      have hx : x ∈ (encode f (f x)).val := by
         simp only [mem_preimage, mem_singleton_iff, encode]
-      have hx' : x ∈ (encode g (f x)).1 := by
+      have hx' : x ∈ (encode g (f x)).val := by
         simpa [hfg] using hx
       simpa [eq_comm, encode] using hx'
     have hAlephLe : Cardinal.aleph0 ≤ Cardinal.lift (rho X) := by
@@ -521,13 +514,13 @@ theorem rho_subtype_le_rho_of_closed
   classical
   have hlift :
       ∀ U : { U : Set A // IsClopen U }, ∃ C : { C : Set X // IsClopen C },
-        Subtype.val ⁻¹' C.1 = U.1 := by
+        Subtype.val ⁻¹' C.val = U.val := by
     intro U
-    rcases isOpen_induced_iff.mp U.2.2 with ⟨O, hOopen, hOeq⟩
-    rcases isClosed_induced_iff.mp U.2.1 with ⟨F, hFclosed, hFeq⟩
+    rcases isOpen_induced_iff.mp U.property.2 with ⟨O, hOopen, hOeq⟩
+    rcases isClosed_induced_iff.mp U.property.1 with ⟨F, hFclosed, hFeq⟩
     have hAF_subset_O : A ∩ F ⊆ O := by
       intro x hx
-      have hxU : (⟨x, hx.1⟩ : A) ∈ U.1 := by
+      have hxU : (⟨x, hx.1⟩ : A) ∈ U.val := by
         rw [← hFeq]
         simpa using hx.2
       rw [← hOeq] at hxU
@@ -539,25 +532,25 @@ theorem rho_subtype_le_rho_of_closed
     ext x
     constructor
     · intro hxC
-      have hxO : x.1 ∈ O := hCsubO hxC
+      have hxO : x.val ∈ O := hCsubO hxC
       rw [← hOeq]
       simpa using hxO
     · intro hxU
-      have hxF : x.1 ∈ F := by
+      have hxF : x.val ∈ F := by
         have hxF' : x ∈ (Subtype.val ⁻¹' F : Set A) := by
           rwa [← hFeq] at hxU
         simpa using hxF'
-      exact hAF_sub_C ⟨x.2, hxF⟩
+      exact hAF_sub_C ⟨x.property, hxF⟩
   choose liftClopen hLiftClopen using hlift
   unfold rho familyCardinal
   refine Cardinal.mk_le_of_injective (f := liftClopen) ?_
   intro U V hUV
   apply Subtype.ext
   have hpre :
-      (Subtype.val ⁻¹' (liftClopen U).1 : Set A) =
-        (Subtype.val ⁻¹' (liftClopen V).1 : Set A) := by
+      (Subtype.val ⁻¹' (liftClopen U).val : Set A) =
+        (Subtype.val ⁻¹' (liftClopen V).val : Set A) := by
     simpa using congrArg (fun C : { C : Set X // IsClopen C } =>
-      (Subtype.val ⁻¹' C.1 : Set A)) hUV
+      (Subtype.val ⁻¹' C.val : Set A)) hUV
   rw [hLiftClopen U, hLiftClopen V] at hpre
   exact hpre
 
@@ -580,8 +573,8 @@ theorem rho_eq_of_homeomorph
   unfold rho familyCardinal
   refine Cardinal.mk_congr ?_
   refine
-    { toFun := fun U => ⟨e.symm ⁻¹' U.1, U.2.preimage e.symm.continuous⟩
-      invFun := fun V => ⟨e ⁻¹' V.1, V.2.preimage e.continuous⟩
+    { toFun := fun U => ⟨e.symm ⁻¹' U.val, U.property.preimage e.symm.continuous⟩
+      invFun := fun V => ⟨e ⁻¹' V.val, V.property.preimage e.continuous⟩
       left_inv := ?_
       right_inv := ?_ }
   · intro U
@@ -622,51 +615,51 @@ theorem rho_onePoint_eq_cardinal_of_infinite_discrete
     | Sum.inr s => ⟨(imageClopen s)ᶜ,
         ⟨(hImageClopen s).2.isClosed_compl, (hImageClopen s).1.isOpen_compl⟩⟩
   let code : { U : Set (OnePoint X) // IsClopen U } → Finset X ⊕ Finset X := fun U => by
-    by_cases hinfty : OnePoint.infty ∈ U.1
+    by_cases hinfty : OnePoint.infty ∈ U.val
     · have hfinite :
-          ((((↑) : X → OnePoint X) ⁻¹' (U.1ᶜ : Set (OnePoint X))) : Set X).Finite := by
+          ((((↑) : X → OnePoint X) ⁻¹' (U.valᶜ : Set (OnePoint X))) : Set X).Finite := by
         have hcompact :
-            IsCompact (((↑) : X → OnePoint X) ⁻¹' (U.1ᶜ : Set (OnePoint X))) := by
-          exact ((OnePoint.isClosed_iff_of_notMem (s := U.1ᶜ) (by simpa using hinfty)
-            ).1 U.2.2.isClosed_compl).2
+            IsCompact (((↑) : X → OnePoint X) ⁻¹' (U.valᶜ : Set (OnePoint X))) := by
+          exact ((OnePoint.isClosed_iff_of_notMem (s := U.valᶜ) (by simpa using hinfty)
+            ).1 U.property.2.isClosed_compl).2
         exact isCompact_iff_finite.mp hcompact
       exact Sum.inr hfinite.toFinset
     · have hfinite :
-          ((((↑) : X → OnePoint X) ⁻¹' U.1) : Set X).Finite := by
+          ((((↑) : X → OnePoint X) ⁻¹' U.val) : Set X).Finite := by
         have hcompact :
-            IsCompact (((↑) : X → OnePoint X) ⁻¹' U.1 : Set X) := by
-          exact ((OnePoint.isClosed_iff_of_notMem (s := U.1) hinfty).1 U.2.1).2
+            IsCompact (((↑) : X → OnePoint X) ⁻¹' U.val : Set X) := by
+          exact ((OnePoint.isClosed_iff_of_notMem (s := U.val) hinfty).1 U.property.1).2
         exact isCompact_iff_finite.mp hcompact
       exact Sum.inl hfinite.toFinset
   have hdecode_code :
       Function.LeftInverse decode code := by
     intro U
     dsimp [code]
-    by_cases hinfty : OnePoint.infty ∈ U.1
+    by_cases hinfty : OnePoint.infty ∈ U.val
     · simp only [hinfty, decode]
       apply Subtype.ext
       have hfinite :
-          ((((↑) : X → OnePoint X) ⁻¹' (U.1ᶜ : Set (OnePoint X))) : Set X).Finite := by
+          ((((↑) : X → OnePoint X) ⁻¹' (U.valᶜ : Set (OnePoint X))) : Set X).Finite := by
         have hcompact :
-            IsCompact (((↑) : X → OnePoint X) ⁻¹' (U.1ᶜ : Set (OnePoint X))) := by
-          exact ((OnePoint.isClosed_iff_of_notMem (s := U.1ᶜ) (by simpa using hinfty)
-            ).1 U.2.2.isClosed_compl).2
+            IsCompact (((↑) : X → OnePoint X) ⁻¹' (U.valᶜ : Set (OnePoint X))) := by
+          exact ((OnePoint.isClosed_iff_of_notMem (s := U.valᶜ) (by simpa using hinfty)
+            ).1 U.property.2.isClosed_compl).2
         exact isCompact_iff_finite.mp hcompact
-      change (((↑) '' ((hfinite.toFinset : Set X)) : Set (OnePoint X))ᶜ) = U.1
+      change (((↑) '' ((hfinite.toFinset : Set X)) : Set (OnePoint X))ᶜ) = U.val
       rw [hfinite.coe_toFinset]
-      rw [himage_eq_of_notMem_infty (s := U.1ᶜ) (by simpa using hinfty)]
+      rw [himage_eq_of_notMem_infty (s := U.valᶜ) (by simpa using hinfty)]
       simp only [compl_compl]
     · simp only [hinfty, decode]
       apply Subtype.ext
       have hfinite :
-          ((((↑) : X → OnePoint X) ⁻¹' U.1) : Set X).Finite := by
+          ((((↑) : X → OnePoint X) ⁻¹' U.val) : Set X).Finite := by
         have hcompact :
-            IsCompact (((↑) : X → OnePoint X) ⁻¹' U.1 : Set X) := by
-          exact ((OnePoint.isClosed_iff_of_notMem (s := U.1) hinfty).1 U.2.1).2
+            IsCompact (((↑) : X → OnePoint X) ⁻¹' U.val : Set X) := by
+          exact ((OnePoint.isClosed_iff_of_notMem (s := U.val) hinfty).1 U.property.1).2
         exact isCompact_iff_finite.mp hcompact
-      change ((↑) '' ((hfinite.toFinset : Set X)) : Set (OnePoint X)) = U.1
+      change ((↑) '' ((hfinite.toFinset : Set X)) : Set (OnePoint X)) = U.val
       rw [hfinite.coe_toFinset]
-      exact himage_eq_of_notMem_infty (s := U.1) hinfty
+      exact himage_eq_of_notMem_infty (s := U.val) hinfty
   have hupper : rho (OnePoint X) ≤ Cardinal.mk X := by
     unfold rho familyCardinal
     calc
@@ -833,14 +826,14 @@ theorem localWeightAt_image_le_of_continuous_open
       (X := X) (x := x) (κ := localWeightAt (X := X) x) le_rfl with
     ⟨B, hBbasis, hBcard⟩
   let ι : Type u := { U : Set X // U ∈ B }
-  let C : Set (Set Y) := Set.range fun i : ι => f '' i.1
+  let C : Set (Set Y) := Set.range fun i : ι => f '' i.val
   have hCbasis : IsNeighborhoodBasisAt (X := Y) (f x) C := by
     constructor
     · intro V hV
       rcases hV with ⟨i, rfl⟩
       constructor
-      · exact hfopen _ ((hBbasis.1 i.1 i.2).1)
-      · exact ⟨x, (hBbasis.1 i.1 i.2).2, rfl⟩
+      · exact hfopen _ ((hBbasis.1 i.val i.property).1)
+      · exact ⟨x, (hBbasis.1 i.val i.property).2, rfl⟩
     · intro V hVopen hfxV
       have hpreOpen : IsOpen (f ⁻¹' V) := hVopen.preimage hfcont
       have hxpre : x ∈ f ⁻¹' V := hfxV
@@ -874,9 +867,9 @@ theorem exists_openNormalNeighborhoodBasisAtOne_cardinal_le_localWeight
     ⟨B, hBbasis, hBcard⟩
   let ι : Type u := { U : Set G // U ∈ B }
   have hchoose :
-      ∀ i : ι, ∃ N : OpenNormalSubgroup G, (N : Set G) ⊆ i.1 := by
+      ∀ i : ι, ∃ N : OpenNormalSubgroup G, (N : Set G) ⊆ i.val := by
     intro i
-    have hi : IsOpen i.1 ∧ (1 : G) ∈ i.1 := hBbasis.1 i.1 i.2
+    have hi : IsOpen i.val ∧ (1 : G) ∈ i.val := hBbasis.1 i.val i.property
     rcases exists_openNormalSubgroup_sub_open_nhds_of_one (G := G) hi.1 hi.2 with
       ⟨N, hN⟩
     exact ⟨N, hN⟩
@@ -915,7 +908,7 @@ theorem exists_openNormalNeighborhoodBasisAtOne_inClass_cardinal_le_localWeight
     intro i
     rcases hG.exists_openNormalSubgroupInClass_sub_open_nhds_of_one
         (openNormalSubgroup_isOpen (G := G) (W i)) (W i).one_mem' with ⟨U, hUW⟩
-    exact ⟨U.1, U.2, hUW⟩
+    exact ⟨U.val, U.property, hUW⟩
   choose U hUC hUsub using hchoose
   refine ⟨ι, U, hUC, ?_, hWcard⟩
   constructor
@@ -987,11 +980,7 @@ theorem localWeight_le_rho_of_closedGeneratingSet
     unfold rho familyCardinal
     exact Cardinal.aleph0_le_mk { U : Set ↥X // IsClopen U }
   have hBcard : familyCardinal (X := G) B ≤ rho ↥X := by
-    let rep : { V : Set G // V ∈ B } → ι :=
-      fun V => Classical.choose V.2
-    have hrep : ∀ V : { V : Set G // V ∈ B }, (((W (rep V) : Subgroup G) : Set G)) = V.1 := by
-      intro V
-      exact Classical.choose_spec V.2
+    obtain ⟨rep, hrep⟩ := Classical.axiomOfChoice (fun V : { V : Set G // V ∈ B } => V.property)
     let homCode : { V : Set G // V ∈ B } → Σ n : ℕ, ContinuousMonoidHom G (Equiv.Perm (Fin n)) :=
       fun V => by
         let U : OpenNormalSubgroup G := W (rep V)
@@ -1080,16 +1069,16 @@ theorem localWeight_le_rho_of_closedGeneratingSet
           _ = (U₂ : Subgroup G) := hker₂
       apply Subtype.ext
       calc
-        V₁.1 = (((U₁ : Subgroup G) : Set G)) := (hrep V₁).symm
+        V₁.val = (((U₁ : Subgroup G) : Set G)) := (hrep V₁).symm
         _ = (((U₂ : Subgroup G) : Set G)) := by simp only [hsub, OpenSubgroup.coe_toSubgroup]
-        _ = V₂.1 := hrep V₂
+        _ = V₂.val := hrep V₂
     have hhom_le :
         Cardinal.mk (Σ n : ℕ, ContinuousMonoidHom G (Equiv.Perm (Fin n))) ≤
           Cardinal.mk (Σ n : ℕ, C(↥X, Equiv.Perm (Fin n))) := by
       refine Cardinal.mk_le_of_injective
         (f := fun p => ⟨p.1, {
-          toFun := fun x => p.2 x.1
-          continuous_toFun := p.2.continuous_toFun.comp continuous_subtype_val }⟩) ?_
+          toFun := fun x => p.2 x.val
+          continuous_toFun := p.2.continuous_toFun.comp continuous_subtypeVal }⟩) ?_
       intro a b h
       cases a with
       | mk n φ =>
@@ -1098,11 +1087,11 @@ theorem localWeight_le_rho_of_closedGeneratingSet
               have hnm : n = m := (Sigma.mk.inj_iff.mp h).1
               subst m
               have hrest :
-                  ({ toFun := fun x : X => φ x.1
-                     continuous_toFun := φ.continuous_toFun.comp continuous_subtype_val } :
+                  ({ toFun := fun x : X => φ x.val
+                     continuous_toFun := φ.continuous_toFun.comp continuous_subtypeVal } :
                     C(↥X, Equiv.Perm (Fin n))) =
-                  { toFun := fun x : X => ψ x.1
-                    continuous_toFun := ψ.continuous_toFun.comp continuous_subtype_val } := by
+                  { toFun := fun x : X => ψ x.val
+                    continuous_toFun := ψ.continuous_toFun.comp continuous_subtypeVal } := by
                 exact eq_of_heq (Sigma.mk.inj_iff.mp h).2
               have hEqOn : Set.EqOn φ ψ X := by
                 intro x hx
@@ -1151,7 +1140,7 @@ theorem aleph0_le_localWeight_of_infinite_profiniteGroup
   rcases exists_openNormalNeighborhoodBasisAtOne_cardinal_le_localWeight
       (G := G) with ⟨ι, W, hWbasis, hWcard⟩
   have hιfinite : Finite ι := by
-    exact Cardinal.lt_aleph0_iff_finite.mp (lt_of_le_of_lt hWcard hlt)
+    exact Cardinal.mk_lt_aleph0_iff.mp (lt_of_le_of_lt hWcard hlt)
   let U : Set G := ⋂ i : ι, (((W i : Subgroup G) : Set G))
   have hUopen : IsOpen U := by
     refine isOpen_iInter_of_finite ?_

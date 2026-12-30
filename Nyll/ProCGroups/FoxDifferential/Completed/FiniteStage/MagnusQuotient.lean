@@ -266,7 +266,7 @@ theorem mem_foxCommutatorPowerSubgroup_of_abelianization_eq_pow
         (by simpa using hmap)
   have hpowF :
       (a : F) ^ n ∈ foxCommutatorPowerSubgroup (F := F) N n :=
-    pow_mem_foxCommutatorPowerSubgroup (F := F) N n a.2
+    pow_mem_foxCommutatorPowerSubgroup (F := F) N n a.property
   have hmul :
       (a : F) ^ n * (((a : F) ^ n)⁻¹ * w) ∈
         foxCommutatorPowerSubgroup (F := F) N n :=

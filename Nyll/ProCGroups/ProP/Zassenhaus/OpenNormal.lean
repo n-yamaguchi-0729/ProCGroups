@@ -58,7 +58,7 @@ private theorem closedPowerCommutator_map_le_zassenhaus_double
         commutator_mem_zassenhausSubgroup_add p G (hH x.property) (hH y.property)
   · change IsClosed ((Subtype.val : H → G) ⁻¹'
       (zassenhausSubgroup p G (2 * n) : Set G))
-    exact (isClosed_zassenhausSubgroup p G (2 * n)).preimage continuous_subtype_val
+    exact (isClosed_zassenhausSubgroup p G (2 * n)).preimage continuous_subtypeVal
 
 /-- Every prescribed augmentation depth contains an actual open normal subgroup. -/
 theorem exists_openNormal_le_zassenhausSubgroup
@@ -83,7 +83,7 @@ theorem exists_openNormal_le_zassenhausSubgroup
         have hHopen : IsOpen (H : Set G) := by
           change IsOpen ((Subtype.val : ↥(U : Subgroup G) → G) ''
             (W : Set (U : Subgroup G)))
-          exact U.toOpenSubgroup.isOpen.isOpenMap_subtype_val _ W.toOpenSubgroup.isOpen
+          exact U.toOpenSubgroup.isOpen.isOpenMap_subtypeVal _ W.toOpenSubgroup.isOpen
         obtain ⟨V, hV⟩ := ProfiniteGrp.exist_openNormalSubgroup_sub_open_nhds_of_one
           hHopen H.one_mem
         have hHdepth : H ≤ zassenhausSubgroup p G (2 * (m + 1)) :=

@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -35,17 +35,17 @@ products with identity restricting subgroups, retaining finite support. -/
 def bottomMulEquiv (e : ι ≃ κ) (φ : ∀ i, G i ≃* H (e i)) :
     (Πʳ i, [G i, (⊥ : Subgroup (G i))]) ≃*
       (Πʳ j, [H j, (⊥ : Subgroup (H j))]) where
-  toFun a := ⟨e.piCongr (fun i => (φ i).toEquiv) a.1, by
-    filter_upwards [e.symm.injective.tendsto_cofinite.eventually a.2] with j hj
+  toFun a := ⟨e.piCongr (fun i => (φ i).toEquiv) a.val, by
+    filter_upwards [e.symm.injective.tendsto_cofinite.eventually a.property] with j hj
     obtain ⟨i, rfl⟩ := e.surjective j
     have hi : a i = 1 := by
       have hi' : a (e.symm (e i)) = 1 := Subgroup.mem_bot.mp hj
-      exact Eq.mp (congrArg (fun k : ι => a.1 k = 1) (e.symm_apply_apply i)) hi'
+      exact Eq.mp (congrArg (fun k : ι => a.val k = 1) (e.symm_apply_apply i)) hi'
     exact Subgroup.mem_bot.mpr
-      ((Equiv.piCongr_apply_apply e (fun i => (φ i).toEquiv) a.1 i).trans
+      ((Equiv.piCongr_apply_apply e (fun i => (φ i).toEquiv) a.val i).trans
         ((congrArg (φ i) hi).trans (map_one (φ i))))⟩
   invFun b := ⟨fun i => (φ i).symm (b (e i)), by
-    filter_upwards [e.injective.tendsto_cofinite.eventually b.2] with i hi
+    filter_upwards [e.injective.tendsto_cofinite.eventually b.property] with i hi
     have hi' : b (e i) = 1 := Subgroup.mem_bot.mp hi
     exact Subgroup.mem_bot.mpr
       ((congrArg (φ i).symm hi').trans (map_one (φ i).symm))⟩
@@ -53,7 +53,7 @@ def bottomMulEquiv (e : ι ≃ κ) (φ : ∀ i, G i ≃* H (e i)) :
     apply RestrictedProduct.ext
     intro i
     exact (congrArg (φ i).symm
-      (Equiv.piCongr_apply_apply e (fun i => (φ i).toEquiv) a.1 i)).trans
+      (Equiv.piCongr_apply_apply e (fun i => (φ i).toEquiv) a.val i)).trans
         ((φ i).symm_apply_apply (a i))
   right_inv b := by
     apply RestrictedProduct.ext
@@ -66,9 +66,9 @@ def bottomMulEquiv (e : ι ≃ κ) (φ : ∀ i, G i ≃* H (e i)) :
     apply RestrictedProduct.ext
     intro j
     obtain ⟨i, rfl⟩ := e.surjective j
-    have ha := Equiv.piCongr_apply_apply e (fun i => (φ i).toEquiv) a.1 i
-    have hb := Equiv.piCongr_apply_apply e (fun i => (φ i).toEquiv) b.1 i
-    exact (Equiv.piCongr_apply_apply e (fun i => (φ i).toEquiv) (a * b).1 i).trans
+    have ha := Equiv.piCongr_apply_apply e (fun i => (φ i).toEquiv) a.val i
+    have hb := Equiv.piCongr_apply_apply e (fun i => (φ i).toEquiv) b.val i
+    exact (Equiv.piCongr_apply_apply e (fun i => (φ i).toEquiv) (a * b).val i).trans
       ((map_mul (φ i) (a i) (b i)).trans (congrArg₂ (fun x y : H (e i) => x * y)
         ha.symm hb.symm))
 
@@ -76,7 +76,7 @@ def bottomMulEquiv (e : ι ≃ κ) (φ : ∀ i, G i ≃* H (e i)) :
 theorem bottomMulEquiv_apply (e : ι ≃ κ) (φ : ∀ i, G i ≃* H (e i))
     (a : Πʳ i, [G i, (⊥ : Subgroup (G i))]) (i : ι) :
     bottomMulEquiv e φ a (e i) = φ i (a i) :=
-  Equiv.piCongr_apply_apply e (fun i => (φ i).toEquiv) a.1 i
+  Equiv.piCongr_apply_apply e (fun i => (φ i).toEquiv) a.val i
 
 /-- The inverse reads the same matched coordinate through the inverse map. -/
 theorem bottomMulEquiv_symm_apply (e : ι ≃ κ) (φ : ∀ i, G i ≃* H (e i))

@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -44,23 +44,23 @@ theorem exists_unit_roots_character_of_ne_one
       let : DiscreteTopology (rootsOfUnity (n : ℕ) K) := ⟨rfl⟩
       ∃ χ : A →ₜ* rootsOfUnity (n : ℕ) K, χ a ≠ 1 := by
   obtain ⟨U, hU⟩ := hA.exists_openNormalSubgroupInClass_not_mem ha
-  let Q := A ⧸ (U.1 : Subgroup A)
-  have : Finite Q := U.2.1
+  let Q := A ⧸ (U.val : Subgroup A)
+  have : Finite Q := U.property.1
   let n : ℕ+ := ⟨Nat.card Q, Nat.card_pos⟩
   have hn : IsUnit ((n : ℕ) : K) := by
     apply isUnit_iff_ne_zero.mpr
     intro hz
-    exact U.2.2 p (Fact.out : p.Prime) (not_not.mpr rfl)
+    exact U.property.2 p (Fact.out : p.Prime) (not_not.mpr rfl)
       ((CharP.cast_eq_zero_iff K p (n : ℕ)).mp hz)
   have : NeZero ((n : ℕ) : K) := ⟨hn.ne_zero⟩
   have : NeZero (n : ℕ) := ⟨n.ne_zero⟩
   have : HasEnoughRootsOfUnity K (Monoid.exponent Q) :=
     HasEnoughRootsOfUnity.of_dvd K (n := (n : ℕ))
       (Monoid.exponent_dvd_of_forall_pow_eq_one (fun x : Q => pow_card_eq_one' (x := x)))
-  let q := ProC.OpenNormalSubgroup.quotientProj U.1
+  let q := ProC.OpenNormalSubgroup.quotientProj U.val
   have hq : q a ≠ 1 := by
     intro heq
-    exact hU ((QuotientGroup.eq_one_iff (N := (U.1 : Subgroup A)) a).mp heq)
+    exact hU ((QuotientGroup.eq_one_iff (N := (U.val : Subgroup A)) a).mp heq)
   obtain ⟨ψ, hψ⟩ := CommGroup.exists_apply_ne_one_of_hasEnoughRootsOfUnity Q K hq
   let : TopologicalSpace (rootsOfUnity (n : ℕ) K) := ⊥
   let : DiscreteTopology (rootsOfUnity (n : ℕ) K) := ⟨rfl⟩

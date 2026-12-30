@@ -61,12 +61,7 @@ theorem exists_finiteFreeProCSource_surjection
     hfg (FiniteGeneration.topologicalRank_le_of_topologicallyGeneratedByAtMost hd)
   let φ' : ULift.{u} (Fin d) → G := fun i => φ i.down
   have hrange : Set.range φ' = Set.range φ := by
-    ext g
-    constructor
-    · rintro ⟨i, rfl⟩
-      exact ⟨i.down, rfl⟩
-    · rintro ⟨i, rfl⟩
-      exact ⟨ULift.up i, rfl⟩
+    exact EquivLike.range_comp φ Equiv.ulift
   have hφ' : Generation.TopologicallyGenerates (Set.range φ') := by
     rw [hrange]
     exact hφ

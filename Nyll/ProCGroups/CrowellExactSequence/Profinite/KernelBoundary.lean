@@ -42,23 +42,23 @@ def completedKernelBoundaryProCInteger
     psi.toMonoidHom.ker →*
       Multiplicative (ZCCompletedDifferentialModule C psi.toMonoidHom) where
   toFun n := Multiplicative.ofAdd
-    (zcUniversalDifferential C psi.toMonoidHom n.1)
+    (zcUniversalDifferential C psi.toMonoidHom n.val)
   map_one' := by
     apply Multiplicative.toAdd.injective
     exact ScalarCrossedHom.map_one (zcUniversalDifferential C psi.toMonoidHom)
   map_mul' n₁ n₂ := by
     apply Multiplicative.toAdd.injective
     have hmul :=
-      ScalarCrossedHom.map_mul (zcUniversalDifferential C psi.toMonoidHom) n₁.1 n₂.1
-    have hpsi : psi.toMonoidHom n₁.1 = 1 := n₁.2
+      ScalarCrossedHom.map_mul (zcUniversalDifferential C psi.toMonoidHom) n₁.val n₂.val
+    have hpsi : psi.toMonoidHom n₁.val = 1 := n₁.property
     have hadd :
-        zcUniversalDifferential C psi.toMonoidHom ((n₁ * n₂ : psi.toMonoidHom.ker).1) =
-          zcUniversalDifferential C psi.toMonoidHom n₁.1 +
-            zcUniversalDifferential C psi.toMonoidHom n₂.1 := by
+        zcUniversalDifferential C psi.toMonoidHom ((n₁ * n₂ : psi.toMonoidHom.ker).val) =
+          zcUniversalDifferential C psi.toMonoidHom n₁.val +
+            zcUniversalDifferential C psi.toMonoidHom n₂.val := by
       change
-        zcUniversalDifferential C psi.toMonoidHom (n₁.1 * n₂.1) =
-          zcUniversalDifferential C psi.toMonoidHom n₁.1 +
-            zcUniversalDifferential C psi.toMonoidHom n₂.1
+        zcUniversalDifferential C psi.toMonoidHom (n₁.val * n₂.val) =
+          zcUniversalDifferential C psi.toMonoidHom n₁.val +
+            zcUniversalDifferential C psi.toMonoidHom n₂.val
       rw [hmul, zcCompletedGroupAlgebraScalar_apply, hpsi, map_one, one_smul]
     exact hadd
 
@@ -68,7 +68,7 @@ def separatedCompletedKernelBoundaryProCInteger
     psi.toMonoidHom.ker →*
       Multiplicative (ZCSeparatedCompletedDifferentialModule C psi.toMonoidHom) where
   toFun n := Multiplicative.ofAdd
-    (zcSeparatedUniversalDifferential C psi.toMonoidHom n.1)
+    (zcSeparatedUniversalDifferential C psi.toMonoidHom n.val)
   map_one' := by
     apply Multiplicative.toAdd.injective
     change zcSeparatedUniversalDifferential C psi.toMonoidHom 1 = 0
@@ -81,16 +81,16 @@ def separatedCompletedKernelBoundaryProCInteger
     apply Multiplicative.toAdd.injective
     have hmul :=
       ScalarCrossedHom.map_mul
-        (zcSeparatedUniversalDifferential C psi.toMonoidHom) n₁.1 n₂.1
-    have hpsi : psi.toMonoidHom n₁.1 = 1 := n₁.2
+        (zcSeparatedUniversalDifferential C psi.toMonoidHom) n₁.val n₂.val
+    have hpsi : psi.toMonoidHom n₁.val = 1 := n₁.property
     have hadd :
-        zcSeparatedUniversalDifferential C psi.toMonoidHom ((n₁ * n₂ : psi.toMonoidHom.ker).1) =
-          zcSeparatedUniversalDifferential C psi.toMonoidHom n₁.1 +
-            zcSeparatedUniversalDifferential C psi.toMonoidHom n₂.1 := by
+        zcSeparatedUniversalDifferential C psi.toMonoidHom ((n₁ * n₂ : psi.toMonoidHom.ker).val) =
+          zcSeparatedUniversalDifferential C psi.toMonoidHom n₁.val +
+            zcSeparatedUniversalDifferential C psi.toMonoidHom n₂.val := by
       change
-        zcSeparatedUniversalDifferential C psi.toMonoidHom (n₁.1 * n₂.1) =
-          zcSeparatedUniversalDifferential C psi.toMonoidHom n₁.1 +
-            zcSeparatedUniversalDifferential C psi.toMonoidHom n₂.1
+        zcSeparatedUniversalDifferential C psi.toMonoidHom (n₁.val * n₂.val) =
+          zcSeparatedUniversalDifferential C psi.toMonoidHom n₁.val +
+            zcSeparatedUniversalDifferential C psi.toMonoidHom n₂.val
       rw [hmul, zcCompletedGroupAlgebraScalar_apply, hpsi, map_one, one_smul]
     exact hadd
 
@@ -105,14 +105,14 @@ theorem separatedCompletedKernelBoundaryProCInteger_mem_ker_iff
     n ∈ (separatedCompletedKernelBoundaryProCInteger
         (G := G) (H := H) C psi).ker ↔
       ∀ i : ZCCompletedDifferentialModuleIndex C psi.toMonoidHom,
-        zcCompletedDifferentialModuleStageDifferential C psi.toMonoidHom i n.1 = 0 := by
+        zcCompletedDifferentialModuleStageDifferential C psi.toMonoidHom i n.val = 0 := by
   constructor
   · intro hn i
     have hsep :
-        zcSeparatedUniversalDifferential C psi.toMonoidHom n.1 = 0 := by
+        zcSeparatedUniversalDifferential C psi.toMonoidHom n.val = 0 := by
       change
         Multiplicative.ofAdd
-            (zcSeparatedUniversalDifferential C psi.toMonoidHom n.1) =
+            (zcSeparatedUniversalDifferential C psi.toMonoidHom n.val) =
           (1 : Multiplicative
             (ZCSeparatedCompletedDifferentialModule C psi.toMonoidHom)) at hn
       have htoAdd :=
@@ -121,7 +121,7 @@ theorem separatedCompletedKernelBoundaryProCInteger_mem_ker_iff
               (ZCSeparatedCompletedDifferentialModule C psi.toMonoidHom) =>
             Multiplicative.toAdd x) hn
       change
-        zcSeparatedUniversalDifferential C psi.toMonoidHom n.1 = 0 at htoAdd
+        zcSeparatedUniversalDifferential C psi.toMonoidHom n.val = 0 at htoAdd
       exact htoAdd
     have hproj := congrArg
       (fun x : ZCSeparatedCompletedDifferentialModule C psi.toMonoidHom =>
@@ -132,20 +132,20 @@ theorem separatedCompletedKernelBoundaryProCInteger_mem_ker_iff
     exact hproj
   · intro hstage
     have hsep :
-        zcSeparatedUniversalDifferential C psi.toMonoidHom n.1 = 0 :=
+        zcSeparatedUniversalDifferential C psi.toMonoidHom n.val = 0 :=
       zcSeparatedCompletedDifferentialModuleStageProjectionsSeparate
         C psi.toMonoidHom
-        (zcSeparatedUniversalDifferential C psi.toMonoidHom n.1)
+        (zcSeparatedUniversalDifferential C psi.toMonoidHom n.val)
         (by
           intro i
           calc
             zcSeparatedCompletedDifferentialModuleStageProjectionAdd
                 C psi.toMonoidHom i
-                (zcSeparatedUniversalDifferential C psi.toMonoidHom n.1) =
+                (zcSeparatedUniversalDifferential C psi.toMonoidHom n.val) =
               zcCompletedDifferentialModuleStageDifferential
-                C psi.toMonoidHom i n.1 :=
+                C psi.toMonoidHom i n.val :=
               zcSeparatedCompletedDifferentialModuleStageProjectionAdd_universal
-                C psi.toMonoidHom i n.1
+                C psi.toMonoidHom i n.val
             _ = 0 := hstage i
             _ =
                 zcSeparatedCompletedDifferentialModuleStageProjectionAdd
@@ -154,7 +154,7 @@ theorem separatedCompletedKernelBoundaryProCInteger_mem_ker_iff
                 C psi.toMonoidHom i).map_zero.symm)
     change
       Multiplicative.ofAdd
-          (zcSeparatedUniversalDifferential C psi.toMonoidHom n.1) =
+          (zcSeparatedUniversalDifferential C psi.toMonoidHom n.val) =
         (1 : Multiplicative
           (ZCSeparatedCompletedDifferentialModule C psi.toMonoidHom))
     simpa [hsep]
@@ -177,7 +177,7 @@ theorem isClosed_separatedCompletedKernelBoundaryProCInteger_ker
           Set (ProfiniteKernelSubgroup psi)) =
         ⋂ i : ZCCompletedDifferentialModuleIndex C psi.toMonoidHom,
           (fun n : ProfiniteKernelSubgroup psi =>
-            zcCompletedDifferentialModuleStageDifferential C psi.toMonoidHom i n.1) ⁻¹'
+            zcCompletedDifferentialModuleStageDifferential C psi.toMonoidHom i n.val) ⁻¹'
               ({0} : Set (ZCCompletedDifferentialModuleStage C psi.toMonoidHom i)) := by
     ext n
     simp only [Set.mem_iInter, Set.mem_preimage, Set.mem_singleton_iff]
@@ -189,7 +189,7 @@ theorem isClosed_separatedCompletedKernelBoundaryProCInteger_ker
     (isClosed_singleton
       (x := (0 : ZCCompletedDifferentialModuleStage C psi.toMonoidHom i))).preimage
       ((continuous_zcCompletedDifferentialModuleStageDifferential C psi.toMonoidHom i).comp
-        continuous_subtype_val)
+        continuous_subtypeVal)
 
 omit [IsTopologicalGroup G] in
 /--
@@ -327,8 +327,8 @@ theorem continuous_completedKernelBoundaryZC_of_continuous_zcUnivDiff
     (hD : Continuous (fun g : G => zcUniversalDifferential C psi.toMonoidHom g)) :
     Continuous (completedKernelBoundaryProCInteger (G := G) (H := H) C psi) := by
   change Continuous fun n : ProfiniteKernelSubgroup psi =>
-    Multiplicative.ofAdd (zcUniversalDifferential C psi.toMonoidHom n.1)
-  exact continuous_ofAdd.comp (hD.comp continuous_subtype_val)
+    Multiplicative.ofAdd (zcUniversalDifferential C psi.toMonoidHom n.val)
+  exact continuous_ofAdd.comp (hD.comp continuous_subtypeVal)
 
 /--
 Well-definedness of \(d_N\) from continuity of the universal completed differential on the
@@ -367,7 +367,7 @@ theorem completedBoundaryKillsTopCommZC_of_continuous_kernel_familyCoords_fintyp
         Dcoords n =
           presentedCompletedDifferentialFamilyCoordinatesProCInteger
             (G := G) (H := H) C psi family hbasis_A
-            (zcUniversalDifferential C psi.toMonoidHom n.1)) :
+            (zcUniversalDifferential C psi.toMonoidHom n.val)) :
     CompletedBoundaryKillsTopologicalCommutatorProCInteger (G := G) (H := H) C psi := by
   refine
     completedBoundaryKillsTopologicalCommutatorProCInteger_of_closed_ker
@@ -389,14 +389,14 @@ theorem completedBoundaryKillsTopCommZC_of_continuous_kernel_familyCoords_fintyp
         Dcoords n = 0
     constructor
     · intro hn
-      have hDzero : zcUniversalDifferential C psi.toMonoidHom n.1 = 0 := by
+      have hDzero : zcUniversalDifferential C psi.toMonoidHom n.val = 0 := by
         change Multiplicative.ofAdd
-            (zcUniversalDifferential C psi.toMonoidHom n.1) = 1 at hn
+            (zcUniversalDifferential C psi.toMonoidHom n.val) = 1 at hn
         have htoAdd :=
           congrArg
             (fun x : Multiplicative (ZCCompletedDifferentialModule C psi.toMonoidHom) =>
               Multiplicative.toAdd x) hn
-        change zcUniversalDifferential C psi.toMonoidHom n.1 = 0 at htoAdd
+        change zcUniversalDifferential C psi.toMonoidHom n.val = 0 at htoAdd
         exact htoAdd
       rw [hDcoords n, hDzero]
       exact
@@ -406,17 +406,17 @@ theorem completedBoundaryKillsTopCommZC_of_continuous_kernel_familyCoords_fintyp
       have hcoords_zero :
           presentedCompletedDifferentialFamilyCoordinatesProCInteger
               (G := G) (H := H) C psi family hbasis_A
-              (zcUniversalDifferential C psi.toMonoidHom n.1) = 0 := by
+              (zcUniversalDifferential C psi.toMonoidHom n.val) = 0 := by
         rw [← hDcoords n]
         exact hn
-      have hDzero : zcUniversalDifferential C psi.toMonoidHom n.1 = 0 := by
+      have hDzero : zcUniversalDifferential C psi.toMonoidHom n.val = 0 := by
         apply
           (presentedCompletedDifferentialFamilyCoordinatesProCInteger
             (G := G) (H := H) C psi family hbasis_A).injective
         calc
           presentedCompletedDifferentialFamilyCoordinatesProCInteger
               (G := G) (H := H) C psi family hbasis_A
-              (zcUniversalDifferential C psi.toMonoidHom n.1) =
+              (zcUniversalDifferential C psi.toMonoidHom n.val) =
             0 := hcoords_zero
           _ =
               presentedCompletedDifferentialFamilyCoordinatesProCInteger
@@ -424,7 +424,7 @@ theorem completedBoundaryKillsTopCommZC_of_continuous_kernel_familyCoords_fintyp
             (presentedCompletedDifferentialFamilyCoordinatesProCInteger
               (G := G) (H := H) C psi family hbasis_A).map_zero.symm
       change Multiplicative.ofAdd
-          (zcUniversalDifferential C psi.toMonoidHom n.1) =
+          (zcUniversalDifferential C psi.toMonoidHom n.val) =
         (1 : Multiplicative (ZCCompletedDifferentialModule C psi.toMonoidHom))
       simpa [hDzero]
   rw [hker_set]
@@ -445,7 +445,7 @@ theorem completedBoundaryKillsTopCommZC_of_continuous_kernel_familyCoords
         Dcoords n =
           presentedCompletedDifferentialFamilyCoordinatesProCInteger
             (G := G) (H := H) C psi family hbasis_A
-            (zcUniversalDifferential C psi.toMonoidHom n.1)) :
+            (zcUniversalDifferential C psi.toMonoidHom n.val)) :
     CompletedBoundaryKillsTopologicalCommutatorProCInteger (G := G) (H := H) C psi := by
   refine
     completedBoundaryKillsTopologicalCommutatorProCInteger_of_closed_ker
@@ -466,14 +466,14 @@ theorem completedBoundaryKillsTopCommZC_of_continuous_kernel_familyCoords
         Dcoords n = 0
     constructor
     · intro hn
-      have hDzero : zcUniversalDifferential C psi.toMonoidHom n.1 = 0 := by
+      have hDzero : zcUniversalDifferential C psi.toMonoidHom n.val = 0 := by
         change Multiplicative.ofAdd
-            (zcUniversalDifferential C psi.toMonoidHom n.1) = 1 at hn
+            (zcUniversalDifferential C psi.toMonoidHom n.val) = 1 at hn
         have htoAdd :=
           congrArg
             (fun x : Multiplicative (ZCCompletedDifferentialModule C psi.toMonoidHom) =>
               Multiplicative.toAdd x) hn
-        change zcUniversalDifferential C psi.toMonoidHom n.1 = 0 at htoAdd
+        change zcUniversalDifferential C psi.toMonoidHom n.val = 0 at htoAdd
         exact htoAdd
       rw [hDcoords n, hDzero]
       exact
@@ -483,17 +483,17 @@ theorem completedBoundaryKillsTopCommZC_of_continuous_kernel_familyCoords
       have hcoords_zero :
           presentedCompletedDifferentialFamilyCoordinatesProCInteger
               (G := G) (H := H) C psi family hbasis_A
-              (zcUniversalDifferential C psi.toMonoidHom n.1) = 0 := by
+              (zcUniversalDifferential C psi.toMonoidHom n.val) = 0 := by
         rw [← hDcoords n]
         exact hn
-      have hDzero : zcUniversalDifferential C psi.toMonoidHom n.1 = 0 := by
+      have hDzero : zcUniversalDifferential C psi.toMonoidHom n.val = 0 := by
         apply
           (presentedCompletedDifferentialFamilyCoordinatesProCInteger
             (G := G) (H := H) C psi family hbasis_A).injective
         calc
           presentedCompletedDifferentialFamilyCoordinatesProCInteger
               (G := G) (H := H) C psi family hbasis_A
-              (zcUniversalDifferential C psi.toMonoidHom n.1) =
+              (zcUniversalDifferential C psi.toMonoidHom n.val) =
             0 := hcoords_zero
           _ =
               presentedCompletedDifferentialFamilyCoordinatesProCInteger
@@ -501,7 +501,7 @@ theorem completedBoundaryKillsTopCommZC_of_continuous_kernel_familyCoords
             (presentedCompletedDifferentialFamilyCoordinatesProCInteger
               (G := G) (H := H) C psi family hbasis_A).map_zero.symm
       change Multiplicative.ofAdd
-          (zcUniversalDifferential C psi.toMonoidHom n.1) =
+          (zcUniversalDifferential C psi.toMonoidHom n.val) =
         (1 : Multiplicative (ZCCompletedDifferentialModule C psi.toMonoidHom))
       simpa [hDzero]
   rw [hker_set]
@@ -523,16 +523,16 @@ theorem completedBoundaryKillsTopCommZC_of_continuous_ambient_familyCoords_finty
     (hDcoords_continuous : Continuous Dcoords)
     (hDcoords :
       ∀ n : ProfiniteKernelSubgroup psi,
-        Dcoords n.1 =
+        Dcoords n.val =
           presentedCompletedDifferentialFamilyCoordinatesProCInteger
             (G := G) (H := H) C psi family hbasis_A
-            (zcUniversalDifferential C psi.toMonoidHom n.1)) :
+            (zcUniversalDifferential C psi.toMonoidHom n.val)) :
     CompletedBoundaryKillsTopologicalCommutatorProCInteger (G := G) (H := H) C psi := by
   exact
     completedBoundaryKillsTopCommZC_of_continuous_kernel_familyCoords_fintype
       (G := G) (H := H) C psi family hbasis_A
-      (fun n : ProfiniteKernelSubgroup psi => Dcoords n.1)
-      (hDcoords_continuous.comp continuous_subtype_val)
+      (fun n : ProfiniteKernelSubgroup psi => Dcoords n.val)
+      (hDcoords_continuous.comp continuous_subtypeVal)
       hDcoords
 
 /--
@@ -550,16 +550,16 @@ theorem completedBoundaryKillsTopCommZC_of_continuous_ambient_familyCoords
     (hDcoords_continuous : Continuous Dcoords)
     (hDcoords :
       ∀ n : ProfiniteKernelSubgroup psi,
-        Dcoords n.1 =
+        Dcoords n.val =
           presentedCompletedDifferentialFamilyCoordinatesProCInteger
             (G := G) (H := H) C psi family hbasis_A
-            (zcUniversalDifferential C psi.toMonoidHom n.1)) :
+            (zcUniversalDifferential C psi.toMonoidHom n.val)) :
     CompletedBoundaryKillsTopologicalCommutatorProCInteger (G := G) (H := H) C psi := by
   exact
     completedBoundaryKillsTopCommZC_of_continuous_kernel_familyCoords
       (G := G) (H := H) C psi family hbasis_A
-      (fun n : ProfiniteKernelSubgroup psi => Dcoords n.1)
-      (hDcoords_continuous.comp continuous_subtype_val)
+      (fun n : ProfiniteKernelSubgroup psi => Dcoords n.val)
+      (hDcoords_continuous.comp continuous_subtypeVal)
       hDcoords
 
 end

@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -41,9 +41,9 @@ def conjNormalizerContinuousMulEquiv
           (g * x.val * g⁻¹) * (g * y.val * g⁻¹)
         group) }
   continuous_toFun :=
-    ((continuous_const.mul continuous_subtype_val).mul continuous_const).subtype_mk _
+    ((continuous_const.mul continuous_subtypeVal).mul continuous_const).subtype_mk _
   continuous_invFun :=
-    ((continuous_const.mul continuous_subtype_val).mul continuous_const).subtype_mk _
+    ((continuous_const.mul continuous_subtypeVal).mul continuous_const).subtype_mk _
 
 /-- Evaluation retains the original ambient conjugation. -/
 theorem conjNormalizerContinuousMulEquiv_coe

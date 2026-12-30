@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -45,7 +45,7 @@ theorem natCard_rootsCharacter_powerKernel_le
     have hp : χ.val ^ d = 1 := χ.property
     have h := DFunLike.congr_fun hp g
     change (χ.val ^ d) g = 1 at h
-    rw [ContinuousMonoidHom.pow_apply] at h
+    rw [pow_apply] at h
     exact congrArg Subtype.val h
   let e : P → (G →ₜ* rootsOfUnity (d.gcd n) K) := fun χ =>
     { toMonoidHom :=
@@ -55,7 +55,7 @@ theorem natCard_rootsCharacter_powerKernel_le
           map_mul' := fun g h => Subtype.ext
             (congrArg (fun z : rootsOfUnity n K => (z : Kˣ)) (χ.val.map_mul g h)) }
       continuous_toFun :=
-        Continuous.subtype_mk (continuous_subtype_val.comp χ.val.continuous) (hvalues χ) }
+        Continuous.subtype_mk (continuous_subtypeVal.comp χ.val.continuous) (hvalues χ) }
   apply Nat.card_le_card_of_injective e
   intro χ ψ h
   apply Subtype.ext
@@ -101,7 +101,7 @@ theorem exponent_le_of_uniform_power_bound
     rw [Nat.mul_add, Nat.mul_one, pow_add]
     exact (Nat.mul_lt_mul_of_pos_right hn hpos).trans_eq (mul_comm _ _)
   have hle : p ^ (n * (a + 1)) ≤ p ^ (n * b) :=
-    pow_le_pow_right' (by omega : 1 ≤ p) (Nat.mul_le_mul_left n hab)
+    pow_le_pow_right (by omega : 1 ≤ p) (Nat.mul_le_mul_left n hab)
   exact (not_lt_of_ge (hbound n)) (hlt.trans_le hle)
 
 end ProCGroups.Abelian

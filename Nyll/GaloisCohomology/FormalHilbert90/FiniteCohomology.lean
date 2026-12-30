@@ -53,7 +53,7 @@ theorem finiteCocycle_lift_mod_one_of_h1
       (PadicInt.toZModPow n (θ (g : G) : PadicInt ℓ) * a.down))
     apply continuous_uliftUp.comp
     exact ((PadicInt.continuous_toZModPow n).comp
-      (Units.continuous_val.comp (θ.continuous.comp continuous_subtype_val))).mul continuous_const
+      (Units.continuous_val.comp (θ.continuous.comp continuous_subtypeVal))).mul continuous_const
   obtain ⟨d, hd⟩ := ContinuousCohomology.exists_crossedHom_lift_of_map_surjective
     (finiteOrientationTopRep θ H n) (finiteOrientationTopRep θ H 1)
     (finiteOrientationReduction θ H n hn) hf horbit hH

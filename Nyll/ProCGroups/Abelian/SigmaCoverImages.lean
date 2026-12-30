@@ -38,9 +38,9 @@ def padicCharacterCongr (p : ℕ) [Fact p.Prime]
   letI := padicCharacterModule p B
   exact
     { toFun := fun χ =>
-        Additive.ofMul (χ.toMul.comp (ContinuousMonoidHom.toContinuousMonoidHom e))
+        Additive.ofMul (χ.toMul.comp (ContinuousMonoidHom.ofClass e))
       invFun := fun χ =>
-        Additive.ofMul (χ.toMul.comp (ContinuousMonoidHom.toContinuousMonoidHom e.symm))
+        Additive.ofMul (χ.toMul.comp (ContinuousMonoidHom.ofClass e.symm))
       left_inv := fun χ => ContinuousMonoidHom.ext fun b =>
         congrArg χ.toMul (e.apply_symm_apply b)
       right_inv := fun χ => ContinuousMonoidHom.ext fun a =>
@@ -79,7 +79,7 @@ def coverToImage (H : Subgroup D) : H →ₜ* coverImage sigma D H where
   map_mul' x y := Subtype.ext ((arithmeticMk sigma D).map_mul (x.val : P) (y.val : P))
   continuous_toFun :=
     ((arithmeticMk sigma D).continuous_toFun.comp
-      (continuous_subtype_val.comp continuous_subtype_val)).subtype_mk _
+      (continuous_subtypeVal.comp continuous_subtypeVal)).subtype_mk _
 
 /-- The kernel of the actual image map is exactly the previously defined Sigma cover kernel. -/
 theorem coverToImage_ker (H : Subgroup D) :

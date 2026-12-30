@@ -24,18 +24,18 @@ namespace ProCGroups.ProC
 
 universe u
 
-local instance primeFact (p : Nat.Primes) : Fact p.1.Prime := ⟨p.property⟩
+local instance primeFact (p : Nat.Primes) : Fact p.val.Prime := ⟨p.property⟩
 attribute [local instance] proCResidualCore_isClosed
 
 variable (A : Type u) [CommGroup A] [TopologicalSpace A] [IsTopologicalGroup A]
 
 /-- The carrier of the actual maximal pro-(p) quotient for a bundled prime. -/
 abbrev PrimaryQuotient (p : Nat.Primes) :=
-  A ⧸ proCResidualCore (FiniteGroupClass.pGroup p.1) A
+  A ⧸ proCResidualCore (FiniteGroupClass.pGroup p.val) A
 
 /-- The canonical continuous map to the product of all primary quotients. -/
 def primaryQuotientProduct : A →ₜ* (∀ p : Nat.Primes, PrimaryQuotient A p) where
-  toFun a p := QuotientGroup.mk' (proCResidualCore (FiniteGroupClass.pGroup p.1) A) a
+  toFun a p := QuotientGroup.mk' (proCResidualCore (FiniteGroupClass.pGroup p.val) A) a
   map_one' := funext fun _ => map_one _
   map_mul' a b := funext fun _ => map_mul _ a b
   continuous_toFun := continuous_pi fun _ => QuotientGroup.continuous_mk
@@ -43,13 +43,13 @@ def primaryQuotientProduct : A →ₜ* (∀ p : Nat.Primes, PrimaryQuotient A p)
 variable [CompactSpace A] [T2Space A] [TotallyDisconnectedSpace A]
 
 private def liftPrimary (p : Nat.Primes) (a : PrimaryQuotient A p) : A :=
-  (primaryQuotientPairEquiv p.1 A).symm (a, 1)
+  (primaryQuotientPairEquiv p.val A).symm (a, 1)
 
 private theorem primaryQuotientProduct_lift (p q : Nat.Primes) (a : PrimaryQuotient A p) :
     primaryQuotientProduct A (liftPrimary A p a) q = if h : p = q then h ▸ a else 1 := by
   classical
-  have hpair : primaryQuotientPair p.1 A (liftPrimary A p a) = (a, 1) :=
-    (primaryQuotientPairEquiv p.1 A).apply_symm_apply (a, 1)
+  have hpair : primaryQuotientPair p.val A (liftPrimary A p a) = (a, 1) :=
+    (primaryQuotientPairEquiv p.val A).apply_symm_apply (a, 1)
   by_cases h : p = q
   · subst q
     rw [dite_eq_left rfl]
@@ -57,11 +57,11 @@ private theorem primaryQuotientProduct_lift (p q : Nat.Primes) (a : PrimaryQuoti
   · rw [dite_eq_right h]
     have hb := congrArg Prod.snd hpair
     change QuotientGroup.mk'
-      (proCResidualCore (FiniteGroupClass.sigmaGroup ({p.1}ᶜ : Set ℕ)) A)
+      (proCResidualCore (FiniteGroupClass.sigmaGroup ({p.val}ᶜ : Set ℕ)) A)
       (liftPrimary A p a) = 1 at hb
     have hclass : ∀ {Q : Type u} [Group Q],
-        FiniteGroupClass.pGroup q.1 Q →
-          FiniteGroupClass.sigmaGroup ({p.1}ᶜ : Set ℕ) Q := by
+        FiniteGroupClass.pGroup q.val Q →
+          FiniteGroupClass.sigmaGroup ({p.val}ᶜ : Set ℕ) Q := by
       intro Q _ hQ
       have : Finite Q := hQ.1
       obtain ⟨n, hn⟩ := hQ.2.exists_card_eq
@@ -112,6 +112,6 @@ def primaryQuotientProductEquiv : A ≃ₜ* (∀ p : Nat.Primes, PrimaryQuotient
 
 @[simp] theorem primaryQuotientProductEquiv_apply (a : A) (p : Nat.Primes) :
     primaryQuotientProductEquiv A a p =
-      QuotientGroup.mk' (proCResidualCore (FiniteGroupClass.pGroup p.1) A) a := rfl
+      QuotientGroup.mk' (proCResidualCore (FiniteGroupClass.pGroup p.val) A) a := rfl
 
 end ProCGroups.ProC

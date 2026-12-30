@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -220,8 +220,8 @@ def universeLiftCommonCochainIso :
 /-- The cochain comparison evaluates at the same original group elements and coefficient. -/
 theorem universeLiftCommonCochainIso_hom_degreeTwo
     (z : (homogeneousCochains (universeLift X)).X 2) (g h k : G) :
-    (((universeLiftCommonCochainIso X).hom.f 2) z).1 g h k =
-      (z.1 (ULift.up g) (ULift.up h) (ULift.up k)).down := rfl
+    (((universeLiftCommonCochainIso X).hom.f 2) z).val g h k =
+      (z.val (ULift.up g) (ULift.up h) (ULift.up k)).down := rfl
 
 /-- The actual common-universe cochain comparison commutes with coefficient morphisms. -/
 theorem universeLiftCommonCochainIso_natural {X Y : TopRep.{u} R G} (f : X ⟶ Y) :

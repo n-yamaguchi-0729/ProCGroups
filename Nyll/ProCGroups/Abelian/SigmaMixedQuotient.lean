@@ -114,7 +114,7 @@ theorem kernel_isClosed [T2Space G] : IsClosed (kernel sigma G : Set G) := by
     (derivedResidual sigma G : Set (Subgroup.closedCommutator G)))
   exact (hclosed.isCompact.image
     (show Continuous ((Subgroup.closedCommutator G).subtype :
-      Subgroup.closedCommutator G → G) from continuous_subtype_val)).isClosed
+      Subgroup.closedCommutator G → G) from continuous_subtypeVal)).isClosed
 
 /-- The actual geometric Sigma abelian-by-abelian quotient. -/
 abbrev Quotient := G ⧸ kernel sigma G
@@ -182,7 +182,7 @@ instance arithmeticKernel_normal : (arithmeticKernel sigma D).Normal := by
   refine ⟨?_⟩
   rintro x ⟨d, hd, rfl⟩ g
   let c : D →ₜ* D :=
-    ContinuousMonoidHom.toContinuousMonoidHom (Subgroup.conjNormalContinuousMulEquiv D g)
+    ContinuousMonoidHom.ofClass (Subgroup.conjNormalContinuousMulEquiv D g)
   exact ⟨c d, map_kernel_le sigma c ⟨d, hd, rfl⟩, rfl⟩
 
 /-- The arithmetic Sigma abelian-by-abelian quotient. -/
@@ -226,7 +226,7 @@ theorem arithmeticKernel_isClosed [T2Space P] :
     IsClosed (arithmeticKernel sigma D : Set P) := by
   change IsClosed (D.subtype '' (kernel sigma D : Set D))
   exact ((kernel_isClosed sigma (G := D)).isCompact.image
-    (show Continuous (D.subtype : D → P) from continuous_subtype_val)).isClosed
+    (show Continuous (D.subtype : D → P) from continuous_subtypeVal)).isClosed
 
 instance arithmeticQuotient_t2Space [T2Space P] : T2Space (ArithmeticQuotient sigma D) := by
   have : IsClosed (arithmeticKernel sigma D : Set P) := arithmeticKernel_isClosed sigma D

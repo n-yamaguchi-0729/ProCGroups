@@ -22,18 +22,17 @@ variable {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 
 theorem homogeneous_oneCocycle_eq_difference
     (X : TopRep.{u} ℤ G) (z : cocycles X 1) (g h : G) :
-    ((homogeneousCochains X).iCycles 1 z).1 g h =
+    ((homogeneousCochains X).iCycles 1 z).val g h =
       (crossedHomOfCocycle X z).toFun h - (crossedHomOfCocycle X z).toFun g := by
   let σ := (homogeneousCochains X).iCycles 1 z
   have hz := ConcreteCategory.congr_hom ((homogeneousCochains X).iCycles_d 1 2) z
   have hd := congrArg (fun τ => τ 1 g h) (homogeneousCochains.d_apply X 1 σ)
-  have hz' := congrArg (fun τ => τ.1 1 g h) hz
-  change (((homogeneousCochains X).d 1 2).hom σ).1 1 g h = 0 at hz'
+  have hz' := congrArg (fun τ => τ.val 1 g h) hz
+  change (((homogeneousCochains X).d 1 2).hom σ).val 1 g h = 0 at hz'
   rw [hd] at hz'
   simp only [d_succ, d_zero, TopRep.hom_sub,
-    ContIntertwiningMap.sub_apply, coind₁ι_toFun, coind₁Map_toFun,
-    ContinuousMap.const_apply, ContinuousMap.comp_apply, ConcreteCategory.hom_ofHom,
-    ContinuousMap.sub_apply] at hz'
+    sub_apply, coind₁ι_toFun, coind₁Map_toFun,
+    ContinuousMap.const_apply, ContinuousMap.comp_apply, ConcreteCategory.hom_ofHom] at hz'
   exact sub_eq_zero.mp hz'
 
 /-- Exact lifting of all continuous crossed homomorphisms gives a surjection on H¹. -/
@@ -64,7 +63,7 @@ theorem map_surjective_of_crossedHom_lifting
     rw [hmap, d.iCycles_toCocycle]
     apply Subtype.ext
     ext g h
-    change f.hom (d.toFun h - d.toFun g) = ((homogeneousCochains Y).iCycles 1 z).1 g h
+    change f.hom (d.toFun h - d.toFun g) = ((homogeneousCochains Y).iCycles 1 z).val g h
     rw [map_sub, hd, hd, homogeneous_oneCocycle_eq_difference]
   have hnat := ConcreteCategory.congr_hom (π_map (ContinuousMonoidHom.id G) f 1) d.toCocycle
   change (map (ContinuousMonoidHom.id G) f 1) (π X 1 d.toCocycle) = _ at hnat

@@ -98,7 +98,7 @@ def completedGroupAlgebraComapIndexInClass
     (C : ProCGroups.FiniteGroupClass.{u}) (hC : ProCGroups.FiniteGroupClass.Hereditary C)
     (ψ : ContinuousMonoidHom G H) (U : CompletedGroupAlgebraIndexInClass H C) :
     CompletedGroupAlgebraIndexInClass G C := by
-  let V : OpenNormalSubgroup H := (OrderDual.ofDual U).1
+  let V : OpenNormalSubgroup H := (OrderDual.ofDual U).val
   let W : OpenNormalSubgroup G := OpenNormalSubgroup.comap ψ.toMonoidHom ψ.continuous_toFun V
   refine OrderDual.toDual ⟨W, ?_⟩
   let f : G ⧸ (W : Subgroup G) →* H ⧸ (V : Subgroup H) :=
@@ -113,7 +113,7 @@ def completedGroupAlgebraComapIndexInClass
     change ψ (a⁻¹ * b) ∈ (V : Subgroup H)
     have hv : (ψ a)⁻¹ * ψ b ∈ (V : Subgroup H) := QuotientGroup.eq.1 hxy
     simpa using hv
-  exact hC.of_injective (OrderDual.ofDual U).2 f hf
+  exact hC.of_injective (OrderDual.ofDual U).property f hf
 
 /-- The finite quotient map induced by a continuous homomorphism after pulling back the stage. -/
 def completedGroupAlgebraComapQuotientMapInClass
@@ -122,7 +122,7 @@ def completedGroupAlgebraComapQuotientMapInClass
     CompletedGroupAlgebraQuotientInClass G C
         (completedGroupAlgebraComapIndexInClass (G := G) (H := H) C hC ψ U) →*
       CompletedGroupAlgebraQuotientInClass H C U := by
-  let V : OpenNormalSubgroup H := (OrderDual.ofDual U).1
+  let V : OpenNormalSubgroup H := (OrderDual.ofDual U).val
   let W : OpenNormalSubgroup G := OpenNormalSubgroup.comap ψ.toMonoidHom ψ.continuous_toFun V
   exact QuotientGroup.map _ _ ψ.toMonoidHom (by
     intro g hg
@@ -137,9 +137,9 @@ theorem completedGroupAlgebraComapQuotientMapInClass_mk
         (G := G) (H := H) C hC ψ U
         (QuotientGroup.mk'
           ((((OrderDual.ofDual
-            (completedGroupAlgebraComapIndexInClass (G := G) (H := H) C hC ψ U)).1 :
+            (completedGroupAlgebraComapIndexInClass (G := G) (H := H) C hC ψ U)).val :
               OpenNormalSubgroup G) : Subgroup G)) g) =
-      QuotientGroup.mk' ((((OrderDual.ofDual U).1 : OpenNormalSubgroup H) : Subgroup H))
+      QuotientGroup.mk' ((((OrderDual.ofDual U).val : OpenNormalSubgroup H) : Subgroup H))
         (ψ g) := rfl
 
 /-- Surjectivity lemma completedGroupAlgebraComapQuotientMapInClass_surjective_of_surjective. -/
@@ -151,11 +151,11 @@ theorem completedGroupAlgebraComapQuotientMapInClass_surjective_of_surjective
       (completedGroupAlgebraComapQuotientMapInClass (G := G) (H := H) C hC ψ U) := by
   intro h
   rcases QuotientGroup.mk'_surjective
-      ((((OrderDual.ofDual U).1 : OpenNormalSubgroup H) : Subgroup H)) h with ⟨a, rfl⟩
+      ((((OrderDual.ofDual U).val : OpenNormalSubgroup H) : Subgroup H)) h with ⟨a, rfl⟩
   rcases hψ a with ⟨g, rfl⟩
   refine ⟨QuotientGroup.mk'
       ((((OrderDual.ofDual
-        (completedGroupAlgebraComapIndexInClass (G := G) (H := H) C hC ψ U)).1 :
+        (completedGroupAlgebraComapIndexInClass (G := G) (H := H) C hC ψ U)).val :
           OpenNormalSubgroup G) : Subgroup G)) g, ?_⟩
   rw [completedGroupAlgebraComapQuotientMapInClass_mk]
 
@@ -169,9 +169,9 @@ theorem completedGroupAlgebraComapIndexInClass_mono
       completedGroupAlgebraComapIndexInClass (G := G) (H := H) C hC ψ V := by
   change
     Subgroup.comap ψ.toMonoidHom
-        (((OrderDual.ofDual V).1 : OpenNormalSubgroup H) : Subgroup H) ≤
+        (((OrderDual.ofDual V).val : OpenNormalSubgroup H) : Subgroup H) ≤
       Subgroup.comap ψ.toMonoidHom
-        (((OrderDual.ofDual U).1 : OpenNormalSubgroup H) : Subgroup H)
+        (((OrderDual.ofDual U).val : OpenNormalSubgroup H) : Subgroup H)
   exact Subgroup.comap_mono hUV
 
 /-- Compatibility lemma completedGroupAlgebraComapQuotientMapInClass_compatible. -/
@@ -195,7 +195,7 @@ theorem completedGroupAlgebraComapQuotientMapInClass_compatible
   ext q
   rcases QuotientGroup.mk'_surjective
       ((((OrderDual.ofDual
-        (completedGroupAlgebraComapIndexInClass (G := G) (H := H) C hC ψ V)).1 :
+        (completedGroupAlgebraComapIndexInClass (G := G) (H := H) C hC ψ V)).val :
           OpenNormalSubgroup G) : Subgroup G)) q with ⟨g, rfl⟩
   rfl
 

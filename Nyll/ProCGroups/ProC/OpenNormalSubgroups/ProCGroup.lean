@@ -105,15 +105,15 @@ def ofOpenNormal (U : OpenNormalSubgroup G) (hU : C (G ⧸ (U : Subgroup G))) :
 
 /-- The quotient attached to a normal subgroup in the finite-quotient index family lies in \(C\). -/
 theorem quotient_mem (U : OpenNormalSubgroupInClass C G) :
-    C (G ⧸ (U.1 : Subgroup G)) :=
-  U.2
+    C (G ⧸ (U.val : Subgroup G)) :=
+  U.property
 
 /-- Move an open-normal-in-class subgroup along an inclusion of finite-group classes. -/
 def of_mono {D : FiniteGroupClass.{u}}
     (hmono : ∀ {Q : Type u} [Group Q], C Q → D Q)
     (U : OpenNormalSubgroupInClass C G) :
     OpenNormalSubgroupInClass D G :=
-  ⟨U.1, hmono U.2⟩
+  ⟨U.val, hmono U.property⟩
 
 /-- The top subgroup belongs to any finite-group class containing trivial quotients. -/
 def top [FiniteGroupClass.ContainsTrivialQuotients C] :
@@ -145,27 +145,17 @@ noncomputable def comap {H : Type u} [Group H] [TopologicalSpace H]
     (hHer : FiniteGroupClass.Hereditary C) (f : G →ₜ* H)
     (U : OpenNormalSubgroupInClass C H) : OpenNormalSubgroupInClass C G :=
   let N : OpenNormalSubgroup G :=
-    OpenNormalSubgroup.comap f.toMonoidHom f.continuous_toFun U.1
+    OpenNormalSubgroup.comap f.toMonoidHom f.continuous_toFun U.val
   ⟨N, by
-    let qmap : G ⧸ (N : Subgroup G) →* H ⧸ (U.1 : Subgroup H) :=
-      QuotientGroup.map (N := (N : Subgroup G)) (M := (U.1 : Subgroup H))
+    let qmap : G ⧸ (N : Subgroup G) →* H ⧸ (U.val : Subgroup H) :=
+      QuotientGroup.map (N := (N : Subgroup G)) (M := (U.val : Subgroup H))
         f.toMonoidHom (by
           intro x hx
           exact hx)
-    have hqmap_inj : Function.Injective qmap := by
-      rw [← MonoidHom.ker_eq_bot_iff qmap]
-      ext z
-      constructor
-      · intro hz
-        rcases QuotientGroup.mk'_surjective (N : Subgroup G) z with ⟨x, rfl⟩
-        have hxU : f x ∈ (U.1 : Subgroup H) := by
-          apply (QuotientGroup.eq_one_iff (N := (U.1 : Subgroup H)) (f x)).1
-          simpa [qmap, MonoidHom.mem_ker] using hz
-        exact (QuotientGroup.eq_one_iff (N := (N : Subgroup G)) x).2 hxU
-      · intro hz
-        subst z
-        simp only [one_mem]
-    exact hHer.of_injective U.2 qmap hqmap_inj⟩
+    have hqmap_inj : Function.Injective qmap :=
+      (QuotientGroup.map_injective_iff (N := (N : Subgroup G)) (M := (U.val : Subgroup H))
+        f.toMonoidHom le_rfl).mpr le_rfl
+    exact hHer.of_injective U.property qmap hqmap_inj⟩
 
 /--
 An open surjective continuous homomorphism sends an open-normal-in-class subgroup to an open
@@ -175,10 +165,10 @@ bridge; stronger automatic versions can be derived from class closure hypotheses
 def mapOpenNormal {H : Type u} [Group H] [TopologicalSpace H]
     (f : G →ₜ* H) (hfopen : IsOpenMap f) (hfsurj : Function.Surjective f)
     (U : OpenNormalSubgroupInClass C G)
-    (hC : C (H ⧸ ((OpenNormalSubgroup.map f hfopen hfsurj U.1 : OpenNormalSubgroup H) :
+    (hC : C (H ⧸ ((OpenNormalSubgroup.map f hfopen hfsurj U.val : OpenNormalSubgroup H) :
       Subgroup H))) :
     OpenNormalSubgroupInClass C H :=
-  ⟨OpenNormalSubgroup.map f hfopen hfsurj U.1, hC⟩
+  ⟨OpenNormalSubgroup.map f hfopen hfsurj U.val, hC⟩
 
 /--
 An open surjective continuous homomorphism sends an in-class open normal subgroup to an in-class
@@ -190,15 +180,15 @@ def mapOpenNormal_of_formation {H : Type u} [Group H] [TopologicalSpace H]
     (U : OpenNormalSubgroupInClass C G) :
     OpenNormalSubgroupInClass C H :=
   mapOpenNormal (C := C) (G := G) f hfopen hfsurj U (by
-    let M : OpenNormalSubgroup H := OpenNormalSubgroup.map f hfopen hfsurj U.1
-    let qmap : G ⧸ (U.1 : Subgroup G) →* H ⧸ (M : Subgroup H) :=
-      QuotientGroup.map (N := (U.1 : Subgroup G)) (M := (M : Subgroup H))
+    let M : OpenNormalSubgroup H := OpenNormalSubgroup.map f hfopen hfsurj U.val
+    let qmap : G ⧸ (U.val : Subgroup G) →* H ⧸ (M : Subgroup H) :=
+      QuotientGroup.map (N := (U.val : Subgroup G)) (M := (M : Subgroup H))
         f.toMonoidHom (by
           intro x hx
           exact ⟨x, hx, rfl⟩)
     have hqmap_surj : Function.Surjective qmap :=
       QuotientGroup.map_surjective_of_surjective
-        (N := (U.1 : Subgroup G)) (M : Subgroup H) f.toMonoidHom (by
+        (N := (U.val : Subgroup G)) (M : Subgroup H) f.toMonoidHom (by
           intro y
           rcases QuotientGroup.mk'_surjective (M : Subgroup H) y with ⟨h, rfl⟩
           rcases hfsurj h with ⟨g, rfl⟩
@@ -206,10 +196,10 @@ def mapOpenNormal_of_formation {H : Type u} [Group H] [TopologicalSpace H]
           intro x hx
           exact ⟨x, hx, rfl⟩)
     have hquot :
-        C ((G ⧸ (U.1 : Subgroup G)) ⧸ qmap.ker) :=
-      hForm.quotientClosed qmap.ker U.2
+        C ((G ⧸ (U.val : Subgroup G)) ⧸ qmap.ker) :=
+      hForm.quotientClosed qmap.ker U.property
     let e :
-        (G ⧸ (U.1 : Subgroup G)) ⧸ qmap.ker ≃*
+        (G ⧸ (U.val : Subgroup G)) ⧸ qmap.ker ≃*
           H ⧸ (M : Subgroup H) :=
       QuotientGroup.quotientKerEquivOfSurjective qmap hqmap_surj
     exact hForm.isomClosed ⟨e⟩ hquot)
@@ -217,83 +207,84 @@ def mapOpenNormal_of_formation {H : Type u} [Group H] [TopologicalSpace H]
 /-- Finite intersections stay in class for a formation. -/
 def inf (hForm : FiniteGroupClass.Formation C)
     (U V : OpenNormalSubgroupInClass C G) : OpenNormalSubgroupInClass C G :=
-  ⟨U.1 ⊓ V.1,
+  ⟨U.val ⊓ V.val,
     FiniteGroupClass.Formation.quotient_inf_mem
-      (C := C) (G := G) hForm U.1 V.1 U.2 V.2⟩
+      (C := C) (G := G) hForm U.val V.val U.property V.property⟩
 
 /-- The quotient projection attached to an open-normal-in-class subgroup. -/
 def quotientProj (U : OpenNormalSubgroupInClass C G) :
-    G →ₜ* G ⧸ (U.1 : Subgroup G) :=
-  OpenNormalSubgroup.quotientProj U.1
+    G →ₜ* G ⧸ (U.val : Subgroup G) :=
+  OpenNormalSubgroup.quotientProj U.val
 
 /-- The quotient projection evaluates to the quotient class of the element. -/
 @[simp]
 theorem quotientProj_apply (U : OpenNormalSubgroupInClass C G) (x : G) :
-    quotientProj (C := C) U x = QuotientGroup.mk' (U.1 : Subgroup G) x :=
+    quotientProj (C := C) U x = QuotientGroup.mk' (U.val : Subgroup G) x :=
   rfl
 
 /-- The quotient projection attached to an open-normal-in-class subgroup is surjective. -/
 @[simp]
 theorem quotientProj_surjective (U : OpenNormalSubgroupInClass C G) :
     Function.Surjective (quotientProj (C := C) U) :=
-  OpenNormalSubgroup.quotientProj_surjective U.1
+  OpenNormalSubgroup.quotientProj_surjective U.val
 
 /-- The kernel predicate of the quotient projection is membership in the subgroup. -/
 @[simp]
 theorem quotientProj_eq_one_iff {U : OpenNormalSubgroupInClass C G} {x : G} :
-    quotientProj (C := C) U x = 1 ↔ x ∈ (U.1 : Subgroup G) :=
-  OpenNormalSubgroup.quotientProj_eq_one_iff (U := U.1)
+    quotientProj (C := C) U x = 1 ↔ x ∈ (U.val : Subgroup G) :=
+  OpenNormalSubgroup.quotientProj_eq_one_iff (U := U.val)
 
 /-- Equality in the quotient attached to an open-normal-in-class subgroup. -/
 theorem quotientProj_eq_quotientProj_iff {U : OpenNormalSubgroupInClass C G} {x y : G} :
     quotientProj (C := C) U x = quotientProj (C := C) U y ↔
-      x / y ∈ (U.1 : Subgroup G) :=
-  OpenNormalSubgroup.quotientProj_eq_quotientProj_iff (U := U.1)
+      x / y ∈ (U.val : Subgroup G) :=
+  OpenNormalSubgroup.quotientProj_eq_quotientProj_iff (U := U.val)
 
 /-- Kernel membership for the quotient projection attached to an open-normal-in-class subgroup. -/
 @[simp]
 theorem mem_ker_quotientProj [ContinuousMul G] {U : OpenNormalSubgroupInClass C G} {x : G} :
     x ∈ OpenNormalSubgroup.ker (quotientProj (C := C) U) ↔
-      x ∈ (U.1 : Subgroup G) :=
-  OpenNormalSubgroup.mem_ker_quotientProj (U := U.1)
+      x ∈ (U.val : Subgroup G) :=
+  OpenNormalSubgroup.mem_ker_quotientProj (U := U.val)
 
 /-- The open-normal kernel of the quotient projection is the original subgroup. -/
 @[simp]
 theorem ker_quotientProj [ContinuousMul G] (U : OpenNormalSubgroupInClass C G) :
     ((OpenNormalSubgroup.ker (quotientProj (C := C) U) : OpenNormalSubgroup G) :
-      Subgroup G) = (U.1 : Subgroup G) :=
-  OpenNormalSubgroup.ker_quotientProj U.1
+      Subgroup G) = (U.val : Subgroup G) :=
+  OpenNormalSubgroup.ker_quotientProj U.val
 
 /--
 The canonical transition map between quotients attached to nested open normal subgroups in the
 class-indexing family.
 -/
 def map {U V : OpenNormalSubgroupInClass C G}
-    (hUV : (V.1 : Subgroup G) ≤ (U.1 : Subgroup G)) :
-    G ⧸ (V.1 : Subgroup G) →* G ⧸ (U.1 : Subgroup G) :=
+    (hUV : (V.val : Subgroup G) ≤ (U.val : Subgroup G)) :
+    G ⧸ (V.val : Subgroup G) →* G ⧸ (U.val : Subgroup G) :=
   QuotientGroup.map _ _ (MonoidHom.id G) hUV
 
 /-- These transition maps are the natural quotient epimorphisms. -/
 theorem map_surjective {U V : OpenNormalSubgroupInClass C G}
-    (hUV : (V.1 : Subgroup G) ≤ (U.1 : Subgroup G)) :
+    (hUV : (V.val : Subgroup G) ≤ (U.val : Subgroup G)) :
     Function.Surjective (map (C := C) (G := G) hUV) := by
   intro x
-  rcases QuotientGroup.mk'_surjective (U.1 : Subgroup G) x with ⟨g, rfl⟩
-  exact ⟨QuotientGroup.mk' (V.1 : Subgroup G) g, rfl⟩
+  rcases QuotientGroup.mk'_surjective (U.val : Subgroup G) x with ⟨g, rfl⟩
+  exact ⟨QuotientGroup.mk' (V.val : Subgroup G) g, rfl⟩
 
 /-- The identity transition map is the identity monoid homomorphism. -/
 theorem map_id (U : OpenNormalSubgroupInClass C G) :
-    map (C := C) (G := G) (le_rfl : (U.1 : Subgroup G) ≤ (U.1 : Subgroup G)) = MonoidHom.id _ := by
-  exact QuotientGroup.map_id (N := (U.1 : Subgroup G)) (h := fun _ hx => hx)
+    map (C := C) (G := G) (le_rfl : (U.val : Subgroup G) ≤ (U.val : Subgroup G)) =
+      MonoidHom.id _ := by
+  exact QuotientGroup.map_id (N := (U.val : Subgroup G)) (h := fun _ hx => hx)
 
 /-- Maps induced on topological abelianizations compose as expected. -/
 theorem map_comp {U V W : OpenNormalSubgroupInClass C G}
-    (hUV : (V.1 : Subgroup G) ≤ (U.1 : Subgroup G))
-    (hVW : (W.1 : Subgroup G) ≤ (V.1 : Subgroup G)) :
+    (hUV : (V.val : Subgroup G) ≤ (U.val : Subgroup G))
+    (hVW : (W.val : Subgroup G) ≤ (V.val : Subgroup G)) :
     (map (C := C) (G := G) hUV).comp (map (C := C) (G := G) hVW) =
       map (C := C) (G := G) (hVW.trans hUV) := by
   simpa [map] using QuotientGroup.map_comp_map
-    (N := (W.1 : Subgroup G)) (M := (V.1 : Subgroup G)) (O := (U.1 : Subgroup G))
+    (N := (W.val : Subgroup G)) (M := (V.val : Subgroup G)) (O := (U.val : Subgroup G))
     (f := MonoidHom.id G) (g := MonoidHom.id G) hVW hUV
 
 /--
@@ -301,17 +292,17 @@ The continuous transition map between quotients attached to nested open-normal-i
 subgroups.
 -/
 def transition {U V : OpenNormalSubgroupInClass C G}
-    (hUV : (U.1 : Subgroup G) ≤ (V.1 : Subgroup G)) :
-    G ⧸ (U.1 : Subgroup G) →ₜ* G ⧸ (V.1 : Subgroup G) :=
-  OpenNormalSubgroup.transition (G := G) (U := U.1) (V := V.1) hUV
+    (hUV : (U.val : Subgroup G) ≤ (V.val : Subgroup G)) :
+    G ⧸ (U.val : Subgroup G) →ₜ* G ⧸ (V.val : Subgroup G) :=
+  OpenNormalSubgroup.transition (G := G) (U := U.val) (V := V.val) hUV
 
 /-- Transition maps send quotient classes to the corresponding quotient classes. -/
 @[simp]
 theorem transition_mk {U V : OpenNormalSubgroupInClass C G}
-    (hUV : (U.1 : Subgroup G) ≤ (V.1 : Subgroup G)) (x : G) :
-    transition (C := C) (G := G) hUV (QuotientGroup.mk' (U.1 : Subgroup G) x) =
-      QuotientGroup.mk' (V.1 : Subgroup G) x :=
-  OpenNormalSubgroup.transition_mk (G := G) (U := U.1) (V := V.1) hUV x
+    (hUV : (U.val : Subgroup G) ≤ (V.val : Subgroup G)) (x : G) :
+    transition (C := C) (G := G) hUV (QuotientGroup.mk' (U.val : Subgroup G) x) =
+      QuotientGroup.mk' (V.val : Subgroup G) x :=
+  OpenNormalSubgroup.transition_mk (G := G) (U := U.val) (V := V.val) hUV x
 
 /--
 Composing the transition map with the smaller quotient projection gives the larger quotient
@@ -319,16 +310,16 @@ projection.
 -/
 @[simp]
 theorem transition_comp_quotientProj {U V : OpenNormalSubgroupInClass C G}
-    (hUV : (U.1 : Subgroup G) ≤ (V.1 : Subgroup G)) :
+    (hUV : (U.val : Subgroup G) ≤ (V.val : Subgroup G)) :
     (transition (C := C) (G := G) hUV).comp (quotientProj (C := C) U) =
       quotientProj (C := C) V :=
-  OpenNormalSubgroup.transition_comp_quotientProj (G := G) (U := U.1) (V := V.1) hUV
+  OpenNormalSubgroup.transition_comp_quotientProj (G := G) (U := U.val) (V := V.val) hUV
 
 /-- Transition maps between quotients by nested open-normal-in-class subgroups are surjective. -/
 theorem transition_surjective {U V : OpenNormalSubgroupInClass C G}
-    (hUV : (U.1 : Subgroup G) ≤ (V.1 : Subgroup G)) :
+    (hUV : (U.val : Subgroup G) ≤ (V.val : Subgroup G)) :
     Function.Surjective (transition (C := C) (G := G) hUV) :=
-  OpenNormalSubgroup.transition_surjective (G := G) (U := U.1) (V := V.1) hUV
+  OpenNormalSubgroup.transition_surjective (G := G) (U := U.val) (V := V.val) hUV
 
 end OpenNormalSubgroupInClass
 
@@ -344,7 +335,7 @@ The inverse system of quotient groups indexed by open normal subgroups whose quo
 def openNormalSubgroupInClassSystem (C : FiniteGroupClass.{u})
     (G : Type u) [Group G] [TopologicalSpace G] [IsTopologicalGroup G] :
     InverseSystems.InverseSystem (I := OrderDual (OpenNormalSubgroupInClass C G)) where
-  X := fun U => G ⧸ (((OrderDual.ofDual U).1 : OpenNormalSubgroup G) : Subgroup G)
+  X := fun U => G ⧸ (((OrderDual.ofDual U).val : OpenNormalSubgroup G) : Subgroup G)
   topologicalSpace := fun _ => inferInstance
   map := fun {U V} hUV =>
     OpenNormalSubgroupInClass.map (C := C) (G := G)
@@ -363,7 +354,7 @@ def openNormalSubgroupInClassSystem (C : FiniteGroupClass.{u})
     intro U V W hUV hVW
     funext x
     rcases QuotientGroup.mk'_surjective
-        ((((OrderDual.ofDual W).1 : OpenNormalSubgroup G) : Subgroup G)) x with ⟨g, rfl⟩
+        ((((OrderDual.ofDual W).val : OpenNormalSubgroup G) : Subgroup G)) x with ⟨g, rfl⟩
     rfl
 
 /-- Every coordinate of the open-normal-in-class inverse system is a quotient group. -/
@@ -371,7 +362,7 @@ instance instGroupOpenNormalSubgroupInClassSystemX
     (U : OrderDual (OpenNormalSubgroupInClass C G)) :
     Group ((openNormalSubgroupInClassSystem C G).X U) :=
   QuotientGroup.Quotient.group
-    (((OrderDual.ofDual U).1 : OpenNormalSubgroup G) : Subgroup G)
+    (((OrderDual.ofDual U).val : OpenNormalSubgroup G) : Subgroup G)
 
 /--
 The canonical quotient homomorphisms from \(G\) into the open-normal-subgroup inverse system
@@ -379,8 +370,8 @@ whose quotients lie in \(C\).
 -/
 def openNormalSubgroupInClassProj
     (U : OrderDual (OpenNormalSubgroupInClass C G)) :
-    G →* G ⧸ (((OrderDual.ofDual U).1 : OpenNormalSubgroup G) : Subgroup G) :=
-  QuotientGroup.mk' (((OrderDual.ofDual U).1 : OpenNormalSubgroup G) : Subgroup G)
+    G →* G ⧸ (((OrderDual.ofDual U).val : OpenNormalSubgroup G) : Subgroup G) :=
+  QuotientGroup.mk' (((OrderDual.ofDual U).val : OpenNormalSubgroup G) : Subgroup G)
 
 /-- The canonical quotient homomorphisms are compatible with the transition maps. -/
 theorem openNormalSubgroupInClassProj_compatible :
@@ -448,13 +439,13 @@ theorem directed_openNormalSubgroupInClass
     Directed (α := OrderDual (OpenNormalSubgroupInClass C G)) (· ≤ ·) fun U => U := by
   intro U V
   let W : OpenNormalSubgroupInClass C G :=
-    ⟨U.1 ⊓ V.1,
+    ⟨U.val ⊓ V.val,
       FiniteGroupClass.Formation.quotient_inf_mem
-        (C := C) (G := G) hForm U.1 V.1 U.2 V.2⟩
+        (C := C) (G := G) hForm U.val V.val U.property V.property⟩
   refine ⟨OrderDual.toDual W, ?_, ?_⟩
-  · change ((W.1 : Subgroup G) ≤ (U.1 : Subgroup G))
+  · change ((W.val : Subgroup G) ≤ (U.val : Subgroup G))
     exact inf_le_left
-  · change ((W.1 : Subgroup G) ≤ (V.1 : Subgroup G))
+  · change ((W.val : Subgroup G) ≤ (V.val : Subgroup G))
     exact inf_le_right
 
 end
@@ -479,11 +470,11 @@ theorem ofContinuousMulEquiv
     simpa using h1W
   rcases hG (e ⁻¹' W) hpreOpen hpreOne with ⟨U, hUW, hCU⟩
   let V : OpenNormalSubgroup H :=
-    OpenNormalSubgroup.map (ContinuousMonoidHom.toContinuousMonoidHom e)
+    OpenNormalSubgroup.map (ContinuousMonoidHom.ofClass e)
       (Homeomorph.isOpenMap e.toHomeomorph) e.surjective U
   refine ⟨V, ?_, ?_⟩
   · intro h hh
-    change h ∈ (U : Subgroup G).map (ContinuousMonoidHom.toContinuousMonoidHom e).toMonoidHom at hh
+    change h ∈ (U : Subgroup G).map (ContinuousMonoidHom.ofClass e).toMonoidHom at hh
     rcases hh with ⟨g, hg, rfl⟩
     exact hUW hg
   · simpa [V] using
@@ -524,7 +515,7 @@ omit [IsTopologicalGroup G] in
 in `C`. -/
 theorem exists_openNormalSubgroupInClass_sub_open_nhds_of_one (hG : HasOpenNormalBasisInClass C G)
     {W : Set G} (hW : IsOpen W) (h1W : (1 : G) ∈ W) :
-    ∃ U : OpenNormalSubgroupInClass C G, (((U.1 : Subgroup G) : Set G)) ⊆ W := by
+    ∃ U : OpenNormalSubgroupInClass C G, (((U.val : Subgroup G) : Set G)) ⊆ W := by
   rcases hG W hW h1W with ⟨U, hUW, hCU⟩
   exact ⟨⟨U, hCU⟩, hUW⟩
 
@@ -539,7 +530,7 @@ theorem exists_openNormalSubgroupInClass_eq_on_right_coset_of_continuous_discret
     {A : Type v} [TopologicalSpace A] [DiscreteTopology A]
     (f : G → A) (hf : Continuous f) (g₀ : G) :
     ∃ U : OpenNormalSubgroupInClass C G,
-      ∀ g : G, g * g₀⁻¹ ∈ (U.1 : Subgroup G) → f g = f g₀ := by
+      ∀ g : G, g * g₀⁻¹ ∈ (U.val : Subgroup G) → f g = f g₀ := by
   let W : Set G := {x | f (x * g₀) = f g₀}
   have hW : IsOpen W := by
     change IsOpen ((fun x : G => f (x * g₀)) ⁻¹' ({f g₀} : Set A))
@@ -564,7 +555,7 @@ omit [IsTopologicalGroup G] in
 /-- In a Hausdorff group with an open-normal \(C\)-basis, the open normal subgroups whose quotients
 lie in `C` have trivial total intersection. -/
 theorem iInf_openNormalSubgroupInClass_eq_bot (hG : HasOpenNormalBasisInClass C G) :
-    iInf (fun U : OpenNormalSubgroupInClass C G => (U.1 : Subgroup G)) = (⊥ : Subgroup G) := by
+    iInf (fun U : OpenNormalSubgroupInClass C G => (U.val : Subgroup G)) = (⊥ : Subgroup G) := by
   apply le_antisymm
   · intro x hx
     change x = 1
@@ -578,9 +569,9 @@ theorem iInf_openNormalSubgroupInClass_eq_bot (hG : HasOpenNormalBasisInClass C 
         exact hxne h1x.symm
       simpa [W] using hx1
     rcases hG.exists_openNormalSubgroupInClass_sub_open_nhds_of_one hW h1W with ⟨U, hUW⟩
-    have hxall : ∀ U : OpenNormalSubgroupInClass C G, x ∈ (U.1 : Subgroup G) := by
+    have hxall : ∀ U : OpenNormalSubgroupInClass C G, x ∈ (U.val : Subgroup G) := by
       simpa [Subgroup.mem_iInf] using hx
-    have hxU : x ∈ (U.1 : Subgroup G) := hxall U
+    have hxU : x ∈ (U.val : Subgroup G) := hxall U
     have hxW : x ∈ W := hUW hxU
     exact hxW (by simp only [Set.mem_singleton_iff])
   · exact bot_le
@@ -588,11 +579,11 @@ theorem iInf_openNormalSubgroupInClass_eq_bot (hG : HasOpenNormalBasisInClass C 
 omit [IsTopologicalGroup G] in
 /-- Set-theoretic form of the trivial-intersection statement. -/
 theorem iInter_openNormalSubgroupInClass_eq_singleton (hG : HasOpenNormalBasisInClass C G) :
-    (⋂ U : OpenNormalSubgroupInClass C G, (((U.1 : Subgroup G) : Set G))) = ({1} : Set G) := by
+    (⋂ U : OpenNormalSubgroupInClass C G, (((U.val : Subgroup G) : Set G))) = ({1} : Set G) := by
   ext x
   constructor
   · intro hx
-    have hx' : x ∈ iInf (fun U : OpenNormalSubgroupInClass C G => (U.1 : Subgroup G)) := by
+    have hx' : x ∈ iInf (fun U : OpenNormalSubgroupInClass C G => (U.val : Subgroup G)) := by
       simpa [Subgroup.mem_iInf, Set.mem_iInter] using hx
     have hxbot : x ∈ (⊥ : Subgroup G) := by
       simpa [hG.iInf_openNormalSubgroupInClass_eq_bot] using hx'
@@ -608,9 +599,9 @@ theorem exists_openNormalBasisInClassFamily (hG : HasOpenNormalBasisInClass C G)
       (∀ W : Set G, IsOpen W → (1 : G) ∈ W →
         ∃ i, (((U i : Subgroup G) : Set G)) ⊆ W) ∧
       iInf (fun i => (U i : Subgroup G)) = (⊥ : Subgroup G) := by
-  refine ⟨OpenNormalSubgroupInClass C G, fun i => i.1, ?_, ?_, ?_⟩
+  refine ⟨OpenNormalSubgroupInClass C G, fun i => i.val, ?_, ?_, ?_⟩
   · intro i
-    exact i.2
+    exact i.property
   · intro W hW h1W
     rcases hG.exists_openNormalSubgroupInClass_sub_open_nhds_of_one hW h1W with ⟨U, hUW⟩
     exact ⟨U, hUW⟩
@@ -619,9 +610,9 @@ theorem exists_openNormalBasisInClassFamily (hG : HasOpenNormalBasisInClass C G)
 omit [IsTopologicalGroup G] in
 /-- Membership in every open-normal-in-class subgroup forces an element to be trivial. -/
 theorem eq_one_of_mem_all_openNormalSubgroupInClass (hG : HasOpenNormalBasisInClass C G) {x : G}
-    (hx : ∀ U : OpenNormalSubgroupInClass C G, x ∈ (U.1 : Subgroup G)) :
+    (hx : ∀ U : OpenNormalSubgroupInClass C G, x ∈ (U.val : Subgroup G)) :
     x = 1 := by
-  have hx' : x ∈ iInf (fun U : OpenNormalSubgroupInClass C G => (U.1 : Subgroup G)) := by
+  have hx' : x ∈ iInf (fun U : OpenNormalSubgroupInClass C G => (U.val : Subgroup G)) := by
     simpa [Subgroup.mem_iInf] using hx
   have hxbot : x ∈ (⊥ : Subgroup G) := by
     simpa [hG.iInf_openNormalSubgroupInClass_eq_bot] using hx'
@@ -631,7 +622,7 @@ omit [IsTopologicalGroup G] in
 /-- If `x ≠ 1`, then some open normal subgroup in the class-family omits `x`. -/
 theorem exists_openNormalSubgroupInClass_not_mem (hG : HasOpenNormalBasisInClass C G) {x : G}
     (hx : x ≠ 1) :
-    ∃ U : OpenNormalSubgroupInClass C G, x ∉ (U.1 : Subgroup G) := by
+    ∃ U : OpenNormalSubgroupInClass C G, x ∉ (U.val : Subgroup G) := by
   by_contra h
   apply hx
   apply hG.eq_one_of_mem_all_openNormalSubgroupInClass
@@ -645,7 +636,7 @@ every quotient by an open normal subgroup whose quotient lies in `C`. -/
 theorem eq_of_forall_openNormalSubgroupInClass_quotient_eq (hG : HasOpenNormalBasisInClass C G)
     {x y : G}
     (hxy : ∀ U : OpenNormalSubgroupInClass C G,
-      QuotientGroup.mk' (U.1 : Subgroup G) x = QuotientGroup.mk' (U.1 : Subgroup G) y) :
+      QuotientGroup.mk' (U.val : Subgroup G) x = QuotientGroup.mk' (U.val : Subgroup G) y) :
     x = y := by
   have hxy' : x⁻¹ * y = 1 := by
     apply hG.eq_one_of_mem_all_openNormalSubgroupInClass
@@ -668,8 +659,8 @@ theorem eq_of_forall_openNormalSubgroupInClassProj_eq (hG : HasOpenNormalBasisIn
   intro U
   have hU := hxy (OrderDual.toDual U)
   change
-    QuotientGroup.mk' (U.1 : Subgroup G) x =
-      QuotientGroup.mk' (U.1 : Subgroup G) y at hU
+    QuotientGroup.mk' (U.val : Subgroup G) x =
+      QuotientGroup.mk' (U.val : Subgroup G) y at hU
   exact hU
 
 end Hausdorff

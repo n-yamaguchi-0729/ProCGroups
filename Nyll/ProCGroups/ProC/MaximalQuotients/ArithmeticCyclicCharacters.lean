@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -37,7 +37,7 @@ def arithmeticProPFiniteCharacter (D : Subgroup P) [D.Normal] [CompactSpace D]
     ArithmeticProPQuotient p D →ₜ* C := by
   let χD : D →ₜ* C := χ.comp
     { toMonoidHom := D.subtype
-      continuous_toFun := continuous_subtype_val }
+      continuous_toFun := continuous_subtypeVal }
   have hC : FiniteGroupClass.pGroup p C :=
     ⟨inferInstance, isPGroup_iff_pow_pow_eq_one.mpr (fun z => ⟨n, hpow z⟩)⟩
   have hbasis : HasOpenNormalBasisInClass (FiniteGroupClass.pGroup p) C :=
@@ -66,7 +66,7 @@ def arithmeticProPMetabelianCharacter
   let D := (arithmeticProPProjection p π).toMonoidHom.ker
   let fD : D →ₜ* C := f.comp
     { toMonoidHom := D.subtype
-      continuous_toFun := continuous_subtype_val }
+      continuous_toFun := continuous_subtypeVal }
   refine QuotientGroup.liftₜ _ f ?_
   rintro x ⟨d, hd, rfl⟩
   have h := topDerived_map_le fD 2 ⟨d, hd, rfl⟩

@@ -90,7 +90,7 @@ theorem continuous_completedGroupAlgebraStageMap_of
   let : DiscreteTopology (CompletedGroupAlgebraQuotient G U) :=
     QuotientGroup.discreteTopology
       (ProCGroups.openNormalSubgroup_isOpen
-        (G := G) ((OrderDual.ofDual U).1 : OpenNormalSubgroup G))
+        (G := G) ((OrderDual.ofDual U).val : OpenNormalSubgroup G))
   have hbasis :
       @Continuous (CompletedGroupAlgebraQuotient G U)
         (CompletedGroupAlgebraStage R G U) inferInstance
@@ -103,7 +103,7 @@ theorem continuous_completedGroupAlgebraStageMap_of
           (C := ProCGroups.FiniteGroupClass.allFinite) (G := G) U g := by
     change Continuous
       (QuotientGroup.mk'
-        (((OrderDual.ofDual U).1 : OpenNormalSubgroup G) : Subgroup G))
+        (((OrderDual.ofDual U).val : OpenNormalSubgroup G) : Subgroup G))
     exact continuous_quotient_mk'
   have hcont := hbasis.comp hproj
   change @Continuous G (CompletedGroupAlgebraStage R G U) (‹TopologicalSpace G›)
@@ -152,7 +152,8 @@ theorem completedGroupAlgebraMap_of
         φ hφ))
       (MonoidAlgebra.of R G g)
   simpa [completedGroupAlgebraOf, toCompletedGroupAlgebraRingHom,
-    finiteGroupAlgebra_mapDomainRingHom_of] using h
+    MonoidAlgebra.mapDomainRingHom_apply, MonoidAlgebra.of_apply,
+    MonoidAlgebra.mapDomain_single] using h
 
 /-- The algebra-hom completed functorial map sends group-like elements to their images. -/
 @[simp]

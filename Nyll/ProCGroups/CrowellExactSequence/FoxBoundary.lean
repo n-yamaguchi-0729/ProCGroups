@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -36,7 +36,7 @@ theorem zcCompletedGroupAlgebra_mul_comm
   funext i
   change a.val i * b.val i = b.val i * a.val i
   exact @mul_comm (MonoidAlgebra (ZMod i.1.modulus)
-    (H ⧸ ((OrderDual.ofDual i.2).1 : Subgroup H))) inferInstance (a.val i) (b.val i)
+    (H ⧸ ((OrderDual.ofDual i.2).val : Subgroup H))) inferInstance (a.val i) (b.val i)
 
 end FoxDifferential
 

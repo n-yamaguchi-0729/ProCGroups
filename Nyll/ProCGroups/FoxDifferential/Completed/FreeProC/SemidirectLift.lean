@@ -156,7 +156,7 @@ theorem freeProCZCCompletedFoxSemidirectGenerator_mem_closedGeneratedTarget
         (C := C) φ : Subgroup
           (ZCCompletedFoxSemidirect C X H)) := by
   simpa using
-    (freeProCZCCompletedFoxSemidirectClosedGeneratedGenerator (C := C) φ x).2
+    (freeProCZCCompletedFoxSemidirectClosedGeneratedGenerator (C := C) φ x).property
 
 omit [TopologicalSpace X] in
 /--

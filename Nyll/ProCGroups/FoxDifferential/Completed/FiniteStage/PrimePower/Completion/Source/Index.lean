@@ -104,7 +104,7 @@ theorem foxAlgebraicStagePrimePowerSourceCompletedIndex_subgroup
     (a : ℕ) :
     (((OrderDual.ofDual
         (foxAlgebraicStagePrimePowerSourceCompletedIndex (ℓ := ℓ) (X := X)
-          N hfinite a)).1 : OpenNormalSubgroup (FreeGroup X)) :
+          N hfinite a)).val : OpenNormalSubgroup (FreeGroup X)) :
         Subgroup (FreeGroup X)) =
       foxCommutatorPowerSubgroup (F := FreeGroup X) N (ℓ ^ a) := rfl
 

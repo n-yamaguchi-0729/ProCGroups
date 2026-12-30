@@ -58,7 +58,7 @@ def abelianizationInclusion
     TopologicalAbelianization D →ₜ* TopologicalAbelianization G :=
   TopologicalAbelianization.map
     { toMonoidHom := D.subtype
-      continuous_toFun := continuous_subtype_val }
+      continuous_toFun := continuous_subtypeVal }
 
 /-- The natural homomorphism on ℓ-primary abelianizations induced by inclusion. -/
 noncomputable def primaryInclusionMap (ℓ : ℕ) [Fact ℓ.Prime]

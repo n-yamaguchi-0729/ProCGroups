@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -30,8 +30,8 @@ noncomputable def solvableQuotientContinuousMulEquiv
     {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     {H : Type v} [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
     (e : G ≃ₜ* H) (n : ℕ) : MaxSolvQuot G n ≃ₜ* MaxSolvQuot H n := by
-  let f := topMaxSolvQuotMap (ContinuousMonoidHom.toContinuousMonoidHom e) n
-  let g := topMaxSolvQuotMap (ContinuousMonoidHom.toContinuousMonoidHom e.symm) n
+  let f := topMaxSolvQuotMap (ContinuousMonoidHom.ofClass e) n
+  let g := topMaxSolvQuotMap (ContinuousMonoidHom.ofClass e.symm) n
   refine ProCGroups.ContinuousMulEquiv.ofHomInv f g ?_ ?_
   · intro x
     obtain ⟨a, rfl⟩ := QuotientGroup.mk'_surjective (topDerivedTop G n) x

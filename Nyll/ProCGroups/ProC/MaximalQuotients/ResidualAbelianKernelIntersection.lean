@@ -117,7 +117,7 @@ theorem ker_residualQuotientMap_eq_iInf_abelian_finite_quotients
     intro V
     let U : OpenNormalSubgroup (G ⧸ proCResidualCore C G) :=
       OpenNormalSubgroup.comap (residualQuotientMap hHer f).toMonoidHom
-        (residualQuotientMap hHer f).continuous_toFun V.1
+        (residualQuotientMap hHer f).continuous_toFun V.val
     let q : G →ₜ* (G ⧸ proCResidualCore C G) ⧸
         (U : Subgroup (G ⧸ proCResidualCore C G)) :=
       (OpenNormalSubgroup.quotientProj U).comp
@@ -127,9 +127,9 @@ theorem ker_residualQuotientMap_eq_iInf_abelian_finite_quotients
       apply OpenNormalSubgroup.quotientProj_eq_one_iff.mpr
       change residualQuotientMap hHer f
         (QuotientGroup.mk' (proCResidualCore C G) g) ∈
-          (V.1 : Subgroup (Q ⧸ proCResidualCore C Q))
+          (V.val : Subgroup (Q ⧸ proCResidualCore C Q))
       rw [residualQuotientMap_apply_mk, show f g = 1 from hg, map_one]
-      exact V.1.one_mem'
+      exact V.val.one_mem'
     have hab : (TopologicalAbelianization.map f).toMonoidHom.ker ≤
         (TopologicalAbelianization.map q).toMonoidHom.ker := by
       rw [TopologicalAbelianization.ker_map_of_surjective f hf]

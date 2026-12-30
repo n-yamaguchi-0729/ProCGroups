@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -223,7 +223,7 @@ theorem exists_commutator_profiniteUnitPower_correction (x y : G) (u : Profinite
     let : CompactSpace D := isCompact_iff_compactSpace.mp
       (Subgroup.isClosed_closedCommutator G).isCompact
     let c : D := ⟨⁅x, y⁆, commutator_mem_closedCommutator' x y⟩
-    let f : D →ₜ* G := ⟨(D).subtype, continuous_subtype_val⟩
+    let f : D →ₜ* G := ⟨(D).subtype, continuous_subtypeVal⟩
     have hm : f (profinitePowerHom c (Multiplicative.ofAdd (u : ProfiniteInteger))) ∈ D :=
       (profinitePowerHom c (Multiplicative.ofAdd (u : ProfiniteInteger))).property
     rw [map_profinitePowerHom] at hm

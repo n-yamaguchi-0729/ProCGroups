@@ -49,7 +49,7 @@ theorem exists_finiteStage_invariant_character_family
     ∃ U : OpenNormalSubgroupInClass (FiniteGroupClass.pGroup p) F,
       ∃ χbar : ι → MonoidHom (finiteStageImage R U) (Multiplicative (ZMod p)),
         (∀ i, (χbar i).comp (finiteStageImageMap R U) = (χ i).toMonoidHom) ∧
-          (∀ (i : ι) (g : F ⧸ (U.1 : Subgroup F)) (n : finiteStageImage R U),
+          (∀ (i : ι) (g : F ⧸ (U.val : Subgroup F)) (n : finiteStageImage R U),
             χbar i (MulAut.conjNormal g n) = χbar i n) ∧
           ∀ a : ι → ZMod p,
             (∀ n : finiteStageImage R U,
@@ -64,8 +64,8 @@ theorem exists_finiteStage_invariant_character_family
   have hker (i : ι) :
       (finiteStageImageMap R U).ker ≤ (χ i).toMonoidHom.ker := by
     intro r hr
-    have hrU : r.1 ∈ (U.1 : Subgroup F) := by
-      exact (QuotientGroup.eq_one_iff (N := (U.1 : Subgroup F)) (x := r.1)).1
+    have hrU : r.val ∈ (U.val : Subgroup F) := by
+      exact (QuotientGroup.eq_one_iff (N := (U.val : Subgroup F)) (x := r.val)).1
         (congrArg Subtype.val hr)
     have hrCommon : r ∈ commonKer := hUR hrU
     have hri : r ∈ kerχ i :=
@@ -82,15 +82,15 @@ theorem exists_finiteStage_invariant_character_family
       ⟨(χ i).toMonoidHom, hker i⟩
   refine ⟨U, χbar, hpull, ?_, ?_⟩
   · intro i g n
-    obtain ⟨f, rfl⟩ := QuotientGroup.mk'_surjective (U.1 : Subgroup F) g
+    obtain ⟨f, rfl⟩ := QuotientGroup.mk'_surjective (U.val : Subgroup F) g
     obtain ⟨r, rfl⟩ := finiteStageImageMap_surjective R U n
     have hconj :
-        MulAut.conjNormal (OpenNormalSubgroup.quotientProj U.1 f)
+        MulAut.conjNormal (OpenNormalSubgroup.quotientProj U.val f)
             (finiteStageImageMap R U r) =
           finiteStageImageMap R U (MulAut.conjNormal f r) := by
       rfl
     change χbar i
-        (MulAut.conjNormal (OpenNormalSubgroup.quotientProj U.1 f)
+        (MulAut.conjNormal (OpenNormalSubgroup.quotientProj U.val f)
           (finiteStageImageMap R U r)) = χbar i (finiteStageImageMap R U r)
     rw [hconj]
     have hpullConj := DFunLike.congr_fun (hpull i) (MulAut.conjNormal f r)

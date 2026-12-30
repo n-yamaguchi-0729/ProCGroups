@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -35,15 +35,9 @@ local notation "𝓜" => MaxSolvQuot sourceData.carrier 2
 local notation "𝓐" => TopologicalAbelianization sourceData.carrier
 local notation "x" => freeProPChosenMetabelianGenerator p sourceData hbasis
 
-local instance : TotallyDisconnectedSpace 𝓜 :=
-  ProCGroups.totallyDisconnectedSpace_quotient_closedNormal
-    (topDerivedTop sourceData.carrier 2) (inferInstance : IsClosed
-      (topDerivedTop sourceData.carrier 2 : Set sourceData.carrier))
+attribute [local instance] totallyDisconnectedSpace_maxSolvQuot
 
-local instance : TotallyDisconnectedSpace 𝓐 :=
-  ProCGroups.totallyDisconnectedSpace_quotient_closedNormal
-    (Subgroup.closedCommutator sourceData.carrier)
-    (Subgroup.isClosed_closedCommutator sourceData.carrier)
+attribute [local instance] totallyDisconnectedSpace_topologicalAbelianization
 
 /-- Identity on actual abelianization and commuting actual outer classes force the original
 continuous automorphism to be inner. -/
@@ -51,19 +45,19 @@ theorem freeProPMetabelian_IA_inner_of_commuting_outer_classes
     (hr : 2 ≤ r) (i : ULift.{u} (Fin r))
     (φ ψ : 𝓜 ≃ₜ* 𝓜) (q : ℤ_[p]ˣ) (hq : ¬ IsOfFinOrder q)
     (hφ : ∀ a : 𝓐, freeProPMetabelianAbelianMap p sourceData hbasis
-        (ContinuousMonoidHom.toContinuousMonoidHom φ) a =
+        (ContinuousMonoidHom.ofClass φ) a =
       padicPowerHom p (freeProPAbelian_hasOpenNormalBasis p sourceData) a
         (Multiplicative.ofAdd (q : ℤ_[p])))
     (hψ : ∀ a : 𝓐, freeProPMetabelianAbelianMap p sourceData hbasis
-      (ContinuousMonoidHom.toContinuousMonoidHom ψ) a = a)
+      (ContinuousMonoidHom.ofClass ψ) a = a)
     (hx : φ (x i) = padicPowerHom p (freeProPMetabelian_hasOpenNormalBasis p sourceData)
       (x i) (Multiplicative.ofAdd (q : ℤ_[p])))
     (houter : Commute (MulAut.toOuter 𝓜 φ.toMulEquiv) (MulAut.toOuter 𝓜 ψ.toMulEquiv)) :
     ψ.toMulEquiv ∈ MulAut.innerSubgroup 𝓜 := by
   have hcomm := (MulAut.commute_toOuter_iff φ.toMulEquiv ψ.toMulEquiv).mp houter
   obtain ⟨d, hd⟩ := freeProPMetabelian_IA_is_inner_of_outer_commutation p sourceData hbasis
-    hr i (ContinuousMonoidHom.toContinuousMonoidHom φ)
-    (ContinuousMonoidHom.toContinuousMonoidHom ψ) q hq hφ hψ hx hcomm
+    hr i (ContinuousMonoidHom.ofClass φ)
+    (ContinuousMonoidHom.ofClass ψ) q hq hφ hψ hx hcomm
   refine ⟨d, ?_⟩
   apply MulEquiv.ext
   intro g

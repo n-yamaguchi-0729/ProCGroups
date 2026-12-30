@@ -64,8 +64,7 @@ theorem topologicalProfiniteCompletionLift_surjective_of_denseRange
       topologicalProfiniteCompletionLift_map P f g⟩
   have hclosed : IsClosed (Set.range F) :=
     F.continuous_toFun.isClosedMap.isClosed_range
-  rw [← Set.range_eq_univ, ← closure_eq_iff_isClosed.mpr hclosed]
-  exact hF_dense.closure_eq
+  exact Set.range_eq_univ.mp (hclosed.dense_iff.mp hF_dense)
 
 /-- Cofinality of pulled-back target quotients implies injectivity of the
 canonical lift from the open-quotient completion. -/

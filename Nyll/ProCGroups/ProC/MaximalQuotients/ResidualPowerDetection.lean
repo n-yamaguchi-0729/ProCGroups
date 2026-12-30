@@ -61,7 +61,7 @@ theorem proCResidualCore_le_ker_of_finite_exponent
       apply e.injective
       rw [map_pow, map_one]
       apply Subtype.ext
-      exact hpow (e q).1)
+      exact hpow (e q).val)
   have hbasis : HasOpenNormalBasisInClass (FiniteGroupClass.sigmaGroup sigma) (G ⧸ N) :=
     HasOpenNormalBasisInClass.of_finite_discrete
       (FiniteGroupClass.sigmaGroup_quotientClosed sigma) hclass
@@ -82,12 +82,12 @@ theorem mem_proCResidualCore_of_forall_sigmaPower
   apply (QuotientGroup.eq_one_iff (N := U.toSubgroup) g).mp
   apply U.quotient_hasOpenNormalBasisInClass.eq_of_forall_openNormalSubgroupInClass_quotient_eq
   intro V
-  let Q := (G ⧸ U.toSubgroup) ⧸ (V.1 : Subgroup (G ⧸ U.toSubgroup))
-  have _ : Finite Q := V.2.1
+  let Q := (G ⧸ U.toSubgroup) ⧸ (V.val : Subgroup (G ⧸ U.toSubgroup))
+  have _ : Finite Q := V.property.1
   let pi : G →* Q :=
-    (QuotientGroup.mk' (V.1 : Subgroup (G ⧸ U.toSubgroup))).comp
+    (QuotientGroup.mk' (V.val : Subgroup (G ⧸ U.toSubgroup))).comp
       (QuotientGroup.mk' U.toSubgroup)
-  obtain ⟨a, ha⟩ := hg (Nat.card Q) Nat.card_pos V.2.2
+  obtain ⟨a, ha⟩ := hg (Nat.card Q) Nat.card_pos V.property.2
   change pi g = 1
   rw [← ha, map_pow]
   exact pow_card_eq_one'

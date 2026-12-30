@@ -73,7 +73,7 @@ theorem profiniteKernelAbelianizationBoundaryAddProCInteger_of
         (Additive.ofMul
           (QuotientGroup.mk'
             (Subgroup.topologicalClosure (commutator (ProfiniteKernelSubgroup psi))) n)) =
-      FoxDifferential.zcUniversalDifferential C psi.toMonoidHom n.1 := by
+      FoxDifferential.zcUniversalDifferential C psi.toMonoidHom n.val := by
   rfl
 
 /--
@@ -112,7 +112,7 @@ theorem profiniteKernelAbelianizationBoundaryAddProCIntegerSep_of
         (Additive.ofMul
           (QuotientGroup.mk'
             (Subgroup.topologicalClosure (commutator (ProfiniteKernelSubgroup psi))) n)) =
-      FoxDifferential.zcSeparatedUniversalDifferential C psi.toMonoidHom n.1 := by
+      FoxDifferential.zcSeparatedUniversalDifferential C psi.toMonoidHom n.val := by
   rfl
 
 /--
@@ -198,7 +198,7 @@ theorem profKerAbBoundaryAddZC_inj_of_kernel_le_closedCommutator
       CompletedBoundaryKillsTopologicalCommutatorProCInteger (G := G) (H := H) C psi)
     (hker :
       ∀ n : ProfiniteKernelSubgroup psi,
-        FoxDifferential.zcUniversalDifferential C psi.toMonoidHom n.1 = 0 →
+        FoxDifferential.zcUniversalDifferential C psi.toMonoidHom n.val = 0 →
           n ∈ Subgroup.closedCommutator (ProfiniteKernelSubgroup psi)) :
     Function.Injective
       (profiniteKernelAbelianizationBoundaryAddProCInteger
@@ -228,9 +228,9 @@ theorem profKerAbBoundaryAddZC_inj_of_kernel_le_closedCommutator
       (N := Subgroup.topologicalClosure (commutator (ProfiniteKernelSubgroup psi))) n).2
         (by
           have hnD :
-              FoxDifferential.zcUniversalDifferential C psi.toMonoidHom n.1 = 0 := by
+              FoxDifferential.zcUniversalDifferential C psi.toMonoidHom n.val = 0 := by
             calc
-              FoxDifferential.zcUniversalDifferential C psi.toMonoidHom n.1 =
+              FoxDifferential.zcUniversalDifferential C psi.toMonoidHom n.val =
                   F
                     (Additive.ofMul
                       (QuotientGroup.mk'
@@ -247,7 +247,7 @@ theorem profKerAbBoundaryAddZCSep_inj_of_kernel_le_closedCommutator
     (C : ProCGroups.FiniteGroupClass.{u}) (psi : ContinuousMonoidHom G H)
     (hker :
       ∀ n : ProfiniteKernelSubgroup psi,
-        FoxDifferential.zcSeparatedUniversalDifferential C psi.toMonoidHom n.1 = 0 →
+        FoxDifferential.zcSeparatedUniversalDifferential C psi.toMonoidHom n.val = 0 →
           n ∈ Subgroup.closedCommutator (ProfiniteKernelSubgroup psi)) :
     Function.Injective
       (profiniteKernelAbelianizationBoundaryAddProCIntegerSep
@@ -278,9 +278,9 @@ theorem profKerAbBoundaryAddZCSep_inj_of_kernel_le_closedCommutator
         (by
           have hnD :
               FoxDifferential.zcSeparatedUniversalDifferential
-                C psi.toMonoidHom n.1 = 0 := by
+                C psi.toMonoidHom n.val = 0 := by
             calc
-              FoxDifferential.zcSeparatedUniversalDifferential C psi.toMonoidHom n.1 =
+              FoxDifferential.zcSeparatedUniversalDifferential C psi.toMonoidHom n.val =
                   F
                     (Additive.ofMul
                       (QuotientGroup.mk'
@@ -307,7 +307,7 @@ theorem kernel_le_closedCommutator_of_profKerAbBoundaryAddZC_inj
         (profiniteKernelAbelianizationBoundaryAddProCInteger
           (G := G) (H := H) C psi hwell_dN)) :
     ∀ n : ProfiniteKernelSubgroup psi,
-      FoxDifferential.zcUniversalDifferential C psi.toMonoidHom n.1 = 0 →
+      FoxDifferential.zcUniversalDifferential C psi.toMonoidHom n.val = 0 →
         n ∈ Subgroup.closedCommutator (ProfiniteKernelSubgroup psi) := by
   intro n hn
   let F :=
@@ -321,7 +321,7 @@ theorem kernel_le_closedCommutator_of_profKerAbBoundaryAddZC_inj
         F 0 := by
     rw [profiniteKernelAbelianizationBoundaryAddProCInteger_of]
     calc
-      FoxDifferential.zcUniversalDifferential C psi.toMonoidHom n.1 = 0 := hn
+      FoxDifferential.zcUniversalDifferential C psi.toMonoidHom n.val = 0 := hn
       _ = F 0 := F.map_zero.symm
   have hclass :
       Additive.ofMul
@@ -348,7 +348,7 @@ theorem profKerAbBoundaryAddZC_inj_iff_kernel_le_closedCommutator
         (profiniteKernelAbelianizationBoundaryAddProCInteger
           (G := G) (H := H) C psi hwell_dN) ↔
       ∀ n : ProfiniteKernelSubgroup psi,
-        FoxDifferential.zcUniversalDifferential C psi.toMonoidHom n.1 = 0 →
+        FoxDifferential.zcUniversalDifferential C psi.toMonoidHom n.val = 0 →
           n ∈ Subgroup.closedCommutator (ProfiniteKernelSubgroup psi) := by
   constructor
   · exact
@@ -372,7 +372,7 @@ theorem profKerAbBoundaryAddZC_inj_of_continuous_zcUnivDiff_kernel_le_closedComm
       (fun g : G => FoxDifferential.zcUniversalDifferential C psi.toMonoidHom g))
     (hker :
       ∀ n : ProfiniteKernelSubgroup psi,
-        FoxDifferential.zcUniversalDifferential C psi.toMonoidHom n.1 = 0 →
+        FoxDifferential.zcUniversalDifferential C psi.toMonoidHom n.val = 0 →
           n ∈ Subgroup.closedCommutator (ProfiniteKernelSubgroup psi)) :
     let hwell_dN :=
       completedBoundaryKillsTopCommZC_of_continuous_zcUnivDiff

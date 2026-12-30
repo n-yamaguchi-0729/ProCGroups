@@ -65,23 +65,23 @@ instance instAddModNCompletedGroupAlgebraInClass
     (C : ProCGroups.FiniteGroupClass.{u}) :
     Add (ModNCompletedGroupAlgebraInClass n G C) where
   add x y := ⟨fun U =>
-      (show ModNCompletedGroupAlgebraStageInClass n G C U from x.1 U) +
-        (show ModNCompletedGroupAlgebraStageInClass n G C U from y.1 U), by
+      (show ModNCompletedGroupAlgebraStageInClass n G C U from x.val U) +
+        (show ModNCompletedGroupAlgebraStageInClass n G C U from y.val U), by
     intro U V hUV
     calc
       modNCompletedGroupAlgebraTransitionInClass n G C hUV
-          ((show ModNCompletedGroupAlgebraStageInClass n G C V from x.1 V) +
-            (show ModNCompletedGroupAlgebraStageInClass n G C V from y.1 V))
+          ((show ModNCompletedGroupAlgebraStageInClass n G C V from x.val V) +
+            (show ModNCompletedGroupAlgebraStageInClass n G C V from y.val V))
         =
           modNCompletedGroupAlgebraTransitionInClass n G C hUV
-            (show ModNCompletedGroupAlgebraStageInClass n G C V from x.1 V) +
+            (show ModNCompletedGroupAlgebraStageInClass n G C V from x.val V) +
           modNCompletedGroupAlgebraTransitionInClass n G C hUV
-            (show ModNCompletedGroupAlgebraStageInClass n G C V from y.1 V) := by
+            (show ModNCompletedGroupAlgebraStageInClass n G C V from y.val V) := by
             rw [map_add]
       _ =
-          (show ModNCompletedGroupAlgebraStageInClass n G C U from x.1 U) +
-            (show ModNCompletedGroupAlgebraStageInClass n G C U from y.1 U) := by
-            exact congrArg₂ HAdd.hAdd (x.2 U V hUV) (y.2 U V hUV)⟩
+          (show ModNCompletedGroupAlgebraStageInClass n G C U from x.val U) +
+            (show ModNCompletedGroupAlgebraStageInClass n G C U from y.val U) := by
+            exact congrArg₂ HAdd.hAdd (x.property U V hUV) (y.property U V hUV)⟩
 
 /--
 Coordinatewise zero and addition on the class-indexed mod-\(n\) completed group algebra satisfy
@@ -96,15 +96,15 @@ instance instAddZeroClassModNCompletedGroupAlgebraInClass
     apply Subtype.ext
     funext U
     change (0 : ModNCompletedGroupAlgebraStageInClass n G C U) +
-      (show ModNCompletedGroupAlgebraStageInClass n G C U from x.1 U) =
-        (show ModNCompletedGroupAlgebraStageInClass n G C U from x.1 U)
+      (show ModNCompletedGroupAlgebraStageInClass n G C U from x.val U) =
+        (show ModNCompletedGroupAlgebraStageInClass n G C U from x.val U)
     simp only [zero_add]
   add_zero x := by
     apply Subtype.ext
     funext U
-    change (show ModNCompletedGroupAlgebraStageInClass n G C U from x.1 U) +
+    change (show ModNCompletedGroupAlgebraStageInClass n G C U from x.val U) +
       (0 : ModNCompletedGroupAlgebraStageInClass n G C U) =
-        (show ModNCompletedGroupAlgebraStageInClass n G C U from x.1 U)
+        (show ModNCompletedGroupAlgebraStageInClass n G C U from x.val U)
     simp only [add_zero]
 
 /--
@@ -114,13 +114,13 @@ through finite-stage group-algebra negations.
 instance instNegModNCompletedGroupAlgebraInClass
     (C : ProCGroups.FiniteGroupClass.{u}) :
     Neg (ModNCompletedGroupAlgebraInClass n G C) where
-  neg x := ⟨fun U => -(show ModNCompletedGroupAlgebraStageInClass n G C U from x.1 U), by
+  neg x := ⟨fun U => -(show ModNCompletedGroupAlgebraStageInClass n G C U from x.val U), by
     intro U V hUV
     change modNCompletedGroupAlgebraTransitionInClass n G C hUV
-        (-(show ModNCompletedGroupAlgebraStageInClass n G C V from x.1 V)) =
-      -(show ModNCompletedGroupAlgebraStageInClass n G C U from x.1 U)
+        (-(show ModNCompletedGroupAlgebraStageInClass n G C V from x.val V)) =
+      -(show ModNCompletedGroupAlgebraStageInClass n G C U from x.val U)
     rw [map_neg]
-    exact congrArg Neg.neg (x.2 U V hUV)⟩
+    exact congrArg Neg.neg (x.property U V hUV)⟩
 
 /--
 Subtraction on the completed group algebra is defined coordinatewise through the finite-stage
@@ -130,16 +130,16 @@ instance instSubModNCompletedGroupAlgebraInClass
     (C : ProCGroups.FiniteGroupClass.{u}) :
     Sub (ModNCompletedGroupAlgebraInClass n G C) where
   sub x y := ⟨fun U =>
-      (show ModNCompletedGroupAlgebraStageInClass n G C U from x.1 U) -
-        (show ModNCompletedGroupAlgebraStageInClass n G C U from y.1 U), by
+      (show ModNCompletedGroupAlgebraStageInClass n G C U from x.val U) -
+        (show ModNCompletedGroupAlgebraStageInClass n G C U from y.val U), by
     intro U V hUV
     change modNCompletedGroupAlgebraTransitionInClass n G C hUV
-        ((show ModNCompletedGroupAlgebraStageInClass n G C V from x.1 V) -
-          (show ModNCompletedGroupAlgebraStageInClass n G C V from y.1 V)) =
-      (show ModNCompletedGroupAlgebraStageInClass n G C U from x.1 U) -
-        (show ModNCompletedGroupAlgebraStageInClass n G C U from y.1 U)
+        ((show ModNCompletedGroupAlgebraStageInClass n G C V from x.val V) -
+          (show ModNCompletedGroupAlgebraStageInClass n G C V from y.val V)) =
+      (show ModNCompletedGroupAlgebraStageInClass n G C U from x.val U) -
+        (show ModNCompletedGroupAlgebraStageInClass n G C U from y.val U)
     rw [map_sub]
-    exact congrArg₂ HSub.hSub (x.2 U V hUV) (y.2 U V hUV)⟩
+    exact congrArg₂ HSub.hSub (x.property U V hUV) (y.property U V hUV)⟩
 
 /--
 The completed group algebra carries coefficient-ring scalar multiplication by applying the
@@ -149,13 +149,13 @@ instance instSMulNatModNCompletedGroupAlgebraInClass
     (C : ProCGroups.FiniteGroupClass.{u}) :
     SMul ℕ (ModNCompletedGroupAlgebraInClass n G C) where
   smul m x := ⟨fun U =>
-      m • (show ModNCompletedGroupAlgebraStageInClass n G C U from x.1 U), by
+      m • (show ModNCompletedGroupAlgebraStageInClass n G C U from x.val U), by
     intro U V hUV
     change modNCompletedGroupAlgebraTransitionInClass n G C hUV
-        (m • (show ModNCompletedGroupAlgebraStageInClass n G C V from x.1 V)) =
-      m • (show ModNCompletedGroupAlgebraStageInClass n G C U from x.1 U)
+        (m • (show ModNCompletedGroupAlgebraStageInClass n G C V from x.val V)) =
+      m • (show ModNCompletedGroupAlgebraStageInClass n G C U from x.val U)
     rw [map_nsmul]
-    exact congrArg (m • ·) (x.2 U V hUV)⟩
+    exact congrArg (m • ·) (x.property U V hUV)⟩
 
 /--
 The completed group algebra carries coefficient-ring scalar multiplication by applying the
@@ -165,13 +165,13 @@ instance instSMulIntModNCompletedGroupAlgebraInClass
     (C : ProCGroups.FiniteGroupClass.{u}) :
     SMul ℤ (ModNCompletedGroupAlgebraInClass n G C) where
   smul m x := ⟨fun U =>
-      m • (show ModNCompletedGroupAlgebraStageInClass n G C U from x.1 U), by
+      m • (show ModNCompletedGroupAlgebraStageInClass n G C U from x.val U), by
     intro U V hUV
     change modNCompletedGroupAlgebraTransitionInClass n G C hUV
-        (m • (show ModNCompletedGroupAlgebraStageInClass n G C V from x.1 V)) =
-      m • (show ModNCompletedGroupAlgebraStageInClass n G C U from x.1 U)
+        (m • (show ModNCompletedGroupAlgebraStageInClass n G C V from x.val V)) =
+      m • (show ModNCompletedGroupAlgebraStageInClass n G C U from x.val U)
     rw [map_zsmul]
-    exact congrArg (m • ·) (x.2 U V hUV)⟩
+    exact congrArg (m • ·) (x.property U V hUV)⟩
 
 omit [Fact (0 < n)] in
 /--

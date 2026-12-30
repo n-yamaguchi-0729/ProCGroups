@@ -24,13 +24,13 @@ variable (M : Type*) [AddCommGroup M] (S : Submonoid ℕ+)
 
 /-- Restrict the actual full compatible family to a multiplicative index set. -/
 def restrict : FullTateModule M →+ RestrictedTateModule M S where
-  toFun x := ⟨fun n => projection M n.1 x, fun n m => x.2 n.1 m.1⟩
+  toFun x := ⟨fun n => projection M n.val x, fun n m => x.property n.val m.val⟩
   map_zero' := rfl
   map_add' _ _ := rfl
 
 @[simp] theorem evaluation_restrict (x : FullTateModule M) (n : S) :
     RestrictedTateModule.evaluation M S n (restrict M S x) =
-      evaluation M n.1 x := rfl
+      evaluation M n.val x := rfl
 
 /-- Restriction is continuous for the original coordinate topologies. -/
 theorem continuous_restrict : Continuous (restrict M S) := by
@@ -38,14 +38,14 @@ theorem continuous_restrict : Continuous (restrict M S) := by
   apply Continuous.subtype_mk
   apply continuous_pi
   intro n
-  exact continuous_projection M n.1
+  exact continuous_projection M n.val
 
 /-- No change of the coefficient action is introduced by restriction. -/
 @[simp] theorem evaluation_restrict_map
     {N : Type*} [AddCommGroup N] (f : M →+ N)
     (x : FullTateModule M) (n : S) :
     RestrictedTateModule.evaluation N S n (restrict N S (map f x)) =
-      f (evaluation M n.1 x) := rfl
+      f (evaluation M n.val x) := rfl
 
 /-- It suffices to kill the restriction to the powers of each arbitrary
 positive integer; no fixed local place must handle all integers at once. -/

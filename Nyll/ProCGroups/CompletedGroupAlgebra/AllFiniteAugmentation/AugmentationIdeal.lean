@@ -80,7 +80,7 @@ theorem exact_completedGroupAlgebraCanonicalAugmentationIdeal_subtype :
   · intro hx
     exact ⟨⟨x, hx⟩, rfl⟩
   · rintro ⟨y, rfl⟩
-    exact y.2
+    exact y.property
 
 /--
 The canonical augmentation sequence with augmentation ideal as kernel is short exact: the

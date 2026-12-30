@@ -62,8 +62,8 @@ structure ZCCompletedDifferentialModuleIndex (ψ : G →* H) where
   target : ZCCompletedGroupAlgebraIndex C H
   /-- The source subgroup maps into the target subgroup, so \(\psi\) descends to the quotients. -/
   compatible :
-    (source.1 : Subgroup G) ≤
-      ((OrderDual.ofDual target.2).1 : Subgroup H).comap ψ
+    (source.val : Subgroup G) ≤
+      ((OrderDual.ofDual target.2).val : Subgroup H).comap ψ
 
 namespace ZCCompletedDifferentialModuleIndex
 
@@ -76,7 +76,7 @@ covariantly.
 -/
 instance instLE : LE (ZCCompletedDifferentialModuleIndex C ψ) where
   le i j :=
-    (j.source.1 : Subgroup G) ≤ (i.source.1 : Subgroup G) ∧ i.target ≤ j.target
+    (j.source.val : Subgroup G) ≤ (i.source.val : Subgroup G) ∧ i.target ≤ j.target
 
 /-- The simultaneous source-and-target refinement relation defines a preorder on stage indices. -/
 instance instPreorder : Preorder (ZCCompletedDifferentialModuleIndex C ψ) where
@@ -93,7 +93,7 @@ source, target, and coefficient stages.
 @[simp]
 theorem le_def {i j : ZCCompletedDifferentialModuleIndex C ψ} :
     i ≤ j ↔
-      (j.source.1 : Subgroup G) ≤ (i.source.1 : Subgroup G) ∧ i.target ≤ j.target :=
+      (j.source.val : Subgroup G) ≤ (i.source.val : Subgroup G) ∧ i.target ≤ j.target :=
   Iff.rfl
 
 end ZCCompletedDifferentialModuleIndex
@@ -115,7 +115,7 @@ def zcCompletedDifferentialModuleComapIndex
   compatible := by
     intro g hg
     change ψc.toMonoidHom g ∈
-      ((((OrderDual.ofDual i.2).1 : OpenNormalSubgroup H) : Subgroup H))
+      ((((OrderDual.ofDual i.2).val : OpenNormalSubgroup H) : Subgroup H))
     simpa [completedGroupAlgebraComapIndexInClass] using hg
 
 omit [IsTopologicalGroup G] [IsTopologicalGroup H] in
@@ -148,15 +148,15 @@ theorem directed_zcCompletedDifferentialModuleIndex
   rcases ProCIntegerIndex.directed_of_formation hForm i.target.1 j.target.1 with
     ⟨n, hin, hjn⟩
   let source : OpenNormalSubgroupInClass C G :=
-    ⟨i.source.1 ⊓ j.source.1,
+    ⟨i.source.val ⊓ j.source.val,
       ProCGroups.FiniteGroupClass.Formation.quotient_inf_mem
-        (C := C) (G := G) hForm i.source.1 j.source.1 i.source.2 j.source.2⟩
+        (C := C) (G := G) hForm i.source.val j.source.val i.source.property j.source.property⟩
   let target : OpenNormalSubgroupInClass C H :=
-    ⟨(OrderDual.ofDual i.target.2).1 ⊓ (OrderDual.ofDual j.target.2).1,
+    ⟨(OrderDual.ofDual i.target.2).val ⊓ (OrderDual.ofDual j.target.2).val,
       ProCGroups.FiniteGroupClass.Formation.quotient_inf_mem
         (C := C) (G := H) hForm
-        (OrderDual.ofDual i.target.2).1 (OrderDual.ofDual j.target.2).1
-        (OrderDual.ofDual i.target.2).2 (OrderDual.ofDual j.target.2).2⟩
+        (OrderDual.ofDual i.target.2).val (OrderDual.ofDual j.target.2).val
+        (OrderDual.ofDual i.target.2).property (OrderDual.ofDual j.target.2).property⟩
   let k : ZCCompletedDifferentialModuleIndex C ψ :=
     { source := source
       target := (n, OrderDual.toDual target)
@@ -168,19 +168,19 @@ theorem directed_zcCompletedDifferentialModuleIndex
     · intro g hg
       exact hg.1
     · refine ⟨hin, ?_⟩
-      change (target.1 : Subgroup H) ≤ ((OrderDual.ofDual i.target.2).1 : Subgroup H)
+      change (target.val : Subgroup H) ≤ ((OrderDual.ofDual i.target.2).val : Subgroup H)
       exact inf_le_left
   · constructor
     · intro g hg
       exact hg.2
     · refine ⟨hjn, ?_⟩
-      change (target.1 : Subgroup H) ≤ ((OrderDual.ofDual j.target.2).1 : Subgroup H)
+      change (target.val : Subgroup H) ≤ ((OrderDual.ofDual j.target.2).val : Subgroup H)
       exact inf_le_right
 
 /-- The source quotient \(G/V\) at one finite differential-module stage. -/
 abbrev zcCompletedDifferentialModuleStageSource
     (i : ZCCompletedDifferentialModuleIndex C ψ) : Type u :=
-  G ⧸ (i.source.1 : Subgroup G)
+  G ⧸ (i.source.val : Subgroup G)
 
 /-- The target finite quotient \(H/U\) underlying the group-algebra stage. -/
 abbrev zcCompletedDifferentialModuleStageTarget
@@ -201,8 +201,8 @@ def zcCompletedDifferentialModuleStagePsi
     zcCompletedDifferentialModuleStageSource C ψ i →*
       zcCompletedDifferentialModuleStageTarget C ψ i :=
   QuotientGroup.map
-    (N := (i.source.1 : Subgroup G))
-    (M := ((OrderDual.ofDual i.target.2).1 : Subgroup H))
+    (N := (i.source.val : Subgroup G))
+    (M := ((OrderDual.ofDual i.target.2).val : Subgroup H))
     ψ i.compatible
 
 /-- The stage coefficient homomorphism \(G/V \to (\mathbb{Z}/n\mathbb{Z})[H/U]\). -/
@@ -256,7 +256,7 @@ instance instModuleZCCompletedGroupAlgebraZCCompletedDifferentialModuleStage
 def zcCompletedDifferentialModuleStageSourceProj
     (i : ZCCompletedDifferentialModuleIndex C ψ) :
     G →* zcCompletedDifferentialModuleStageSource C ψ i :=
-  QuotientGroup.mk' (i.source.1 : Subgroup G)
+  QuotientGroup.mk' (i.source.val : Subgroup G)
 
 omit [IsTopologicalGroup G] [IsTopologicalGroup H] in
 /--
@@ -267,7 +267,7 @@ differential-module stage.
 theorem zcCompletedDifferentialModuleStageSourceProj_apply
     (i : ZCCompletedDifferentialModuleIndex C ψ) (g : G) :
     zcCompletedDifferentialModuleStageSourceProj C ψ i g =
-      QuotientGroup.mk' (i.source.1 : Subgroup G) g :=
+      QuotientGroup.mk' (i.source.val : Subgroup G) g :=
   rfl
 
 omit [IsTopologicalGroup G] in
@@ -279,8 +279,8 @@ coordinate map determined by the source projection.
 theorem zcCompletedDifferentialModuleStagePsi_mk
     (i : ZCCompletedDifferentialModuleIndex C ψ) (g : G) :
     zcCompletedDifferentialModuleStagePsi C ψ i
-        (QuotientGroup.mk' (i.source.1 : Subgroup G) g) =
-      QuotientGroup.mk' ((OrderDual.ofDual i.target.2).1 : Subgroup H) (ψ g) :=
+        (QuotientGroup.mk' (i.source.val : Subgroup G) g) =
+      QuotientGroup.mk' ((OrderDual.ofDual i.target.2).val : Subgroup H) (ψ g) :=
   rfl
 
 omit [IsTopologicalGroup G] in
@@ -292,10 +292,10 @@ the finite-stage scalar action.
 theorem zcCompletedDifferentialModuleStageScalar_mk
     (i : ZCCompletedDifferentialModuleIndex C ψ) (g : G) :
     zcCompletedDifferentialModuleStageScalar C ψ i
-        (QuotientGroup.mk' (i.source.1 : Subgroup G) g) =
+        (QuotientGroup.mk' (i.source.val : Subgroup G) g) =
       MonoidAlgebra.of (ModNCompletedCoeff i.target.1.modulus)
         (zcCompletedDifferentialModuleStageTarget C ψ i)
-        (QuotientGroup.mk' ((OrderDual.ofDual i.target.2).1 : Subgroup H) (ψ g)) :=
+        (QuotientGroup.mk' ((OrderDual.ofDual i.target.2).val : Subgroup H) (ψ g)) :=
   rfl
 
 omit [IsTopologicalGroup G] in
@@ -336,7 +336,7 @@ theorem zcCompletedDifferentialModuleStagePsi_sourceProj
     (i : ZCCompletedDifferentialModuleIndex C ψ) (g : G) :
     zcCompletedDifferentialModuleStagePsi C ψ i
         (zcCompletedDifferentialModuleStageSourceProj C ψ i g) =
-      QuotientGroup.mk' ((OrderDual.ofDual i.target.2).1 : Subgroup H) (ψ g) := by
+      QuotientGroup.mk' ((OrderDual.ofDual i.target.2).val : Subgroup H) (ψ g) := by
   simp only [zcCompletedDifferentialModuleStageSourceProj, QuotientGroup.mk'_apply,
   zcCompletedDifferentialModuleStagePsi_coe]
   rfl
@@ -353,7 +353,7 @@ theorem zcCompletedDifferentialModuleStageScalar_sourceProj
         (zcCompletedDifferentialModuleStageSourceProj C ψ i g) =
       MonoidAlgebra.of (ModNCompletedCoeff i.target.1.modulus)
         (zcCompletedDifferentialModuleStageTarget C ψ i)
-        (QuotientGroup.mk' ((OrderDual.ofDual i.target.2).1 : Subgroup H) (ψ g)) := by
+        (QuotientGroup.mk' ((OrderDual.ofDual i.target.2).val : Subgroup H) (ψ g)) := by
   simp only [zcCompletedDifferentialModuleStageSourceProj, QuotientGroup.mk'_apply,
   zcCompletedDifferentialModuleStageScalar_coe]
 
@@ -843,8 +843,8 @@ theorem zcCompletedDifferentialModulePreStageMap_relationSubmodule_surjective
       x ∈ crossedDifferentialRelationSubmodule (zcCompletedGroupAlgebraScalar C ψ) ∧
         zcCompletedDifferentialModulePreStageMap C ψ i x = y) ?hgen ?hzero ?hadd ?hsmul hy
   · rintro y ⟨⟨q₁, q₂⟩, rfl⟩
-    rcases QuotientGroup.mk'_surjective (i.source.1 : Subgroup G) q₁ with ⟨g₁, rfl⟩
-    rcases QuotientGroup.mk'_surjective (i.source.1 : Subgroup G) q₂ with ⟨g₂, rfl⟩
+    rcases QuotientGroup.mk'_surjective (i.source.val : Subgroup G) q₁ with ⟨g₁, rfl⟩
+    rcases QuotientGroup.mk'_surjective (i.source.val : Subgroup G) q₂ with ⟨g₂, rfl⟩
     refine ⟨crossedDifferentialRelationElement
         (zcCompletedGroupAlgebraScalar C ψ) g₁ g₂,
       crossedDifferentialRelationElement_mem (zcCompletedGroupAlgebraScalar C ψ) g₁ g₂,
@@ -1116,8 +1116,8 @@ The source transition carries `QuotientGroup.mk'` for the finer source subgroup 
 theorem zcCompletedDifferentialModuleStageSourceTransition_mk
     {i j : ZCCompletedDifferentialModuleIndex C ψ} (hij : i ≤ j) (g : G) :
     zcCompletedDifferentialModuleStageSourceTransition C ψ hij
-        (QuotientGroup.mk' (j.source.1 : Subgroup G) g) =
-      QuotientGroup.mk' (i.source.1 : Subgroup G) g :=
+        (QuotientGroup.mk' (j.source.val : Subgroup G) g) =
+      QuotientGroup.mk' (i.source.val : Subgroup G) g :=
   rfl
 
 omit [IsTopologicalGroup G] [IsTopologicalGroup H] in
@@ -1138,7 +1138,7 @@ theorem zcCompletedDifferentialModuleStageSourceTransition_id
     (i : ZCCompletedDifferentialModuleIndex C ψ)
     (x : zcCompletedDifferentialModuleStageSource C ψ i) :
     zcCompletedDifferentialModuleStageSourceTransition C ψ (le_rfl : i ≤ i) x = x := by
-  rcases QuotientGroup.mk'_surjective (i.source.1 : Subgroup G) x with ⟨g, rfl⟩
+  rcases QuotientGroup.mk'_surjective (i.source.val : Subgroup G) x with ⟨g, rfl⟩
   simp only [QuotientGroup.mk'_apply, zcCompletedDifferentialModuleStageSourceTransition_coe]
 
 omit [IsTopologicalGroup G] [IsTopologicalGroup H] in
@@ -1151,7 +1151,7 @@ theorem zcCompletedDifferentialModuleStageSourceTransition_comp
     zcCompletedDifferentialModuleStageSourceTransition C ψ hij
         (zcCompletedDifferentialModuleStageSourceTransition C ψ hjk x) =
       zcCompletedDifferentialModuleStageSourceTransition C ψ (hij.trans hjk) x := by
-  rcases QuotientGroup.mk'_surjective (k.source.1 : Subgroup G) x with ⟨g, rfl⟩
+  rcases QuotientGroup.mk'_surjective (k.source.val : Subgroup G) x with ⟨g, rfl⟩
   simp only [QuotientGroup.mk'_apply, zcCompletedDifferentialModuleStageSourceTransition_coe]
 
 /-- The target transition \(H/U_j \to H/U_i\) underlying the coefficient transition. -/
@@ -1184,8 +1184,8 @@ The target transition carries `QuotientGroup.mk'` for the finer target subgroup 
 theorem zcCompletedDifferentialModuleStageTargetTransition_mk
     {i j : ZCCompletedDifferentialModuleIndex C ψ} (hij : i ≤ j) (h : H) :
     zcCompletedDifferentialModuleStageTargetTransition C ψ hij
-        (QuotientGroup.mk' ((OrderDual.ofDual j.target.2).1 : Subgroup H) h) =
-      QuotientGroup.mk' ((OrderDual.ofDual i.target.2).1 : Subgroup H) h :=
+        (QuotientGroup.mk' ((OrderDual.ofDual j.target.2).val : Subgroup H) h) =
+      QuotientGroup.mk' ((OrderDual.ofDual i.target.2).val : Subgroup H) h :=
   rfl
 
 omit [IsTopologicalGroup G] in
@@ -1195,7 +1195,7 @@ theorem zcCompletedDifferentialModuleStageTargetTransition_id
     (i : ZCCompletedDifferentialModuleIndex C ψ)
     (x : zcCompletedDifferentialModuleStageTarget C ψ i) :
     zcCompletedDifferentialModuleStageTargetTransition C ψ (le_rfl : i ≤ i) x = x := by
-  rcases QuotientGroup.mk'_surjective ((OrderDual.ofDual i.target.2).1 : Subgroup H) x
+  rcases QuotientGroup.mk'_surjective ((OrderDual.ofDual i.target.2).val : Subgroup H) x
     with ⟨h, rfl⟩
   simp only [QuotientGroup.mk'_apply, zcCompletedDifferentialModuleStageTargetTransition_coe]
   rfl
@@ -1210,7 +1210,7 @@ theorem zcCompletedDifferentialModuleStageTargetTransition_comp
     zcCompletedDifferentialModuleStageTargetTransition C ψ hij
         (zcCompletedDifferentialModuleStageTargetTransition C ψ hjk x) =
       zcCompletedDifferentialModuleStageTargetTransition C ψ (hij.trans hjk) x := by
-  rcases QuotientGroup.mk'_surjective ((OrderDual.ofDual k.target.2).1 : Subgroup H) x
+  rcases QuotientGroup.mk'_surjective ((OrderDual.ofDual k.target.2).val : Subgroup H) x
     with ⟨h, rfl⟩
   simp only [QuotientGroup.mk'_apply, zcCompletedDifferentialModuleStageTargetTransition_coe]
   rfl
@@ -1225,7 +1225,7 @@ theorem zcCompletedDifferentialModuleStagePsi_transition
         (zcCompletedDifferentialModuleStagePsi C ψ j x) =
       zcCompletedDifferentialModuleStagePsi C ψ i
         (zcCompletedDifferentialModuleStageSourceTransition C ψ hij x) := by
-  rcases QuotientGroup.mk'_surjective (j.source.1 : Subgroup G) x with ⟨g, rfl⟩
+  rcases QuotientGroup.mk'_surjective (j.source.val : Subgroup G) x with ⟨g, rfl⟩
   simp only [QuotientGroup.mk'_apply, zcCompletedDifferentialModuleStagePsi_coe,
   zcCompletedDifferentialModuleStageTargetTransition_coe,
       zcCompletedDifferentialModuleStageSourceTransition_coe]
@@ -1243,7 +1243,7 @@ theorem zcCompletedDifferentialModuleStageScalar_transition
         (zcCompletedDifferentialModuleStageScalar C ψ j x) =
       zcCompletedDifferentialModuleStageScalar C ψ i
         (zcCompletedDifferentialModuleStageSourceTransition C ψ hij x) := by
-  rcases QuotientGroup.mk'_surjective (j.source.1 : Subgroup G) x with ⟨g, rfl⟩
+  rcases QuotientGroup.mk'_surjective (j.source.val : Subgroup G) x with ⟨g, rfl⟩
   rw [zcCompletedDifferentialModuleStageScalar_mk]
   erw [zcCompletedGroupAlgebraTransition_of]
   change
@@ -1251,12 +1251,12 @@ theorem zcCompletedDifferentialModuleStageScalar_transition
         (zcCompletedDifferentialModuleStageTarget C ψ i)
         (zcCompletedDifferentialModuleStageTargetTransition C ψ hij
           (zcCompletedDifferentialModuleStagePsi C ψ j
-            (QuotientGroup.mk' (j.source.1 : Subgroup G) g))) =
+            (QuotientGroup.mk' (j.source.val : Subgroup G) g))) =
       MonoidAlgebra.of (ModNCompletedCoeff i.target.1.modulus)
         (zcCompletedDifferentialModuleStageTarget C ψ i)
         (zcCompletedDifferentialModuleStagePsi C ψ i
         (zcCompletedDifferentialModuleStageSourceTransition C ψ hij
-            (QuotientGroup.mk' (j.source.1 : Subgroup G) g)))
+            (QuotientGroup.mk' (j.source.val : Subgroup G) g)))
   rw [zcCompletedDifferentialModuleStagePsi_transition]
 
 /--

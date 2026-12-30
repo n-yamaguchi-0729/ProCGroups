@@ -74,7 +74,7 @@ def firstCoverArithmeticProjection :
     firstCoverArithmeticSubgroup π.toMonoidHom.ker H →ₜ* Γ :=
   π.comp
     { toMonoidHom := (firstCoverArithmeticSubgroup π.toMonoidHom.ker H).toSubgroup.subtype
-      continuous_toFun := continuous_subtype_val }
+      continuous_toFun := continuous_subtypeVal }
 
 /-- The covering projection retains every original arithmetic value. -/
 @[simp] theorem firstCoverArithmeticProjection_apply
@@ -92,10 +92,10 @@ def firstCoverKernelEquiv :
   right_inv _ := Subtype.ext (Subtype.ext rfl)
   map_mul' _ _ := Subtype.ext (Subtype.ext rfl)
   continuous_toFun :=
-    ((continuous_subtype_val.comp continuous_subtype_val).subtype_mk
+    ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk
       (fun n => n.property)).subtype_mk (fun n => n.val.property)
   continuous_invFun :=
-    ((continuous_subtype_val.comp continuous_subtype_val).subtype_mk
+    ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk
       (fun n => n.property)).subtype_mk (fun n => n.val.property)
 
 /-- The kernel identification commutes with the original subgroup inclusions. -/

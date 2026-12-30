@@ -194,7 +194,7 @@ noncomputable def abstractProfiniteCompletionLift
     (f : AbstractProfiniteSource G →ₜ* P) :
     AbstractProfiniteCompletion G →ₜ* P :=
   (topologicalProfiniteCompletionLift P f).comp
-    (ContinuousMonoidHom.toContinuousMonoidHom
+    (ContinuousMonoidHom.ofClass
       (abstractProfiniteCompletionEquivModel G))
 
 /-- The universal lift agrees with the original map on abstract completion classes. -/
@@ -234,7 +234,7 @@ theorem abstractProfiniteCompletionLift_unique
   let e := abstractProfiniteCompletionEquivModel G
   let hModel :
       TopologicalProfiniteCompletion (AbstractProfiniteSource G) →ₜ* P :=
-    h.comp (ContinuousMonoidHom.toContinuousMonoidHom e.symm)
+    h.comp (ContinuousMonoidHom.ofClass e.symm)
   have hModel_comp :
       hModel.comp
           (topologicalProfiniteCompletionMap (AbstractProfiniteSource G)) = f := by

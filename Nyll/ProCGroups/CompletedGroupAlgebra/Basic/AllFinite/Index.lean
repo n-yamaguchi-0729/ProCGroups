@@ -49,7 +49,7 @@ abbrev CompletedGroupAlgebraQuotient (U : CompletedGroupAlgebraIndex G) : Type v
 instance instFiniteCompletedGroupAlgebraQuotient
     (U : CompletedGroupAlgebraIndex G) :
     Finite (CompletedGroupAlgebraQuotient G U) :=
-  (OrderDual.ofDual U).2
+  (OrderDual.ofDual U).property
 
 /-- The whole group \(G\), as a subgroup, used for the terminal quotient \(G/G\). -/
 def terminalCompletedGroupAlgebraSubgroup : Subgroup G where
@@ -127,7 +127,7 @@ omit [IsTopologicalGroup G] in
 /-- The terminal all-finite index is below every all-finite completed-group-algebra index. -/
 theorem terminalCompletedGroupAlgebraIndex_le (U : CompletedGroupAlgebraIndex G) :
     terminalCompletedGroupAlgebraIndex G ≤ U := by
-  change ((OrderDual.ofDual U).1 : Subgroup G) ≤
+  change ((OrderDual.ofDual U).val : Subgroup G) ≤
       ((terminalCompletedGroupAlgebraOpenNormalSubgroup G : OpenNormalSubgroup G) : Subgroup G)
   rw [terminalCompletedGroupAlgebraOpenNormalSubgroup_coe (G := G)]
   intro g hg
@@ -138,7 +138,7 @@ def completedGroupAlgebraIndexInClassToAllFinite
     (C : ProCGroups.FiniteGroupClass.{v})
     (U : CompletedGroupAlgebraIndexInClass G C) : CompletedGroupAlgebraIndex G :=
   OrderDual.toDual
-    ⟨(OrderDual.ofDual U).1, C.finite (OrderDual.ofDual U).property⟩
+    ⟨(OrderDual.ofDual U).val, C.finite (OrderDual.ofDual U).property⟩
 
 omit [IsTopologicalGroup G] in
 /-- The comparison of all-finite and class-indexed indices is monotone. -/
@@ -147,7 +147,7 @@ theorem completedGroupAlgebraIndexInClassToAllFinite_le
     {U V : CompletedGroupAlgebraIndexInClass G C} (hUV : U ≤ V) :
     completedGroupAlgebraIndexInClassToAllFinite G C U ≤
       completedGroupAlgebraIndexInClassToAllFinite G C V := by
-  change ((OrderDual.ofDual V).1 : Subgroup G) ≤ ((OrderDual.ofDual U).1 : Subgroup G)
+  change ((OrderDual.ofDual V).val : Subgroup G) ≤ ((OrderDual.ofDual U).val : Subgroup G)
   exact hUV
 
 /--
@@ -158,9 +158,9 @@ def completedGroupAlgebraIndexToInClass
     (C : ProCGroups.FiniteGroupClass.{v}) (hForm : ProCGroups.FiniteGroupClass.Formation C)
     (hG : HasOpenNormalBasisInClass C G)
     (U : CompletedGroupAlgebraIndex G) : CompletedGroupAlgebraIndexInClass G C :=
-  OrderDual.toDual ⟨(OrderDual.ofDual U).1,
+  OrderDual.toDual ⟨(OrderDual.ofDual U).val,
     HasOpenNormalBasisInClass.quotient_mem (C := C) hForm hG
-      ((OrderDual.ofDual U).1 : OpenNormalSubgroup G)⟩
+      ((OrderDual.ofDual U).val : OpenNormalSubgroup G)⟩
 
 omit [IsTopologicalGroup G] in
 /-- The comparison of all-finite and class-indexed indices is monotone. -/
@@ -170,7 +170,7 @@ theorem completedGroupAlgebraIndexToInClass_le
     {U V : CompletedGroupAlgebraIndex G} (hUV : U ≤ V) :
     completedGroupAlgebraIndexToInClass G C hForm hG U ≤
       completedGroupAlgebraIndexToInClass G C hForm hG V := by
-  change ((OrderDual.ofDual V).1 : Subgroup G) ≤ ((OrderDual.ofDual U).1 : Subgroup G)
+  change ((OrderDual.ofDual V).val : Subgroup G) ≤ ((OrderDual.ofDual U).val : Subgroup G)
   exact hUV
 
 omit [IsTopologicalGroup G] in
@@ -185,9 +185,9 @@ theorem completedGroupAlgebraIndexInClassToAllFinite_indexToInClass
     (U : CompletedGroupAlgebraIndex G) :
     completedGroupAlgebraIndexInClassToAllFinite G C
         (completedGroupAlgebraIndexToInClass G C hForm hG U) = U := by
-  change (⟨(OrderDual.ofDual U).1,
+  change (⟨(OrderDual.ofDual U).val,
       C.finite (HasOpenNormalBasisInClass.quotient_mem (C := C) hForm hG
-        ((OrderDual.ofDual U).1 : OpenNormalSubgroup G))⟩ :
+        ((OrderDual.ofDual U).val : OpenNormalSubgroup G))⟩ :
       OpenNormalSubgroupInClass ProCGroups.FiniteGroupClass.allFinite G) = OrderDual.ofDual U
   exact Subtype.ext rfl
 
@@ -203,9 +203,9 @@ theorem completedGroupAlgebraIndexToInClass_indexInClassToAllFinite
     (U : CompletedGroupAlgebraIndexInClass G C) :
     completedGroupAlgebraIndexToInClass G C hForm hG
         (completedGroupAlgebraIndexInClassToAllFinite G C U) = U := by
-  change (⟨(OrderDual.ofDual U).1,
+  change (⟨(OrderDual.ofDual U).val,
       HasOpenNormalBasisInClass.quotient_mem (C := C) hForm hG
-        ((OrderDual.ofDual U).1 : OpenNormalSubgroup G)⟩ :
+        ((OrderDual.ofDual U).val : OpenNormalSubgroup G)⟩ :
       OpenNormalSubgroupInClass C G) = OrderDual.ofDual U
   exact Subtype.ext rfl
 

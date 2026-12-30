@@ -76,7 +76,7 @@ theorem surjective_mapRightQuotientOfComap
     Function.Surjective
       (mapRightQuotientOfComap π βF β K hβ) := by
   intro q
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro p
   rcases hβsurj (π p) with ⟨w, hw⟩
   refine ⟨Quotient.mk'' w, ?_⟩
@@ -100,7 +100,7 @@ theorem injective_mapRightQuotientOfComap
     Function.Injective (mapRightQuotientOfComap π βF β K hβ) := by
   intro a b hab
   revert hab
-  refine Quotient.inductionOn₂' a b ?_
+  refine Quotient.inductionOn₂ a b ?_
   intro x y hxy
   apply Quotient.sound'
   have hrel :
@@ -268,12 +268,7 @@ theorem topologicallyGenerates_range_of_denseAbstractFreeLift
   let j : Y → H := fun y => φ (FreeGroup.of y)
   have himage :
       φ '' Set.range (FreeGroup.of : Y → FreeGroup Y) = Set.range j := by
-    ext h
-    constructor
-    · rintro ⟨_, ⟨y, rfl⟩, rfl⟩
-      exact ⟨y, rfl⟩
-    · rintro ⟨y, rfl⟩
-      exact ⟨FreeGroup.of y, ⟨y, rfl⟩, rfl⟩
+    exact (Set.range_comp' φ (FreeGroup.of : Y → FreeGroup Y)).symm
   have hclosure :
       Subgroup.closure (Set.range j) = φ.range := by
     calc
@@ -297,14 +292,14 @@ theorem denseRange_comapMap_of_openSubgroup
     {φ : G →* H} (hφ : DenseRange φ)
     {U : Subgroup H} (hU : IsOpen (U : Set H)) :
     DenseRange
-      ({ toFun := fun g : Subgroup.comap φ U => ⟨φ g.1, g.2⟩
+      ({ toFun := fun g : Subgroup.comap φ U => ⟨φ g.val, g.property⟩
          map_one' := by simp only [OneMemClass.coe_one, map_one, Subgroup.mk_eq_one]
          map_mul' := by
            intro a b
            ext
            simp only [Subgroup.coe_mul, map_mul]} : Subgroup.comap φ U →* U) := by
   let ψ : Subgroup.comap φ U →* U :=
-    { toFun := fun g => ⟨φ g.1, g.2⟩
+    { toFun := fun g => ⟨φ g.val, g.property⟩
       map_one' := by simp only [OneMemClass.coe_one, map_one, Subgroup.mk_eq_one]
       map_mul' := by
         intro a b
@@ -318,7 +313,7 @@ theorem denseRange_comapMap_of_openSubgroup
     constructor
     · rintro ⟨_, hu, rfl⟩
       rcases hu with ⟨g, rfl⟩
-      exact ⟨g.2, ⟨g.1, rfl⟩⟩
+      exact ⟨g.property, ⟨g.val, rfl⟩⟩
     · rintro ⟨hu, g, rfl⟩
       exact ⟨⟨φ g, hu⟩, ⟨⟨g, hu⟩, rfl⟩, rfl⟩
   have hsubset :
@@ -397,7 +392,7 @@ theorem exists_freeBasis_comap_freeGroupLift_of_openSubgroup_of_rankTransform
     denseRange_freeGroupLift_of_topologicallyGenerates (F := F) (X := X) hgen
   have hρsurj : Function.Surjective ρ := by
     intro p
-    rcases p.down.2 with ⟨g, hg⟩
+    rcases p.down.property with ⟨g, hg⟩
     refine ⟨g, ?_⟩
     apply ULift.ext
     apply Subtype.ext

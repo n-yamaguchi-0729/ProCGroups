@@ -75,15 +75,15 @@ theorem mem_proCResidualCore_iff_finite_quotients
     apply (QuotientGroup.eq_one_iff (N := U.toSubgroup) g).mp
     apply U.quotient_hasOpenNormalBasisInClass.eq_one_of_mem_all_openNormalSubgroupInClass
     intro V
-    let Q : Type u := (G ⧸ U.toSubgroup) ⧸ (V.1 : Subgroup (G ⧸ U.toSubgroup))
+    let Q : Type u := (G ⧸ U.toSubgroup) ⧸ (V.val : Subgroup (G ⧸ U.toSubgroup))
     have : DiscreteTopology Q :=
       QuotientGroup.discreteTopology
-        (ProCGroups.openNormalSubgroup_isOpen (G := G ⧸ U.toSubgroup) V.1)
+        (ProCGroups.openNormalSubgroup_isOpen (G := G ⧸ U.toSubgroup) V.val)
     let q : G →ₜ* Q := (OpenNormalSubgroupInClass.quotientProj V).comp projection
     have hq : Function.Surjective q :=
       (OpenNormalSubgroupInClass.quotientProj_surjective V).comp
         (QuotientGroup.mk'_surjective U.toSubgroup)
-    exact OpenNormalSubgroupInClass.quotientProj_eq_one_iff.mp (hg Q V.2 q hq)
+    exact OpenNormalSubgroupInClass.quotientProj_eq_one_iff.mp (hg Q V.property q hq)
 
 variable {H : Type u} [Group H] [TopologicalSpace H] [T2Space H]
 
@@ -199,22 +199,8 @@ theorem residualQuotientMap_injective_iff_ker_le
         (proCResidualCoreQuotient_hasOpenNormalBasisInClass hC.melnikovFormation.formation)
     have hcomap : (proCResidualCore C H).comap f.toMonoidHom = proCResidualCore C G :=
       QuotientGroup.comap_eq_of_map_eq_of_ker_le f.toMonoidHom hmap hker
-    intro a b hab
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (proCResidualCore C G) a
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (proCResidualCore C G) b
-    apply (QuotientGroup.eq_iff_div_mem (N := proCResidualCore C G)).mpr
-    have himage : f (x / y) ∈ proCResidualCore C H := by
-      rw [map_div]
-      apply (QuotientGroup.eq_iff_div_mem (N := proCResidualCore C H)).mp
-      have hquot : QuotientGroup.mk' (proCResidualCore C H) (f x) =
-          QuotientGroup.mk' (proCResidualCore C H) (f y) :=
-        (residualQuotientMap_apply_mk hC.hereditary f x).symm.trans
-          (hab.trans (residualQuotientMap_apply_mk hC.hereditary f y))
-      exact (QuotientGroup.mk'_apply (proCResidualCore C H) (f x)).symm.trans
-        (hquot.trans (QuotientGroup.mk'_apply (proCResidualCore C H) (f y)))
-    change x / y ∈ (proCResidualCore C H).comap f.toMonoidHom at himage
-    rw [hcomap] at himage
-    exact himage
+    exact (_root_.QuotientGroup.map_injective_iff
+      (proCResidualCore C G) (proCResidualCore C H) f.toMonoidHom hcomap.ge).2 hcomap.le
 
 /-- The actual induced pro-C map of a continuous epimorphism is bijective
 exactly when every finite C quotient descends uniquely and continuously. -/
@@ -299,12 +285,12 @@ theorem prosolvableResidualCore_le_ker_of_continuousMonoidHom_to_prosolvable
   change phi x = 1
   apply hH.eq_one_of_mem_all_openNormalSubgroupInClass
   intro U
-  let Q : Type v := H ⧸ (U.1 : Subgroup H)
-  have : Finite Q := U.2.1
-  have : Group.IsSolvable Q := U.2.2
+  let Q : Type v := H ⧸ (U.val : Subgroup H)
+  have : Finite Q := U.property.1
+  have : Group.IsSolvable Q := U.property.2
   have : DiscreteTopology Q :=
     QuotientGroup.discreteTopology
-      (ProCGroups.openNormalSubgroup_isOpen (G := H) U.1)
+      (ProCGroups.openNormalSubgroup_isOpen (G := H) U.val)
   let q : H →ₜ* Q := OpenNormalSubgroupInClass.quotientProj U
   exact OpenNormalSubgroupInClass.quotientProj_eq_one_iff.mp
     (prosolvableResidualCore_le_ker_of_finite (q.comp phi) hx)

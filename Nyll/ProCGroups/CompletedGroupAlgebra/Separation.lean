@@ -47,7 +47,7 @@ theorem exists_completedGroupAlgebraIndex_avoids_finset
     (s : Finset G)
     (hs : ∀ x ∈ s, x ≠ 1) :
     ∃ U : CompletedGroupAlgebraIndex G,
-      ∀ x ∈ s, x ∉ (((OrderDual.ofDual U).1 : OpenNormalSubgroup G) : Subgroup G) := by
+      ∀ x ∈ s, x ∉ (((OrderDual.ofDual U).val : OpenNormalSubgroup G) : Subgroup G) := by
   classical
   revert hs
   refine Finset.induction_on s ?_ ?_
@@ -62,7 +62,7 @@ theorem exists_completedGroupAlgebraIndex_avoids_finset
       intro x hx
       exact hs x (by simp only [Finset.mem_insert, hx, or_true])
     rcases ih hs' with ⟨U, hU⟩
-    let U0 : OpenNormalSubgroup G := (OrderDual.ofDual U).1
+    let U0 : OpenNormalSubgroup G := (OrderDual.ofDual U).val
     let W0 : OpenNormalSubgroup G := A ⊓ U0
     let W : CompletedGroupAlgebraIndex G := OrderDual.toDual
       ⟨W0, ProCGroups.openNormalSubgroup_finiteQuotient (G := G) W0⟩
@@ -107,7 +107,7 @@ theorem exists_completedGroupAlgebraIndex_separating_support
   have hbadmem : h⁻¹ * g ∈ bad := by
     exact Finset.mem_image.mpr ⟨h, Finset.mem_erase.mpr ⟨hne, hh⟩, rfl⟩
   have hmem :
-      h⁻¹ * g ∈ (((OrderDual.ofDual U).1 : OpenNormalSubgroup G) : Subgroup G) := by
+      h⁻¹ * g ∈ (((OrderDual.ofDual U).val : OpenNormalSubgroup G) : Subgroup G) := by
     exact QuotientGroup.eq.1 heq
   exact hU (h⁻¹ * g) hbadmem hmem
 
@@ -141,7 +141,7 @@ theorem completedGroupAlgebraStageMap_coeff_of_support_separated
     exact Finsupp.single_eq_of_ne fun heq =>
       hsep h (Finsupp.mem_support_iff.mpr hh) hne heq.symm
   · intro _hg
-    simp only [Finsupp.single_zero, Finsupp.coe_zero, Pi.zero_apply]
+    simp only [Finsupp.single_zero, FunLike.coe_zero, Pi.zero_apply]
 
 omit R [CommRing R] [TopologicalSpace R] [IsTopologicalRing R]
     [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G]
@@ -154,7 +154,7 @@ theorem exists_completedGroupAlgebraIndexInClass_avoids_finset
     (C : ProCGroups.FiniteGroupClass.{v}) (hForm : ProCGroups.FiniteGroupClass.Formation C)
     (hG : HasOpenNormalBasisInClass C G) (s : Finset G) (hs : ∀ x ∈ s, x ≠ 1) :
     ∃ U : CompletedGroupAlgebraIndexInClass G C,
-      ∀ x ∈ s, x ∉ (((OrderDual.ofDual U).1 : OpenNormalSubgroup G) : Subgroup G) := by
+      ∀ x ∈ s, x ∉ (((OrderDual.ofDual U).val : OpenNormalSubgroup G) : Subgroup G) := by
   classical
   revert hs
   refine Finset.induction_on s ?_ ?_
@@ -216,7 +216,7 @@ theorem exists_completedGroupAlgebraIndexInClass_separating_finsupp_support
   have hbadmem : h⁻¹ * g ∈ bad := by
     exact Finset.mem_image.mpr ⟨h, Finset.mem_erase.mpr ⟨hne, hh⟩, rfl⟩
   have hmem :
-      h⁻¹ * g ∈ (((OrderDual.ofDual U).1 : OpenNormalSubgroup G) : Subgroup G) := by
+      h⁻¹ * g ∈ (((OrderDual.ofDual U).val : OpenNormalSubgroup G) : Subgroup G) := by
     exact QuotientGroup.eq.1 heq
   exact hU (h⁻¹ * g) hbadmem hmem
 
@@ -266,7 +266,7 @@ theorem completedGroupAlgebraStageMapInClass_coeff_of_support_separated
     exact Finsupp.single_eq_of_ne fun heq =>
       hsep h (Finsupp.mem_support_iff.mpr hh) hne heq.symm
   · intro _hg
-    simp only [Finsupp.single_zero, Finsupp.coe_zero, Pi.zero_apply]
+    simp only [Finsupp.single_zero, FunLike.coe_zero, Pi.zero_apply]
 
 omit [T2Space G] in
 /--
@@ -297,15 +297,8 @@ theorem injective_toCompletedGroupAlgebraRingHom
         (completedGroupAlgebraStageMap R G U (x - y)).coeff
             (openNormalSubgroupInClassProj
               (C := ProCGroups.FiniteGroupClass.allFinite) (G := G) U g) = 0 := by
-      rw [hstage]
-      exact
-        (congrArg
-          (fun c : CompletedGroupAlgebraQuotient G U →₀ R =>
-            c (openNormalSubgroupInClassProj
-              (C := ProCGroups.FiniteGroupClass.allFinite) (G := G) U g))
-          (MonoidAlgebra.coeff_zero
-            (R := R) (M := CompletedGroupAlgebraQuotient G U))).trans
-          Finsupp.zero_apply
+      rw [hstage, MonoidAlgebra.coeff_zero]
+      rfl
     rw [completedGroupAlgebraStageMap_coeff_of_support_separated
       (R := R) (G := G) U (x - y) g hsep] at hstage_coeff
     simpa using hstage_coeff
@@ -386,14 +379,8 @@ theorem injective_toCompletedGroupAlgebraInClassRingHom
     have hstage_coeff :
         (completedGroupAlgebraStageMapInClass C R G U (x - y)).coeff
             (openNormalSubgroupInClassProj (C := C) (G := G) U g) = 0 := by
-      rw [hstage]
-      exact
-        (congrArg
-          (fun c : CompletedGroupAlgebraQuotientInClass G C U →₀ R =>
-            c (openNormalSubgroupInClassProj (C := C) (G := G) U g))
-          (MonoidAlgebra.coeff_zero
-            (R := R) (M := CompletedGroupAlgebraQuotientInClass G C U))).trans
-          Finsupp.zero_apply
+      rw [hstage, MonoidAlgebra.coeff_zero]
+      rfl
     rw [completedGroupAlgebraStageMapInClass_coeff_of_support_separated
       (R := R) (G := G) C U (x - y) g hsep] at hstage_coeff
     simpa using hstage_coeff
@@ -538,7 +525,7 @@ theorem completedGroupAlgebraMap_id
       (MonoidHom.id G) continuous_id
   · exact continuous_id
   · rw [completedGroupAlgebraMap_comp_toCompletedGroupAlgebra,
-      finiteGroupAlgebra_mapDomainRingHom_id]
+      MonoidAlgebra.mapDomainRingHom_id]
     rfl
 
 omit [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] in

@@ -51,12 +51,7 @@ noncomputable def finiteRank_epimorphicallyFreeProCSourceData
         · have hrange :
               Set.range (fun i : ULift.{u} (Fin r) => X i.down) =
                 Set.range X := by
-            ext x
-            constructor
-            · rintro ⟨i, rfl⟩
-              exact ⟨i.down, rfl⟩
-            · rintro ⟨i, rfl⟩
-              exact ⟨ULift.up i, rfl⟩
+            exact EquivLike.range_comp X Equiv.ulift
           change
             ProCGroups.Generation.TopologicallyGenerates
               (G := F) (Set.range (fun i : ULift.{u} (Fin r) => X i.down))

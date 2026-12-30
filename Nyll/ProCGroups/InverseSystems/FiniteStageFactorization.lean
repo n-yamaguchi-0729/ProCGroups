@@ -44,11 +44,11 @@ The inverse system whose stage at \(F\) is the finite subproduct over the finite
 -/
 def finiteSubsetProductSystem {α : Type u} (X : α → Type v)
     [∀ a, TopologicalSpace (X a)] : InverseSystem.{u, max u v} (I := Finset α) where
-  X := fun F => ∀ a : F, X a.1
+  X := fun F => ∀ a : F, X a.val
   topologicalSpace := fun _ => inferInstance
-  map := fun {F G} hFG x a => x ⟨a.1, hFG a.2⟩
+  map := fun {F G} hFG x a => x ⟨a.val, hFG a.property⟩
   continuous_map := fun {F G} hFG => by
-    exact continuous_pi fun a => continuous_apply (⟨a.1, hFG a.2⟩ : G)
+    exact continuous_pi fun a => continuous_apply (⟨a.val, hFG a.property⟩ : G)
   map_id := fun F => by
     funext x a
     rfl
@@ -62,7 +62,7 @@ def homeomorph_inverseLimit_finiteSubsetProductSystem {α : Type u} (X : α → 
     (∀ a, X a) ≃ₜ (finiteSubsetProductSystem X).inverseLimit := by
   let S : InverseSystem.{u, max u v} (I := Finset α) := finiteSubsetProductSystem X
   let toS : (∀ a, X a) → S.inverseLimit := fun x =>
-    ⟨fun F a => x a.1, by
+    ⟨fun F a => x a.val, by
       intro F G hFG
       funext a
       rfl⟩
@@ -77,22 +77,22 @@ def homeomorph_inverseLimit_finiteSubsetProductSystem {α : Type u} (X : α → 
     apply S.ext
     intro F
     funext a
-    change fromS y a.1 = S.projection F y a
-    have hs : ({a.1} : Finset α) ≤ F := by
+    change fromS y a.val = S.projection F y a
+    have hs : ({a.val} : Finset α) ≤ F := by
       intro b hb
-      have hb' : b = a.1 := by simpa using hb
-      exact hb' ▸ a.2
+      have hb' : b = a.val := by simpa using hb
+      exact hb' ▸ a.property
     have hcompat := congrFun
-      (S.projection_compatible y ({a.1} : Finset α) F hs)
-      ⟨a.1, by simp only [Finset.mem_singleton]⟩
-    change S.projection F y a = fromS y a.1 at hcompat
+      (S.projection_compatible y ({a.val} : Finset α) F hs)
+      ⟨a.val, by simp only [Finset.mem_singleton]⟩
+    change S.projection F y a = fromS y a.val at hcompat
     exact hcompat.symm
   have hcontinuous_toS : Continuous toS := by
     exact Continuous.subtype_mk
       (by
         refine continuous_pi fun F => ?_
         refine continuous_pi fun a => ?_
-        exact continuous_apply a.1)
+        exact continuous_apply a.val)
       (fun x F G hFG => by
         funext a
         rfl)
@@ -138,7 +138,8 @@ theorem InverseSystem.factors_through_projection_finite
     exact ⟨i, V, hVclopen, hxV, (Set.preimage_mono hVW).trans hWU⟩
   choose ix V hVclopen hxV hVsub using hlocal
   have hsubcover :
-      ∀ y, ∃ t : Finset ↥(Uy y), Uy y ⊆ ⋃ x ∈ t, S.projection (ix y x.1 x.2) ⁻¹' V y x.1 x.2 := by
+      ∀ y, ∃ t : Finset ↥(Uy y), Uy y ⊆ ⋃ x ∈ t,
+        S.projection (ix y x.val x.property) ⁻¹' V y x.val x.property := by
     intro y
     have hcompactUy : IsCompact (Uy y) := (hUy_clopen y).1.isCompact
     simpa using hcompactUy.elim_nhds_subcover'
@@ -148,12 +149,12 @@ theorem InverseSystem.factors_through_projection_finite
   choose t htcover using hsubcover
   let i0 : I := Classical.choice ‹Nonempty I›
   let used : Finset I :=
-    (Finset.univ.biUnion fun y : Y => (t y).image (fun x => ix y x.1 x.2)) ∪ {i0}
+    (Finset.univ.biUnion fun y : Y => (t y).image (fun x => ix y x.val x.property)) ∪ {i0}
   have hused_nonempty : used.Nonempty := ⟨i0, by simp only [Finset.union_singleton,
       Finset.mem_insert, Finset.mem_biUnion, Finset.mem_univ, Finset.mem_image,
   Subtype.exists, true_and, true_or, used]⟩
   rcases exists_upperBound_finset (I := I) hdir used hused_nonempty with ⟨k, hk⟩
-  have hix_le_k : ∀ y (x : ↥(Uy y)) (hx : x ∈ t y), ix y x.1 x.2 ≤ k := by
+  have hix_le_k : ∀ y (x : ↥(Uy y)) (hx : x ∈ t y), ix y x.val x.property ≤ k := by
     intro y x hx
     apply hk
     apply Finset.mem_union.mpr
@@ -164,16 +165,18 @@ theorem InverseSystem.factors_through_projection_finite
     exact ⟨x, hx, rfl⟩
   let B : Y → Set (S.X k) := fun y =>
     ⋃ x ∈ (Finset.univ : Finset ↥(t y)),
-      S.map (hix_le_k y x.1 x.2) ⁻¹' V y x.1.1 x.1.2
+      S.map (hix_le_k y x.val x.property) ⁻¹' V y x.val.val x.val.property
   have hBclopen : ∀ y, IsClopen (B y) := by
     intro y
     refine ⟨?_, ?_⟩
     · exact
         isClosed_biUnion_finset (s := (Finset.univ : Finset ↥(t y))) fun x hx =>
-          (hVclopen y x.1.1 x.1.2).1.preimage (S.continuous_map (hix_le_k y x.1 x.2))
+          (hVclopen y x.val.val x.val.property).1.preimage (S.continuous_map
+            (hix_le_k y x.val x.property))
     · exact
         isOpen_biUnion (s := (((Finset.univ : Finset ↥(t y)) : Set ↥(t y)))) fun x hx =>
-          (hVclopen y x.1.1 x.1.2).2.preimage (S.continuous_map (hix_le_k y x.1 x.2))
+          (hVclopen y x.val.val x.val.property).2.preimage (S.continuous_map
+            (hix_le_k y x.val x.property))
   have hUy_eq : ∀ y, Uy y = S.projection k ⁻¹' B y := by
     intro y
     ext z
@@ -185,18 +188,21 @@ theorem InverseSystem.factors_through_projection_finite
       change S.projection k z ∈ B y
       refine mem_iUnion.2 ⟨⟨x, hx⟩, ?_⟩
       refine mem_iUnion.2 ⟨Finset.mem_univ _, ?_⟩
-      change S.map (hix_le_k y x hx) (S.projection k z) ∈ V y x.1 x.2
-      rw [S.projection_compatible z (ix y x.1 x.2) k (hix_le_k y x hx)]
+      change S.map (hix_le_k y x hx) (S.projection k z) ∈ V y x.val x.property
+      rw [S.projection_compatible z (ix y x.val x.property) k (hix_le_k y x hx)]
       exact hzV
     · intro hz
       have hzB : S.projection k z ∈ B y := hz
       rcases mem_iUnion.1 hzB with ⟨x, hxB⟩
       rcases mem_iUnion.1 hxB with ⟨_hxuniv, hzV⟩
-      have hzV' : S.projection (ix y x.1.1 x.1.2) z ∈ V y x.1.1 x.1.2 := by
-        change S.map (hix_le_k y x.1 x.2) (S.projection k z) ∈ V y x.1.1 x.1.2 at hzV
-        rw [S.projection_compatible z (ix y x.1.1 x.1.2) k (hix_le_k y x.1 x.2)] at hzV
+      have hzV' : S.projection
+        (ix y x.val.val x.val.property) z ∈ V y x.val.val x.val.property := by
+        change S.map (hix_le_k y x.val x.property)
+          (S.projection k z) ∈ V y x.val.val x.val.property at hzV
+        rw [S.projection_compatible z (ix y x.val.val x.val.property) k
+          (hix_le_k y x.val x.property)] at hzV
         exact hzV
-      exact hVsub y x.1.1 x.1.2 hzV'
+      exact hVsub y x.val.val x.val.property hzV'
   have hRangeClosed : IsClosed (Set.range (S.projection k)) := by
     exact (isCompact_range (S.continuous_projection k)).isClosed
   let Z : Y → Set (S.X k) := fun y => B y ∩ Set.range (S.projection k)
@@ -298,20 +304,166 @@ instance finiteSubsetProductSystem_instIsGroupSystem {α : Type u} (X : α → T
   map_one := by
     intro i j hij
     funext a
-    change (1 : X a.1) = 1
+    change (1 : X a.val) = 1
     rfl
   map_mul := by
     intro i j hij x y
     funext a
     change
-      x ⟨a.1, hij a.2⟩ * y ⟨a.1, hij a.2⟩ =
-        x ⟨a.1, hij a.2⟩ * y ⟨a.1, hij a.2⟩
+      x ⟨a.val, hij a.property⟩ * y ⟨a.val, hij a.property⟩ =
+        x ⟨a.val, hij a.property⟩ * y ⟨a.val, hij a.property⟩
     rfl
   map_inv := by
     intro i j hij x
     funext a
-    change (x ⟨a.1, hij a.2⟩)⁻¹ = (x ⟨a.1, hij a.2⟩)⁻¹
+    change (x ⟨a.val, hij a.property⟩)⁻¹ = (x ⟨a.val, hij a.property⟩)⁻¹
     rfl
+
+/-- A pair of values attained at every stage of a cofinal subsystem is attained on the limit. -/
+private theorem InverseSystem.lift_mul_pair
+    [∀ i, Group (S.X i)] [IsGroupSystem S] [∀ i, IsTopologicalGroup (S.X i)]
+    [∀ i, CompactSpace (S.X i)] [∀ i, T2Space (S.X i)]
+    {H : Type w} [Group H] [TopologicalSpace H] [DiscreteTopology H]
+    (β : S.inverseLimit →* H) (J : Set I) (j0 : J)
+    (hdirJ : Directed (· ≤ ·) (id : J → J)) (hcofinal : ∀ i, ∃ j : J, i ≤ j.val)
+    (βJ : ∀ j : J, S.X j.val → H) (hβJ_continuous : ∀ j, Continuous (βJ j))
+    (hβJ_map : ∀ {i j : J} (hij : i ≤ j) (x : S.X j.val), βJ i (S.map hij x) = βJ j x)
+    (hβJ_fac : ∀ j : J, β = βJ j ∘ S.projection j.val) :
+    (⋂ j : J, Set.range fun xy : S.X j.val × S.X j.val =>
+      (βJ j xy.1 * βJ j xy.2, βJ j (xy.1 * xy.2))) ⊆
+    Set.range fun xy : S.inverseLimit × S.inverseLimit =>
+      (β xy.1 * β xy.2, β (xy.1 * xy.2)) := by
+  classical
+  let E : J → Set (H × H) := fun j =>
+    Set.range fun xy : S.X j.val × S.X j.val => (βJ j xy.1 * βJ j xy.2, βJ j (xy.1 * xy.2))
+  intro z hz
+  let Yset : ∀ j : J, Set (S.X j.val × S.X j.val) := fun j =>
+    {xy | (βJ j xy.1 * βJ j xy.2, βJ j (xy.1 * xy.2)) = z}
+  have hYclosed : ∀ j : J, IsClosed (Yset j) := by
+    intro j
+    have hleft :
+        Continuous fun xy : S.X j.val × S.X j.val => βJ j xy.1 * βJ j xy.2 :=
+      ((hβJ_continuous j).comp continuous_fst).mul ((hβJ_continuous j).comp continuous_snd)
+    have hright :
+        Continuous fun xy : S.X j.val × S.X j.val => βJ j (xy.1 * xy.2) :=
+      (hβJ_continuous j).comp continuous_mul
+    exact isClosed_singleton.preimage (hleft.prodMk hright)
+  let T : InverseSystem (I := J) := {
+    X := fun j => Yset j
+    topologicalSpace := fun _ => inferInstance
+    map := fun {i j} hij xy =>
+      ⟨(S.map hij xy.val.1, S.map hij xy.val.2), by
+        have h1 : βJ i (S.map hij xy.val.1) = βJ j xy.val.1 := hβJ_map hij xy.val.1
+        have h2 : βJ i (S.map hij xy.val.2) = βJ j xy.val.2 := hβJ_map hij xy.val.2
+        have h3 : βJ i (S.map hij xy.val.1 * S.map hij xy.val.2) = βJ j (xy.val.1 *
+          xy.val.2) := by
+          calc
+            βJ i (S.map hij xy.val.1 * S.map hij xy.val.2)
+                = βJ i (S.map hij (xy.val.1 * xy.val.2)) := by
+                    rw [IsGroupSystem.map_mul (S := S) hij xy.val.1 xy.val.2]
+            _ = βJ j (xy.val.1 * xy.val.2) := hβJ_map hij (xy.val.1 * xy.val.2)
+        have hxy : (βJ j xy.val.1 * βJ j xy.val.2, βJ j (xy.val.1 * xy.val.2)) = z := by
+          exact xy.property
+        change
+          (βJ i (S.map hij xy.val.1) * βJ i (S.map hij xy.val.2),
+            βJ i (S.map hij xy.val.1 * S.map hij xy.val.2)) = z
+        rw [h1, h2, h3]
+        exact hxy⟩
+    continuous_map := fun {i j} hij =>
+      Continuous.subtype_mk
+        (((S.continuous_map hij).comp (continuous_fst.comp continuous_subtypeVal)).prodMk
+          ((S.continuous_map hij).comp (continuous_snd.comp continuous_subtypeVal)))
+        (fun xy => by
+          have h1 : βJ i (S.map hij xy.val.1) = βJ j xy.val.1 := hβJ_map hij xy.val.1
+          have h2 : βJ i (S.map hij xy.val.2) = βJ j xy.val.2 := hβJ_map hij xy.val.2
+          have h3 : βJ i (S.map hij xy.val.1 * S.map hij xy.val.2) = βJ j (xy.val.1 *
+            xy.val.2) := by
+            calc
+              βJ i (S.map hij xy.val.1 * S.map hij xy.val.2)
+                  = βJ i (S.map hij (xy.val.1 * xy.val.2)) := by
+                      rw [IsGroupSystem.map_mul (S := S) hij xy.val.1 xy.val.2]
+              _ = βJ j (xy.val.1 * xy.val.2) := hβJ_map hij (xy.val.1 * xy.val.2)
+          have hxy : (βJ j xy.val.1 * βJ j xy.val.2, βJ j (xy.val.1 * xy.val.2)) = z := by
+            exact xy.property
+          change
+            (βJ i (S.map hij xy.val.1) * βJ i (S.map hij xy.val.2),
+              βJ i (S.map hij xy.val.1 * S.map hij xy.val.2)) = z
+          rw [h1, h2, h3]
+          exact hxy)
+    map_id := fun j => by
+      funext xy
+      apply Subtype.ext
+      apply Prod.ext
+      · exact S.map_id_apply j.val xy.val.1
+      · exact S.map_id_apply j.val xy.val.2
+    map_comp := fun {i j k} hij hjk => by
+      funext xy
+      apply Subtype.ext
+      apply Prod.ext
+      · exact S.map_comp_apply hij hjk xy.val.1
+      · exact S.map_comp_apply hij hjk xy.val.2 }
+  have hzall : ∀ j : J, z ∈ E j := by
+    rw [Set.mem_iInter] at hz
+    exact hz
+  have hnonemptyT : ∀ j : J, Nonempty (T.X j) := by
+    intro j
+    rcases hzall j with ⟨xy, hxy⟩
+    exact ⟨⟨xy, hxy⟩⟩
+  let : ∀ j : J, CompactSpace (T.X j) := fun j => by
+    simpa [T] using (isCompact_iff_compactSpace.mp (hYclosed j).isCompact)
+  rcases T.nonempty_inverseLimit hdirJ with ⟨u⟩
+  let xlim : (S.restrict J).inverseLimit := by
+    refine ⟨fun j => (u.val j).val.1, ?_⟩
+    intro i j hij
+    exact congrArg Prod.fst (congrArg Subtype.val (u.property i j hij))
+  let ylim : (S.restrict J).inverseLimit := by
+    refine ⟨fun j => (u.val j).val.2, ?_⟩
+    intro i j hij
+    exact congrArg Prod.snd (congrArg Subtype.val (u.property i j hij))
+  let e := S.homeomorph_restrict_cofinal J hdirJ hcofinal
+  let xj : S.X j0.val := (S.restrict J).projection j0 xlim
+  let yj : S.X j0.val := (S.restrict J).projection j0 ylim
+  have hu0 :
+      (βJ j0 ((u.val j0).val.1) * βJ j0 ((u.val j0).val.2),
+        βJ j0 (((u.val j0).val.1) * ((u.val j0).val.2))) = z := by
+    exact (u.val j0).property
+  have hπx : (S.restrict J).projection j0 xlim = S.projection j0.val (e.symm xlim) := by
+    simpa [e, xlim] using
+      congrFun (S.π_comp_homeomorph_restrict_cofinal J hdirJ hcofinal j0) (e.symm xlim)
+  have hπy : (S.restrict J).projection j0 ylim = S.projection j0.val (e.symm ylim) := by
+    simpa [e, ylim] using
+      congrFun (S.π_comp_homeomorph_restrict_cofinal J hdirJ hcofinal j0) (e.symm ylim)
+  refine ⟨(e.symm xlim, e.symm ylim), ?_⟩
+  apply Prod.ext
+  · calc
+      β (e.symm xlim) * β (e.symm ylim)
+          = βJ j0 ((S.restrict J).projection j0 xlim) * βJ j0 ((S.restrict J).projection j0
+              ylim) := by
+              have hxβ : β (e.symm xlim) = βJ j0 ((S.restrict J).projection j0 xlim) := by
+                calc
+                  β (e.symm xlim) = βJ j0 (S.projection j0.val (e.symm xlim)) := by
+                    simpa [Function.comp] using congrFun (hβJ_fac j0) (e.symm xlim)
+                  _ = βJ j0 ((S.restrict J).projection j0 xlim) := by rw [← hπx]
+              have hyβ : β (e.symm ylim) = βJ j0 ((S.restrict J).projection j0 ylim) := by
+                calc
+                  β (e.symm ylim) = βJ j0 (S.projection j0.val (e.symm ylim)) := by
+                    simpa [Function.comp] using congrFun (hβJ_fac j0) (e.symm ylim)
+                  _ = βJ j0 ((S.restrict J).projection j0 ylim) := by rw [← hπy]
+              rw [hxβ, hyβ]
+      _ = z.1 := by simpa [xlim, ylim] using congrArg Prod.fst hu0
+  · calc
+      β (e.symm xlim * e.symm ylim)
+          = βJ j0 (S.projection j0.val (e.symm xlim * e.symm ylim)) := by
+              simpa [Function.comp] using congrFun (hβJ_fac j0) (e.symm xlim * e.symm ylim)
+      _ = βJ j0 (S.projection j0.val (e.symm xlim) * S.projection j0.val (e.symm ylim)) := by
+            rw [projection_mul (S := S) j0.val (e.symm xlim) (e.symm ylim)]
+      _ = βJ j0 (xj * yj) := by
+            rw [← hπx, ← hπy]
+      _ = z.2 := by
+        have hsnd := congrArg Prod.snd hu0
+        change
+          βJ j0 (xj * yj) = z.2 at hsnd
+        exact hsnd
 
 /--
 A continuous homomorphism from an inverse limit of profinite groups to a finite discrete group
@@ -331,42 +483,44 @@ theorem InverseSystem.factors_through_projection_finite_group_hom [Nonempty I]
     exact Continuous.subtype_mk _hβ fun x => ⟨x, rfl⟩
   rcases S.factors_through_projection_finite hdir rangeβ hrangeβ_continuous with
       ⟨i0, β0range, hβ0range_continuous, hβ0range_fac⟩
-  let β0 : S.X i0 → H := fun x => (β0range x).1
-  have hβ0_continuous : Continuous β0 := continuous_subtype_val.comp hβ0range_continuous
+  let β0 : S.X i0 → H := fun x => (β0range x).val
+  have hβ0_continuous : Continuous β0 := continuous_subtypeVal.comp hβ0range_continuous
   have hβ0_fac : β = β0 ∘ S.projection i0 := by
     funext x
     exact congrArg Subtype.val (congrFun hβ0range_fac x)
   let J : Set I := {i | i0 ≤ i}
   have hdirJ : Directed (· ≤ ·) (id : J → J) := by
     intro i j
-    rcases hdir i.1 j.1 with ⟨k, hik, hjk⟩
-    exact ⟨⟨k, i.2.trans hik⟩, hik, hjk⟩
-  have hcofinal : ∀ i : I, ∃ j : J, i ≤ j.1 := by
+    rcases hdir i.val j.val with ⟨k, hik, hjk⟩
+    exact ⟨⟨k, i.property.trans hik⟩, hik, hjk⟩
+  have hcofinal : ∀ i : I, ∃ j : J, i ≤ j.val := by
     intro i
     rcases hdir i i0 with ⟨k, hik, hi0k⟩
     exact ⟨⟨k, hi0k⟩, hik⟩
-  let βJ : ∀ j : J, S.X j.1 → H := fun j => β0 ∘ S.map j.2
+  let βJ : ∀ j : J, S.X j.val → H := fun j => β0 ∘ S.map j.property
   have hβJ_continuous : ∀ j : J, Continuous (βJ j) := by
     intro j
     dsimp [βJ]
-    exact hβ0_continuous.comp (S.continuous_map j.2)
-  have hβJ_map : ∀ {i j : J} (hij : i ≤ j) (x : S.X j.1), βJ i (S.map hij x) = βJ j x := by
+    exact hβ0_continuous.comp (S.continuous_map j.property)
+  have hβJ_map : ∀ {i j : J} (hij : i ≤ j) (x : S.X j.val), βJ i (S.map hij x) = βJ j x := by
     intro i j hij x
     dsimp [βJ, β0]
     calc
-      (β0range (S.map i.2 (S.map hij x))).1 = (β0range (S.map (i.2.trans hij) x)).1 := by
-        rw [S.map_comp_apply i.2 hij]
-      _ = (β0range (S.map j.2 x)).1 := by
-        have hproof : i.2.trans hij = j.2 := Subsingleton.elim _ _
+      (β0range (S.map i.property (S.map hij x))).val =
+        (β0range (S.map (i.property.trans hij) x)).val := by
+        rw [S.map_comp_apply i.property hij]
+      _ = (β0range (S.map j.property x)).val := by
+        have hproof : i.property.trans hij = j.property := Subsingleton.elim _ _
         rw [hproof]
-  have hβJ_fac : ∀ j : J, β = βJ j ∘ S.projection j.1 := by
+  have hβJ_fac : ∀ j : J, β = βJ j ∘ S.projection j.val := by
     intro j
     funext x
     calc
       β x = β0 (S.projection i0 x) := by
         simpa [β0] using congrArg Subtype.val (congrFun hβ0range_fac x)
-      _ = β0 (S.map j.2 (S.projection j.1 x)) := by rw [S.projection_compatible x i0 j.1 j.2]
-      _ = βJ j (S.projection j.1 x) := rfl
+      _ = β0 (S.map j.property
+        (S.projection j.val x)) := by rw [S.projection_compatible x i0 j.val j.property]
+      _ = βJ j (S.projection j.val x) := rfl
   let η : S.inverseLimit × S.inverseLimit → H × H := fun xy =>
     (β xy.1 * β xy.2, β (xy.1 * xy.2))
   let Δ : Set (H × H) := {z | z.1 = z.2}
@@ -375,7 +529,7 @@ theorem InverseSystem.factors_through_projection_finite_group_hom [Nonempty I]
     rcases hz with ⟨xy, rfl⟩
     exact (β.map_mul xy.1 xy.2).symm
   let E : J → Set (H × H) := fun j =>
-    Set.range fun xy : S.X j.1 × S.X j.1 => (βJ j xy.1 * βJ j xy.2, βJ j (xy.1 * xy.2))
+    Set.range fun xy : S.X j.val × S.X j.val => (βJ j xy.1 * βJ j xy.2, βJ j (xy.1 * xy.2))
   have hE_mono : ∀ {i j : J}, i ≤ j → E j ⊆ E i := by
     intro i j hij z hz
     rcases hz with ⟨xy, rfl⟩
@@ -393,154 +547,8 @@ theorem InverseSystem.factors_through_projection_finite_group_hom [Nonempty I]
         βJ j xy.1 * βJ j xy.2
       rw [h1, h2]
     · exact h3
-  have hrange_eta_subset_iInter : Set.range η ⊆ ⋂ j, E j := by
-    intro z hz
-    rcases hz with ⟨xy, rfl⟩
-    rw [Set.mem_iInter]
-    intro j
-    refine ⟨(S.projection j.1 xy.1, S.projection j.1 xy.2), ?_⟩
-    apply Prod.ext
-    · have hx : β xy.1 = βJ j (S.projection j.1 xy.1) :=
-        congrFun (hβJ_fac j) xy.1
-      have hy : β xy.2 = βJ j (S.projection j.1 xy.2) :=
-        congrFun (hβJ_fac j) xy.2
-      change βJ j (S.projection j.1 xy.1) * βJ j (S.projection j.1 xy.2) =
-        β xy.1 * β xy.2
-      rw [← hx, ← hy]
-    · calc
-        βJ j (S.projection j.1 xy.1 * S.projection j.1 xy.2)
-            = βJ j (S.projection j.1 (xy.1 * xy.2)) := by
-                rw [projection_mul (S := S) j.1 xy.1 xy.2]
-        _ = β (xy.1 * xy.2) := by
-          simpa [Function.comp] using (congrFun (hβJ_fac j) (xy.1 * xy.2)).symm
-  have hiInter_E_subset_range : (⋂ j, E j) ⊆ Set.range η := by
-    intro z hz
-    let Yset : ∀ j : J, Set (S.X j.1 × S.X j.1) := fun j =>
-      {xy | (βJ j xy.1 * βJ j xy.2, βJ j (xy.1 * xy.2)) = z}
-    have hYclosed : ∀ j : J, IsClosed (Yset j) := by
-      intro j
-      have hleft :
-          Continuous fun xy : S.X j.1 × S.X j.1 => βJ j xy.1 * βJ j xy.2 :=
-        ((hβJ_continuous j).comp continuous_fst).mul ((hβJ_continuous j).comp continuous_snd)
-      have hright :
-          Continuous fun xy : S.X j.1 × S.X j.1 => βJ j (xy.1 * xy.2) :=
-        (hβJ_continuous j).comp continuous_mul
-      exact isClosed_singleton.preimage (hleft.prodMk hright)
-    let T : InverseSystem (I := J) := {
-      X := fun j => Yset j
-      topologicalSpace := fun _ => inferInstance
-      map := fun {i j} hij xy =>
-        ⟨(S.map hij xy.1.1, S.map hij xy.1.2), by
-          have h1 : βJ i (S.map hij xy.1.1) = βJ j xy.1.1 := hβJ_map hij xy.1.1
-          have h2 : βJ i (S.map hij xy.1.2) = βJ j xy.1.2 := hβJ_map hij xy.1.2
-          have h3 : βJ i (S.map hij xy.1.1 * S.map hij xy.1.2) = βJ j (xy.1.1 * xy.1.2) := by
-            calc
-              βJ i (S.map hij xy.1.1 * S.map hij xy.1.2)
-                  = βJ i (S.map hij (xy.1.1 * xy.1.2)) := by
-                      rw [IsGroupSystem.map_mul (S := S) hij xy.1.1 xy.1.2]
-              _ = βJ j (xy.1.1 * xy.1.2) := hβJ_map hij (xy.1.1 * xy.1.2)
-          have hxy : (βJ j xy.1.1 * βJ j xy.1.2, βJ j (xy.1.1 * xy.1.2)) = z := by
-            exact xy.2
-          change
-            (βJ i (S.map hij xy.1.1) * βJ i (S.map hij xy.1.2),
-              βJ i (S.map hij xy.1.1 * S.map hij xy.1.2)) = z
-          rw [h1, h2, h3]
-          exact hxy⟩
-      continuous_map := fun {i j} hij =>
-        Continuous.subtype_mk
-          (((S.continuous_map hij).comp (continuous_fst.comp continuous_subtype_val)).prodMk
-            ((S.continuous_map hij).comp (continuous_snd.comp continuous_subtype_val)))
-          (fun xy => by
-            have h1 : βJ i (S.map hij xy.1.1) = βJ j xy.1.1 := hβJ_map hij xy.1.1
-            have h2 : βJ i (S.map hij xy.1.2) = βJ j xy.1.2 := hβJ_map hij xy.1.2
-            have h3 : βJ i (S.map hij xy.1.1 * S.map hij xy.1.2) = βJ j (xy.1.1 * xy.1.2) := by
-              calc
-                βJ i (S.map hij xy.1.1 * S.map hij xy.1.2)
-                    = βJ i (S.map hij (xy.1.1 * xy.1.2)) := by
-                        rw [IsGroupSystem.map_mul (S := S) hij xy.1.1 xy.1.2]
-                _ = βJ j (xy.1.1 * xy.1.2) := hβJ_map hij (xy.1.1 * xy.1.2)
-            have hxy : (βJ j xy.1.1 * βJ j xy.1.2, βJ j (xy.1.1 * xy.1.2)) = z := by
-              exact xy.2
-            change
-              (βJ i (S.map hij xy.1.1) * βJ i (S.map hij xy.1.2),
-                βJ i (S.map hij xy.1.1 * S.map hij xy.1.2)) = z
-            rw [h1, h2, h3]
-            exact hxy)
-      map_id := fun j => by
-        funext xy
-        apply Subtype.ext
-        apply Prod.ext
-        · exact S.map_id_apply j.1 xy.1.1
-        · exact S.map_id_apply j.1 xy.1.2
-      map_comp := fun {i j k} hij hjk => by
-        funext xy
-        apply Subtype.ext
-        apply Prod.ext
-        · exact S.map_comp_apply hij hjk xy.1.1
-        · exact S.map_comp_apply hij hjk xy.1.2 }
-    have hzall : ∀ j : J, z ∈ E j := by
-      rw [Set.mem_iInter] at hz
-      exact hz
-    have hnonemptyT : ∀ j : J, Nonempty (T.X j) := by
-      intro j
-      rcases hzall j with ⟨xy, hxy⟩
-      exact ⟨⟨xy, hxy⟩⟩
-    let : ∀ j : J, CompactSpace (T.X j) := fun j => by
-      simpa [T] using (isCompact_iff_compactSpace.mp (hYclosed j).isCompact)
-    rcases T.nonempty_inverseLimit hdirJ with ⟨u⟩
-    let xlim : (S.restrict J).inverseLimit := by
-      refine ⟨fun j => (u.1 j).1.1, ?_⟩
-      intro i j hij
-      exact congrArg Prod.fst (congrArg Subtype.val (u.2 i j hij))
-    let ylim : (S.restrict J).inverseLimit := by
-      refine ⟨fun j => (u.1 j).1.2, ?_⟩
-      intro i j hij
-      exact congrArg Prod.snd (congrArg Subtype.val (u.2 i j hij))
-    let e := S.homeomorph_restrict_cofinal J hdirJ hcofinal
-    let j0 : J := ⟨i0, le_rfl⟩
-    let xj : S.X j0.1 := (S.restrict J).projection j0 xlim
-    let yj : S.X j0.1 := (S.restrict J).projection j0 ylim
-    have hu0 :
-        (βJ j0 ((u.1 j0).1.1) * βJ j0 ((u.1 j0).1.2),
-          βJ j0 (((u.1 j0).1.1) * ((u.1 j0).1.2))) = z := by
-      exact (u.1 j0).2
-    have hπx : (S.restrict J).projection j0 xlim = S.projection j0.1 (e.symm xlim) := by
-      simpa [e, xlim] using
-        congrFun (S.π_comp_homeomorph_restrict_cofinal J hdirJ hcofinal j0) (e.symm xlim)
-    have hπy : (S.restrict J).projection j0 ylim = S.projection j0.1 (e.symm ylim) := by
-      simpa [e, ylim] using
-        congrFun (S.π_comp_homeomorph_restrict_cofinal J hdirJ hcofinal j0) (e.symm ylim)
-    refine ⟨(e.symm xlim, e.symm ylim), ?_⟩
-    apply Prod.ext
-    · calc
-        β (e.symm xlim) * β (e.symm ylim)
-            = βJ j0 ((S.restrict J).projection j0 xlim) * βJ j0 ((S.restrict J).projection j0
-                ylim) := by
-                have hxβ : β (e.symm xlim) = βJ j0 ((S.restrict J).projection j0 xlim) := by
-                  calc
-                    β (e.symm xlim) = βJ j0 (S.projection j0.1 (e.symm xlim)) := by
-                      simpa [Function.comp] using congrFun (hβJ_fac j0) (e.symm xlim)
-                    _ = βJ j0 ((S.restrict J).projection j0 xlim) := by rw [← hπx]
-                have hyβ : β (e.symm ylim) = βJ j0 ((S.restrict J).projection j0 ylim) := by
-                  calc
-                    β (e.symm ylim) = βJ j0 (S.projection j0.1 (e.symm ylim)) := by
-                      simpa [Function.comp] using congrFun (hβJ_fac j0) (e.symm ylim)
-                    _ = βJ j0 ((S.restrict J).projection j0 ylim) := by rw [← hπy]
-                rw [hxβ, hyβ]
-        _ = z.1 := by simpa [xlim, ylim] using congrArg Prod.fst hu0
-    · calc
-        β (e.symm xlim * e.symm ylim)
-            = βJ j0 (S.projection j0.1 (e.symm xlim * e.symm ylim)) := by
-                simpa [Function.comp] using congrFun (hβJ_fac j0) (e.symm xlim * e.symm ylim)
-        _ = βJ j0 (S.projection j0.1 (e.symm xlim) * S.projection j0.1 (e.symm ylim)) := by
-              rw [projection_mul (S := S) j0.1 (e.symm xlim) (e.symm ylim)]
-        _ = βJ j0 (xj * yj) := by
-              rw [← hπx, ← hπy]
-        _ = z.2 := by
-          have hsnd := congrArg Prod.snd hu0
-          change
-            βJ j0 (xj * yj) = z.2 at hsnd
-          exact hsnd
+  have hiInter_E_subset_range : (⋂ j, E j) ⊆ Set.range η :=
+    S.lift_mul_pair β J ⟨i0, le_rfl⟩ hdirJ hcofinal βJ hβJ_continuous hβJ_map hβJ_fac
   have hnot_iInter : ∀ {t : H × H}, t ∉ Set.range η → ∃ j : J, t ∉ E j := by
     intro t ht
     by_contra hno
@@ -551,10 +559,8 @@ theorem InverseSystem.factors_through_projection_finite_group_hom [Nonempty I]
     by_contra htj
     exact hno ⟨j, htj⟩
   let j0 : J := ⟨i0, le_rfl⟩
-  let jchoose : ∀ t : H × H, t ∉ Set.range η → J := fun t ht => Classical.choose (hnot_iInter ht)
-  have hjchoose : ∀ t ht, t ∉ E (jchoose t ht) := by
-    intro t ht
-    exact Classical.choose_spec (hnot_iInter ht)
+  obtain ⟨jchoose, hjchoose⟩ := Classical.axiomOfChoice (fun t : H × H =>
+    Classical.axiomOfChoice (fun ht : t ∉ Set.range η => hnot_iInter ht))
   let : Fintype H := Fintype.ofFinite H
   let used : Finset J := Finset.univ.image fun t : H × H =>
     if ht : t ∈ Set.range η then j0 else jchoose t ht
@@ -563,11 +569,6 @@ theorem InverseSystem.factors_through_projection_finite_group_hom [Nonempty I]
     refine Finset.mem_image.mpr ?_
     exact ⟨((1 : H), (1 : H)), Finset.mem_univ _, by split_ifs <;> rfl⟩
   rcases exists_upperBound_finset (I := J) hdirJ used hused_nonempty with ⟨k, hk⟩
-  have hrange_eta_subset_Ek : Set.range η ⊆ E k := by
-    intro t ht
-    have hmem : t ∈ ⋂ j, E j := hrange_eta_subset_iInter ht
-    rw [Set.mem_iInter] at hmem
-    exact hmem k
   have hEk_subset_range_eta : E k ⊆ Set.range η := by
     intro t ht
     by_cases htr : t ∈ Set.range η
@@ -581,8 +582,8 @@ theorem InverseSystem.factors_through_projection_finite_group_hom [Nonempty I]
   have hEk_subset_delta : E k ⊆ Δ := by
     intro t ht
     exact hη_delta (hEk_subset_range_eta ht)
-  let βkFun : S.X k.1 → H := βJ k
-  have hβk_mul : ∀ x y : S.X k.1, βkFun (x * y) = βkFun x * βkFun y := by
+  let βkFun : S.X k.val → H := βJ k
+  have hβk_mul : ∀ x y : S.X k.val, βkFun (x * y) = βkFun x * βkFun y := by
     intro x y
     have hxy : (βkFun x * βkFun y, βkFun (x * y)) ∈ E k := ⟨(x, y), rfl⟩
     have hxyΔ : (βkFun x * βkFun y, βkFun (x * y)) ∈ Δ := hEk_subset_delta hxy
@@ -591,14 +592,14 @@ theorem InverseSystem.factors_through_projection_finite_group_hom [Nonempty I]
     have h := hβk_mul 1 1
     have h' := congrArg (fun t : H => t * (βkFun 1)⁻¹) h
     simpa [mul_assoc] using h'.symm
-  let βk : S.X k.1 →* H :=
+  let βk : S.X k.val →* H :=
     { toFun := βkFun
       map_one' := hβk_one
       map_mul' := hβk_mul }
   have hβk_continuous : Continuous βk := by
     change Continuous βkFun
     exact hβJ_continuous k
-  refine ⟨k.1, βk, hβk_continuous, ?_⟩
+  refine ⟨k.val, βk, hβk_continuous, ?_⟩
   exact hβJ_fac k
 
 /--
@@ -678,7 +679,7 @@ theorem InverseSystem.factors_through_projection_finite_addMonoidHom [Nonempty I
       (continuous_pi fun i =>
         (additiveMultiplicativeHomeomorph (S.X i)).continuous_invFun.comp
           (T.continuous_projection i))
-      (fun x => (toAddLimit x).2)
+      (fun x => (toAddLimit x).property)
   have hβMul_continuous : Continuous βMul := by
     change Continuous fun x => Multiplicative.ofAdd (β (toAddLimit x))
     exact (additiveMultiplicativeHomeomorph H).continuous_toFun.comp

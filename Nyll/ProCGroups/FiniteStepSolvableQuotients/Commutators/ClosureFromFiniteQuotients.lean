@@ -104,9 +104,7 @@ theorem exists_lift_wordProducts_commutatorSet_of_quotient_isProductOfCommutator
   classical
   rcases hx with ⟨l, hl, hprod⟩
   let q : G →* G ⧸ N := QuotientGroup.mk' N
-  let lift : G ⧸ N → G := fun z => Classical.choose (QuotientGroup.mk'_surjective N z)
-  have hlift : ∀ z : G ⧸ N, q (lift z) = z := fun z =>
-    Classical.choose_spec (QuotientGroup.mk'_surjective N z)
+  obtain ⟨lift, hlift⟩ := (QuotientGroup.mk'_surjective N).hasRightInverse
   let L : List (G × G) := l.map fun p => (lift p.1, lift p.2)
   let y : G := (L.map fun p : G × G => ⁅p.1, p.2⁆).prod
   have hyword : y ∈ ProCGroups.Generation.wordProducts (commutatorSet G) n := by
@@ -122,7 +120,8 @@ theorem exists_lift_wordProducts_commutatorSet_of_quotient_isProductOfCommutator
     | nil =>
         simp only [List.map_nil, List.prod_nil, QuotientGroup.mk'_apply, QuotientGroup.mk_one, q]
     | cons a t ih =>
-        simp only [List.map_cons, List.prod_cons, map_mul, map_commutatorElement, hlift, ih, q]
+        simp only [List.map_cons, List.prod_cons, map_mul, map_commutatorElement, ih, q]
+        rw [hlift a.1, hlift a.2]
   have hmap :
       q y = (l.map fun p : (G ⧸ N) × (G ⧸ N) => ⁅p.1, p.2⁆).prod := by
     have hcommList :

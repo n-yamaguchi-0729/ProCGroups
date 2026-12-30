@@ -30,7 +30,7 @@ variable {G : Type uG} {B : Type uB}
 /-- The subgroup of equivariant functions defining the induced group. -/
 def inducedSubgroup [Group G] (H : Subgroup G) [CommGroup B]
     [MulDistribMulAction H B] : Subgroup (G → B) where
-  carrier := {f | ∀ (h : H) (x : G), f (h.1 * x) = h • f x}
+  carrier := {f | ∀ (h : H) (x : G), f (h.val * x) = h • f x}
   one_mem' := by
     intro h x
     exact (smul_one h).symm
@@ -52,20 +52,20 @@ abbrev InducedModule [Group G] (H : Subgroup G) [CommGroup B]
 instance inducedMulDistribMulAction [Group G] (H : Subgroup G) [CommGroup B]
     [MulDistribMulAction H B] :
     MulDistribMulAction G (InducedModule (B := B) H) where
-  smul g f := ⟨fun x ↦ f.1 (x * g), by
+  smul g f := ⟨fun x ↦ f.val (x * g), by
     intro h x
-    simpa only [mul_assoc] using f.2 h (x * g)⟩
+    simpa only [mul_assoc] using f.property h (x * g)⟩
   one_smul := by
     intro f
     apply Subtype.ext
     funext x
-    change f.1 (x * 1) = f.1 x
+    change f.val (x * 1) = f.val x
     rw [mul_one]
   mul_smul := by
     intro g k f
     apply Subtype.ext
     funext x
-    change f.1 (x * (g * k)) = f.1 ((x * g) * k)
+    change f.val (x * (g * k)) = f.val ((x * g) * k)
     rw [mul_assoc]
   smul_mul := by
     intro g f k
@@ -80,13 +80,13 @@ instance inducedMulDistribMulAction [Group G] (H : Subgroup G) [CommGroup B]
 def inducedEvaluation [Group G] (H : Subgroup G) [CommGroup B]
     [MulDistribMulAction H B] :
     InducedModule (B := B) H →* B where
-  toFun f := f.1 1
+  toFun f := f.val 1
   map_one' := rfl
   map_mul' _ _ := rfl
 
 @[simp] theorem inducedEvaluation_apply [Group G] (H : Subgroup G) [CommGroup B]
     [MulDistribMulAction H B] (f : InducedModule (B := B) H) :
-    inducedEvaluation H f = f.1 1 :=
+    inducedEvaluation H f = f.val 1 :=
   rfl
 
 /-- Evaluation intertwines the restricted translation action and the
@@ -94,8 +94,8 @@ original subgroup action. -/
 theorem inducedEvaluation_smul [Group G] (H : Subgroup G) [CommGroup B]
     [MulDistribMulAction H B] (h : H) (f : InducedModule (B := B) H) :
     inducedEvaluation H ((h : G) • f) = h • inducedEvaluation H f := by
-  change f.1 (1 * (h : G)) = h • f.1 1
-  simpa only [one_mul, mul_one] using f.2 h 1
+  change f.val (1 * (h : G)) = h • f.val 1
+  simpa only [one_mul, mul_one] using f.property h 1
 
 /-- An arbitrary value at the identity extends to an equivariant function:
 use the original action on `H` and the identity value outside `H`. -/

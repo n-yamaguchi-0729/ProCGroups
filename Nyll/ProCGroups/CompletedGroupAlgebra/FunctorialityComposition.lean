@@ -61,7 +61,7 @@ theorem completedGroupAlgebraMap_comp
       (MonoidAlgebra.mapDomainRingHom R φ x)
     have hdomain := congrFun
       (congrArg DFunLike.coe
-        (finiteGroupAlgebra_mapDomainRingHom_comp R G H K φ ψ))
+        (MonoidAlgebra.mapDomainRingHom_comp (R := R) ψ φ).symm)
       x
     have hcompdense := congrFun
       (congrArg DFunLike.coe

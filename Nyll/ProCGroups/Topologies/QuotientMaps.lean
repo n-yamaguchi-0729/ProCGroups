@@ -55,16 +55,8 @@ theorem map_ker_eq_bot_of_map_eq_of_ker_le
     (hNM : N ≤ M.comap f) (hmap : N.map f = M) (hker : f.ker ≤ N) :
     (QuotientGroup.map (N := N) (M := M) (f := f) hNM).ker = ⊥ := by
   have hcomap : M.comap f = N := comap_eq_of_map_eq_of_ker_le f hmap hker
-  calc
-    (QuotientGroup.map (N := N) (M := M) (f := f) hNM).ker =
-        Subgroup.map (QuotientGroup.mk' N) (Subgroup.comap f M) := by
-          simpa using QuotientGroup.ker_map (N := N) (M := M) (f := f) hNM
-    _ = Subgroup.map (QuotientGroup.mk' N) N := by simp only [hcomap,
-        _root_.QuotientGroup.map_mk'_self]
-    _ = ⊥ := by
-      refine (Subgroup.map_eq_bot_iff (f := QuotientGroup.mk' N) (H := N)).2 ?_
-      intro x hx
-      simpa using hx
+  exact (MonoidHom.ker_eq_bot_iff (f := _root_.QuotientGroup.map N M f hNM)).2
+    ((_root_.QuotientGroup.map_injective_iff N M f hNM).2 hcomap.le)
 
 /--
 A surjective homomorphism induces an isomorphism on quotients whenever it maps the source normal
@@ -323,18 +315,18 @@ def restrictPreimage (f : G →ₜ* Q) (H : Subgroup Q) :
     (H.comap f.toMonoidHom) →ₜ* H := by
   refine
     { toMonoidHom :=
-        { toFun := fun x => ⟨f x.1, x.2⟩
+        { toFun := fun x => ⟨f x.val, x.property⟩
           map_one' := by
             ext
             simp only [_root_.ContinuousMonoidHom.coe_toMonoidHom, OneMemClass.coe_one, map_one]
           map_mul' := by
             intro x y
             ext
-            exact f.map_mul x.1 y.1}
+            exact f.map_mul x.val y.val}
       continuous_toFun := by
-        have hcont : Continuous (fun x : H.comap f.toMonoidHom => f x.1) :=
-          f.continuous.comp continuous_subtype_val
-        exact hcont.subtype_mk (by intro x; exact x.2) }
+        have hcont : Continuous (fun x : H.comap f.toMonoidHom => f x.val) :=
+          f.continuous.comp continuous_induced_dom
+        exact hcont.subtype_mk (by intro x; exact x.property) }
 
 omit [IsTopologicalGroup G] [IsTopologicalGroup Q] in
 /-- The restriction to a subgroup preimage is surjective if the original map is surjective. -/
@@ -342,7 +334,7 @@ theorem restrictPreimage_surjective (f : G →ₜ* Q) (hf : Function.Surjective 
     (H : Subgroup Q) :
     Function.Surjective (restrictPreimage f H) := by
   intro y
-  rcases hf y.1 with ⟨x, hx⟩
+  rcases hf y.val with ⟨x, hx⟩
   refine ⟨⟨x, ?_⟩, ?_⟩
   · change f x ∈ H
     simp only [hx, SetLike.coe_mem]
@@ -352,7 +344,7 @@ omit [IsTopologicalGroup G] [IsTopologicalGroup Q] in
 /-- The kernel of the restriction to a subgroup preimage is detected by the ambient map. -/
 theorem restrictPreimage_eq_one_iff {f : G →ₜ* Q} {H : Subgroup Q}
     {x : H.comap f.toMonoidHom} :
-    restrictPreimage f H x = 1 ↔ f x.1 = 1 := by
+    restrictPreimage f H x = 1 ↔ f x.val = 1 := by
   constructor
   · intro hx
     exact congrArg Subtype.val hx

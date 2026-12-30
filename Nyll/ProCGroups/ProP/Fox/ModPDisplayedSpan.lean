@@ -111,7 +111,7 @@ theorem presentationFoxCoordinatesModPReduction_kernelFoxRow
     (n : P.quotient.toMonoidHom.ker) :
     presentationFoxCoordinatesModPReduction (p := p) (G := G)
         (kernelFoxRow P n) =
-      presentationModPFoxDerivative P n.1 := by
+      presentationModPFoxDerivative P n.val := by
   rfl
 
 /-- Each displayed mod-`p` row belongs to the finite relation-matrix range. -/
@@ -155,7 +155,7 @@ finite displayed relation matrix. -/
 theorem presentationModPFoxDerivative_mem_relationMatrix_range
     (P : FiniteProPPresentation p d r sourceData G)
     (n : P.quotient.toMonoidHom.ker) :
-    presentationModPFoxDerivative P n.1 ∈
+    presentationModPFoxDerivative P n.val ∈
       LinearMap.range (presentationModPRelationMatrix P) := by
   have hn := kernelFoxRow_mem_displayedRelatorFoxRowClosedSpan P n
   change kernelFoxRow P n ∈ closure

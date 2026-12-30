@@ -29,19 +29,19 @@ noncomputable def Quiver.coveredArrowEquivTotal
   classical
   refine
     { toFun := fun e =>
-        if hpos : Sum.inl e.1.hom ∈ T e.1.left e.1.right then
-            { left := e.1.left
-              right := e.1.right
-              hom := ⟨Sum.inl e.1.hom, hpos⟩ }
+        if hpos : Sum.inl e.val.hom ∈ T e.val.left e.val.right then
+            { left := e.val.left
+              right := e.val.right
+              hom := ⟨Sum.inl e.val.hom, hpos⟩ }
         else
-            { left := e.1.right
-              right := e.1.left
-              hom := ⟨Sum.inr e.1.hom, by
-                rcases e.2 with h | h
+            { left := e.val.right
+              right := e.val.left
+              hom := ⟨Sum.inr e.val.hom, by
+                rcases e.property with h | h
                 · exact False.elim (hpos h)
                 · exact h⟩ }
       invFun := fun e =>
-        match he : e.hom.1 with
+        match he : e.hom.val with
         | Sum.inl f =>
             ⟨⟨e.left, e.right, f⟩, by
               change Sum.inl f ∈ T e.left e.right ∨ Sum.inr f ∈ T e.right e.left
@@ -139,12 +139,12 @@ noncomputable def Arborescence.totalEquivNonRoot
             cases hhom
             rfl
   · intro v
-    let p : Quiver.Path (Quiver.root V) v.1 := default
+    let p : Quiver.Path (Quiver.root V) v.val := default
     have hpne : p.length ≠ 0 := by
       intro hp0
-      exact v.2 (Quiver.Path.eq_of_length_zero p hp0).symm
+      exact v.property (Quiver.Path.eq_of_length_zero p hp0).symm
     rcases (Quiver.Path.length_ne_zero_iff_eq_cons p).mp hpne with ⟨c, p', e, hp⟩
-    refine ⟨⟨c, v.1, e⟩, ?_⟩
+    refine ⟨⟨c, v.val, e⟩, ?_⟩
     exact Subtype.ext rfl
 
 end Quiver

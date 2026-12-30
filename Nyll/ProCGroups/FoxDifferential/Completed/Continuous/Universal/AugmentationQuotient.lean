@@ -57,14 +57,14 @@ def zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard
   Submodule.span (ZCCompletedGroupAlgebra C G)
     (Set.range fun p :
       ProfiniteKernelSubgroup psi × zcCompletedGroupAlgebraStandardAugmentationIdeal C G =>
-        (zcGroupLike C G p.1.1 - 1) • p.2)
+        (zcGroupLike C G p.1.val - 1) • p.2)
 
 omit [IsTopologicalGroup H] in
 /-- A generator \((n-1)s\) lies in the algebraic product \(I(\ker \psi)I(G)\). -/
 theorem zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard_generator_mem
     (psi : ContinuousMonoidHom G H) (n : ProfiniteKernelSubgroup psi)
     (s : zcCompletedGroupAlgebraStandardAugmentationIdeal C G) :
-    (zcGroupLike C G n.1 - 1) • s ∈
+    (zcGroupLike C G n.val - 1) • s ∈
       zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard C psi :=
   Submodule.subset_span (Set.mem_range_self (n, s))
 
@@ -76,7 +76,7 @@ def zcCompletedGroupAlgebraStandardAugmentationIdealProjection
       zcCompletedGroupAlgebraStageAugmentationIdeal C G i := by
   intro x
   let xAug : ZCCompletedGroupAlgebraAugmentationIdeal C G :=
-    ⟨x, zcCompletedGroupAlgebraStandardAugmentationIdeal_le_augmentationIdeal C G x.2⟩
+    ⟨x, zcCompletedGroupAlgebraStandardAugmentationIdeal_le_augmentationIdeal C G x.property⟩
   exact zcCompletedGroupAlgebraAugmentationIdealProjection C G i xAug
 
 /--
@@ -100,9 +100,9 @@ theorem continuous_zcCompletedGroupAlgebraStandardAugmentationIdealProjection
     Continuous (zcCompletedGroupAlgebraStandardAugmentationIdealProjection C i) := by
   have hval : Continuous (fun x : zcCompletedGroupAlgebraStandardAugmentationIdeal C G =>
       zcCompletedGroupAlgebraProjection C G i (x : ZCCompletedGroupAlgebra C G)) :=
-    (continuous_zcCompletedGroupAlgebraProjection C G i).comp continuous_subtype_val
+    (continuous_zcCompletedGroupAlgebraProjection C G i).comp continuous_subtypeVal
   exact Continuous.subtype_mk hval
-    (fun x => (zcCompletedGroupAlgebraStandardAugmentationIdealProjection C i x).2)
+    (fun x => (zcCompletedGroupAlgebraStandardAugmentationIdealProjection C i x).property)
 
 /--
 On a finite coefficient stage, the identity crossed-differential boundary is a left inverse to
@@ -127,7 +127,7 @@ theorem zcCompletedGAStageAugmentationIdeal_identityBoundary_monoidAlgebraToIden
           (x : ZCCompletedGroupAlgebraStage C G i) = 0 := by
     simpa [modNCompletedGroupAlgebraStageAugmentationInClass] using
       (mem_zcCompletedGroupAlgebraStageAugmentationIdeal_iff
-        (C := C) (H := G) (i := i) (x := (x : ZCCompletedGroupAlgebraStage C G i))).1 x.2
+        (C := C) (H := G) (i := i) (x := (x : ZCCompletedGroupAlgebraStage C G i))).1 x.property
   exact
     idCrossedDiffBoundary_monoidAlgebraToModule_of_augmentation_eq_zero
       (S := ModNCompletedCoeff i.1.modulus)
@@ -299,7 +299,7 @@ def zcCompletedGroupAlgebraOpenImageKernelAugmentationIdealMulStageStandard
       (zcCompletedGroupAlgebraOpenImageQuotientMap C hC hForm psi hpsi hfopen i).ker ×
         zcCompletedGroupAlgebraStageAugmentationIdeal C G i =>
         (MonoidAlgebra.of (ModNCompletedCoeff i.1.modulus)
-            (CompletedGroupAlgebraQuotientInClass G C i.2) p.1.1 - 1) • p.2)
+            (CompletedGroupAlgebraQuotientInClass G C i.2) p.1.val - 1) • p.2)
 
 /-- A finite-stage product generator belongs to the finite-stage product submodule. -/
 theorem zcCompletedGAOpenImageKernelAugmentationIdealMulStageStandard_generator_mem
@@ -312,7 +312,7 @@ theorem zcCompletedGAOpenImageKernelAugmentationIdealMulStageStandard_generator_
     (q : (zcCompletedGroupAlgebraOpenImageQuotientMap C hC hForm psi hpsi hfopen i).ker)
     (s : zcCompletedGroupAlgebraStageAugmentationIdeal C G i) :
     (MonoidAlgebra.of (ModNCompletedCoeff i.1.modulus)
-        (CompletedGroupAlgebraQuotientInClass G C i.2) q.1 - 1) • s ∈
+        (CompletedGroupAlgebraQuotientInClass G C i.2) q.val - 1) • s ∈
       zcCompletedGroupAlgebraOpenImageKernelAugmentationIdealMulStageStandard
         C hC hForm psi hpsi hfopen i :=
   Submodule.subset_span (Set.mem_range_self (q, s))
@@ -327,19 +327,19 @@ def zcCompletedGroupAlgebraOpenImageKernelClass
     (n : ProfiniteKernelSubgroup psi) :
     (zcCompletedGroupAlgebraOpenImageQuotientMap C hC hForm psi hpsi hfopen i).ker := by
   refine ⟨(QuotientGroup.mk'
-      ((((OrderDual.ofDual i.2).1 : OpenNormalSubgroup G) : Subgroup G)) n.1 :
+      ((((OrderDual.ofDual i.2).val : OpenNormalSubgroup G) : Subgroup G)) n.val :
         CompletedGroupAlgebraQuotientInClass G C i.2), ?_⟩
   change
     zcCompletedGroupAlgebraOpenImageQuotientMap C hC hForm psi hpsi hfopen i
         (QuotientGroup.mk'
-          ((((OrderDual.ofDual i.2).1 : OpenNormalSubgroup G) : Subgroup G)) n.1 :
+          ((((OrderDual.ofDual i.2).val : OpenNormalSubgroup G) : Subgroup G)) n.val :
             CompletedGroupAlgebraQuotientInClass G C i.2) = 1
   rw [zcCompletedGroupAlgebraOpenImageQuotientMap_mk]
   change QuotientGroup.mk'
       ((((OrderDual.ofDual
-        (zcCompletedGroupAlgebraOpenImageIndexInClass C hForm psi hpsi hfopen i)).1 :
-          OpenNormalSubgroup H) : Subgroup H)) (psi n.1) = 1
-  rw [show psi n.1 = 1 from n.2]
+        (zcCompletedGroupAlgebraOpenImageIndexInClass C hForm psi hpsi hfopen i)).val :
+          OpenNormalSubgroup H) : Subgroup H)) (psi n.val) = 1
+  rw [show psi n.val = 1 from n.property]
   simp only [QuotientGroup.mk'_apply, QuotientGroup.mk_one]
 
 /--
@@ -355,9 +355,9 @@ theorem zcCompletedGroupAlgebraOpenImageKernelClass_val
     (hfopen : IsOpenMap psi)
     (i : ZCCompletedGroupAlgebraIndex C G)
     (n : ProfiniteKernelSubgroup psi) :
-    (zcCompletedGroupAlgebraOpenImageKernelClass C hC hForm psi hpsi hfopen i n).1 =
+    (zcCompletedGroupAlgebraOpenImageKernelClass C hC hForm psi hpsi hfopen i n).val =
       QuotientGroup.mk'
-        ((((OrderDual.ofDual i.2).1 : OpenNormalSubgroup G) : Subgroup G)) n.1 :=
+        ((((OrderDual.ofDual i.2).val : OpenNormalSubgroup G) : Subgroup G)) n.val :=
   rfl
 
 /-- The finite-stage augmentation-ideal projection is compatible with scalar multiplication. -/
@@ -372,19 +372,19 @@ theorem zcCompletedGroupAlgebraStandardAugmentationIdealProjection_kernel_genera
     (n : ProfiniteKernelSubgroup psi)
     (s : zcCompletedGroupAlgebraStandardAugmentationIdeal C G) :
     zcCompletedGroupAlgebraStandardAugmentationIdealProjection C i
-        ((zcGroupLike C G n.1 - 1) • s) =
+        ((zcGroupLike C G n.val - 1) • s) =
       (MonoidAlgebra.of (ModNCompletedCoeff i.1.modulus)
           (CompletedGroupAlgebraQuotientInClass G C i.2)
           (zcCompletedGroupAlgebraOpenImageKernelClass
-            C hC hForm psi hpsi hfopen i n).1 - 1) •
+            C hC hForm psi hpsi hfopen i n).val - 1) •
         zcCompletedGroupAlgebraStandardAugmentationIdealProjection C i s := by
   apply Subtype.ext
   change zcCompletedGroupAlgebraProjection C G i
-      ((zcGroupLike C G n.1 - 1) * (s : ZCCompletedGroupAlgebra C G)) =
+      ((zcGroupLike C G n.val - 1) * (s : ZCCompletedGroupAlgebra C G)) =
     (MonoidAlgebra.of (ModNCompletedCoeff i.1.modulus)
         (CompletedGroupAlgebraQuotientInClass G C i.2)
         (QuotientGroup.mk'
-          ((((OrderDual.ofDual i.2).1 : OpenNormalSubgroup G) : Subgroup G)) n.1) - 1) *
+          ((((OrderDual.ofDual i.2).val : OpenNormalSubgroup G) : Subgroup G)) n.val) - 1) *
       zcCompletedGroupAlgebraProjection C G i (s : ZCCompletedGroupAlgebra C G)
   rw [zcCompletedGroupAlgebraProjection_mul]
   simp only [zcCompletedGroupAlgebraProjection_sub, zcCompletedGroupAlgebraProjection_groupLike,
@@ -463,7 +463,7 @@ theorem zcCompletedGAOpenImageKernelAugmentationIdealMulStageStandard_mem_proj
         (C := C) (H := G) i s with
       ⟨s', hs', hs'proj⟩
     let sStd : zcCompletedGroupAlgebraStandardAugmentationIdeal C G := ⟨s', hs'⟩
-    refine ⟨(zcGroupLike C G n.1 - 1) • sStd,
+    refine ⟨(zcGroupLike C G n.val - 1) • sStd,
       zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard_generator_mem C psi n sStd, ?_⟩
     rw [zcCompletedGroupAlgebraStandardAugmentationIdealProjection_kernel_generator_smul
       C hC hForm psi hpsi hfopen i n sStd]
@@ -472,10 +472,10 @@ theorem zcCompletedGAOpenImageKernelAugmentationIdealMulStageStandard_mem_proj
       (MonoidAlgebra.of (ModNCompletedCoeff i.1.modulus)
           (CompletedGroupAlgebraQuotientInClass G C i.2)
           (QuotientGroup.mk'
-            ((((OrderDual.ofDual i.2).1 : OpenNormalSubgroup G) : Subgroup G)) n.1) - 1) *
+            ((((OrderDual.ofDual i.2).val : OpenNormalSubgroup G) : Subgroup G)) n.val) - 1) *
         zcCompletedGroupAlgebraProjection C G i s' =
       (MonoidAlgebra.of (ModNCompletedCoeff i.1.modulus)
-          (CompletedGroupAlgebraQuotientInClass G C i.2) q.1 - 1) * s.1
+          (CompletedGroupAlgebraQuotientInClass G C i.2) q.val - 1) * s.val
     rw [hn, hs'proj]
   · refine ⟨0, (zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard C psi).zero_mem, ?_⟩
     simp only [zcCompletedGroupAlgebraStandardAugmentationIdealProjection_zero]
@@ -1457,7 +1457,7 @@ def zcCompletedDifferentialModuleOpenImageIndex
     intro g hg
     change psi g ∈
       ((((OrderDual.ofDual
-        (zcCompletedGroupAlgebraOpenImageTargetIndex C hForm psi hpsi hfopen i).2).1 :
+        (zcCompletedGroupAlgebraOpenImageTargetIndex C hForm psi hpsi hfopen i).2).val :
           OpenNormalSubgroup H) : Subgroup H))
     exact ⟨g, hg, rfl⟩
 
@@ -1859,7 +1859,7 @@ theorem continuous_zcCompletedGASourceBoundaryToKerAugClosedQuot
     exact Continuous.subtype_mk hval
       (fun g =>
         (zcCompletedGroupAlgebraBoundaryToStandardAugmentationIdeal
-          C G (MonoidHom.id G) g).2)
+          C G (MonoidHom.id G) g).property)
   have hq :
       Continuous (fun x : zcCompletedGroupAlgebraStandardAugmentationIdeal C G =>
         (Submodule.Quotient.mk x :
@@ -1875,7 +1875,7 @@ theorem zcCompletedGroupAlgebraKernelAugmentationIdealQuotient_mk_generator_smul
     (s : zcCompletedGroupAlgebraStandardAugmentationIdeal C G) :
     Submodule.Quotient.mk
         (p := zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard C psi)
-        ((zcGroupLike C G n.1 - 1) • s) = 0 := by
+        ((zcGroupLike C G n.val - 1) • s) = 0 := by
   apply (Submodule.Quotient.mk_eq_zero
     (p := zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard C psi)).2
   exact zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard_generator_mem C psi n s
@@ -1901,11 +1901,11 @@ theorem zcCompletedGroupAlgebraKernelAugmentationQuotient_groupLike_smul_eq_of_m
       rw [map_mul, map_inv, h]
       simp only [inv_mul_cancel]⟩
   have hgen :
-      (zcGroupLike C G n.1 - 1) • y ∈
+      (zcGroupLike C G n.val - 1) • y ∈
         zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard C psi :=
     zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard_generator_mem C psi n y
   have hmem :
-      zcGroupLike C G g₂ • ((zcGroupLike C G n.1 - 1) • y) ∈
+      zcGroupLike C G g₂ • ((zcGroupLike C G n.val - 1) • y) ∈
         zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard C psi :=
     (zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard C psi).smul_mem
       (zcGroupLike C G g₂) hgen
@@ -1914,7 +1914,7 @@ theorem zcCompletedGroupAlgebraKernelAugmentationQuotient_groupLike_smul_eq_of_m
   change zcGroupLike C G g₁ * (y : ZCCompletedGroupAlgebra C G) -
       zcGroupLike C G g₂ * (y : ZCCompletedGroupAlgebra C G) =
     zcGroupLike C G g₂ *
-      ((zcGroupLike C G n.1 - 1) * (y : ZCCompletedGroupAlgebra C G))
+      ((zcGroupLike C G n.val - 1) * (y : ZCCompletedGroupAlgebra C G))
   rw [sub_mul, one_mul, mul_sub, ← mul_assoc, ← map_mul]
   simp only [mul_inv_cancel_left, n]
 
@@ -2319,7 +2319,7 @@ theorem mulStandard_mul_mem_of_mem_kernelAugIdealMul
     (hk : k ∈ zcCompletedGroupAlgebraKernelAugmentationIdealMul C psi)
     (y : zcCompletedGroupAlgebraStandardAugmentationIdeal C G) :
     (⟨k * (y : ZCCompletedGroupAlgebra C G),
-      (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.2⟩ :
+      (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.property⟩ :
         zcCompletedGroupAlgebraStandardAugmentationIdeal C G) ∈
       zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard C psi := by
   let S := zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard C psi
@@ -2327,7 +2327,7 @@ theorem mulStandard_mul_mem_of_mem_kernelAugIdealMul
     (p := fun k _ =>
       ∀ y : zcCompletedGroupAlgebraStandardAugmentationIdeal C G,
         (⟨k * (y : ZCCompletedGroupAlgebra C G),
-          (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.2⟩ :
+          (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.property⟩ :
             zcCompletedGroupAlgebraStandardAugmentationIdeal C G) ∈ S) ?_ ?_ ?_ ?_ hk y
   · rintro _ ⟨n, rfl⟩ y
     exact zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard_generator_mem C psi n y
@@ -2337,10 +2337,10 @@ theorem mulStandard_mul_mem_of_mem_kernelAugIdealMul
     simp only [zero_mul, zcCompletedGroupAlgebraProjection_zero, ZeroMemClass.coe_zero]
   · intro a b _ _ ha hb y
     have hsum : (⟨a * (y : ZCCompletedGroupAlgebra C G),
-          (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left a y.2⟩ :
+          (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left a y.property⟩ :
             zcCompletedGroupAlgebraStandardAugmentationIdeal C G) +
         (⟨b * (y : ZCCompletedGroupAlgebra C G),
-          (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left b y.2⟩ :
+          (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left b y.property⟩ :
             zcCompletedGroupAlgebraStandardAugmentationIdeal C G) ∈ S :=
       S.add_mem (ha y) (hb y)
     convert hsum using 1
@@ -2351,7 +2351,7 @@ theorem mulStandard_mul_mem_of_mem_kernelAugIdealMul
   · intro a b _ hb y
     have hsmul : a •
         (⟨b * (y : ZCCompletedGroupAlgebra C G),
-          (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left b y.2⟩ :
+          (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left b y.property⟩ :
             zcCompletedGroupAlgebraStandardAugmentationIdeal C G) ∈ S :=
       S.smul_mem a (hb y)
     convert hsmul using 1
@@ -2373,7 +2373,7 @@ theorem zcCompletedGAKernelAugmentationIdealMulStandard_mul_mem_closure_of_mem_k
     (hk : k ∈ RingHom.ker (zcCompletedGroupAlgebraMap C hC psi))
     (y : zcCompletedGroupAlgebraStandardAugmentationIdeal C G) :
     (⟨k * (y : ZCCompletedGroupAlgebra C G),
-      (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.2⟩ :
+      (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.property⟩ :
         zcCompletedGroupAlgebraStandardAugmentationIdeal C G) ∈
       closure
         ((zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard C psi :
@@ -2382,12 +2382,12 @@ theorem zcCompletedGAKernelAugmentationIdealMulStandard_mul_mem_closure_of_mem_k
   let I := zcCompletedGroupAlgebraKernelAugmentationIdealMul C psi
   let S := zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard C psi
   let f : R → zcCompletedGroupAlgebraStandardAugmentationIdeal C G := fun a =>
-    ⟨a * (y : R), (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left a y.2⟩
+    ⟨a * (y : R), (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left a y.property⟩
   have hf : Continuous f := by
     have hmul : Continuous (fun a : R => a * (y : R)) :=
       continuous_id.mul continuous_const
     exact Continuous.subtype_mk hmul
-      (fun a => (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left a y.2)
+      (fun a => (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left a y.property)
   have hkClosure : k ∈ closure ((I : Set R)) := by
     have hEq :=
       closure_zcCompletedGAKernelAugmentationIdealMul_eq_ker_map_of_openMap_surj
@@ -2418,7 +2418,7 @@ theorem zcCompletedGAKernelAugmentationIdealMulStandard_mul_mem_closed_of_mem_ke
     (hk : k ∈ RingHom.ker (zcCompletedGroupAlgebraMap C hC psi))
     (y : zcCompletedGroupAlgebraStandardAugmentationIdeal C G) :
     (⟨k * (y : ZCCompletedGroupAlgebra C G),
-      (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.2⟩ :
+      (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.property⟩ :
         zcCompletedGroupAlgebraStandardAugmentationIdeal C G) ∈
       zcCompletedGroupAlgebraKernelAugmentationIdealMulStandardClosed
         C hC hForm psi hpsi hfopen := by
@@ -2442,7 +2442,7 @@ theorem zcCompletedGAKernelAugmentationIdealMulStandard_kernelMulStandard_le_clo
       k ∈ RingHom.ker (zcCompletedGroupAlgebraMap C hC psi) →
       ∀ y : zcCompletedGroupAlgebraStandardAugmentationIdeal C G,
         (⟨k * (y : ZCCompletedGroupAlgebra C G),
-          (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.2⟩ :
+          (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.property⟩ :
             zcCompletedGroupAlgebraStandardAugmentationIdeal C G) ∈
           zcCompletedGroupAlgebraKernelAugmentationIdealMulStandardClosed
             C hC hForm psi hpsi hfopen := by
@@ -2469,7 +2469,7 @@ theorem zcCompletedGAKernelAugmentationIdealMulStandard_kernelMulStandard_le_of_
       k ∈ RingHom.ker (zcCompletedGroupAlgebraMap C hC psi) →
       ∀ y : zcCompletedGroupAlgebraStandardAugmentationIdeal C G,
         (⟨k * (y : ZCCompletedGroupAlgebra C G),
-          (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.2⟩ :
+          (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.property⟩ :
             zcCompletedGroupAlgebraStandardAugmentationIdeal C G) ∈
           zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard C psi := by
   intro k hk y
@@ -2499,7 +2499,7 @@ theorem kernelMulStandard_le_of_toClosedQuotient_inj
       k ∈ RingHom.ker (zcCompletedGroupAlgebraMap C hC psi) →
       ∀ y : zcCompletedGroupAlgebraStandardAugmentationIdeal C G,
         (⟨k * (y : ZCCompletedGroupAlgebra C G),
-          (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.2⟩ :
+          (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.property⟩ :
             zcCompletedGroupAlgebraStandardAugmentationIdeal C G) ∈
           zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard C psi := by
   intro k hk y
@@ -2509,7 +2509,7 @@ theorem kernelMulStandard_le_of_toClosedQuotient_inj
       C hC hForm psi hpsi hfopen
   let x : zcCompletedGroupAlgebraStandardAugmentationIdeal C G :=
     ⟨k * (y : ZCCompletedGroupAlgebra C G),
-      (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.2⟩
+      (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.property⟩
   have hxT : x ∈ T :=
     zcCompletedGAKernelAugmentationIdealMulStandard_mul_mem_closed_of_mem_ker_map
       C hC hForm psi hpsi hfopen hk y
@@ -2539,7 +2539,7 @@ theorem zcCompletedGAKerAugQuot_ker_map_smul_eq_zero_of_kernelMulStandard_le
         k ∈ RingHom.ker (zcCompletedGroupAlgebraMap C hC psi) →
         ∀ y : zcCompletedGroupAlgebraStandardAugmentationIdeal C G,
           (⟨k * (y : ZCCompletedGroupAlgebra C G),
-            (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.2⟩ :
+            (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.property⟩ :
               zcCompletedGroupAlgebraStandardAugmentationIdeal C G) ∈
             zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard C psi)
     (k : ZCCompletedGroupAlgebra C G)
@@ -2553,7 +2553,7 @@ theorem zcCompletedGAKerAugQuot_ker_map_smul_eq_zero_of_kernelMulStandard_le
     (p := zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard C psi)).2
   change
     (⟨k * (y : ZCCompletedGroupAlgebra C G),
-      (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.2⟩ :
+      (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.property⟩ :
         zcCompletedGroupAlgebraStandardAugmentationIdeal C G) ∈
       zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard C psi
   exact hker_mul k hk y
@@ -2605,7 +2605,7 @@ def zcCompletedGAKerAugQuotTargetCompletedModuleOfSurjective_of_kernelMulStandar
         k ∈ RingHom.ker (zcCompletedGroupAlgebraMap C hC psi) →
         ∀ y : zcCompletedGroupAlgebraStandardAugmentationIdeal C G,
           (⟨k * (y : ZCCompletedGroupAlgebra C G),
-            (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.2⟩ :
+            (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.property⟩ :
               zcCompletedGroupAlgebraStandardAugmentationIdeal C G) ∈
             zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard C psi) :
     Module (ZCCompletedGroupAlgebra C H) (KernelAugmentationIdealQuotient C psi) := by
@@ -2677,7 +2677,7 @@ theorem zcCompletedGroupAlgebraKernelAugmentationClosedQuotient_ker_map_smul_eq_
       C hC hForm psi hpsi hfopen)).2
   change
     (⟨k * (y : ZCCompletedGroupAlgebra C G),
-      (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.2⟩ :
+      (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.property⟩ :
         zcCompletedGroupAlgebraStandardAugmentationIdeal C G) ∈
       zcCompletedGroupAlgebraKernelAugmentationIdealMulStandardClosed
         C hC hForm psi hpsi hfopen
@@ -2778,13 +2778,13 @@ theorem continuous_zcCompletedGAKerAugClosedQuot_source_smul_const
   have hpre :
       Continuous (fun a : ZCCompletedGroupAlgebra C G =>
         (⟨a * (y : ZCCompletedGroupAlgebra C G),
-          (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left a y.2⟩ :
+          (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left a y.property⟩ :
           zcCompletedGroupAlgebraStandardAugmentationIdeal C G)) := by
     have hmul : Continuous (fun a : ZCCompletedGroupAlgebra C G =>
         a * (y : ZCCompletedGroupAlgebra C G)) :=
       continuous_id.mul continuous_const
     exact Continuous.subtype_mk hmul
-      (fun a => (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left a y.2)
+      (fun a => (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left a y.property)
   have hq :
       Continuous (fun z : zcCompletedGroupAlgebraStandardAugmentationIdeal C G =>
         (Submodule.Quotient.mk
@@ -2797,7 +2797,7 @@ theorem continuous_zcCompletedGAKerAugClosedQuot_source_smul_const
       (p := zcCompletedGroupAlgebraKernelAugmentationIdealMulStandardClosed
         C hC hForm psi hpsi hfopen)
       ⟨a * (y : ZCCompletedGroupAlgebra C G),
-        (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left a y.2⟩ :
+        (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left a y.property⟩ :
       KernelAugmentationIdealClosedQuotient C hC hForm psi hpsi hfopen))
   exact hq.comp hpre
 
@@ -2862,14 +2862,15 @@ theorem continuous_zcCompletedGroupAlgebraKernelAugmentationClosedQuotient_sourc
       Continuous (fun p : ZCCompletedGroupAlgebra C G ×
           zcCompletedGroupAlgebraStandardAugmentationIdeal C G =>
         (⟨p.1 * (p.2 : ZCCompletedGroupAlgebra C G),
-          (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left p.1 p.2.2⟩ :
+          (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left p.1 p.2.property⟩ :
           zcCompletedGroupAlgebraStandardAugmentationIdeal C G)) := by
     have hmul : Continuous (fun p : ZCCompletedGroupAlgebra C G ×
         zcCompletedGroupAlgebraStandardAugmentationIdeal C G =>
         p.1 * (p.2 : ZCCompletedGroupAlgebra C G)) :=
-      continuous_fst.mul (continuous_subtype_val.comp continuous_snd)
+      continuous_fst.mul (continuous_subtypeVal.comp continuous_snd)
     exact Continuous.subtype_mk hmul
-      (fun p => (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left p.1 p.2.2)
+      (fun p => (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left p.1
+        p.2.property)
   have hmk :
       Continuous (fun z : zcCompletedGroupAlgebraStandardAugmentationIdeal C G =>
         (Submodule.Quotient.mk (p := S) z :
@@ -2879,7 +2880,7 @@ theorem continuous_zcCompletedGroupAlgebraKernelAugmentationClosedQuotient_sourc
       zcCompletedGroupAlgebraStandardAugmentationIdeal C G =>
     (Submodule.Quotient.mk (p := S)
       ⟨p.1 * (p.2 : ZCCompletedGroupAlgebra C G),
-        (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left p.1 p.2.2⟩ :
+        (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left p.1 p.2.property⟩ :
       KernelAugmentationIdealClosedQuotient C hC hForm psi hpsi hfopen))
   exact hmk.comp hpre
 
@@ -3454,22 +3455,22 @@ theorem zcCompletedDifferentialModuleIdentitySourceStageRingHom_transition_mapSt
     change MonoidAlgebra.mapDomain _ _ = MonoidAlgebra.mapDomain _ _
     let targetSubgroup : Subgroup G :=
       ((OrderDual.ofDual (completedGroupAlgebraComapIndexInClass
-        (G := G) (H := H) C hC psi i.target.2)).1 : OpenNormalSubgroup G)
-    have hsource_le : (i.source.1 : Subgroup G) ≤ targetSubgroup := by
+        (G := G) (H := H) C hC psi i.target.2)).val : OpenNormalSubgroup G)
+    have hsource_le : (i.source.val : Subgroup G) ≤ targetSubgroup := by
       change
-        (i.source.1 : Subgroup G) ≤
-          (((OrderDual.ofDual i.target.2).1 : OpenNormalSubgroup H) : Subgroup H).comap
+        (i.source.val : Subgroup G) ≤
+          (((OrderDual.ofDual i.target.2).val : OpenNormalSubgroup H) : Subgroup H).comap
             psi.toMonoidHom
       exact i.compatible
     have hsource_le_id :
-        (i.source.1 : Subgroup G) ≤
+        (i.source.val : Subgroup G) ≤
           Subgroup.comap (MonoidHom.id G) targetSubgroup := by
       intro a ha
       exact hsource_le ha
     let qSource : CompletedGroupAlgebraQuotientInClass G C (OrderDual.toDual i.source) :=
-      QuotientGroup.mk' (i.source.1 : Subgroup G) g
+      QuotientGroup.mk' (i.source.val : Subgroup G) g
     have hmap :
-        (QuotientGroup.map (i.source.1 : Subgroup G)
+        (QuotientGroup.map (i.source.val : Subgroup G)
           targetSubgroup
           (MonoidHom.id G) hsource_le_id) qSource =
             (QuotientGroup.mk'
@@ -3478,12 +3479,12 @@ theorem zcCompletedDifferentialModuleIdentitySourceStageRingHom_transition_mapSt
                 (completedGroupAlgebraComapIndexInClass
                   (G := G) (H := H) C hC psi i.target.2)) := by
       exact QuotientGroup.map_mk'
-        (i.source.1 : Subgroup G) targetSubgroup
+        (i.source.val : Subgroup G) targetSubgroup
         (MonoidHom.id G) hsource_le_id g
     change
       MonoidAlgebra.mapDomain _
           (MonoidAlgebra.single
-            ((QuotientGroup.map (i.source.1 : Subgroup G)
+            ((QuotientGroup.map (i.source.val : Subgroup G)
               targetSubgroup
               (MonoidHom.id G) hsource_le_id) qSource) 1) =
         MonoidAlgebra.mapDomain _
@@ -3498,20 +3499,20 @@ theorem zcCompletedDifferentialModuleIdentitySourceStageRingHom_transition_mapSt
         ((completedGroupAlgebraComapQuotientMapInClass (G := G) (H := H) C hC psi i.target.2)
           (QuotientGroup.mk'
             ((((OrderDual.ofDual (completedGroupAlgebraComapIndexInClass
-              (G := G) (H := H) C hC psi i.target.2)).1 :
+              (G := G) (H := H) C hC psi i.target.2)).val :
                 OpenNormalSubgroup G) : Subgroup G)) g)) 1 =
       MonoidAlgebra.single
         ((zcCompletedDifferentialModuleStagePsi C psi.toMonoidHom i)
-          (QuotientGroup.mk' (i.source.1 : Subgroup G) g)) 1
+          (QuotientGroup.mk' (i.source.val : Subgroup G) g)) 1
     rw [completedGroupAlgebraComapQuotientMapInClass_mk]
     change MonoidAlgebra.single (QuotientGroup.mk'
-        ((((OrderDual.ofDual i.target.2).1 : OpenNormalSubgroup H) : Subgroup H))
+        ((((OrderDual.ofDual i.target.2).val : OpenNormalSubgroup H) : Subgroup H))
         (psi g)) 1 =
       MonoidAlgebra.single
-        ((QuotientGroup.map (i.source.1 : Subgroup G)
-          ((((OrderDual.ofDual i.target.2).1 : OpenNormalSubgroup H) : Subgroup H))
+        ((QuotientGroup.map (i.source.val : Subgroup G)
+          ((((OrderDual.ofDual i.target.2).val : OpenNormalSubgroup H) : Subgroup H))
           psi.toMonoidHom i.compatible)
-          (QuotientGroup.mk' (i.source.1 : Subgroup G) g)) 1
+          (QuotientGroup.mk' (i.source.val : Subgroup G) g)) 1
     rw [QuotientGroup.map_mk']
     rfl
   · intro x y hx hy
@@ -3883,7 +3884,7 @@ theorem continuous_zcToStdAugIdeal_naturalTopology
     exact continuous_zcToCompletedGroupAlgebra_naturalTopology C hC psi
   exact Continuous.subtype_mk hval
     (fun x => (zcToStdAugIdeal
-      C H psi.toMonoidHom x).2)
+      C H psi.toMonoidHom x).property)
 
 /--
 Kernel group-like source scalars act trivially on the separated module after scalar restriction
@@ -3896,13 +3897,13 @@ theorem zcSeparatedCompletedDifferentialModule_source_kernel_groupLike_smul
     let : Module (ZCCompletedGroupAlgebra C G)
         (ZCSeparatedCompletedDifferentialModule C psi.toMonoidHom) :=
       Module.compHom _ (zcCompletedGroupAlgebraMap C hC psi)
-    zcGroupLike C G n.1 • x = x := by
+    zcGroupLike C G n.val • x = x := by
   intro sourceModule
-  change zcCompletedGroupAlgebraMap C hC psi (zcGroupLike C G n.1) • x = x
+  change zcCompletedGroupAlgebraMap C hC psi (zcGroupLike C G n.val) • x = x
   rw [zcCompletedGroupAlgebraMap_groupLike]
-  have hn : psi n.1 = 1 := by
+  have hn : psi n.val = 1 := by
     exact MonoidHom.mem_ker.mp
-      (show n.1 ∈ psi.toMonoidHom.ker from n.2)
+      (show n.val ∈ psi.toMonoidHom.ker from n.property)
   rw [hn]
   rw [map_one]
   exact one_smul _ x
@@ -3935,11 +3936,11 @@ theorem zcSeparatedCompletedDifferentialModule_source_kernel_sub_one_smul
     let : Module (ZCCompletedGroupAlgebra C G)
         (ZCSeparatedCompletedDifferentialModule C psi.toMonoidHom) :=
       Module.compHom _ (zcCompletedGroupAlgebraMap C hC psi)
-    (zcGroupLike C G n.1 - 1) • x = 0 := by
+    (zcGroupLike C G n.val - 1) • x = 0 := by
   intro sourceModule
   calc
-    (zcGroupLike C G n.1 - 1) • x =
-        zcGroupLike C G n.1 • x - x := by
+    (zcGroupLike C G n.val - 1) • x =
+        zcGroupLike C G n.val • x - x := by
       rw [sub_smul, one_smul]
     _ = 0 := by
       rw [zcSeparatedCompletedDifferentialModule_source_kernel_groupLike_smul C hC psi n x]
@@ -3955,7 +3956,7 @@ theorem zcDiffModuleIdToZCSepDiffModule_kernel_sub_one_smul
     (psi : ContinuousMonoidHom G H) (n : ProfiniteKernelSubgroup psi)
     (x : ZCCompletedDifferentialModule C (MonoidHom.id G)) :
     zcCompletedDifferentialModuleIdToZCSeparatedCompletedDifferentialModule C hC psi
-        ((zcGroupLike C G n.1 - 1) • x) = 0 := by
+        ((zcGroupLike C G n.val - 1) • x) = 0 := by
   let : Module (ZCCompletedGroupAlgebra C G)
       (ZCSeparatedCompletedDifferentialModule C psi.toMonoidHom) :=
     Module.compHom _ (zcCompletedGroupAlgebraMap C hC psi)
@@ -4384,7 +4385,7 @@ theorem
     (n : ProfiniteKernelSubgroup psi)
     (s : zcCompletedGroupAlgebraStandardAugmentationIdeal C G) :
     stdAugIdealToZCSepDiffOfBoundaryKernel
-        C hC psi hker ((zcGroupLike C G n.1 - 1) • s) = 0 := by
+        C hC psi hker ((zcGroupLike C G n.val - 1) • s) = 0 := by
   let : Module (ZCCompletedGroupAlgebra C G)
       (ZCSeparatedCompletedDifferentialModule C psi.toMonoidHom) :=
     Module.compHom _ (zcCompletedGroupAlgebraMap C hC psi)
@@ -4403,21 +4404,21 @@ theorem
   have hcomp :=
     congrArg
       (fun F =>
-        F ((zcGroupLike C G n.1 - 1) • y))
+        F ((zcGroupLike C G n.val - 1) • y))
       (stdAugIdealToZCSepDiffOfBoundaryKernel_comp_zcToStdAugIdeal
         C hC psi hker)
   change
-    M (f ((zcGroupLike C G n.1 - 1) • y)) =
-      L ((zcGroupLike C G n.1 - 1) • y) at hcomp
+    M (f ((zcGroupLike C G n.val - 1) • y)) =
+      L ((zcGroupLike C G n.val - 1) • y) at hcomp
   have harg :
-      (zcGroupLike C G n.1 - 1) • s =
-        f ((zcGroupLike C G n.1 - 1) • y) := by
+      (zcGroupLike C G n.val - 1) • s =
+        f ((zcGroupLike C G n.val - 1) • y) := by
     rw [map_smul, hy]
   calc
-    M ((zcGroupLike C G n.1 - 1) • s) =
-        M (f ((zcGroupLike C G n.1 - 1) • y)) := by
+    M ((zcGroupLike C G n.val - 1) • s) =
+        M (f ((zcGroupLike C G n.val - 1) • y)) := by
           rw [harg]
-    _ = L ((zcGroupLike C G n.1 - 1) • y) := by
+    _ = L ((zcGroupLike C G n.val - 1) • y) := by
           exact hcomp
     _ = 0 := by
           exact
@@ -5752,7 +5753,7 @@ theorem zcDiffToKerAugClosedQuotOfSurj_surj
           (Set.range fun h : G => zcGroupLike C G h - 1) := by
       change (y : ZCCompletedGroupAlgebra C G) ∈
         zcCompletedGroupAlgebraStandardAugmentationIdeal C G
-      exact y.2
+      exact y.property
     refine Submodule.span_induction
       (p := fun z hz =>
         P
@@ -6143,7 +6144,7 @@ theorem zcSepDiffToKerAugClosedQuot_comp_kerAugIdealQuotToZCSepDiffLinear
         (Set.range fun h : G => zcGroupLike C G h - 1) := by
     change (y : ZCCompletedGroupAlgebra C G) ∈
       zcCompletedGroupAlgebraStandardAugmentationIdeal C G
-    exact y.2
+    exact y.property
   exact
     (Submodule.span_induction
       (p := fun z hz =>
@@ -6377,7 +6378,7 @@ theorem zcCompletedGAKerAugQuotTargetCompletedModuleOfSurjective_map_smul
         k ∈ RingHom.ker (zcCompletedGroupAlgebraMap C hC psi) →
         ∀ y : zcCompletedGroupAlgebraStandardAugmentationIdeal C G,
           (⟨k * (y : ZCCompletedGroupAlgebra C G),
-            (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.2⟩ :
+            (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.property⟩ :
               zcCompletedGroupAlgebraStandardAugmentationIdeal C G) ∈
             zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard C psi)
     (a : ZCCompletedGroupAlgebra C G) (x : KernelAugmentationIdealQuotient C psi) :
@@ -6419,7 +6420,7 @@ theorem zcCompletedGAKerAugQuotTargetCompletedModuleOfSurjective_groupLike_smul
         k ∈ RingHom.ker (zcCompletedGroupAlgebraMap C hC psi) →
         ∀ y : zcCompletedGroupAlgebraStandardAugmentationIdeal C G,
           (⟨k * (y : ZCCompletedGroupAlgebra C G),
-            (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.2⟩ :
+            (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.property⟩ :
               zcCompletedGroupAlgebraStandardAugmentationIdeal C G) ∈
             zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard C psi)
     (g : G) (x : KernelAugmentationIdealQuotient C psi) :
@@ -6447,7 +6448,7 @@ def sourceBoundaryToKerAugTargetCrossedHomOfSurjectiveOfKernelMulStandardLe
         k ∈ RingHom.ker (zcCompletedGroupAlgebraMap C hC psi) →
         ∀ y : zcCompletedGroupAlgebraStandardAugmentationIdeal C G,
           (⟨k * (y : ZCCompletedGroupAlgebra C G),
-            (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.2⟩ :
+            (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.property⟩ :
               zcCompletedGroupAlgebraStandardAugmentationIdeal C G) ∈
             zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard C psi) :
     let : Module (ZCCompletedGroupAlgebra C H) (KernelAugmentationIdealQuotient C psi) :=
@@ -6490,7 +6491,7 @@ def zcDiffToKerAugQuotOfSurj_of_kernelMulStandard_le
         k ∈ RingHom.ker (zcCompletedGroupAlgebraMap C hC psi) →
         ∀ y : zcCompletedGroupAlgebraStandardAugmentationIdeal C G,
           (⟨k * (y : ZCCompletedGroupAlgebra C G),
-            (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.2⟩ :
+            (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.property⟩ :
               zcCompletedGroupAlgebraStandardAugmentationIdeal C G) ∈
             zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard C psi) :
     let : Module (ZCCompletedGroupAlgebra C H) (KernelAugmentationIdealQuotient C psi) :=
@@ -6521,7 +6522,7 @@ theorem zcDiffToKerAugQuotOfSurj_of_kernelMulStandard_le_universal
         k ∈ RingHom.ker (zcCompletedGroupAlgebraMap C hC psi) →
         ∀ y : zcCompletedGroupAlgebraStandardAugmentationIdeal C G,
           (⟨k * (y : ZCCompletedGroupAlgebra C G),
-            (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.2⟩ :
+            (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.property⟩ :
               zcCompletedGroupAlgebraStandardAugmentationIdeal C G) ∈
             zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard C psi)
     (g : G) :
@@ -6554,7 +6555,7 @@ theorem zcDiffToKerAugQuotOfSurj_of_kernelMulStandard_le_surj
         k ∈ RingHom.ker (zcCompletedGroupAlgebraMap C hC psi) →
         ∀ y : zcCompletedGroupAlgebraStandardAugmentationIdeal C G,
           (⟨k * (y : ZCCompletedGroupAlgebra C G),
-            (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.2⟩ :
+            (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.property⟩ :
               zcCompletedGroupAlgebraStandardAugmentationIdeal C G) ∈
             zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard C psi) :
     Function.Surjective
@@ -6580,7 +6581,7 @@ theorem zcDiffToKerAugQuotOfSurj_of_kernelMulStandard_le_surj
           (Set.range fun h : G => zcGroupLike C G h - 1) := by
       change (y : ZCCompletedGroupAlgebra C G) ∈
         zcCompletedGroupAlgebraStandardAugmentationIdeal C G
-      exact y.2
+      exact y.property
     refine Submodule.span_induction
       (p := fun z hz =>
         P
@@ -6657,7 +6658,7 @@ def zcCompletedGAKerAugQuotToClosedQuotientTargetLinear_of_kernelMulStandard_le
         k ∈ RingHom.ker (zcCompletedGroupAlgebraMap C hC psi) →
         ∀ y : zcCompletedGroupAlgebraStandardAugmentationIdeal C G,
           (⟨k * (y : ZCCompletedGroupAlgebra C G),
-            (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.2⟩ :
+            (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.property⟩ :
               zcCompletedGroupAlgebraStandardAugmentationIdeal C G) ∈
             zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard C psi) :
     let : Module (ZCCompletedGroupAlgebra C H) (KernelAugmentationIdealQuotient C psi) :=
@@ -6715,7 +6716,7 @@ theorem zcCompletedGAKerAugQuotToClosedQuotientTargetLinear_of_kernelMulStandard
         k ∈ RingHom.ker (zcCompletedGroupAlgebraMap C hC psi) →
         ∀ y : zcCompletedGroupAlgebraStandardAugmentationIdeal C G,
           (⟨k * (y : ZCCompletedGroupAlgebra C G),
-            (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.2⟩ :
+            (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.property⟩ :
               zcCompletedGroupAlgebraStandardAugmentationIdeal C G) ∈
             zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard C psi)
     (x : zcCompletedGroupAlgebraStandardAugmentationIdeal C G) :
@@ -6750,7 +6751,7 @@ theorem zcDiffToKerAugClosedQuotOfSurj_eq_toClosed_comp_quotient_of_kernelMulSta
         k ∈ RingHom.ker (zcCompletedGroupAlgebraMap C hC psi) →
         ∀ y : zcCompletedGroupAlgebraStandardAugmentationIdeal C G,
           (⟨k * (y : ZCCompletedGroupAlgebra C G),
-            (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.2⟩ :
+            (zcCompletedGroupAlgebraStandardAugmentationIdeal C G).mul_mem_left k y.property⟩ :
               zcCompletedGroupAlgebraStandardAugmentationIdeal C G) ∈
             zcCompletedGroupAlgebraKernelAugmentationIdealMulStandard C psi) :
     (zcCompletedGAKerAugQuotToClosedQuotientTargetLinear_of_kernelMulStandard_le
@@ -6807,14 +6808,14 @@ theorem zcCompletedDifferentialModule_sourceKernelGroupLikeSubOne_smul_eq_zero
     let : Module (ZCCompletedGroupAlgebra C G)
         (ZCCompletedDifferentialModule C psi.toMonoidHom) :=
       Module.compHom _ (zcCompletedGroupAlgebraMap C hC psi)
-    (zcGroupLike C G n.1 - 1) • x = 0 := by
+    (zcGroupLike C G n.val - 1) • x = 0 := by
   intro sourceModule
   have hmap :
-      zcCompletedGroupAlgebraMap C hC psi (zcGroupLike C G n.1 - 1) = 0 := by
+      zcCompletedGroupAlgebraMap C hC psi (zcGroupLike C G n.val - 1) = 0 := by
     rw [map_sub, zcCompletedGroupAlgebraMap_groupLike, map_one]
-    rw [show psi (n : G) = 1 from n.2]
+    rw [show psi (n : G) = 1 from n.property]
     rw [map_one, sub_self]
-  change zcCompletedGroupAlgebraMap C hC psi (zcGroupLike C G n.1 - 1) • x = 0
+  change zcCompletedGroupAlgebraMap C hC psi (zcGroupLike C G n.val - 1) • x = 0
   rw [hmap, zero_smul]
 
 /--
@@ -6835,7 +6836,7 @@ theorem zcCompletedDifferentialModule_kernelAugmentationIdealMulStandard_smul_eq
     (p := fun y : zcCompletedGroupAlgebraStandardAugmentationIdeal C G =>
       fun _ => (y : ZCCompletedGroupAlgebra C G) • x = 0) ?_ ?_ ?_ ?_ hy
   · rintro _ ⟨⟨n, s⟩, rfl⟩
-    change ((zcGroupLike C G n.1 - 1) * (s : ZCCompletedGroupAlgebra C G)) • x = 0
+    change ((zcGroupLike C G n.val - 1) * (s : ZCCompletedGroupAlgebra C G)) • x = 0
     rw [mul_smul]
     exact zcCompletedDifferentialModule_sourceKernelGroupLikeSubOne_smul_eq_zero
       C hC psi n ((s : ZCCompletedGroupAlgebra C G) • x)

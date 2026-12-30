@@ -38,7 +38,7 @@ theorem quotientConjugationTopologicalAbelianizationMap_mk_eq_one_map
           map_one' := Subtype.ext (map_one f)
           map_mul' x y := Subtype.ext (map_mul f (x : G) (y : G)) }
       continuous_toFun := Continuous.subtype_mk
-        (f.continuous.comp continuous_subtype_val) (fun x => ⟨x, x.property, rfl⟩) }
+        (f.continuous.comp continuous_subtypeVal) (fun x => ⟨x, x.property, rfl⟩) }
   apply MulEquiv.ext
   intro a
   obtain ⟨y, rfl⟩ := TopologicalAbelianization.surjective_mk M a

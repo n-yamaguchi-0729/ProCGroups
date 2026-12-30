@@ -108,7 +108,7 @@ def quotientInverseSystem : InverseSystem (I := I) where
   map_id := by
     intro i
     funext x
-    refine Quotient.inductionOn' x ?_
+    refine Quotient.inductionOn x ?_
     intro a
     change QuotientGroup.mk' (Q.N i) (S.map (le_rfl : i ≤ i) a) =
       QuotientGroup.mk' (Q.N i) a
@@ -116,7 +116,7 @@ def quotientInverseSystem : InverseSystem (I := I) where
   map_comp := by
     intro i j k hij hjk
     funext x
-    refine Quotient.inductionOn' x ?_
+    refine Quotient.inductionOn x ?_
     intro a
     change QuotientGroup.mk' (Q.N i) (S.map hij (S.map hjk a)) =
       QuotientGroup.mk' (Q.N i) (S.map (hij.trans hjk) a)
@@ -281,7 +281,7 @@ theorem ker_quotientInverseLimitComparison :
   ext a
   constructor
   · intro ha
-    refine Quotient.inductionOn' a ?_ ha
+    refine Quotient.inductionOn a ?_ ha
     intro x hx
     rw [MonoidHom.mem_ker] at hx
     rw [Subgroup.mem_bot]

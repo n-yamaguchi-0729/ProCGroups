@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -30,7 +30,7 @@ variable {σ R : Type*} [CommRing R] [DecidableEq σ]
 theorem constantCoeff_eraseVariable (i : σ) (f : MvPowerSeries σ R) :
     constantCoeff (eraseVariable i f) = constantCoeff f := by
   rw [← coeff_zero_eq_constantCoeff_apply, coeff_eraseVariable,
-    Finsupp.zero_apply, ite_eq_left rfl, coeff_zero_eq_constantCoeff_apply]
+    zero_apply, ite_eq_left rfl, coeff_zero_eq_constantCoeff_apply]
 
 end MvPowerSeries
 
@@ -50,15 +50,9 @@ variable {r : ℕ} (hbasis : Cardinal.mk sourceData.basis = r)
 local notation "𝓜" => MaxSolvQuot sourceData.carrier 2
 local notation "𝓐" => TopologicalAbelianization sourceData.carrier
 
-local instance : TotallyDisconnectedSpace 𝓜 :=
-  ProCGroups.totallyDisconnectedSpace_quotient_closedNormal
-    (topDerivedTop sourceData.carrier 2) (inferInstance : IsClosed
-      (topDerivedTop sourceData.carrier 2 : Set sourceData.carrier))
+attribute [local instance] totallyDisconnectedSpace_maxSolvQuot
 
-local instance : TotallyDisconnectedSpace 𝓐 :=
-  ProCGroups.totallyDisconnectedSpace_quotient_closedNormal
-    (Subgroup.closedCommutator sourceData.carrier)
-    (Subgroup.isClosed_closedCommutator sourceData.carrier)
+attribute [local instance] totallyDisconnectedSpace_topologicalAbelianization
 
 /-- Every actual reduced group scalar has constant coefficient one. -/
 theorem constantCoeff_freeProPMetabelianReducedScalar

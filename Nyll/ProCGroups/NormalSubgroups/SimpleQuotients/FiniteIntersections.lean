@@ -30,7 +30,7 @@ theorem sInf_normal_of_forall_normal
     (hSnormal : ∀ M ∈ S, M.Normal) :
     (sInf S).Normal := by
   rw [sInf_eq_iInf']
-  exact Subgroup.normal_iInf_normal (fun M : S => hSnormal M.1 M.2)
+  exact Subgroup.normal_iInf_normal (fun M : S => hSnormal M.val M.property)
 
 /--
 Finite-intersection step: in a noncommutative simple quotient, any finite intersection of normal

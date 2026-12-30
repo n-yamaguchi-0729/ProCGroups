@@ -144,7 +144,7 @@ def zcCompletedContinuousCrossedDifferentialEquivContinuousLinearMap :
       (ZCCompletedDifferentialModule C ψ →L[ZCCompletedGroupAlgebra C H] A) where
   toFun delta :=
     zcCompletedDifferentialModuleLiftUniversalContinuousLinearMap
-      (C := C) (G := G) (H := H) (A := A) ψ delta.1 delta.2
+      (C := C) (G := G) (H := H) (A := A) ψ delta.val delta.property
   invFun f :=
     ⟨{ toFun := fun g => f (zcUniversalDifferential C ψ g)
        map_mul' := by
@@ -161,7 +161,7 @@ def zcCompletedContinuousCrossedDifferentialEquivContinuousLinearMap :
     apply CrossedHom.ext
     intro g
     exact crossedHomModuleLift_universal
-      (A := A) (zcCompletedGroupAlgebraScalar C ψ) delta.1 g
+      (A := A) (zcCompletedGroupAlgebraScalar C ψ) delta.val g
   right_inv f := by
     apply ContinuousLinearMap.ext
     intro m

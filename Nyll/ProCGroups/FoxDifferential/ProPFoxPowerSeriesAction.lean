@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -95,10 +95,7 @@ theorem freeProPChosenPowerSeriesInverse_generator (i : ULift.{u} (Fin r)) :
   rw [RingEquiv.apply_symm_apply, map_add, map_one,
     freeProPChosenCompletedPowerSeriesEquiv_X, ← add_sub_assoc, add_sub_cancel_left]
 
-local instance : TotallyDisconnectedSpace 𝓐 :=
-  ProCGroups.totallyDisconnectedSpace_quotient_closedNormal
-    (Subgroup.closedCommutator sourceData.carrier)
-    (Subgroup.isClosed_closedCommutator sourceData.carrier)
+attribute [local instance] totallyDisconnectedSpace_topologicalAbelianization
 
 /-- Actual p-adic powers of a chosen abelian generator become the actual binomial series. -/
 theorem freeProPChosenPowerSeriesInverse_padicPower

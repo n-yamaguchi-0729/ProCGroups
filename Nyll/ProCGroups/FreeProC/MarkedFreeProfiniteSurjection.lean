@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -47,7 +47,7 @@ theorem exists_markedFreeProfiniteSurjection
   obtain ⟨c₀, hc₀⟩ := exists_freeProfiniteAbelianizationCoordinates hμ
   let e := c₀.trans c.symm
   let q := TopologicalAbelianization.mkₜ P
-  let w := (ContinuousMonoidHom.toContinuousMonoidHom e).comp q
+  let w := (ContinuousMonoidHom.ofClass e).comp q
   have hw : Function.Surjective w := e.surjective.comp (TopologicalAbelianization.surjective_mk P)
   obtain ⟨x, hx⟩ := TopologicalAbelianization.surjective_mk G (w (μ (ULift.up 0)))
   obtain ⟨y, hy⟩ := TopologicalAbelianization.surjective_mk G (w (μ (ULift.up 1)))
@@ -98,7 +98,7 @@ theorem exists_markedFreeProfiniteSurjection
     · change p (f (μ (ULift.up 1))) = w (μ (ULift.up 1))
       rw [hfy, map_mul, show p b.val = 1 from
         TopologicalAbelianization.mk_eq_one_iff.mpr b.property, mul_one, hy']
-  have hAb : TopologicalAbelianization.map f = ContinuousMonoidHom.toContinuousMonoidHom e := by
+  have hAb : TopologicalAbelianization.map f = ContinuousMonoidHom.ofClass e := by
     apply TopologicalAbelianization.hom_ext
     intro r
     rw [TopologicalAbelianization.map_apply_mk]

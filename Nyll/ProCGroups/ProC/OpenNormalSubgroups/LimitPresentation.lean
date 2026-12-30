@@ -38,11 +38,11 @@ functor uses the same transition maps as `openNormalSubgroupInClassSystem`. -/
 @[simp] theorem toFiniteQuotientFunctor_map_apply_openNormalSubgroupInClass
     [CompactSpace G] [TotallyDisconnectedSpace G]
     {U V : OpenNormalSubgroupInClass C G}
-    (hUV : U.1 ≤ V.1) (x : G ⧸ (U.1 : Subgroup G)) :
+    (hUV : U.val ≤ V.val) (x : G ⧸ (U.val : Subgroup G)) :
     (ProfiniteGrp.toFiniteQuotientFunctor (ProfiniteGrp.of G)).map
         (CategoryTheory.homOfLE hUV) x =
       OpenNormalSubgroupInClass.map (C := C) (G := G) (U := V) (V := U)
-        (show (U.1 : Subgroup G) ≤ (V.1 : Subgroup G) from hUV) x := by
+        (show (U.val : Subgroup G) ≤ (V.val : Subgroup G) from hUV) x := by
   rfl
 
 /-- The coordinate of mathlib's canonical `ProfiniteGrp.toLimit` map at an in-class open
@@ -53,7 +53,7 @@ a second, potentially non-definitionally-equal `HasLimit` instance merely to nam
 @[simp] theorem toLimit_val_openNormalSubgroupInClass
     [CompactSpace G] [TotallyDisconnectedSpace G]
     (U : OpenNormalSubgroupInClass C G) (g : G) :
-    (ProfiniteGrp.toLimit (ProfiniteGrp.of G) g).val U.1 =
+    (ProfiniteGrp.toLimit (ProfiniteGrp.of G) g).val U.val =
       openNormalSubgroupInClassProj (C := C) (G := G) (OrderDual.toDual U) g := by
   rfl
 
@@ -76,7 +76,7 @@ noncomputable def openNormalSubgroupInClassMulEquivInverseLimit
     have : DiscreteTopology (S.X U) := by
       dsimp [S, openNormalSubgroupInClassSystem]
       exact QuotientGroup.discreteTopology
-        (openNormalSubgroup_isOpen (G := G) ((OrderDual.ofDual U).1 : OpenNormalSubgroup G))
+        (openNormalSubgroup_isOpen (G := G) ((OrderDual.ofDual U).val : OpenNormalSubgroup G))
     infer_instance
   let φ : G →* S.inverseLimit :=
     { toFun := S.inverseLimitLift
@@ -101,7 +101,7 @@ noncomputable def openNormalSubgroupInClassMulEquivInverseLimit
   have hφinj : Function.Injective φ := by
     intro x y hxy
     have hmem :
-        x⁻¹ * y ∈ iInf (fun U : OpenNormalSubgroupInClass C G => (U.1 : Subgroup G)) := by
+        x⁻¹ * y ∈ iInf (fun U : OpenNormalSubgroupInClass C G => (U.val : Subgroup G)) := by
       rw [Subgroup.mem_iInf]
       intro U
       let i : OrderDual (OpenNormalSubgroupInClass C G) := OrderDual.toDual U
@@ -115,8 +115,8 @@ noncomputable def openNormalSubgroupInClassMulEquivInverseLimit
             openNormalSubgroupInClassProj (C := C) (G := G) i y at hcoord
         exact hcoord
       change
-        QuotientGroup.mk' (U.1 : Subgroup G) x =
-          QuotientGroup.mk' (U.1 : Subgroup G) y at hi
+        QuotientGroup.mk' (U.val : Subgroup G) x =
+          QuotientGroup.mk' (U.val : Subgroup G) y at hi
       exact QuotientGroup.eq.1 hi
     have hone : x⁻¹ * y = 1 := by
       have : x⁻¹ * y ∈ (⊥ : Subgroup G) := by
@@ -164,7 +164,7 @@ theorem openNormalSubgroupInClassMulEquivInverseLimit_projection_eq_toLimit_val
     (openNormalSubgroupInClassSystem C G).projection (OrderDual.toDual U)
         (openNormalSubgroupInClassMulEquivInverseLimit
           (C := C) (G := G) hForm hG g) =
-      (ProfiniteGrp.toLimit (ProfiniteGrp.of G) g).val U.1 := by
+      (ProfiniteGrp.toLimit (ProfiniteGrp.of G) g).val U.val := by
   rw [openNormalSubgroupInClassMulEquivInverseLimit_projection,
     toLimit_val_openNormalSubgroupInClass]
 
@@ -183,8 +183,8 @@ theorem isomorphic_to_inverseLimit_finiteGroupsInClass
   refine ⟨?_, ⟨openNormalSubgroupInClassMulEquivInverseLimit (C := C) (G := G) hForm hG⟩⟩
   intro U
   dsimp [S, openNormalSubgroupInClassSystem]
-  refine ⟨(OrderDual.ofDual U).2, ?_⟩
-  exact C.finite (OrderDual.ofDual U).2
+  refine ⟨(OrderDual.ofDual U).property, ?_⟩
+  exact C.finite (OrderDual.ofDual U).property
 
 end HasOpenNormalBasisInClass
 
@@ -205,47 +205,17 @@ def HasExactOpenNormalQuotientBasisInClass (C : FiniteGroupClass.{u})
 theorem t2Space_of_exactOpenNormalQuotientBasisInClass
     (hC : HasExactOpenNormalQuotientBasisInClass C G) : T2Space G := by
   rcases hC with ⟨_, ι, U, _, _, hInf⟩
-  refine ⟨?_⟩
+  let : ∀ i : ι, T2Space (G ⧸ (U i : Subgroup G)) := fun _ => inferInstance
+  let q : G → ∀ i : ι, G ⧸ (U i : Subgroup G) :=
+    fun x i => OpenNormalSubgroup.quotientProj (U i) x
+  refine T2Space.of_injective_continuous (f := q) ?_
+    (continuous_pi fun i => (OpenNormalSubgroup.quotientProj (U i)).continuous_toFun)
   intro x y hxy
-  have hxy' : x⁻¹ * y ≠ 1 := by
-    intro h1
-    apply hxy
-    simpa using inv_mul_eq_one.mp h1
-  have hsep : ∃ i : ι, x⁻¹ * y ∉ (U i : Subgroup G) := by
-    by_contra hsep
-    have hxall : ∀ i : ι, x⁻¹ * y ∈ (U i : Subgroup G) := by
-      intro i
-      by_contra hxyi
-      exact hsep ⟨i, hxyi⟩
-    have hxinf : x⁻¹ * y ∈ iInf (fun i => (U i : Subgroup G)) := by
-      simpa [Subgroup.mem_iInf] using hxall
-    have hxbot : x⁻¹ * y ∈ (⊥ : Subgroup G) := by
-      simpa [hInf] using hxinf
-    exact hxy' (by simpa using hxbot)
-  rcases hsep with ⟨i, hxyi⟩
-  have hclopenCoset :
-      ∀ z : G, IsClopen {g : G | z⁻¹ * g ∈ (U i : Subgroup G)} := by
-    intro z
-    let f : G → G := fun g => z⁻¹ * g
-    have hf : Continuous f := continuous_const.mul continuous_id
-    refine ⟨?_, ?_⟩
-    · change IsClosed (f ⁻¹' ((U i).toOpenSubgroup : Set G))
-      exact (openSubgroup_isClosed (G := G) (U i).toOpenSubgroup).preimage hf
-    · change IsOpen (f ⁻¹' ((U i).toOpenSubgroup : Set G))
-      exact (openSubgroup_isOpen (G := G) (U i).toOpenSubgroup).preimage hf
-  refine ⟨{g : G | x⁻¹ * g ∈ (U i : Subgroup G)},
-    {g : G | y⁻¹ * g ∈ (U i : Subgroup G)}, ?_, ?_, ?_, ?_, ?_⟩
-  · exact (hclopenCoset x).2
-  · exact (hclopenCoset y).2
-  · simp only [OpenSubgroup.mem_toSubgroup, Set.mem_ofPred_eq, inv_mul_cancel, one_mem]
-  · simp only [OpenSubgroup.mem_toSubgroup, Set.mem_ofPred_eq, inv_mul_cancel, one_mem]
-  · refine Set.disjoint_left.2 ?_
-    intro g hx hg
-    apply hxyi
-    have hmul :
-        (x⁻¹ * g) * (y⁻¹ * g)⁻¹ ∈ (U i : Subgroup G) :=
-      (U i).mul_mem hx ((U i).inv_mem hg)
-    simpa [mul_assoc] using hmul
+  have hd : x / y ∈ iInf (fun i => (U i : Subgroup G)) :=
+    Subgroup.mem_iInf.mpr fun i =>
+      (OpenNormalSubgroup.quotientProj_eq_quotientProj_iff (U := U i)).mp (congrFun hxy i)
+  rw [hInf, Subgroup.mem_bot] at hd
+  exact div_eq_one.mp hd
 
 /-- An open-normal family yields a clopen basis and total disconnectedness. -/
 theorem totallyDisconnectedSpace_of_exactOpenNormalQuotientBasisInClass

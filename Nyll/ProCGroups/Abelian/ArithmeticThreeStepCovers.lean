@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -163,7 +163,7 @@ theorem firstDerived_le_threeStepCoverGeometricPreimage :
       map_mul' x y := Subtype.ext ((arithmeticThreeStepMk π.toMonoidHom.ker).map_mul x.val y.val)
       continuous_toFun :=
         ((arithmeticThreeStepMk π.toMonoidHom.ker).continuous.comp
-          continuous_subtype_val).subtype_mk _ }
+          continuous_subtypeVal).subtype_mk _ }
   intro x hx
   exact hfirst ⟨a x, topDerived_map_le a 1 ⟨x, hx, rfl⟩, rfl⟩
 
@@ -180,7 +180,7 @@ theorem threeStepCoverMap_ker_le_secondDerived :
     topDerivedTop_le_openSubgroup_pred_map_of_first_le G (by decide : 1 ≤ 3)
       (firstDerived_le_threeStepCoverGeometricPreimage π H hfirst)
   have hcont : Continuous (fun x : G => x.val.val) :=
-    continuous_subtype_val.comp continuous_subtype_val
+    continuous_subtypeVal.comp continuous_subtypeVal
   let i : G →ₜ* K :=
     { toFun x := ⟨⟨x.val.val, x.property⟩, x.val.property⟩
       map_one' := rfl
@@ -243,7 +243,7 @@ variable {P : Type u} {Q : Type w}
 /-- The corresponding target cover is constructed as the inverse image
 under the inverse of the given three-step isomorphism. -/
 abbrev transportThreeStepCover : OpenSubgroup (ArithmeticThreeStepQuotient πQ.toMonoidHom.ker) :=
-  preimageOpenSubgroup (ContinuousMonoidHom.toContinuousMonoidHom e.symm) H
+  preimageOpenSubgroup (ContinuousMonoidHom.ofClass e.symm) H
 
 /-- Transport of a normal three-step cover remains normal. -/
 instance transportThreeStepCover_normal [H.toSubgroup.Normal] :
@@ -291,7 +291,7 @@ theorem transportThreeStepCover_first :
       e.toMulEquiv.toMonoidHom =
       arithmeticFirstKernel (arithmeticThreeStepProjection πQ).toMonoidHom.ker :=
     (arithmeticFirstKernel_map (arithmeticThreeStepProjection πP).toMonoidHom.ker
-      (ContinuousMonoidHom.toContinuousMonoidHom e)).trans
+      (ContinuousMonoidHom.ofClass e)).trans
         (congrArg arithmeticFirstKernel (threeStepKernel_map_equiv πP πQ e he))
   intro y hy
   obtain ⟨x, hx, hxy⟩ := hmap.ge hy

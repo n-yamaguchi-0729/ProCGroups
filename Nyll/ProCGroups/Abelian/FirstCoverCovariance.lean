@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -62,8 +62,8 @@ def subgroupEquivOfMem
         intro x y
         apply Subtype.ext
         exact e.map_mul x.val y.val }
-  continuous_toFun := (e.continuous_toFun.comp continuous_subtype_val).subtype_mk _
-  continuous_invFun := (e.symm.continuous_toFun.comp continuous_subtype_val).subtype_mk _
+  continuous_toFun := (e.continuous_toFun.comp continuous_subtypeVal).subtype_mk _
+  continuous_invFun := (e.symm.continuous_toFun.comp continuous_subtypeVal).subtype_mk _
 
 private theorem transfer_congr_original_subgroups
     (e : G ≃ₜ* Q) (N : OpenNormalSubgroup G) (M : OpenNormalSubgroup Q)
@@ -84,7 +84,7 @@ private theorem transfer_congr_original_subgroups
   obtain ⟨g, rfl⟩ := TopologicalAbelianization.surjective_mk G z
   change TopologicalAbelianization.lift
       ((TopologicalAbelianization.mkₜ M.toSubgroup).comp
-        (ContinuousMonoidHom.toContinuousMonoidHom r))
+        (ContinuousMonoidHom.ofClass r))
       (openNormalTransferTopologicalAbelianization N (TopologicalAbelianization.mk G g)) =
     openNormalTransferTopologicalAbelianization M (TopologicalAbelianization.mk Q (e g))
   rw [lift_openNormalTransfer_apply_mk]

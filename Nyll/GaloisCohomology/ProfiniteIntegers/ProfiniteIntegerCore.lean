@@ -122,13 +122,13 @@ def zHatMulProfiniteGrp : ProfiniteGrp :=
 /-- The canonical continuous reduction `ℤ̂ → ℤ/nℤ`. -/
 def zHatReduction (n : ℕ) (hn : 0 < n) :
     ContinuousAddMonoidHom ZHat (ZMod n) where
-  toFun x := (show ZHatClosureModel from x).1 (ZHatIndex.mk n hn)
+  toFun x := (show ZHatClosureModel from x).val (ZHatIndex.mk n hn)
   map_zero' := rfl
   map_add' _ _ := rfl
   continuous_toFun := by
     change Continuous
-      (fun x : ZHatClosureModel => x.1 (ZHatIndex.mk n hn))
-    exact (continuous_apply (ZHatIndex.mk n hn)).comp continuous_subtype_val
+      (fun x : ZHatClosureModel => x.val (ZHatIndex.mk n hn))
+    exact (continuous_apply (ZHatIndex.mk n hn)).comp continuous_subtypeVal
 
 /-- Reduction agrees with the ordinary integer cast.  This is the public
 computation rule; it does not expose the closure model used to construct

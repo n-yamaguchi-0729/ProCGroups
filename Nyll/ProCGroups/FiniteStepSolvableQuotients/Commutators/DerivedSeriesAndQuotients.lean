@@ -48,7 +48,7 @@ lemma restrictPreimage_isClosedMap_of_isClosedMap
   have hG₁ : IsClosed (G₁ : Set G) := hQ₁.preimage π.continuous
   intro s hs
   have hsG : IsClosed (((G₁ : Subgroup G).subtype : G₁ → G) '' s) :=
-    hG₁.isClosedMap_subtype_val _ hs
+    hG₁.isClosedMap_subtypeVal _ hs
   have himg :
       IsClosed ((fun x : G => π x) '' (((G₁ : Subgroup G).subtype : G₁ → G) '' s)) :=
     hπ _ hsG
@@ -449,11 +449,11 @@ theorem topDerived_one_map_subtype_eq_of_isClosed_subgroup
     {H : Subgroup G} {K : Subgroup H} (hH : IsClosed (H : Set G)) :
     (closedDerivedSeries (G := H) K 1).map H.subtype =
       closedDerivedSeries (G := G) (K.map H.subtype) 1 := by
-  have hclosedSubtype : IsClosedMap (H.subtype : H → G) := hH.isClosedMap_subtype_val
+  have hclosedSubtype : IsClosedMap (H.subtype : H → G) := hH.isClosedMap_subtypeVal
   have hclosure :
       closure ((fun y : H => (y : G)) '' (((⁅K, K⁆ : Subgroup H) : Set H))) =
         (fun y : H => (y : G)) '' closure (((⁅K, K⁆ : Subgroup H) : Set H)) :=
-    hclosedSubtype.closure_image_eq_of_continuous continuous_subtype_val _
+    hclosedSubtype.closure_image_eq_of_continuous continuous_subtypeVal _
   have himg :
       ((fun y : H => (y : G)) '' (((⁅K, K⁆ : Subgroup H) : Set H))) =
         (((⁅K.map H.subtype, K.map H.subtype⁆ : Subgroup G) : Set G)) := by
@@ -568,13 +568,13 @@ theorem topDerived_map_subtype_eq_closedDerivedSeries_of_isClosed_subgroup
       closedDerivedSeries (G := G) H n := by
   let incl : H →ₜ* G :=
     { toMonoidHom := H.subtype
-      continuous_toFun := continuous_subtype_val }
+      continuous_toFun := continuous_subtypeVal }
   induction n with
   | zero =>
       ext x
       constructor
       · rintro ⟨y, -, rfl⟩
-        exact y.2
+        exact y.property
       · intro hx
         exact ⟨⟨x, hx⟩, by simp only [topDerivedTop, closedDerivedSeries_zero, Subgroup.coe_top,
             Set.mem_univ], rfl⟩
@@ -585,7 +585,7 @@ theorem topDerived_map_subtype_eq_closedDerivedSeries_of_isClosed_subgroup
               (incl : H →* G) : Subgroup G) : Set G) := by
         exact
           TopologicalGroup.isClosed_map_of_isClosedMap
-            (f := incl) hH.isClosedMap_subtype_val
+            (f := incl) hH.isClosedMap_subtypeVal
             (K := closedCommutator (topDerivedTop H n) (topDerivedTop H n))
             (Subgroup.isClosed_topologicalClosure
               (s := ⁅topDerivedTop H n, topDerivedTop H n⁆))
@@ -676,7 +676,7 @@ theorem eq_one_of_mem_all_openNormalSubgroup_derived
     rcases hproj H hKleH with ⟨y, hy, hyd⟩
     let inclK : K →ₜ* Q :=
       { toMonoidHom := K.subtype
-        continuous_toFun := continuous_subtype_val }
+        continuous_toFun := continuous_subtypeVal }
     let qK0 : K →ₜ* Q ⧸ (U : Subgroup Q) := qU.comp inclK
     let qKr : K →ₜ* qK0.toMonoidHom.range := ProCGroups.ContinuousMonoidHom.rangeRestrict qK0
     let : DiscreteTopology (Q ⧸ (U : Subgroup Q)) :=
@@ -733,15 +733,15 @@ theorem eq_one_of_mem_all_openNormalSubgroup_derived
       rw [← hKrange_eq, hKder_bot]
       exact Subgroup.map_bot (f := (qKr : K →* qK0.toMonoidHom.range))
     have hqH_mem_Krange :
-        ∀ z : H, qU z.1 ∈ qK0.toMonoidHom.range := by
+        ∀ z : H, qU z.val ∈ qK0.toMonoidHom.range := by
       intro z
-      have hzH : z.1 ∈ Hsub := z.2
+      have hzH : z.val ∈ Hsub := z.property
       rcases
           (Subgroup.mem_sup_of_normal_right (s := K) (t := (U : Subgroup Q))).1
             hzH with
         ⟨k, hk, u, hu, hku⟩
       refine ⟨⟨k, hk⟩, ?_⟩
-      change qU k = qU z.1
+      change qU k = qU z.val
       rw [← hku]
       rw [map_mul]
       have hqu : qU u = 1 :=
@@ -752,11 +752,11 @@ theorem eq_one_of_mem_all_openNormalSubgroup_derived
       { toMonoidHom := qU.toMonoidHom.comp H.subtype |>.codRestrict
           qK0.toMonoidHom.range hqH_mem_Krange
         continuous_toFun :=
-          (qU.continuous.comp continuous_subtype_val).subtype_mk hqH_mem_Krange }
+          (qU.continuous.comp continuous_subtypeVal).subtype_mk hqH_mem_Krange }
     have hyK :
         qHK y ∈ topDerivedTop qK0.toMonoidHom.range (m - 1) := by
       exact topDerived_map_le (f := qHK) (m := m - 1) ⟨y, hy, rfl⟩
-    have hqy_one : (qU y.1) = 1 := by
+    have hqy_one : (qU y.val) = 1 := by
       have hybot : qHK y ∈ (⊥ : Subgroup qK0.toMonoidHom.range) := by
         rw [hKrange_bot] at hyK
         exact hyK
@@ -1005,12 +1005,7 @@ theorem continuousToMaxSolvQuot_ker_le_topDerived_one_map_subtype_of_le
       ((⊤ : Subgroup ↥((H : Subgroup Q).comap (π : G →* Q))).map
         ((Subgroup.comap (π : G →* Q) H).subtype)) =
         (H : Subgroup Q).comap (π : G →* Q) := by
-    ext x
-    constructor
-    · rintro ⟨y, -, rfl⟩
-      exact y.2
-    · intro hx'
-      exact ⟨⟨x, hx'⟩, by simp only [Subgroup.coe_top, Set.mem_univ], rfl⟩
+    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
   have hmap :
       (topDerivedTop ↥((Hpre : Subgroup G)) 1).map ((Hpre : Subgroup G).subtype) =
         closedDerivedSeries (G := G) ((H : Subgroup Q).comap (π : G →* Q)) 1 := by
@@ -1061,12 +1056,12 @@ theorem preimageOpenSubgroup_maxSolvQuot_mulEquiv_of_ker_le
       (ProCGroups.ContinuousMonoidHom.restrictPreimage f (H : Subgroup Q)).ker ≤
         topDerivedTop ↥((Hpre : Subgroup G)) n := by
     intro x hx
-    have hxker : x.1 ∈ f.ker := by
+    have hxker : x.val ∈ f.ker := by
       change ProCGroups.ContinuousMonoidHom.restrictPreimage f (H : Subgroup Q) x = 1 at hx
-      change f x.1 = 1
+      change f x.val = 1
       exact congrArg Subtype.val hx
     have hxder :
-        x.1 ∈
+        x.val ∈
           (topDerivedTop ↥((Hpre : Subgroup G)) n).map
             ((Hpre : Subgroup G).subtype) :=
       hker hxker

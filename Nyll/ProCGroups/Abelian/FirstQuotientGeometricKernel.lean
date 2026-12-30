@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -43,7 +43,7 @@ def arithmeticFirstGeometricMap :
   map_mul' x y :=
     Subtype.ext ((arithmeticFirstMk π.toMonoidHom.ker).map_mul (x : P) (y : P))
   continuous_toFun := ((arithmeticFirstMk π.toMonoidHom.ker).continuous_toFun.comp
-    continuous_subtype_val).subtype_mk _
+    continuous_subtypeVal).subtype_mk _
 
 /-- The geometric map retains the original arithmetic representative. -/
 theorem arithmeticFirstGeometricMap_coe (x : π.toMonoidHom.ker) :

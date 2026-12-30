@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -67,8 +67,8 @@ theorem primary_primeTo_residualCore_sup_eq_top :
         exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), hab⟩
     rw [← hrange]
     exact (isCompact_range
-      ((continuous_subtype_val.comp continuous_fst).mul
-        (continuous_subtype_val.comp continuous_snd))).isClosed
+      ((continuous_subtypeVal.comp continuous_fst).mul
+        (continuous_subtypeVal.comp continuous_snd))).isClosed
   have hNdisconnected : TotallyDisconnectedSpace (A ⧸ N) :=
     ProCGroups.totallyDisconnectedSpace_quotient_closedNormal N hNclosed
   have hMdisconnected : TotallyDisconnectedSpace (A ⧸ M) :=

@@ -50,7 +50,7 @@ theorem originalFirstCoverConjugation_character_eq
   let E := firstCoverKernelEquiv π H
   have h := character_conjugation_eq_of_projection_eq
     (firstCoverArithmeticProjection π H).toMonoidHom (a := aU) (b := bU) hab
-      (χ.comp (ContinuousMonoidHom.toContinuousMonoidHom E))
+      (χ.comp (ContinuousMonoidHom.ofClass E))
   apply ContinuousMonoidHom.ext
   intro x
   exact congrArg (fun ψ => ψ (E.symm x)) h

@@ -1,30 +1,24 @@
 /-
-Anthropic FLT upstream notice: Copyright 2026 Anthropic, PBC.
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Adapted Anthropic FLT source (pinned comparison revision):
-https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b34692b16c70f699536de0d8e75b9a3e9ef/P2M/Sol/S_AddCommGroup_natCard_primaryComponent_ker_aeval_of_forall_natCard_ker_aeval_eq_natAbs_resultant.lean
-Upstream NOTICE: https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b34692b16c70f699536de0d8e75b9a3e9ef/NOTICE
-Upstream per-file ATTRIBUTION (earlier FLT and Mathlib notices): https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b34692b16c70f699536de0d8e75b9a3e9ef/ATTRIBUTION.md
-
-Local adaptation and maintenance: Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
-AI assistance in local adaptation and maintenance: OpenAI Codex.
+Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
 module
 
 public import Mathlib.GroupTheory.Torsion
 public import Mathlib.GroupTheory.OrderOfElement
-public import Mathlib.GroupTheory.Perm.Cycle.Type
-public import Mathlib.GroupTheory.Coset.Card
-public import Mathlib.GroupTheory.QuotientGroup.Defs
 public import Mathlib.Algebra.Group.Subgroup.Defs
+import Mathlib.Algebra.Group.Subgroup.Finite
 public import Mathlib.Algebra.Group.Subgroup.Lattice
 public import Mathlib.Algebra.Group.Subgroup.Ker
 public import Mathlib.Algebra.Module.LinearMap.Defs
 public import Mathlib.Algebra.Module.LinearMap.End
+public import Mathlib.Algebra.Module.Torsion.Basic
 public import Mathlib.Algebra.Algebra.Defs
 public import Mathlib.Algebra.Algebra.Basic
-public import Mathlib.Algebra.CharP.Defs
+import Mathlib.Algebra.Field.Rat
+import Mathlib.Algebra.Ring.Rat
 public import Mathlib.Data.Nat.Factorization.Defs
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.Data.Int.Basic
@@ -40,21 +34,20 @@ public import Mathlib.Algebra.Polynomial.Degree.Operations
 public import Mathlib.Algebra.Polynomial.Degree.Lemmas
 public import Mathlib.Algebra.Polynomial.Monic
 public import Mathlib.RingTheory.Polynomial.Resultant.Basic
+import Mathlib.RingTheory.Multiplicity
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
-public import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import Mathlib.Algebra.BigOperators.Ring.Multiset
-public import Mathlib.Data.Finset.Defs
 public import Mathlib.Tactic.Ext
-public import Mathlib.Tactic.Push
-public import Mathlib.Tactic.Ring.RingNF
-public import Mathlib.Tactic.LinearCombination
-public import Mathlib.Tactic.Linarith.Frontend
-public import Mathlib.Algebra.Polynomial.Roots
-public import Mathlib.Data.Finset.Dedup
 
-/-!
-# Add Comm Group nat Card primary Component ker aeval of forall nat Card ker aeval eq nat
-Abs resultant
+import Mathlib.GroupTheory.Sylow
+import StacksFrontier.Algebra.Polynomial.PadicResultant
+public import Mathlib.Algebra.Polynomial.Roots
+
+/-! # Primary torsion in polynomial kernels
+
+Constant shifts preserve a chosen prime-power torsion layer of the kernel. The resultant
+controls the cardinalities of these layers through Sylow subgroups and eventual stabilization.
 -/
 
 @[expose] public section
@@ -72,153 +65,71 @@ section Primary
 variable {H : Type*} [AddCommGroup H] [Finite H] (ℓ : ℕ) [hℓ : Fact ℓ.Prime]
 
 omit [Finite H] hℓ in
-theorem mem_primaryComponent_iff (x : H) :
-    x ∈ AddCommGroup.primaryComponent H ℓ ↔ ∃ m : ℕ, ℓ ^ m • x = 0 :=
-  AddCommMonoid.mem_primaryComponent
-
-theorem natCard_primaryComponent_eq_pow :
-    Nat.card (AddCommGroup.primaryComponent H ℓ) =
-      ℓ ^ (Nat.card (AddCommGroup.primaryComponent H ℓ)).factorization ℓ := by
-  classical
-  set S := AddCommGroup.primaryComponent H ℓ with hS
-  have : Fintype S := Fintype.ofFinite S
-  have hS0 : Nat.card S ≠ 0 := Nat.card_pos.ne'
-  apply Nat.eq_pow_of_factorization_eq_single hS0
-  ext r
-  rw [Finsupp.single_apply]
-  by_cases hr : ℓ = r
-  · subst hr; rw [ite_eq_left rfl]
-  · rw [ite_eq_right hr]
-    by_cases hrp : r.Prime
-    · apply Nat.factorization_eq_zero_of_not_dvd
-      intro hdvd
-      have := Fact.mk hrp
-      have hdvd' : r ∣ Fintype.card S := by rwa [Fintype.card_eq_nat_card]
-      obtain ⟨x, hx⟩ := exists_prime_addOrderOf_dvd_card r hdvd'
-      obtain ⟨m, hm⟩ := (mem_primaryComponent_iff ℓ (x : H)).mp x.2
-      have h1 : addOrderOf x ∣ ℓ ^ m := by
-        rw [addOrderOf_dvd_iff_nsmul_eq_zero]
-        apply Subtype.ext
-        simpa using hm
-      rw [hx] at h1
-      have := (Nat.prime_dvd_prime_iff_eq hrp hℓ.out).mp (hrp.dvd_of_dvd_pow h1)
-      exact hr this.symm
-    · exact Nat.factorization_eq_zero_of_not_prime _ hrp
-
-theorem not_dvd_natCard_quotient :
-    ¬ ℓ ∣ Nat.card (H ⧸ AddCommGroup.primaryComponent H ℓ) := by
-  classical
-  set S := AddCommGroup.primaryComponent H ℓ with hS
-  have : Fintype (H ⧸ S) := Fintype.ofFinite _
-  intro hdvd
-  have hdvd' : ℓ ∣ Fintype.card (H ⧸ S) := by rwa [Fintype.card_eq_nat_card]
-  obtain ⟨y, hy⟩ := exists_prime_addOrderOf_dvd_card ℓ hdvd'
-  obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective y
-  have h1 : ((ℓ • x : H) : H ⧸ S) = 0 := by
-    rw [QuotientAddGroup.mk_nsmul, ← hy, addOrderOf_nsmul_eq_zero]
-  have h2 : ℓ • x ∈ S := (QuotientAddGroup.eq_zero_iff _).mp h1
-  obtain ⟨m, hm⟩ := (mem_primaryComponent_iff ℓ (ℓ • x)).mp h2
-  have h3 : x ∈ S := by
-    rw [hS, mem_primaryComponent_iff]
-    exact ⟨m + 1, by rw [pow_succ, mul_nsmul']; exact hm⟩
-  have h4 : ((x : H) : H ⧸ S) = 0 := (QuotientAddGroup.eq_zero_iff _).mpr h3
-  have h5 : addOrderOf ((x : H) : H ⧸ S) = 1 := by rw [h4, addOrderOf_zero]
-  rw [hy] at h5
-  exact hℓ.out.one_lt.ne' h5
+private theorem primaryComponent_toSubgroup_eq_sylow (P : Sylow ℓ (Multiplicative H)) :
+    (AddCommGroup.primaryComponent H ℓ).toSubgroup = P.toSubgroup := by
+  have hcarrier : (AddCommGroup.primaryComponent H ℓ).toSubgroup =
+      CommGroup.primaryComponent (Multiplicative H) ℓ := by
+    ext x
+    rfl
+  rw [hcarrier]
+  have hPS : P.toSubgroup ≤ CommGroup.primaryComponent (Multiplicative H) ℓ := by
+    intro x hx
+    obtain ⟨n, hn⟩ := P.isPGroup ⟨x, hx⟩
+    exact CommGroup.mem_primaryComponent.mpr ⟨n, congrArg Subtype.val hn⟩
+  exact (P.maximal_isPGroup.eq_of_le CommGroup.primaryComponent.isPGroup hPS).symm
 
 theorem natCard_primaryComponent :
     Nat.card (AddCommGroup.primaryComponent H ℓ) = ℓ ^ (Nat.card H).factorization ℓ := by
-  set S := AddCommGroup.primaryComponent H ℓ with hS
-  have hcard := AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup S
-  have hq0 : Nat.card (H ⧸ S) ≠ 0 := Nat.card_pos.ne'
-  have hs0 : Nat.card S ≠ 0 := Nat.card_pos.ne'
-  have hfac : (Nat.card H).factorization ℓ = (Nat.card S).factorization ℓ := by
-    rw [hcard, Nat.factorization_mul hq0 hs0, Finsupp.add_apply,
-      Nat.factorization_eq_zero_of_not_dvd (not_dvd_natCard_quotient ℓ), zero_add]
-  rw [hfac]
-  exact natCard_primaryComponent_eq_pow ℓ
+  let P : Sylow ℓ (Multiplicative H) := default
+  change Nat.card ((AddCommGroup.primaryComponent H ℓ).toSubgroup : Type _) =
+    ℓ ^ (Nat.card (Multiplicative H)).factorization ℓ
+  rw [primaryComponent_toSubgroup_eq_sylow ℓ P]
+  exact P.card_eq_multiplicity
 
 theorem pow_factorization_smul_eq_zero (x : H) (hx : x ∈ AddCommGroup.primaryComponent H ℓ) :
     ℓ ^ (Nat.card H).factorization ℓ • x = 0 := by
-  set S := AddCommGroup.primaryComponent H ℓ
-  have h1 : addOrderOf (⟨x, hx⟩ : S) ∣ Nat.card S := addOrderOf_dvd_natCard _
-  rw [natCard_primaryComponent ℓ] at h1
-  have h2 := addOrderOf_dvd_iff_nsmul_eq_zero.mp h1
-  have h3 := congr_arg Subtype.val h2
-  simpa using h3
-
-/-- The additive subgroup killed by multiplication by `N`. -/
-def torsN (H : Type*) [AddCommGroup H] (N : ℕ) : AddSubgroup H where
-  carrier := {x | N • x = 0}
-  zero_mem' := smul_zero _
-  add_mem' := fun {a b} ha hb => by
-    simp only [Set.mem_ofPred_eq] at ha hb ⊢
-    rw [smul_add, ha, hb, add_zero]
-  neg_mem' := fun {a} ha => by
-    simp only [Set.mem_ofPred_eq] at ha ⊢
-    rw [smul_neg, ha, neg_zero]
-omit [Finite H] hℓ in
-theorem mem_torsN {N : ℕ} {x : H} : x ∈ torsN H N ↔ N • x = 0 := Iff.rfl
+  let S := AddCommGroup.primaryComponent H ℓ
+  let y : S := ⟨x, hx⟩
+  rw [← natCard_primaryComponent (H := H) ℓ]
+  have hy : Nat.card S • y = 0 := card_nsmul_eq_zero'
+  exact congrArg Subtype.val hy
 
 /-- The additive subgroup killed by the `m`th power of `ℓ`. -/
-abbrev torsionPow (H : Type*) [AddCommGroup H] (ℓ m : ℕ) : AddSubgroup H := torsN H (ℓ ^ m)
+abbrev torsionPow (H : Type*) [AddCommGroup H] (ℓ m : ℕ) : AddSubgroup H :=
+  AddSubgroup.torsionBy H ((ℓ ^ m : ℕ) : ℤ)
 omit [Finite H] hℓ in
-theorem mem_torsionPow {m : ℕ} {x : H} : x ∈ torsionPow H ℓ m ↔ ℓ ^ m • x = 0 := Iff.rfl
+theorem mem_torsionPow {m : ℕ} {x : H} : x ∈ torsionPow H ℓ m ↔ ℓ ^ m • x = 0 :=
+  AddSubgroup.torsionBy.nsmul_iff
+omit [Finite H] hℓ in
+private theorem torsionPow_mono {m n : ℕ} (h : m ≤ n) :
+    torsionPow H ℓ m ≤ torsionPow H ℓ n :=
+  Submodule.torsionBy_le_torsionBy_of_dvd _ _
+    (Int.natCast_dvd_natCast.mpr (pow_dvd_pow ℓ h))
 omit [Finite H] hℓ in
 theorem torsionPow_le_primaryComponent (m : ℕ) :
-    torsionPow H ℓ m ≤ AddCommGroup.primaryComponent H ℓ := fun x hx =>
-  (mem_primaryComponent_iff ℓ x).mpr ⟨m, hx⟩
+    torsionPow H ℓ m ≤ AddCommGroup.primaryComponent H ℓ := fun _ hx ↦
+  AddCommGroup.mem_primaryComponent.mpr ⟨m, (mem_torsionPow ℓ).mp hx⟩
 
 theorem natCard_torsionPow_of_le (m : ℕ) (hm : (Nat.card H).factorization ℓ ≤ m) :
     Nat.card (torsionPow H ℓ m) = ℓ ^ (Nat.card H).factorization ℓ := by
   have heq : torsionPow H ℓ m = AddCommGroup.primaryComponent H ℓ := by
-    refine le_antisymm (torsionPow_le_primaryComponent ℓ m) fun x hx => ?_
-    rw [mem_torsionPow]
-    obtain ⟨c, hc⟩ := Nat.exists_eq_add_of_le hm
-    rw [hc, pow_add, mul_comm, mul_smul, pow_factorization_smul_eq_zero ℓ x hx, smul_zero]
+    refine le_antisymm (torsionPow_le_primaryComponent ℓ m) fun x hx ↦ ?_
+    exact torsionPow_mono ℓ hm ((mem_torsionPow ℓ).mpr (pow_factorization_smul_eq_zero ℓ x hx))
   rw [heq, natCard_primaryComponent]
-omit [Finite H] in
-theorem exists_injective_of_not_smul_eq_zero (m : ℕ) (x : H)
-    (hxS : x ∈ AddCommGroup.primaryComponent H ℓ) (hxm : ℓ ^ m • x ≠ 0) :
-    ∃ f : Fin (ℓ ^ m) → torsionPow H ℓ m, Function.Injective f := by
-  classical
-  obtain ⟨k, hk⟩ := (AddCommGroup.mem_primaryComponent_iff_addOrderOf (p := ℓ)).mp hxS
-  have hmk : m < k := by
-    by_contra hle
-    push Not at hle
-    apply hxm
-    obtain ⟨c, hc⟩ := Nat.exists_eq_add_of_le hle
-    have : ℓ ^ k • x = 0 := by rw [← hk]; exact addOrderOf_nsmul_eq_zero x
-    rw [hc, pow_add, mul_comm, mul_smul, this, smul_zero]
-  have hx0 : addOrderOf x ≠ 0 := by rw [hk]; exact pow_ne_zero _ hℓ.out.ne_zero
-  have hdvd : ℓ ^ m ∣ addOrderOf x := by rw [hk]; exact pow_dvd_pow ℓ hmk.le
-  set y : H := (addOrderOf x / ℓ ^ m) • x with hy
-  have hy_ord : addOrderOf y = ℓ ^ m := addOrderOf_nsmul_addOrderOf_sub hx0 hdvd
-  have hy_mem : ∀ i : ℕ, i • y ∈ torsionPow H ℓ m := by
-    intro i
-    rw [mem_torsionPow, smul_comm, ← hy_ord, addOrderOf_nsmul_eq_zero, smul_zero]
-  refine ⟨fun i => ⟨(i : ℕ) • y, hy_mem i⟩, ?_⟩
-  intro i j hij
-  have hij' : (i : ℕ) • y = (j : ℕ) • y := congr_arg Subtype.val hij
-  apply Fin.ext
-  refine (nsmul_injOn_Iio_addOrderOf (x := y)) ?_ ?_ hij'
-  · rw [Set.mem_Iio, hy_ord]; exact i.2
-  · rw [Set.mem_Iio, hy_ord]; exact j.2
 
 theorem pow_le_natCard_torsionPow (m : ℕ) (hm : m ≤ (Nat.card H).factorization ℓ) :
     ℓ ^ m ≤ Nat.card (torsionPow H ℓ m) := by
-  classical
-  set S := AddCommGroup.primaryComponent H ℓ with hS
-  by_cases hall : ∀ x ∈ S, ℓ ^ m • x = 0
-  · have heq : torsionPow H ℓ m = S :=
-      le_antisymm (torsionPow_le_primaryComponent ℓ m) fun x hx => hall x hx
-    rw [heq, natCard_primaryComponent]
-    exact Nat.pow_le_pow_right hℓ.out.pos hm
-  · push Not at hall
-    obtain ⟨x, hxS, hxm⟩ := hall
-    obtain ⟨f, hf⟩ := exists_injective_of_not_smul_eq_zero ℓ m x hxS hxm
-    have := Nat.card_le_card_of_injective f hf
-    rwa [Nat.card_eq_fintype_card, Fintype.card_fin] at this
+  have hdvd : ℓ ^ m ∣ Nat.card (Multiplicative H) :=
+    (pow_dvd_pow ℓ hm).trans (Nat.ordProj_dvd (Nat.card H) ℓ)
+  obtain ⟨S, hS⟩ := Sylow.exists_subgroup_card_pow_prime (G := Multiplicative H) ℓ hdvd
+  let f (x : S) : torsionPow H ℓ m :=
+    ⟨Multiplicative.toAdd (x : Multiplicative H), (mem_torsionPow ℓ).mpr (by
+      have hx : x ^ ℓ ^ m = 1 := by rw [← hS]; exact pow_card_eq_one'
+      change (x : Multiplicative H) ^ ℓ ^ m = 1
+      exact congrArg Subtype.val hx)⟩
+  rw [← hS]
+  refine Nat.card_le_card_of_injective f fun _ _ h ↦ ?_
+  exact Subtype.ext (congrArg (fun z : torsionPow H ℓ m ↦ (z : H)) h)
 
 end Primary
 
@@ -226,38 +137,25 @@ section Padic
 
 variable (ℓ : ℕ) [hℓ : Fact ℓ.Prime]
 
-private theorem pow_dvd_iff_le_factorization {z : ℤ} (hz : z ≠ 0) (n : ℕ) :
-    (ℓ : ℤ) ^ n ∣ z ↔ n ≤ z.natAbs.factorization ℓ := by
-  rw [← Int.natCast_pow, Int.natCast_dvd,
-    Nat.Prime.pow_dvd_iff_le_factorization hℓ.out (Int.natAbs_ne_zero.mpr hz)]
-
-
 theorem factorization_eq_of_dvd_sub {a b : ℤ} (hb : b ≠ 0)
     (h : (ℓ : ℤ) ^ (b.natAbs.factorization ℓ + 1) ∣ a - b) :
     a ≠ 0 ∧ a.natAbs.factorization ℓ = b.natAbs.factorization ℓ := by
-  set v := b.natAbs.factorization ℓ with hv
-  have hbv : (ℓ : ℤ) ^ v ∣ b := (pow_dvd_iff_le_factorization ℓ hb v).mpr le_rfl
-  have hbv1 : ¬ (ℓ : ℤ) ^ (v + 1) ∣ b := fun h' =>
-    absurd ((pow_dvd_iff_le_factorization ℓ hb (v + 1)).mp h') (by omega)
-  have ha0 : a ≠ 0 := by
-    rintro rfl
-    rw [zero_sub, dvd_neg] at h
-    exact hbv1 h
-  refine ⟨ha0, le_antisymm ?_ ?_⟩
-  · by_contra hlt
-    push Not at hlt
-    have hav1 : (ℓ : ℤ) ^ (v + 1) ∣ a := (pow_dvd_iff_le_factorization ℓ ha0 (v + 1)).mpr hlt
-    apply hbv1
-    have := dvd_sub hav1 h
-    rwa [sub_sub_cancel] at this
-  · rw [← pow_dvd_iff_le_factorization ℓ ha0 v]
-    have h' : (ℓ : ℤ) ^ v ∣ a - b := (pow_dvd_pow (ℓ : ℤ) (Nat.le_succ v)).trans h
-    have := dvd_add h' hbv
-    rwa [sub_add_cancel] at this
-
-theorem le_factorization_of_dvd {a : ℤ} (ha : a ≠ 0) {m : ℕ} (h : (ℓ : ℤ) ^ m ∣ a) :
-    m ≤ a.natAbs.factorization ℓ :=
-  (pow_dvd_iff_le_factorization ℓ ha m).mp h
+  have hbfin : FiniteMultiplicity (ℓ : ℤ) b := Int.finiteMultiplicity_iff.mpr
+    ⟨by simpa only [Int.natAbs_natCast] using hℓ.out.ne_one, hb⟩
+  have hbval : emultiplicity (ℓ : ℤ) b = (b.natAbs.factorization ℓ : ℕ∞) := by
+    rw [hbfin.emultiplicity_eq_multiplicity, Nat.factorization_def _ hℓ.out,
+      Int.multiplicity_natAbs]
+  have hlt : emultiplicity (ℓ : ℤ) b < emultiplicity (ℓ : ℤ) (a - b) := by
+    rw [hbval]
+    exact (WithTop.coe_lt_coe.mpr (Nat.lt_succ_self _)).trans_le (le_emultiplicity_of_pow_dvd h)
+  have he : emultiplicity (ℓ : ℤ) a = emultiplicity (ℓ : ℤ) b := by
+    simpa only [sub_add_cancel] using emultiplicity_add_of_gt hlt
+  have hafin : FiniteMultiplicity (ℓ : ℤ) a := finiteMultiplicity_iff_emultiplicity_ne_top.mpr
+    (by rw [he]; exact finiteMultiplicity_iff_emultiplicity_ne_top.mp hbfin)
+  refine ⟨(Int.finiteMultiplicity_iff.mp hafin).2, ?_⟩
+  rw [Nat.factorization_def _ hℓ.out, Nat.factorization_def _ hℓ.out,
+    Int.multiplicity_natAbs, Int.multiplicity_natAbs]
+  exact multiplicity_eq_of_emultiplicity_eq he
 
 end Padic
 
@@ -265,62 +163,36 @@ section Resultant
 
 theorem dvd_resultant_add_C_sub (G P : ℤ[X]) (N : ℕ) (c : ℤ) :
     (N : ℤ) ∣ (G + C ((N : ℤ) * c)).resultant P - G.resultant P := by
-  rw [← ZMod.intCast_eq_intCast_iff_dvd_sub]
-  set φ := Int.castRingHom (ZMod N) with hφ
-  have h1 : ((G.resultant P : ℤ) : ZMod N) = φ (G.resultant P G.natDegree P.natDegree) := rfl
-  have h2 : (((G + C ((N : ℤ) * c)).resultant P : ℤ) : ZMod N) =
-      φ ((G + C ((N : ℤ) * c)).resultant P (G + C ((N : ℤ) * c)).natDegree P.natDegree) := rfl
-  rw [h1, h2, ← resultant_map_map, ← resultant_map_map, natDegree_add_C]
-  congr 1
-  rw [Polynomial.map_add, map_C, map_mul, map_natCast, ZMod.natCast_self, zero_mul, C_0,
-    add_zero]
-
-theorem resultant_map_eq_prod (G P : ℤ[X]) (hP : P.Monic) :
-    ((G.resultant P : ℤ) : ℂ) =
-      (-1) ^ (G.natDegree * P.natDegree) *
-        ((P.map (Int.castRingHom ℂ)).roots.map (fun z => (G.map (Int.castRingHom ℂ)).eval z)).prod
-          := by
-  set Gc := G.map (Int.castRingHom ℂ) with hGc
-  set Pc := P.map (Int.castRingHom ℂ) with hPc
-  have hPcm : Pc.Monic := hP.map _
-  have hPcdeg : Pc.natDegree = P.natDegree := hP.natDegree_map _
-  have hGcdeg : Gc.natDegree = G.natDegree := natDegree_map_eq_of_injective Int.cast_injective _
-  have h1 : ((G.resultant P : ℤ) : ℂ) = Gc.resultant Pc G.natDegree P.natDegree := by
-    change (Int.castRingHom ℂ) (G.resultant P G.natDegree P.natDegree) = _
-    rw [← resultant_map_map]
-  have h2 : Gc.resultant Pc G.natDegree P.natDegree =
-      (-1) ^ (G.natDegree * P.natDegree) * Pc.resultant Gc Pc.natDegree G.natDegree := by
-    rw [resultant_comm, hPcdeg]
-  have h3 : Pc.resultant Gc Pc.natDegree G.natDegree = (Pc.roots.map (fun z => Gc.eval z)).prod :=
-    by
-    rw [resultant_eq_prod_eval Pc Gc G.natDegree hGcdeg.le (IsAlgClosed.splits Pc),
-      hPcm.leadingCoeff, one_pow, one_mul]
-  rw [h1, h2, h3]
+  let φ : ℤ →+* ZMod N := Int.castRingHom (ZMod N)
+  have hmap : (G + C ((N : ℤ) * c)).map φ = G.map φ := by
+    rw [Polynomial.map_add, map_C, map_mul, map_natCast, ZMod.natCast_self, zero_mul, C_0,
+      add_zero]
+  have hres : φ (G.resultant P) = φ ((G + C ((N : ℤ) * c)).resultant P) := by
+    rw [← resultant_map_map, ← resultant_map_map, natDegree_add_C, hmap]
+  exact (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).mp hres
 
 theorem finite_setOf_resultant_add_C_eq_zero (G P : ℤ[X]) (hP : P.Monic) (N : ℤ) (hN : N ≠ 0) :
     {c : ℤ | (G + C (N * c)).resultant P = 0}.Finite := by
-  classical
-  set Gc := G.map (Int.castRingHom ℂ) with hGc
-  set Pc := P.map (Int.castRingHom ℂ) with hPc
-  set bad : Finset ℂ := (Pc.roots.map (fun z => -(Gc.eval z) / (N : ℂ))).toFinset with hbad
-  have hsub : {c : ℤ | (G + C (N * c)).resultant P = 0} ⊆ (fun c : ℤ => (c : ℂ)) ⁻¹' (bad : Set ℂ)
-    := by
-    intro c hc
-    simp only [Set.mem_ofPred_eq] at hc
-    have h := resultant_map_eq_prod (G + C (N * c)) P hP
-    rw [hc, Int.cast_zero, eq_comm, mul_eq_zero] at h
-    rcases h with h | h
-    · exact absurd h (pow_ne_zero _ (neg_ne_zero.mpr one_ne_zero))
-    · rw [Multiset.prod_eq_zero_iff, Multiset.mem_map] at h
-      obtain ⟨z, hz, hz0⟩ := h
-      rw [Polynomial.map_add, map_C, eval_add, eval_C, map_mul, eq_intCast, eq_intCast] at hz0
-      simp only [Set.mem_preimage, Finset.mem_coe, hbad, Multiset.mem_toFinset, Multiset.mem_map]
-      refine ⟨z, hz, ?_⟩
-      have hN' : (N : ℂ) ≠ 0 := by exact_mod_cast hN
-      rw [div_eq_iff hN']
-      linear_combination -hz0
-  refine Set.Finite.subset (Set.Finite.preimage ?_ bad.finite_toSet) hsub
-  exact Int.cast_injective.injOn
+  let φ : ℤ →+* ℚ := Int.castRingHom ℚ
+  have hφ : Function.Injective φ := Int.cast_injective
+  let scale (c : ℤ) : ℚ := φ (N * c)
+  have hscale : Function.Injective scale := fun a b h ↦ mul_left_cancel₀ hN (hφ h)
+  have hfin := Stacks.Polynomial.finite_setOf_resultant_add_C_eq_zero (P.map φ) (G.map φ)
+    (hP.map φ).ne_zero
+  apply (hfin.preimage hscale.injOn).subset
+  intro c hc
+  let S := G + C (N * c)
+  have hswap : P.resultant S = 0 := by
+    have h := (resultant_comm S P S.natDegree P.natDegree).symm
+    have hh : S.resultant P = 0 := hc
+    rw [hh] at h
+    exact (mul_eq_zero.mp h).resolve_left (pow_ne_zero _ (neg_ne_zero.mpr one_ne_zero))
+  have hmap : (G.map φ + C (scale c)) = S.map φ := by
+    change G.map φ + C (φ (N * c)) = (G + C (N * c)).map φ
+    rw [Polynomial.map_add, map_C]
+  change (P.map φ).resultant (G.map φ + C (scale c)) = 0
+  rw [hmap, natDegree_map_eq_of_injective hφ, natDegree_map_eq_of_injective hφ, resultant_map_map,
+    hswap, map_zero]
 
 end Resultant
 
@@ -328,70 +200,42 @@ section Choice
 
 variable (R : Type*) [CommRing R] [IsDomain R] (ℓ : ℕ) [hℓ : Fact ℓ.Prime]
 
+omit hℓ in
 theorem infinite_setOf_cast_ne_zero (hℓR : (ℓ : R) ≠ 0) (a : ℤ) (m : ℕ) :
     {c : ℤ | ((a + (ℓ : ℤ) ^ m * c : ℤ) : R) ≠ 0}.Infinite := by
-  obtain ⟨p, hp⟩ := CharP.exists R
-  have := hp
-  rcases CharP.char_is_prime_or_zero R p with hpp | rfl
-  · have := Fact.mk hpp
-    have hunit : IsUnit ((ℓ ^ m : ℕ) : ZMod p) := by
-      rw [ZMod.isUnit_iff_coprime]
-      apply Nat.Coprime.pow_left
-      rw [Nat.coprime_primes hℓ.out hpp]
-      rintro rfl
-      exact hℓR (CharP.cast_eq_zero R ℓ)
-    obtain ⟨u, hu⟩ := hunit
-    set c₀ : ℤ := ((((u⁻¹ : (ZMod p)ˣ) : ZMod p) * (1 - (a : ZMod p))).val : ℤ) with hc₀
-    have hc₀' : ((a + (ℓ : ℤ) ^ m * c₀ : ℤ) : ZMod p) = 1 := by
-      push_cast
-      rw [hc₀, ZMod.natCast_val, ZMod.intCast_cast, ZMod.cast_id', id]
-      have : ((ℓ : ZMod p)) ^ m = (u : ZMod p) := by rw [hu]; push_cast; ring
-      rw [this, ← mul_assoc, Units.mul_inv, one_mul]; ring
-    have hinj : Function.Injective fun t : ℤ => c₀ + p * t := by
-      intro s t hst
-      simp only [add_right_inj] at hst
-      exact mul_left_cancel₀ (by exact_mod_cast hpp.ne_zero) hst
-    refine Set.infinite_of_injective_forall_mem hinj fun t => ?_
-    simp only [Set.mem_ofPred_eq]
-    intro h0
-    have h0' : ((a + (ℓ : ℤ) ^ m * (c₀ + p * t) : ℤ) : ZMod p) = 0 := by
-      have := (CharP.intCast_eq_zero_iff R p _).mp h0
-      exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mpr this
-    have : ((a + (ℓ : ℤ) ^ m * (c₀ + p * t) : ℤ) : ZMod p) = 1 := by
-      rw [← hc₀']
-      push_cast
-      rw [ZMod.natCast_self]
-      ring
-    rw [this] at h0'
-    exact one_ne_zero h0'
-  · have := CharP.charP_to_charZero R
-    have hsub : {c : ℤ | ((a + (ℓ : ℤ) ^ m * c : ℤ) : R) ≠ 0}ᶜ ⊆ {c : ℤ | a + (ℓ : ℤ) ^ m * c = 0}
-      := by
-      intro c hc
-      simp only [Set.mem_compl_iff, Set.mem_ofPred_eq, not_not] at hc
-      exact_mod_cast hc
-    have hfin : {c : ℤ | a + (ℓ : ℤ) ^ m * c = 0}.Finite := by
-      apply Set.Subsingleton.finite
-      intro c hc c' hc'
-      simp only [Set.mem_ofPred_eq] at hc hc'
-      have hℓ0 : ((ℓ : ℤ)) ^ m ≠ 0 := pow_ne_zero _ (by exact_mod_cast hℓ.out.ne_zero)
-      apply mul_left_cancel₀ hℓ0
-      linarith
-    have hcofin : {c : ℤ | ((a + (ℓ : ℤ) ^ m * c : ℤ) : R) ≠ 0}ᶜ.Finite := hfin.subset hsub
-    simpa only [compl_compl] using Set.Finite.infinite_compl hcofin
+  let d : ℤ := (ℓ : ℤ) ^ m
+  have hd : (d : R) ≠ 0 := by
+    change (((ℓ : ℤ) ^ m : ℤ) : R) ≠ 0
+    rw [Int.cast_pow, Int.cast_natCast]
+    exact pow_ne_zero m hℓR
+  let good : Set ℤ := {c : ℤ | ((a + d * c : ℤ) : R) ≠ 0}
+  let next : ℤ → ℤ := fun c ↦ c + 1
+  have hnext : Function.Injective next := fun _ _ h ↦ add_right_cancel h
+  have hcover : Set.univ ⊆ good ∪ next ⁻¹' good := by
+    intro c _
+    by_cases hc : ((a + d * c : ℤ) : R) = 0
+    · right
+      change ((a + d * (c + 1) : ℤ) : R) ≠ 0
+      rw [mul_add, mul_one, ← add_assoc, Int.cast_add, hc, zero_add]
+      exact hd
+    · exact Or.inl hc
+  change good.Infinite
+  intro hfinite
+  exact Set.infinite_univ ((hfinite.union (hfinite.preimage hnext.injOn)).subset hcover)
 
 theorem exists_good (hℓR : (ℓ : R) ≠ 0) (G P : ℤ[X]) (hP : P.Monic) (m : ℕ) :
     ∃ c : ℤ, (((G + C (((ℓ ^ m : ℕ) : ℤ) * c)).coeff 0 : ℤ) : R) ≠ 0 ∧
       (G + C (((ℓ ^ m : ℕ) : ℤ) * c)).resultant P ≠ 0 := by
-  have hℓm : (((ℓ ^ m : ℕ) : ℤ)) ≠ 0 := by exact_mod_cast pow_ne_zero _ hℓ.out.ne_zero
-  have hinf := infinite_setOf_cast_ne_zero R ℓ hℓR (G.coeff 0) m
-  have hfin := finite_setOf_resultant_add_C_eq_zero G P hP (((ℓ ^ m : ℕ) : ℤ)) hℓm
-  obtain ⟨c, hc1, hc2⟩ := (hinf.sdiff hfin).nonempty
-  refine ⟨c, ?_, hc2⟩
-  simp only [Set.mem_ofPred_eq] at hc1
-  rw [coeff_add, coeff_C_zero]
-  push_cast at hc1 ⊢
-  exact hc1
+  let a : ℤ := ((ℓ ^ m : ℕ) : ℤ)
+  let good : Set ℤ := {c | ((G.coeff 0 + (ℓ : ℤ) ^ m * c : ℤ) : R) ≠ 0}
+  let bad : Set ℤ := {c | (G + C (a * c)).resultant P = 0}
+  have hgood : good.Infinite := infinite_setOf_cast_ne_zero R ℓ hℓR (G.coeff 0) m
+  have ha : a ≠ 0 := Int.natCast_ne_zero.mpr (pow_ne_zero _ hℓ.out.ne_zero)
+  have hbad : bad.Finite := finite_setOf_resultant_add_C_eq_zero G P hP a ha
+  obtain ⟨c, hc, hres⟩ := Set.not_subset.mp (fun hs : good ⊆ bad ↦ hgood (hbad.subset hs))
+  refine ⟨c, ?_, hres⟩
+  change ((G.coeff 0 + (ℓ : ℤ) ^ m * c : ℤ) : R) ≠ 0 at hc
+  simpa only [coeff_add, coeff_C_zero, Int.natCast_pow] using hc
 
 end Choice
 
@@ -409,8 +253,10 @@ theorem mem_kerG {G : ℤ[X]} {x : M} : x ∈ kerG T G ↔ aeval (R := ℤ) T.to
 theorem aeval_add_C_apply {G : ℤ[X]} {N : ℕ} {c : ℤ} {x : M} (hx : N • x = 0) :
     aeval (R := ℤ) T.toIntLinearMap (G + C ((N : ℤ) * c)) x = aeval (R := ℤ) T.toIntLinearMap G x
       := by
-  rw [map_add, aeval_C, LinearMap.add_apply, Algebra.algebraMap_eq_smul_one, LinearMap.smul_apply,
-    one_apply_eq_self, mul_comm, mul_smul, natCast_zsmul, hx, smul_zero, add_zero]
+  have hzero : ((N : ℤ) * c) • x = 0 := by
+    rw [mul_comm (N : ℤ) c, mul_smul, natCast_zsmul, hx, smul_zero]
+  simp only [map_add, aeval_C, LinearMap.add_apply, Algebra.algebraMap_eq_smul_one,
+    LinearMap.smul_apply, one_apply_eq_self, hzero, add_zero]
 
 variable (ℓ : ℕ) [hℓ : Fact ℓ.Prime]
 
@@ -419,133 +265,127 @@ theorem level_eq (G : ℤ[X]) (m : ℕ) (c : ℤ) :
     kerG T G ⊓ torsionPow M ℓ m = kerG T (G + C (((ℓ ^ m : ℕ) : ℤ) * c)) ⊓ torsionPow M ℓ m := by
   ext x
   simp only [AddSubgroup.mem_inf, mem_kerG, mem_torsionPow]
-  constructor
-  · rintro ⟨h1, h2⟩
-    exact ⟨by rw [aeval_add_C_apply T h2]; exact h1, h2⟩
-  · rintro ⟨h1, h2⟩
-    exact ⟨by rw [← aeval_add_C_apply T h2]; exact h1, h2⟩
+  exact and_congr_left fun hx ↦ by rw [aeval_add_C_apply T hx]
 omit hℓ in
 /-- Identifies the `ℓ ^ m`-torsion in `S` with its intersection with the torsion in `M`. -/
 noncomputable def levelEquiv (S : AddSubgroup M) (m : ℕ) :
-    torsionPow S ℓ m ≃ (S ⊓ torsionPow M ℓ m : AddSubgroup M) where
-  toFun x := ⟨((x : S) : M), (x : S).2, by
-    have hx : ℓ ^ m • (x : S) = 0 := x.2
-    have h' : ℓ ^ m • ((x : S) : M) = 0 := by
-      rw [← AddSubmonoidClass.coe_nsmul, hx, ZeroMemClass.coe_zero]
-    exact h'⟩
-  invFun y := ⟨⟨(y : M), y.2.1⟩, by
-    change ℓ ^ m • (⟨(y : M), y.2.1⟩ : S) = 0
-    apply Subtype.ext
-    have hy : ℓ ^ m • (y : M) = 0 := y.2.2
-    simpa using hy⟩
-  left_inv x := rfl
-  right_inv y := rfl
+    torsionPow S ℓ m ≃ (S ⊓ torsionPow M ℓ m : AddSubgroup M) := by
+  let e : torsionPow S ℓ m ≃ {x : S // (x : M) ∈ torsionPow M ℓ m} :=
+    Equiv.subtypeEquivRight fun x ↦ by
+      simp only [mem_torsionPow]
+      constructor
+      · intro hx
+        simpa only [AddSubgroupClass.coe_nsmul, ZeroMemClass.coe_zero] using congrArg Subtype.val hx
+      · intro hx
+        apply Subtype.ext
+        simpa only [AddSubgroupClass.coe_nsmul, ZeroMemClass.coe_zero] using hx
+  exact e.trans (Equiv.subtypeSubtypeEquivSubtypeInter (· ∈ S) (· ∈ torsionPow M ℓ m))
 omit hℓ in
 theorem natCard_level (G : ℤ[X]) (m : ℕ) (c : ℤ) :
     Nat.card (torsionPow (kerG T G) ℓ m) =
       Nat.card (torsionPow (kerG T (G + C (((ℓ ^ m : ℕ) : ℤ) * c))) ℓ m) := by
-  rw [Nat.card_congr (levelEquiv ℓ (kerG T G) m),
-    Nat.card_congr (levelEquiv ℓ (kerG T (G + C (((ℓ ^ m : ℕ) : ℤ) * c))) m)]
-  exact congr_arg (fun S : AddSubgroup M => Nat.card S) (level_eq T ℓ G m c)
+  let Q := G + C (((ℓ ^ m : ℕ) : ℤ) * c)
+  calc
+    Nat.card (torsionPow (kerG T G) ℓ m) = Nat.card (kerG T G ⊓ torsionPow M ℓ m : AddSubgroup M) :=
+      Nat.card_congr (levelEquiv ℓ (kerG T G) m)
+    _ = Nat.card (kerG T Q ⊓ torsionPow M ℓ m : AddSubgroup M) := by rw [level_eq T ℓ G m c]
+    _ = Nat.card (torsionPow (kerG T Q) ℓ m) := Nat.card_congr (levelEquiv ℓ (kerG T Q) m).symm
 omit hℓ in
 theorem kerG_one : kerG T (1 : ℤ[X]) = ⊥ := by
-  ext x
-  rw [mem_kerG, map_one, one_apply_eq_self, AddSubgroup.mem_bot]
-omit hℓ in
-theorem resultant_one_left (P : ℤ[X]) : (1 : ℤ[X]).resultant P = 1 := by
-  rw [show (1 : ℤ[X]) = C 1 from C_1.symm]
-  change resultant (C 1) P (C (1 : ℤ)).natDegree P.natDegree = 1
-  rw [natDegree_C, resultant_C_left]
-  simp only [zero_mul, pow_zero, one_pow, one_mul]
-
+  rw [kerG, map_one]
+  exact AddMonoidHom.ker_id
 variable (P : ℤ[X]) (hP : P.Monic) (R : Type*) [CommRing R] [IsDomain R]
 
-theorem monic_add_C {G : ℤ[X]} (hG : G.Monic) (hG0 : G.natDegree ≠ 0) (a : ℤ) :
-    (G + C a).Monic :=
-  hG.add_of_left (degree_C_le.trans_lt (by
+include hP in
+/-- A monic constant shift realizing the kernel count while preserving the chosen torsion layer. -/
+private theorem exists_shift_with_kernel_count (hℓR : (ℓ : R) ≠ 0)
+    (hcount : ∀ Q : ℤ[X], Q.Monic → ((Q.coeff 0 : ℤ) : R) ≠ 0 →
+      Q.resultant P ≠ 0 → Nat.card (kerG T Q) = (Q.resultant P).natAbs)
+    (G : ℤ[X]) (hG : G.Monic) (hdegree : G.natDegree ≠ 0) (n : ℕ) :
+    ∃ Q : ℤ[X], Q.resultant P ≠ 0 ∧ (ℓ : ℤ) ^ n ∣ Q.resultant P - G.resultant P ∧
+      Nat.card (kerG T Q) = (Q.resultant P).natAbs ∧
+      Nat.card (torsionPow (kerG T G) ℓ n) = Nat.card (torsionPow (kerG T Q) ℓ n) := by
+  obtain ⟨c, hcoeff, hres⟩ := exists_good R ℓ hℓR G P hP n
+  let a : ℤ := ((ℓ ^ n : ℕ) : ℤ) * c
+  let Q := G + C a
+  have hlower : (C a).degree < G.degree := degree_C_le.trans_lt (by
     rw [degree_eq_natDegree hG.ne_zero]
-    exact_mod_cast Nat.pos_of_ne_zero hG0))
+    exact_mod_cast Nat.pos_of_ne_zero hdegree)
+  have hcong : (ℓ : ℤ) ^ n ∣ Q.resultant P - G.resultant P := by
+    rw [← Int.natCast_pow]
+    exact dvd_resultant_add_C_sub G P (ℓ ^ n) c
+  exact ⟨Q, hres, hcong, hcount Q (hG.add_of_left hlower) hcoeff hres, natCard_level T ℓ G n c⟩
+
 include hP in
-theorem clause_one (hℓR : (ℓ : R) ≠ 0)
-    (h : ∀ G : ℤ[X], G.Monic → ((G.coeff 0 : ℤ) : R) ≠ 0 →
-        (G.resultant P ≠ 0 → Nat.card (kerG T G) = (G.resultant P).natAbs) ∧
-        (G.resultant P = 0 → ¬ Finite (kerG T G)))
-    (G : ℤ[X]) (hG : G.Monic) (hres : G.resultant P ≠ 0) :
-    Nat.card (AddCommGroup.primaryComponent (kerG T G) ℓ) =
-      ℓ ^ ((G.resultant P).natAbs.factorization ℓ) := by
-  classical
-  by_cases hG0 : G.natDegree = 0
-  · have hG1 : G = 1 := (Polynomial.Monic.natDegree_eq_zero hG).mp hG0
-    subst hG1
-    rw [resultant_one_left]
-    simp only [Int.natAbs_one, Nat.factorization_one, Finsupp.coe_zero, Pi.zero_apply, pow_zero]
+theorem primaryComponent_cardinality_from_resultant (hℓR : (ℓ : R) ≠ 0)
+    (hcount : ∀ Q : ℤ[X], Q.Monic → ((Q.coeff 0 : ℤ) : R) ≠ 0 →
+      Q.resultant P ≠ 0 → Nat.card (kerG T Q) = (Q.resultant P).natAbs)
+    (G : ℤ[X]) (hG : G.Monic) :
+    (G.resultant P ≠ 0 → Nat.card (AddCommGroup.primaryComponent (kerG T G) ℓ) =
+      ℓ ^ ((G.resultant P).natAbs.factorization ℓ)) ∧
+    (G.resultant P = 0 → ¬ Finite (AddCommGroup.primaryComponent (kerG T G) ℓ)) := by
+  by_cases hdegree : G.natDegree = 0
+  · obtain rfl := hG.natDegree_eq_zero.mp hdegree
+    have hresOne : (1 : ℤ[X]).resultant P = 1 := by
+      change (C 1 : ℤ[X]).resultant P _ _ = 1
+      rw [natDegree_one, resultant_C_zero_left, one_pow]
     have : Subsingleton (kerG T (1 : ℤ[X])) := by
-      rw [kerG_one]; infer_instance
-    exact Nat.card_unique
-  set v := (G.resultant P).natAbs.factorization ℓ with hv
-  set m := v + 1 with hm
-  obtain ⟨c, hc0, hcres⟩ := exists_good R ℓ hℓR G P hP m
-  set G' := G + C (((ℓ ^ m : ℕ) : ℤ) * c) with hG'
-  have hG'm : G'.Monic := monic_add_C hG hG0 _
-  have hdvd : (ℓ : ℤ) ^ (v + 1) ∣ G'.resultant P - G.resultant P := by
-    have := dvd_resultant_add_C_sub G P (ℓ ^ m) c
-    push_cast at this
-    exact this
-  obtain ⟨hres', hv'⟩ := factorization_eq_of_dvd_sub ℓ hres hdvd
-  have hcard' : Nat.card (kerG T G') = (G'.resultant P).natAbs := (h G' hG'm hc0).1 hres'
-  have : Finite (kerG T G') :=
-    Nat.finite_of_card_ne_zero (by rw [hcard']; exact Int.natAbs_ne_zero.mpr hres')
-  have hlev' : Nat.card (torsionPow (kerG T G') ℓ m) = ℓ ^ v := by
-    rw [natCard_torsionPow_of_le ℓ m (by rw [hcard', hv']; omega), hcard', hv']
-  have hlev : Nat.card (torsionPow (kerG T G) ℓ m) = ℓ ^ v := by
-    rw [natCard_level T ℓ G m c, hlev']
-  have hfinlev : Finite (torsionPow (kerG T G) ℓ m) :=
-    Nat.finite_of_card_ne_zero (by rw [hlev]; exact pow_ne_zero _ hℓ.out.ne_zero)
-  have hKeq : AddCommGroup.primaryComponent (kerG T G) ℓ = torsionPow (kerG T G) ℓ m := by
-    refine le_antisymm (fun x hx => ?_) (torsionPow_le_primaryComponent ℓ m)
-    by_contra hxm
-    obtain ⟨f, hf⟩ := exists_injective_of_not_smul_eq_zero ℓ m x hx hxm
-    have hle := Nat.card_le_card_of_injective f hf
-    rw [Nat.card_eq_fintype_card, Fintype.card_fin, hlev] at hle
-    exact absurd hle (not_le.mpr (Nat.pow_lt_pow_right hℓ.out.one_lt (Nat.lt_succ_self v)))
-  rw [hKeq, hlev]
-include hP in
-theorem clause_two (hℓR : (ℓ : R) ≠ 0)
-    (h : ∀ G : ℤ[X], G.Monic → ((G.coeff 0 : ℤ) : R) ≠ 0 →
-        (G.resultant P ≠ 0 → Nat.card (kerG T G) = (G.resultant P).natAbs) ∧
-        (G.resultant P = 0 → ¬ Finite (kerG T G)))
-    (G : ℤ[X]) (hG : G.Monic) (hres : G.resultant P = 0) :
-    ¬ Finite (AddCommGroup.primaryComponent (kerG T G) ℓ) := by
-  classical
-  intro hfin
-  have hG0 : G.natDegree ≠ 0 := by
-    intro hG0
-    have hG1 : G = 1 := (Polynomial.Monic.natDegree_eq_zero hG).mp hG0
-    rw [hG1, resultant_one_left] at hres
-    exact one_ne_zero hres
-  set n := Nat.card (AddCommGroup.primaryComponent (kerG T G) ℓ) with hn
-  set m := n with hm
-  obtain ⟨c, hc0, hcres⟩ := exists_good R ℓ hℓR G P hP m
-  set G' := G + C (((ℓ ^ m : ℕ) : ℤ) * c) with hG'
-  have hG'm : G'.Monic := monic_add_C hG hG0 _
-  have hdvd : (ℓ : ℤ) ^ m ∣ G'.resultant P := by
-    have := dvd_resultant_add_C_sub G P (ℓ ^ m) c
-    rw [hres, sub_zero] at this
-    push_cast at this
-    exact this
-  have hmle : m ≤ (G'.resultant P).natAbs.factorization ℓ := le_factorization_of_dvd ℓ hcres hdvd
-  have hcard' : Nat.card (kerG T G') = (G'.resultant P).natAbs := (h G' hG'm hc0).1 hcres
-  have : Finite (kerG T G') :=
-    Nat.finite_of_card_ne_zero (by rw [hcard']; exact Int.natAbs_ne_zero.mpr hcres)
-  have hlev' : ℓ ^ m ≤ Nat.card (torsionPow (kerG T G') ℓ m) :=
-    pow_le_natCard_torsionPow ℓ m (by rwa [hcard'])
-  have hlev : ℓ ^ m ≤ Nat.card (torsionPow (kerG T G) ℓ m) := by
-    rwa [natCard_level T ℓ G m c]
-  have hle : Nat.card (torsionPow (kerG T G) ℓ m) ≤ n :=
-    Nat.card_le_card_of_injective _
-      (AddSubgroup.inclusion_injective (torsionPow_le_primaryComponent ℓ m))
-  have hlt : n < ℓ ^ m := Nat.lt_pow_self hℓ.out.one_lt
-  omega
+      rw [kerG_one]
+      infer_instance
+    constructor
+    · intro _
+      rw [hresOne]
+      simpa only [Int.natAbs_one, Nat.factorization_one, FunLike.coe_zero, Pi.zero_apply, pow_zero]
+        using (Nat.card_unique (α := AddCommGroup.primaryComponent (kerG T (1 : ℤ[X])) ℓ))
+    · intro hres
+      exact (one_ne_zero (hresOne.symm.trans hres)).elim
+  constructor
+  · intro hres
+    let v := (G.resultant P).natAbs.factorization ℓ
+    let m := v + 1
+    have hcard (n : ℕ) (hn : m ≤ n) : Nat.card (torsionPow (kerG T G) ℓ n) = ℓ ^ v := by
+      obtain ⟨Q, hQres, hQcong, hQcard, hQlevel⟩ :=
+        exists_shift_with_kernel_count T ℓ P hP R hℓR hcount G hG hdegree n
+      have hQval : (Q.resultant P).natAbs.factorization ℓ = v :=
+        (factorization_eq_of_dvd_sub ℓ hres ((pow_dvd_pow (ℓ : ℤ) hn).trans hQcong)).2
+      have : Finite (kerG T Q) :=
+        Nat.finite_of_card_ne_zero (by rw [hQcard]; exact Int.natAbs_ne_zero.mpr hQres)
+      have hbound : (Nat.card (kerG T Q)).factorization ℓ ≤ n := by
+        rw [hQcard, hQval]
+        exact (Nat.le_succ v).trans hn
+      rw [hQlevel, natCard_torsionPow_of_le ℓ n hbound, hQcard, hQval]
+    have hstable : torsionPow (kerG T G) ℓ m = AddCommGroup.primaryComponent (kerG T G) ℓ := by
+      refine le_antisymm (torsionPow_le_primaryComponent ℓ m) fun x hx ↦ ?_
+      obtain ⟨k, hk⟩ := AddCommGroup.mem_primaryComponent.mp hx
+      let n := max m k
+      have hmn : m ≤ n := le_max_left m k
+      have hncard := hcard n hmn
+      have : Finite (torsionPow (kerG T G) ℓ n) :=
+        Nat.finite_of_card_ne_zero (by rw [hncard]; exact pow_ne_zero v hℓ.out.ne_zero)
+      have heq : torsionPow (kerG T G) ℓ m = torsionPow (kerG T G) ℓ n :=
+        AddSubgroup.eq_of_le_of_card_ge (torsionPow_mono ℓ hmn) (by rw [hcard m le_rfl, hncard])
+      rw [heq]
+      exact torsionPow_mono ℓ (le_max_right m k) ((mem_torsionPow ℓ).mpr hk)
+    rw [← hstable, hcard m le_rfl]
+  · intro hres
+    have hlower (n : ℕ) : ℓ ^ n ≤ Nat.card (torsionPow (kerG T G) ℓ n) := by
+      obtain ⟨Q, hQres, hQcong, hQcard, hQlevel⟩ :=
+        exists_shift_with_kernel_count T ℓ P hP R hℓR hcount G hG hdegree n
+      have hQpos : (Q.resultant P).natAbs ≠ 0 := Int.natAbs_ne_zero.mpr hQres
+      have : Finite (kerG T Q) := Nat.finite_of_card_ne_zero (hQcard ▸ hQpos)
+      have hdvd := Int.natAbs_dvd_natAbs.mpr (show (ℓ : ℤ) ^ n ∣ Q.resultant P by
+        simpa only [hres, sub_zero] using hQcong)
+      rw [Int.natAbs_pow, Int.natAbs_natCast] at hdvd
+      have hval : n ≤ (Nat.card (kerG T Q)).factorization ℓ := hQcard ▸
+        (Nat.Prime.pow_dvd_iff_le_factorization hℓ.out hQpos).mp hdvd
+      rw [hQlevel]
+      exact pow_le_natCard_torsionPow ℓ n hval
+    intro hfinite
+    let : Finite (AddCommGroup.primaryComponent (kerG T G) ℓ) := hfinite
+    let n := Nat.card (AddCommGroup.primaryComponent (kerG T G) ℓ)
+    exact (Nat.not_lt_of_ge ((hlower n).trans
+      (AddSubgroup.card_le_of_le (torsionPow_le_primaryComponent ℓ n))))
+        (Nat.lt_pow_self hℓ.out.one_lt)
 
 end Assembly
 
@@ -574,6 +414,7 @@ theorem natCard_primaryComponent_ker_aeval_of_forall_natCard_ker_aeval_eq_natAbs
     (G.resultant P = 0 →
       ¬ Finite (AddCommGroup.primaryComponent
         (Polynomial.aeval (R := ℤ) T.toIntLinearMap G).toAddMonoidHom.ker ℓ)) :=
-  ⟨P2mLGlue.clause_one T ℓ P hP R hℓ h G hG, P2mLGlue.clause_two T ℓ P hP R hℓ h G hG⟩
+  P2mLGlue.primaryComponent_cardinality_from_resultant T ℓ P hP R hℓ
+    (fun Q hQ hc hres ↦ (h Q hQ hc).1 hres) G hG
 end AddCommGroup
 end ProofImplementation

@@ -67,14 +67,14 @@ namespace ProCGroups.RestrictedTateModule
 pairings kill scalar eigenvectors in every restricted Tate module. -/
 theorem eq_zero_of_scalar_pairing
     {M C S : Type*} [AddCommGroup M] [CommMonoid C] [AddCommGroup S] [Finite S]
-    {I : Submonoid ℕ+} [∀ n : I, Finite (torsionLevel M n.1)]
-    (F : ∀ n : I, torsionLevel M n.1 →+ torsionLevel M n.1)
-    (j : ∀ n : I, (F n - AddMonoidHom.id (torsionLevel M n.1)).ker →+ S)
+    {I : Submonoid ℕ+} [∀ n : I, Finite (torsionLevel M n.val)]
+    (F : ∀ n : I, torsionLevel M n.val →+ torsionLevel M n.val)
+    (j : ∀ n : I, (F n - AddMonoidHom.id (torsionLevel M n.val)).ker →+ S)
     (hj : ∀ n, Function.Injective (j n))
-    (P : ∀ n : I, torsionLevel M n.1 →+
-      Additive (AddChar (torsionLevel M n.1) C))
+    (P : ∀ n : I, torsionLevel M n.val →+
+      Additive (AddChar (torsionLevel M n.val) C))
     (hP : ∀ n, Function.Injective (P n))
-    (q : ℕ) (hq : ∀ n : I, Nat.Coprime q (n.1 : ℕ))
+    (q : ℕ) (hq : ∀ n : I, Nat.Coprime q (n.val : ℕ))
     (hcompat : ∀ n a b, Additive.toMul (P n (F n a)) (F n b) =
       (Additive.toMul (P n a) b) ^ q)
     (x : RestrictedTateModule M I)
@@ -83,13 +83,13 @@ theorem eq_zero_of_scalar_pairing
   apply ext
   intro n
   rw [map_nsmul, map_zero]
-  have hn (b : torsionLevel M n.1) : (n.1 : ℕ) • b = 0 := by
+  have hn (b : torsionLevel M n.val) : (n.val : ℕ) • b = 0 := by
     apply Subtype.ext
     exact b.property
   have h := FiniteFixedCharacters.nsmul_eq_zero_of_invariant_pairing
     (F n) (j n) (hj n) (P n) (hP n) (projection M I n x)
     (FiniteFixedCharacters.pairing_invariant_of_scalar
       (F n) (P n) (hq n) hn (hcompat n) (projection M I n x) (hx n))
-  exact congrArg (fun b : torsionLevel M n.1 => (b : M)) h
+  exact congrArg (fun b : torsionLevel M n.val => (b : M)) h
 
 end ProCGroups.RestrictedTateModule

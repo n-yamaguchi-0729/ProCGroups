@@ -55,8 +55,8 @@ theorem completedGroupAlgebraComapIndexInClass_subgroup
     (C : ProCGroups.FiniteGroupClass.{v}) (hHer : ProCGroups.FiniteGroupClass.Hereditary C)
     (φ : G →* H) (hφ : Continuous φ) (V : CompletedGroupAlgebraIndexInClass H C) :
     (((OrderDual.ofDual (completedGroupAlgebraComapIndexInClass
-        (G := G) (H := H) C hHer φ hφ V)).1 : OpenNormalSubgroup G) : Subgroup G) =
-      (((OrderDual.ofDual V).1 : OpenNormalSubgroup H) : Subgroup H).comap φ :=
+        (G := G) (H := H) C hHer φ hφ V)).val : OpenNormalSubgroup G) : Subgroup G) =
+      (((OrderDual.ofDual V).val : OpenNormalSubgroup H) : Subgroup H).comap φ :=
   rfl
 
 omit [IsTopologicalGroup G] [IsTopologicalGroup H] in
@@ -67,8 +67,8 @@ theorem completedGroupAlgebraComapIndexInClass_mono
     {V W : CompletedGroupAlgebraIndexInClass H C} (hVW : V ≤ W) :
     completedGroupAlgebraComapIndexInClass (G := G) (H := H) C hHer φ hφ V ≤
       completedGroupAlgebraComapIndexInClass (G := G) (H := H) C hHer φ hφ W := by
-  change (((OrderDual.ofDual W).1 : OpenNormalSubgroup H) : Subgroup H).comap φ ≤
-    (((OrderDual.ofDual V).1 : OpenNormalSubgroup H) : Subgroup H).comap φ
+  change (((OrderDual.ofDual W).val : OpenNormalSubgroup H) : Subgroup H).comap φ ≤
+    (((OrderDual.ofDual V).val : OpenNormalSubgroup H) : Subgroup H).comap φ
   exact Subgroup.comap_mono hVW
 
 /-- The quotient homomorphism \(G/\varphi^{-1}(V) \to H/V\) for a \(C\)-indexed quotient. -/
@@ -90,9 +90,9 @@ theorem completedGroupAlgebraComapQuotientMapInClass_mk
     completedGroupAlgebraComapQuotientMapInClass (G := G) (H := H) C hHer φ hφ V
         (QuotientGroup.mk'
           ((((OrderDual.ofDual (completedGroupAlgebraComapIndexInClass
-            (G := G) (H := H) C hHer φ hφ V)).1 : OpenNormalSubgroup G) :
+            (G := G) (H := H) C hHer φ hφ V)).val : OpenNormalSubgroup G) :
               Subgroup G)) g) =
-      QuotientGroup.mk' ((((OrderDual.ofDual V).1 : OpenNormalSubgroup H) : Subgroup H))
+      QuotientGroup.mk' ((((OrderDual.ofDual V).val : OpenNormalSubgroup H) : Subgroup H))
         (φ g) :=
   rfl
 
@@ -107,12 +107,12 @@ theorem completedGroupAlgebraComapQuotientMapInClass_surjective_of_surjective
       (completedGroupAlgebraComapQuotientMapInClass (G := G) (H := H) C hHer φ hφ V) := by
   intro q
   rcases QuotientGroup.mk'_surjective
-      ((((OrderDual.ofDual V).1 : OpenNormalSubgroup H) : Subgroup H)) q with
+      ((((OrderDual.ofDual V).val : OpenNormalSubgroup H) : Subgroup H)) q with
     ⟨h, rfl⟩
   rcases hφsurj h with ⟨g, rfl⟩
   refine ⟨QuotientGroup.mk'
       ((((OrderDual.ofDual (completedGroupAlgebraComapIndexInClass
-        (G := G) (H := H) C hHer φ hφ V)).1 : OpenNormalSubgroup G) : Subgroup G)) g, ?_⟩
+        (G := G) (H := H) C hHer φ hφ V)).val : OpenNormalSubgroup G) : Subgroup G)) g, ?_⟩
   rw [completedGroupAlgebraComapQuotientMapInClass_mk]
 
 /--
@@ -140,7 +140,7 @@ theorem completedGroupAlgebraComapQuotientMapInClass_compatible
   ext q
   rcases QuotientGroup.mk'_surjective
       ((((OrderDual.ofDual
-        (completedGroupAlgebraComapIndexInClass (G := G) (H := H) C hHer φ hφ W)).1 :
+        (completedGroupAlgebraComapIndexInClass (G := G) (H := H) C hHer φ hφ W)).val :
           OpenNormalSubgroup G) : Subgroup G)) q with ⟨g, rfl⟩
   rfl
 

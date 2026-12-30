@@ -133,10 +133,7 @@ theorem zcFreeGroupFoxDerivativeVector_eq_freeProCCompletedFoxDerivativeVector_c
   let δ : ScalarCrossedHom
       (zcCompletedGroupAlgebraScalar C (ρ.comp (FreeGroup.lift ι)))
       (ZCFreeFoxCoordinates C (X := X) (H := H)) :=
-    { toFun := fun w => D ((FreeGroup.lift ι) w)
-      map_mul' := by
-        intro u v
-        simp [ρ, D, map_mul, MonoidHom.comp_apply] }
+    ScalarCrossedHom.compMonoidHom D (FreeGroup.lift ι)
   have hbasis :
       ∀ x : X, δ (FreeGroup.of x) =
         Pi.single x (1 : ZCCompletedGroupAlgebra C H) := by
@@ -219,10 +216,7 @@ theorem zcFreeFoxDerivVec_eq_freeProCDerivVecOfConvergingSet_comp_lift
   let δ : ScalarCrossedHom
       (zcCompletedGroupAlgebraScalar C (ρ.comp (FreeGroup.lift ι)))
       (ZCFreeFoxCoordinates C (X := X) (H := H)) :=
-    { toFun := fun w => D ((FreeGroup.lift ι) w)
-      map_mul' := by
-        intro u v
-        simp [ρ, D, map_mul, MonoidHom.comp_apply] }
+    ScalarCrossedHom.compMonoidHom D (FreeGroup.lift ι)
   have hbasis :
       ∀ x : X, δ (FreeGroup.of x) =
         Pi.single x (1 : ZCCompletedGroupAlgebra C H) := by
@@ -311,10 +305,7 @@ theorem zcFreeFoxDerivVec_eq_freeProCDerivVecViaClosedGen_comp_lift
   let δ : ScalarCrossedHom
       (zcCompletedGroupAlgebraScalar C (ρ.comp (FreeGroup.lift ι)))
       (ZCFreeFoxCoordinates C (X := X) (H := H)) :=
-    { toFun := fun w => D ((FreeGroup.lift ι) w)
-      map_mul' := by
-        intro u v
-        simp [ρ, D, map_mul, MonoidHom.comp_apply] }
+    ScalarCrossedHom.compMonoidHom D (FreeGroup.lift ι)
   have hbasis :
       ∀ x : X, δ (FreeGroup.of x) =
         Pi.single x (1 : ZCCompletedGroupAlgebra C H) := by

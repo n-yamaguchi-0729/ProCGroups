@@ -126,11 +126,7 @@ theorem freeProCZCCompletedFoxBoundary_of_continuousCrossedDifferential
   have hleft := congrArg
     (fun q : F →* ZCCompletedFoxSemidirect C PUnit H =>
       (q g).left PUnit.unit) hfh
-  convert hleft using 1
-  all_goals
-    simp [f, h, betaVec, boundaryVec, beta, toPUnitCoordinates,
-      zcCompletedGroupAlgebraBoundary]
-  rfl
+  exact hleft
 
 end SourceFormula
 

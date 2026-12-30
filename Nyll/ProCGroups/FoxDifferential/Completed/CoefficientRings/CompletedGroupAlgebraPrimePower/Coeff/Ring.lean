@@ -61,15 +61,15 @@ finite-stage coefficient rings.
 -/
 instance instMulPrimePowerCompletedCoeff : Mul (PrimePowerCompletedCoeff ℓ G) where
   mul x y := ⟨fun i =>
-      (show ZMod (ℓ ^ i.1) from x.1 i) * (show ZMod (ℓ ^ i.1) from y.1 i), by
+      (show ZMod (ℓ ^ i.1) from x.val i) * (show ZMod (ℓ ^ i.1) from y.val i), by
     intro i j hij
     change modNCompletedCoeffMap
         (n := ℓ ^ i.1) (m := ℓ ^ j.1)
         (primePow_dvd_primePow (ℓ := ℓ) hij.1)
-        ((show ZMod (ℓ ^ j.1) from x.1 j) * (show ZMod (ℓ ^ j.1) from y.1 j)) =
-      (show ZMod (ℓ ^ i.1) from x.1 i) * (show ZMod (ℓ ^ i.1) from y.1 i)
+        ((show ZMod (ℓ ^ j.1) from x.val j) * (show ZMod (ℓ ^ j.1) from y.val j)) =
+      (show ZMod (ℓ ^ i.1) from x.val i) * (show ZMod (ℓ ^ i.1) from y.val i)
     rw [map_mul]
-    exact congrArg₂ HMul.hMul (x.2 i j hij) (y.2 i j hij)⟩
+    exact congrArg₂ HMul.hMul (x.property i j hij) (y.property i j hij)⟩
 
 /--
 Natural number casts in the prime-power completed coefficient ring are computed coordinatewise
@@ -121,15 +121,15 @@ Powers in the prime-power completed coefficient ring are computed at every finit
 stage.
 -/
 instance instPowPrimePowerCompletedCoeff : Pow (PrimePowerCompletedCoeff ℓ G) ℕ where
-  pow x n := ⟨fun i => (show ZMod (ℓ ^ i.1) from x.1 i) ^ n, by
+  pow x n := ⟨fun i => (show ZMod (ℓ ^ i.1) from x.val i) ^ n, by
     intro i j hij
     change modNCompletedCoeffMap
         (n := ℓ ^ i.1) (m := ℓ ^ j.1)
         (primePow_dvd_primePow (ℓ := ℓ) hij.1)
-        ((show ZMod (ℓ ^ j.1) from x.1 j) ^ n) =
-      (show ZMod (ℓ ^ i.1) from x.1 i) ^ n
+        ((show ZMod (ℓ ^ j.1) from x.val j) ^ n) =
+      (show ZMod (ℓ ^ i.1) from x.val i) ^ n
     rw [map_pow]
-    exact congrArg (fun t => t ^ n) (x.2 i j hij)⟩
+    exact congrArg (fun t => t ^ n) (x.property i j hij)⟩
 
 omit [Fact (0 < ℓ)] [IsTopologicalGroup G] in
 /--

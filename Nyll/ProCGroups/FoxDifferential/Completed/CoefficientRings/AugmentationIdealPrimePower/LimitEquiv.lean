@@ -124,15 +124,15 @@ def toPrimePowerCompletedGroupAlgebraAugmentationIdeal :
     PrimePowerCompletedGroupAlgebraAugmentationKernel (ℓ := ℓ) (G := G) →
       PrimePowerCompletedGroupAlgebraAugmentationIdeal ℓ G := by
   intro x
-  refine ⟨fun i => ⟨primePowerCompletedGroupAlgebraProjection (ℓ := ℓ) (G := G) i x.1, ?_⟩, ?_⟩
+  refine ⟨fun i => ⟨primePowerCompletedGroupAlgebraProjection (ℓ := ℓ) (G := G) i x.val, ?_⟩, ?_⟩
   · exact (mem_primePowerCompletedGroupAlgebraStageAugmentationIdeal_iff
       (ℓ := ℓ) (G := G) (i := i)
-      (x := primePowerCompletedGroupAlgebraProjection (ℓ := ℓ) (G := G) i x.1)).2
+      (x := primePowerCompletedGroupAlgebraProjection (ℓ := ℓ) (G := G) i x.val)).2
       ((mem_primePowerCompletedGroupAlgebraAugmentationKernel_iff_forall
-        (ℓ := ℓ) (G := G) (x := x.1)).1 x.2 i)
+        (ℓ := ℓ) (G := G) (x := x.val)).1 x.property i)
   · intro i j hij
     apply Subtype.ext
-    exact (primePowerCompletedGroupAlgebraSystem ℓ G).projection_compatible x.1 i j hij
+    exact (primePowerCompletedGroupAlgebraSystem ℓ G).projection_compatible x.val i j hij
 
 omit [Fact (0 < ℓ)] in
 /--
@@ -147,7 +147,7 @@ theorem primePowerCompletedGroupAlgebraAugmentationIdealProjection_to
         (ℓ := ℓ) (G := G) i
         (toPrimePowerCompletedGroupAlgebraAugmentationIdeal (ℓ := ℓ) (G := G) x)) :
       PrimePowerCompletedGroupAlgebraStage ℓ G i) =
-      primePowerCompletedGroupAlgebraProjection (ℓ := ℓ) (G := G) i x.1 := rfl
+      primePowerCompletedGroupAlgebraProjection (ℓ := ℓ) (G := G) i x.val := rfl
 
 /--
 A compatible family of prime-power finite-stage augmentation-ideal elements determines a
@@ -157,14 +157,14 @@ def ofPrimePowerCompletedGroupAlgebraAugmentationIdeal :
     PrimePowerCompletedGroupAlgebraAugmentationIdeal ℓ G →
       PrimePowerCompletedGroupAlgebraAugmentationKernel (ℓ := ℓ) (G := G) := by
   intro x
-  let y : PrimePowerCompletedGroupAlgebra ℓ G := ⟨fun i => (x.1 i).1, by
+  let y : PrimePowerCompletedGroupAlgebra ℓ G := ⟨fun i => (x.val i).val, by
     intro i j hij
-    exact congrArg Subtype.val (x.2 i j hij)⟩
+    exact congrArg Subtype.val (x.property i j hij)⟩
   refine ⟨y, ?_⟩
   exact (mem_primePowerCompletedGroupAlgebraAugmentationKernel_iff_forall
     (ℓ := ℓ) (G := G) (x := y)).2 (fun i =>
       (mem_primePowerCompletedGroupAlgebraStageAugmentationIdeal_iff
-        (ℓ := ℓ) (G := G) (i := i) (x := (x.1 i).1)).1 (x.1 i).2)
+        (ℓ := ℓ) (G := G) (i := i) (x := (x.val i).val)).1 (x.val i).property)
 
 omit [Fact (0 < ℓ)] in
 /--
@@ -177,7 +177,7 @@ theorem primePowerCompletedGroupAlgebraProjection_ofAugmentationIdeal
     (i : PrimePowerCompletedGroupAlgebraIndex G) :
     primePowerCompletedGroupAlgebraProjection (ℓ := ℓ) (G := G) i
         (ofPrimePowerCompletedGroupAlgebraAugmentationIdeal
-          (ℓ := ℓ) (G := G) x).1 =
+          (ℓ := ℓ) (G := G) x).val =
       ((primePowerCompletedGroupAlgebraAugmentationIdealProjection
           (ℓ := ℓ) (G := G) i x) :
         PrimePowerCompletedGroupAlgebraStage ℓ G i) := rfl

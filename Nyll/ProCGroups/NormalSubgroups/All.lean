@@ -9,10 +9,15 @@ module
 public import Nyll.ProCGroups.NormalSubgroups.Framework
 public import Nyll.ProCGroups.NormalSubgroups.MaximalIntersectionsAndSimpleRanks
 public import Nyll.ProCGroups.NormalSubgroups.SimpleQuotients.All
+public import Nyll.ProCGroups.NormalSubgroups.Basis.All
+public import Nyll.ProCGroups.NormalSubgroups.SimpleProducts.All
+public import Nyll.ProCGroups.NormalSubgroups.SimpleRank.All
+public import Nyll.ProCGroups.NormalSubgroups.Accessible.All
 
 /-!
 # Normal subgroups and simple quotients
 
 This aggregate module exposes the closed-normal-subgroup framework, maximal-normal-subgroup
-criteria, and finite-intersection and compactness results for simple quotients.
+criteria, and compactness results for simple quotients. It includes pointed bases of
+normal closures, products of simple groups, and simple ranks.
 -/

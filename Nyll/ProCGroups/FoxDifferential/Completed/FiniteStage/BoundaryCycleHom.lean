@@ -48,7 +48,7 @@ def foxAlgebraicStageSourceKernelDerivativeAddHom :
     Additive (foxAlgebraicStageRelationGroup (X := X) N n) →+
       foxAlgebraicStageCoordinateVector (X := X) N n where
   toFun q :=
-    foxAlgebraicStageQuotientDerivativeVector (X := X) N n (Additive.toMul q).1
+    foxAlgebraicStageQuotientDerivativeVector (X := X) N n (Additive.toMul q).val
   map_zero' := by
     change foxAlgebraicStageQuotientDerivativeVector (X := X) N n
       (1 : FreeGroup X ⧸ foxCommutatorPowerSubgroup (F := FreeGroup X) N n) = 0
@@ -57,15 +57,15 @@ def foxAlgebraicStageSourceKernelDerivativeAddHom :
   map_add' := by
     intro q r
     change foxAlgebraicStageQuotientDerivativeVector (X := X) N n
-        ((Additive.toMul q).1 * (Additive.toMul r).1) =
-      foxAlgebraicStageQuotientDerivativeVector (X := X) N n (Additive.toMul q).1 +
-        foxAlgebraicStageQuotientDerivativeVector (X := X) N n (Additive.toMul r).1
+        ((Additive.toMul q).val * (Additive.toMul r).val) =
+      foxAlgebraicStageQuotientDerivativeVector (X := X) N n (Additive.toMul q).val +
+        foxAlgebraicStageQuotientDerivativeVector (X := X) N n (Additive.toMul r).val
     rw [ScalarCrossedHom.map_mul
       (foxAlgebraicStageQuotientDerivativeVector (X := X) N n)]
     have hqcoeff :
-        foxAlgebraicStageQuotientCoefficient (X := X) N n (Additive.toMul q).1 = 1 :=
+        foxAlgebraicStageQuotientCoefficient (X := X) N n (Additive.toMul q).val = 1 :=
       foxAlgebraicStageQuotientCoefficient_eq_one_of_kernel (X := X) N n
-        (Additive.toMul q).2
+        (Additive.toMul q).property
     rw [hqcoeff]
     simp only [one_smul]
 
@@ -77,7 +77,7 @@ homomorphism.
 theorem foxAlgebraicStageSourceKernelDerivativeAddHom_of
     (q : foxAlgebraicStageRelationGroup (X := X) N n) :
     foxAlgebraicStageSourceKernelDerivativeAddHom (X := X) N n (Additive.ofMul q) =
-      foxAlgebraicStageQuotientDerivativeVector (X := X) N n q.1 :=
+      foxAlgebraicStageQuotientDerivativeVector (X := X) N n q.val :=
   rfl
 
 /--
@@ -91,7 +91,7 @@ theorem foxAlgebraicStageSourceKernelDerivativeAddHom_range_eq :
   constructor
   · intro hv
     rcases hv with ⟨q, rfl⟩
-    refine ⟨(Additive.toMul q).1, (Additive.toMul q).2, rfl⟩
+    refine ⟨(Additive.toMul q).val, (Additive.toMul q).property, rfl⟩
   · intro hv
     rcases hv with ⟨q, hq, rfl⟩
     exact ⟨Additive.ofMul
@@ -102,9 +102,9 @@ def foxAlgebraicStageSourceKernelDerivativeToBoundaryCycles [Fintype X] :
     Additive (foxAlgebraicStageRelationGroup (X := X) N n) →+
       foxAlgebraicStageBoundaryCycleSubmodule (X := X) N n where
   toFun q :=
-    ⟨foxAlgebraicStageQuotientDerivativeVector (X := X) N n (Additive.toMul q).1,
+    ⟨foxAlgebraicStageQuotientDerivativeVector (X := X) N n (Additive.toMul q).val,
       foxAlgebraicStageSourceKernelDerivativeSet_subset_boundaryCycleSubmodule (X := X) N n
-        ⟨(Additive.toMul q).1, (Additive.toMul q).2, rfl⟩⟩
+        ⟨(Additive.toMul q).val, (Additive.toMul q).property, rfl⟩⟩
   map_zero' := by
     apply Subtype.ext
     change foxAlgebraicStageQuotientDerivativeVector (X := X) N n
@@ -115,15 +115,15 @@ def foxAlgebraicStageSourceKernelDerivativeToBoundaryCycles [Fintype X] :
     intro q r
     apply Subtype.ext
     change foxAlgebraicStageQuotientDerivativeVector (X := X) N n
-        ((Additive.toMul q).1 * (Additive.toMul r).1) =
-      foxAlgebraicStageQuotientDerivativeVector (X := X) N n (Additive.toMul q).1 +
-        foxAlgebraicStageQuotientDerivativeVector (X := X) N n (Additive.toMul r).1
+        ((Additive.toMul q).val * (Additive.toMul r).val) =
+      foxAlgebraicStageQuotientDerivativeVector (X := X) N n (Additive.toMul q).val +
+        foxAlgebraicStageQuotientDerivativeVector (X := X) N n (Additive.toMul r).val
     rw [ScalarCrossedHom.map_mul
       (foxAlgebraicStageQuotientDerivativeVector (X := X) N n)]
     have hqcoeff :
-        foxAlgebraicStageQuotientCoefficient (X := X) N n (Additive.toMul q).1 = 1 :=
+        foxAlgebraicStageQuotientCoefficient (X := X) N n (Additive.toMul q).val = 1 :=
       foxAlgebraicStageQuotientCoefficient_eq_one_of_kernel (X := X) N n
-        (Additive.toMul q).2
+        (Additive.toMul q).property
     rw [hqcoeff]
     simp only [one_smul]
 
@@ -136,7 +136,7 @@ theorem foxAlgebraicStageSourceKernelDerivativeToBoundaryCycles_val
     [Fintype X] (q : foxAlgebraicStageRelationGroup (X := X) N n) :
     (foxAlgebraicStageSourceKernelDerivativeToBoundaryCycles (X := X) N n
       (Additive.ofMul q) : foxAlgebraicStageCoordinateVector (X := X) N n) =
-      foxAlgebraicStageQuotientDerivativeVector (X := X) N n q.1 :=
+      foxAlgebraicStageQuotientDerivativeVector (X := X) N n q.val :=
   rfl
 
 /--
@@ -150,14 +150,14 @@ theorem foxAlgebraicStageBoundaryCyclesCovered_iff_surj_derivativeToBoundaryCycl
         (foxAlgebraicStageSourceKernelDerivativeToBoundaryCycles (X := X) N n) := by
   constructor
   · intro hcover y
-    rcases hcover y.2 with ⟨q, hq, hqy⟩
+    rcases hcover y.property with ⟨q, hq, hqy⟩
     refine ⟨Additive.ofMul
       (⟨q, hq⟩ : foxAlgebraicStageRelationGroup (X := X) N n), ?_⟩
     apply Subtype.ext
     simpa using hqy
   · intro hsurj v hv
     rcases hsurj ⟨v, hv⟩ with ⟨q, hq⟩
-    refine ⟨(Additive.toMul q).1, (Additive.toMul q).2, ?_⟩
+    refine ⟨(Additive.toMul q).val, (Additive.toMul q).property, ?_⟩
     exact congrArg Subtype.val hq
 
 /--

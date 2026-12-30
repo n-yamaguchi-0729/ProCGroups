@@ -42,10 +42,10 @@ theorem relativeNakayama_character
     (K R : ClosedSubgroup F) [K.Normal] [R.Normal] (hKR : K < R) :
     ∃ χ : R →ₜ* Multiplicative (ZMod p),
       χ ≠ 1 ∧
-        (∀ k : K, χ ⟨k, hKR.le k.2⟩ = 1) ∧
+        (∀ k : K, χ ⟨k, hKR.le k.property⟩ = 1) ∧
         ∀ (f : F) (r : R), χ (MulAut.conjNormal f r) = χ r := by
   classical
-  obtain ⟨x, hxR, hxK⟩ := IsConcreteLE.exists_of_lt hKR
+  obtain ⟨x, hxR, hxK⟩ := exists_mem_notMem_of_lt hKR
   obtain ⟨W, _hWtop, hxKW⟩ :=
     exists_openNormalSubgroup_le_not_mem_sup_closedSubgroup K hxK
       (⊤ : OpenNormalSubgroup F)
@@ -74,16 +74,16 @@ theorem relativeNakayama_character
     exists_nontrivial_conjugationInvariant_character_finite hP N hNne
   let qR : R →ₜ* N :=
     { toMonoidHom :=
-        { toFun := fun r ↦ ⟨q r.1, ⟨r.1, r.2, rfl⟩⟩
+        { toFun := fun r ↦ ⟨q r.val, ⟨r.val, r.property, rfl⟩⟩
           map_one' := Subtype.ext (map_one q)
-          map_mul' := fun a b ↦ Subtype.ext (map_mul q a.1 b.1) }
+          map_mul' := fun a b ↦ Subtype.ext (map_mul q a.val b.val) }
       continuous_toFun :=
         Continuous.subtype_mk
-          (q.continuous_toFun.comp continuous_subtype_val)
-          (fun r ↦ ⟨r.1, r.2, rfl⟩) }
+          (q.continuous_toFun.comp continuous_subtypeVal)
+          (fun r ↦ ⟨r.val, r.property, rfl⟩) }
   have hqRsurj : Function.Surjective qR := by
     intro y
-    obtain ⟨x, hxR', hxy⟩ := y.2
+    obtain ⟨x, hxR', hxy⟩ := y.property
     exact ⟨⟨x, hxR'⟩, Subtype.ext hxy⟩
   let χ : R →ₜ* Multiplicative (ZMod p) :=
     { toMonoidHom := χbar.comp qR.toMonoidHom
@@ -99,20 +99,20 @@ theorem relativeNakayama_character
     exact DFunLike.congr_fun hχ r
   refine ⟨χ, hχNe, ?_, ?_⟩
   · intro k
-    change χbar (qR ⟨k, hKR.le k.2⟩) = 1
-    rw [show qR ⟨k, hKR.le k.2⟩ = 1 by
+    change χbar (qR ⟨k, hKR.le k.property⟩) = 1
+    rw [show qR ⟨k, hKR.le k.property⟩ = 1 by
       apply Subtype.ext
-      exact (QuotientGroup.eq_one_iff k.1).2
-        (show k.1 ∈ (K : Subgroup F) ⊔ (W : Subgroup F) from
+      exact (QuotientGroup.eq_one_iff k.val).2
+        (show k.val ∈ (K : Subgroup F) ⊔ (W : Subgroup F) from
           (le_sup_left : (K : Subgroup F) ≤
-            (K : Subgroup F) ⊔ (W : Subgroup F)) k.2)]
+            (K : Subgroup F) ⊔ (W : Subgroup F)) k.property)]
     exact map_one χbar
   · intro f r
     change χbar (qR (MulAut.conjNormal f r)) = χbar (qR r)
     rw [show qR (MulAut.conjNormal f r) =
         MulAut.conjNormal (q f) (qR r) by
       apply Subtype.ext
-      change q (f * r.1 * f⁻¹) = q f * q r.1 * (q f)⁻¹
+      change q (f * r.val * f⁻¹) = q f * q r.val * (q f)⁻¹
       simp only [map_mul, map_inv]]
     exact hχbarInv (q f) (qR r)
 

@@ -55,7 +55,7 @@ theorem groupRingBoundary_eq_zero_of_mem_ker (ψ : G →* H) {g : G} (hg : ψ g 
 @[simp]
 theorem groupRingBoundary_subtype_ker (ψ : G →* H) (g : ψ.ker) :
     groupRingBoundary ψ g = 0 :=
-  groupRingBoundary_eq_zero_of_mem_ker (ψ := ψ) g.2
+  groupRingBoundary_eq_zero_of_mem_ker (ψ := ψ) g.property
 
 /-- The Fox boundary is itself a crossed differential. -/
 def groupRingBoundaryHom (ψ : G →* H) : DifferentialHom ψ (GroupRing H) where

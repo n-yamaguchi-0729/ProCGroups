@@ -84,7 +84,7 @@ theorem modPCoefficientReductionStage_compatible :
       (fun U => modPCoefficientReductionStageRingHom p G U) := by
   intro U V hUV
   funext x
-  have hx := x.2
+  have hx := x.property
     (modPCoefficientIndex p, U)
     (modPCoefficientIndex p, V)
     ⟨le_rfl, hUV⟩

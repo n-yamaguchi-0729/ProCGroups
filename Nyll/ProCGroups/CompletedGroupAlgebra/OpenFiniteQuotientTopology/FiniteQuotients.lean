@@ -423,10 +423,10 @@ theorem completedGroupAlgebraQuotientTransition_surjective
         (U := OrderDual.ofDual U) (V := OrderDual.ofDual V) hUV) := by
   intro q
   rcases QuotientGroup.mk'_surjective
-      ((((OrderDual.ofDual U).1 : OpenNormalSubgroup G) : Subgroup G)) q with
+      ((((OrderDual.ofDual U).val : OpenNormalSubgroup G) : Subgroup G)) q with
     ⟨g, rfl⟩
   refine ⟨QuotientGroup.mk'
-    ((((OrderDual.ofDual V).1 : OpenNormalSubgroup G) : Subgroup G)) g, rfl⟩
+    ((((OrderDual.ofDual V).val : OpenNormalSubgroup G) : Subgroup G)) g, rfl⟩
 
 omit [TopologicalSpace R] [IsTopologicalRing R] in
 /--

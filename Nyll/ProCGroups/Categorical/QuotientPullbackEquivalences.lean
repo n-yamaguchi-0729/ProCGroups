@@ -248,7 +248,7 @@ noncomputable def quotientInfToPullback :
       quotientInfToLeft (G := G) U V := by
   apply MonoidHom.ext
   intro x
-  refine Quotient.inductionOn' x ?_
+  refine Quotient.inductionOn x ?_
   intro g
   rfl
 
@@ -259,7 +259,7 @@ noncomputable def quotientInfToPullback :
       quotientInfToRight (G := G) U V := by
   apply MonoidHom.ext
   intro x
-  refine Quotient.inductionOn' x ?_
+  refine Quotient.inductionOn x ?_
   intro g
   rfl
 
@@ -271,15 +271,15 @@ theorem quotientInfToPullback_injective :
     Function.Injective (quotientInfToPullback (G := G) U V) := by
   intro x y hxy
   revert hxy
-  refine Quotient.inductionOn₂' x y ?_
+  refine Quotient.inductionOn₂ x y ?_
   intro g h hEq
   apply QuotientGroup.eq.2
   have hU :
       QuotientGroup.mk' U g = QuotientGroup.mk' U h := by
-    exact congrArg (fun z => z.1.1) hEq
+    exact congrArg (fun z => z.val.1) hEq
   have hV :
       QuotientGroup.mk' V g = QuotientGroup.mk' V h := by
-    exact congrArg (fun z => z.1.2) hEq
+    exact congrArg (fun z => z.val.2) hEq
   exact ⟨QuotientGroup.eq.1 hU, QuotientGroup.eq.1 hV⟩
 
 /--
@@ -289,16 +289,16 @@ and \(V\) is surjective.
 theorem quotientInfToPullback_surjective :
     Function.Surjective (quotientInfToPullback (G := G) U V) := by
   intro x
-  rcases QuotientGroup.mk'_surjective U x.1.1 with ⟨a, ha⟩
-  rcases QuotientGroup.mk'_surjective V x.1.2 with ⟨b, hb⟩
+  rcases QuotientGroup.mk'_surjective U x.val.1 with ⟨a, ha⟩
+  rcases QuotientGroup.mk'_surjective V x.val.2 with ⟨b, hb⟩
   have hsup :
       QuotientGroup.mk' (U ⊔ V) a = QuotientGroup.mk' (U ⊔ V) b := by
     calc
       QuotientGroup.mk' (U ⊔ V) a =
-          quotientToSupLeft (G := G) U V x.1.1 := by
+          quotientToSupLeft (G := G) U V x.val.1 := by
             rw [← ha]
             rfl
-      _ = quotientToSupRight (G := G) U V x.1.2 := x.2
+      _ = quotientToSupRight (G := G) U V x.val.2 := x.property
       _ = QuotientGroup.mk' (U ⊔ V) b := by
             rw [← hb]
             rfl
@@ -328,16 +328,16 @@ theorem quotientInfToPullback_surjective :
   apply Prod.ext
   · calc
       (quotientInfToPullback (G := G) U V
-          (QuotientGroup.mk' (U ⊓ V) (a * u))).1.1 =
+          (QuotientGroup.mk' (U ⊓ V) (a * u))).val.1 =
           QuotientGroup.mk' U (a * u) := rfl
       _ = QuotientGroup.mk' U a := hU
-      _ = x.1.1 := ha
+      _ = x.val.1 := ha
   · calc
       (quotientInfToPullback (G := G) U V
-          (QuotientGroup.mk' (U ⊓ V) (a * u))).1.2 =
+          (QuotientGroup.mk' (U ⊓ V) (a * u))).val.2 =
           QuotientGroup.mk' V (a * u) := rfl
       _ = QuotientGroup.mk' V b := hV
-      _ = x.1.2 := hb
+      _ = x.val.2 := hb
 
 /-- The canonical quotient-to-pullback map is bijective. -/
 theorem quotientInfToPullback_bijective :
@@ -489,7 +489,7 @@ Forgetting continuity from the continuous quotient-to-pullback map recovers the 
       quotientInfToPullback (G := G) U V := by
   apply MonoidHom.ext
   intro x
-  refine Quotient.inductionOn' x ?_
+  refine Quotient.inductionOn x ?_
   intro g
   exact Subtype.ext <| Prod.ext rfl rfl
 
@@ -508,7 +508,7 @@ omit [IsTopologicalGroup G] in
       quotientInfToLeftCont (G := G) U V := by
   apply ContinuousMonoidHom.ext
   intro x
-  refine Quotient.inductionOn' x ?_
+  refine Quotient.inductionOn x ?_
   intro g
   rfl
 
@@ -520,7 +520,7 @@ omit [IsTopologicalGroup G] in
       quotientInfToRightCont (G := G) U V := by
   apply ContinuousMonoidHom.ext
   intro x
-  refine Quotient.inductionOn' x ?_
+  refine Quotient.inductionOn x ?_
   intro g
   rfl
 
@@ -532,8 +532,8 @@ theorem quotientInfToContinuousPullback_injective :
   apply quotientInfToPullback_injective (G := G) U V
   apply Subtype.ext
   apply Prod.ext
-  · exact congrArg (fun z => z.1.1) hxy
-  · exact congrArg (fun z => z.1.2) hxy
+  · exact congrArg (fun z => z.val.1) hxy
+  · exact congrArg (fun z => z.val.2) hxy
 
 omit [IsTopologicalGroup G] in
 /-- Surjectivity of the continuous quotient-to-pullback map on the underlying groups. -/
@@ -544,8 +544,8 @@ theorem quotientInfToContinuousPullback_surjective :
   refine ⟨y, ?_⟩
   apply Subtype.ext
   apply Prod.ext
-  · exact congrArg (fun z => z.1.1) hy
-  · exact congrArg (fun z => z.1.2) hy
+  · exact congrArg (fun z => z.val.1) hy
+  · exact congrArg (fun z => z.val.2) hy
 
 omit [IsTopologicalGroup G] in
 /-- The continuous quotient-to-pullback map is bijective on the underlying groups. -/
@@ -570,7 +570,7 @@ noncomputable def quotientInfContinuousPullbackEquiv
 @[simp] theorem quotientInfContinuousPullbackEquiv_toContinuousMonoidHom
     [CompactSpace G] [T2Space G]
     (hUclosed : IsClosed (U : Set G)) (hVclosed : IsClosed (V : Set G)) :
-    ContinuousMonoidHom.toContinuousMonoidHom (quotientInfContinuousPullbackEquiv
+    ContinuousMonoidHom.ofClass (quotientInfContinuousPullbackEquiv
         (G := G) (U := U) (V := V) hUclosed hVclosed) =
       quotientInfToContinuousPullback (G := G) U V := by
   apply ContinuousMonoidHom.ext
@@ -594,7 +594,7 @@ The first coordinate of the continuous quotient pullback equivalence is the natu
     [CompactSpace G] [T2Space G]
     (hUclosed : IsClosed (U : Set G)) (hVclosed : IsClosed (V : Set G)) :
     (TopologicalFiberProduct.fst _ _).comp
-        (ContinuousMonoidHom.toContinuousMonoidHom (quotientInfContinuousPullbackEquiv
+        (ContinuousMonoidHom.ofClass (quotientInfContinuousPullbackEquiv
           (G := G) (U := U) (V := V) hUclosed hVclosed)) =
       quotientInfToLeftCont (G := G) U V := by
   rw [quotientInfContinuousPullbackEquiv_toContinuousMonoidHom
@@ -608,7 +608,7 @@ The second coordinate of the continuous quotient pullback equivalence is the nat
     [CompactSpace G] [T2Space G]
     (hUclosed : IsClosed (U : Set G)) (hVclosed : IsClosed (V : Set G)) :
     (TopologicalFiberProduct.snd _ _).comp
-        (ContinuousMonoidHom.toContinuousMonoidHom (quotientInfContinuousPullbackEquiv
+        (ContinuousMonoidHom.ofClass (quotientInfContinuousPullbackEquiv
           (G := G) (U := U) (V := V) hUclosed hVclosed)) =
       quotientInfToRightCont (G := G) U V := by
   rw [quotientInfContinuousPullbackEquiv_toContinuousMonoidHom

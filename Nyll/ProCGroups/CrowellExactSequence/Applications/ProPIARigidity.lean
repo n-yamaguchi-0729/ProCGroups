@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -45,15 +45,9 @@ local notation "A" => freeProPMetabelianAbelianProjection p sourceData hbasis
 local notation "V" => freeProPMetabelianPowerSeriesVector p sourceData hbasis
 local notation "x" => freeProPChosenMetabelianGenerator p sourceData hbasis
 
-local instance : TotallyDisconnectedSpace 𝓜 :=
-  ProCGroups.totallyDisconnectedSpace_quotient_closedNormal
-    (topDerivedTop sourceData.carrier 2) (inferInstance : IsClosed
-      (topDerivedTop sourceData.carrier 2 : Set sourceData.carrier))
+attribute [local instance] totallyDisconnectedSpace_maxSolvQuot
 
-local instance : TotallyDisconnectedSpace 𝓐 :=
-  ProCGroups.totallyDisconnectedSpace_quotient_closedNormal
-    (Subgroup.closedCommutator sourceData.carrier)
-    (Subgroup.isClosed_closedCommutator sourceData.carrier)
+attribute [local instance] totallyDisconnectedSpace_topologicalAbelianization
 
 /-- An actual IA endomorphism whose outer class commutes with the given infinite scalar
 action is inner. The outer commutation hypothesis uses its actual conjugator witness. -/

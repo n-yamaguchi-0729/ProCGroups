@@ -73,17 +73,18 @@ theorem kernelRowsInDisplayedClosedSpan_normal
     (kernelRowsInDisplayedClosedSpan P).Normal where
   conj_mem n hn g := by
     rcases hn with ⟨hnker, hnrow⟩
+    change P.quotient n = 1 at hnker
+    have hconj : P.quotient (g * n * g⁻¹) = 1 := by
+      rw [map_mul, map_mul, hnker, mul_one, map_inv, mul_inv_cancel]
     constructor
-    · change P.quotient (g * n * g⁻¹) = 1
-      change P.quotient n = 1 at hnker
-      simp [hnker]
+    · exact hconj
     · rw [ScalarCrossedHom.map_conj]
-      change P.quotient n = 1 at hnker
       have hcoeff :
           zcCompletedGroupAlgebraScalar
               (FiniteGroupClass.pGroup p) P.quotient.toMonoidHom
               (g * n * g⁻¹) = 1 := by
-        simp [hnker]
+        change zcGroupLike (FiniteGroupClass.pGroup p) G (P.quotient (g * n * g⁻¹)) = 1
+        rw [hconj, map_one]
       rw [hcoeff, one_smul]
       simpa only [add_sub_cancel_left] using
         (displayedRelatorFoxRowClosedSpan P).smul_mem
@@ -145,10 +146,10 @@ theorem kernelFoxRow_mem_displayedRelatorFoxRowClosedSpan
     ProCGroups.Presentations.closedNormalClosure_le_closed_normal
       (isClosed_kernelRowsInDisplayedClosedSpan P)
       (displayedRelators_subset_kernelRowsInDisplayedClosedSpan P)
-  have hx : x.1 ∈
+  have hx : x.val ∈
       ProCGroups.Presentations.closedNormalClosure (Set.range P.relator) := by
     rw [← P.kernel_eq_closedNormalClosure]
-    exact x.2
+    exact x.property
   exact (hle hx).2
 
 end

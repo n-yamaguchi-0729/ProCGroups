@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -56,7 +56,7 @@ theorem surjective_of_primaryQuotientPair_surjective
   let v := ((e (TopologicalAbelianization.mk G g)).1, (e (TopologicalAbelianization.mk G g')).2)
   obtain ⟨k, hk⟩ := TopologicalAbelianization.surjective_mk G (e.symm v)
   have hv : e (TopologicalAbelianization.mk G k) = v :=
-    (congrArg e hk).trans (e.apply_symm_apply v)
+    e.toMulEquiv.eq_symm_apply.mp hk
   refine ⟨k, (primaryQuotientPairEquiv p A).injective ?_⟩
   apply Prod.ext
   · change ap ((e (TopologicalAbelianization.mk G k)).1) = _

@@ -216,7 +216,7 @@ theorem hasFreeLiftTo (hι : IsFreeProCGroup (C := C) ι)
     let q : D.obj V →ₜ* D.obj U :=
       (D.map (CategoryTheory.homOfLE (show V ≤ U from hVU))).hom
     let f : F →ₜ* D.obj U :=
-      q.comp ((ContinuousMonoidHom.toContinuousMonoidHom e').comp fV)
+      q.comp ((ContinuousMonoidHom.ofClass e').comp fV)
     refine ⟨f, ?_⟩
     intro x
     change q (e' (hι.lift hHC ψ hψ (ι x))) = π U (φ x)
@@ -224,9 +224,7 @@ theorem hasFreeLiftTo (hι : IsFreeProCGroup (C := C) ι)
     change q (e' (e'.symm (π V (φ x)))) = π U (φ x)
     rw [e'.apply_symm_apply]
     rfl
-  let f (U : OpenNormalSubgroup G) : F →ₜ* D.obj U := Classical.choose (hstage U)
-  have hf (U : OpenNormalSubgroup G) (x : X) : f U (ι x) = π U (φ x) :=
-    Classical.choose_spec (hstage U) x
+  obtain ⟨f, hf⟩ := Classical.axiomOfChoice hstage
   have hcompat {U V : OpenNormalSubgroup G} (i : U ⟶ V) :
       (D.map i).hom.comp (f U) = f V := by
     apply hι.continuousHom_ext
@@ -243,7 +241,7 @@ theorem hasFreeLiftTo (hι : IsFreeProCGroup (C := C) ι)
       continuous_toFun := continuous_induced_rng.mpr (continuous_pi fun U =>
         (f U).continuous_toFun) }
   let e := ProfiniteGrp.continuousMulEquivLimittoFiniteQuotientFunctor P
-  let lift : F →ₜ* G := (ContinuousMonoidHom.toContinuousMonoidHom e.symm).comp fL
+  let lift : F →ₜ* G := (ContinuousMonoidHom.ofClass e.symm).comp fL
   have hlift (x : X) : lift (ι x) = φ x := by
     apply e.injective
     change e (e.symm (fL (ι x))) = e (φ x)

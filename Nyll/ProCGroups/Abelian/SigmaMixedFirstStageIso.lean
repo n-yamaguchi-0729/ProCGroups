@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -28,15 +28,15 @@ theorem abelianProSigmaMap_relativeFirstStage_bijective_of_targetIso
     [CompactSpace S] [CompactSpace T] [CompactSpace T']
     (s : S →ₜ* T) (e : T ≃ₜ* T') (q : S →ₜ* Q)
     (a : T' →ₜ* TopologicalAbelianization Q)
-    (h : a.comp ((ContinuousMonoidHom.toContinuousMonoidHom e).comp s) =
+    (h : a.comp ((ContinuousMonoidHom.ofClass e).comp s) =
       (TopologicalAbelianization.mkₜ Q).comp q)
     (sigma : Set ℕ)
     (h₀ : Function.Bijective (AbelianProSigmaQuotient.map sigma
-      (relativeFirstStageMap s q (a.comp (ContinuousMonoidHom.toContinuousMonoidHom e)) h))) :
+      (relativeFirstStageMap s q (a.comp (ContinuousMonoidHom.ofClass e)) h))) :
     Function.Bijective (AbelianProSigmaQuotient.map sigma
-      (relativeFirstStageMap ((ContinuousMonoidHom.toContinuousMonoidHom e).comp s) q a h)) := by
+      (relativeFirstStageMap ((ContinuousMonoidHom.ofClass e).comp s) q a h)) := by
   let D := a.ker
-  let a₀ := a.comp (ContinuousMonoidHom.toContinuousMonoidHom e)
+  let a₀ := a.comp (ContinuousMonoidHom.ofClass e)
   let D₀ := a₀.ker
   let d : D₀ ≃ₜ* D :=
     { toFun z := ⟨e (z : T), z.property⟩
@@ -44,16 +44,16 @@ theorem abelianProSigmaMap_relativeFirstStage_bijective_of_targetIso
       left_inv z := Subtype.ext (e.symm_apply_apply z)
       right_inv z := Subtype.ext (e.apply_symm_apply z)
       map_mul' z w := Subtype.ext (map_mul e (z : T) (w : T))
-      continuous_toFun := (e.continuous_toFun.comp continuous_subtype_val).subtype_mk _
-      continuous_invFun := (e.continuous_invFun.comp continuous_subtype_val).subtype_mk _ }
+      continuous_toFun := (e.continuous_toFun.comp continuous_subtypeVal).subtype_mk _
+      continuous_invFun := (e.continuous_invFun.comp continuous_subtypeVal).subtype_mk _ }
   have : CompactSpace D :=
     (ContinuousMonoidHom.isClosed_ker a).isClosedEmbedding_subtypeVal.compactSpace
   have : CompactSpace D₀ :=
     (ContinuousMonoidHom.isClosed_ker a₀).isClosedEmbedding_subtypeVal.compactSpace
   let dₐ := AbelianProSigmaQuotient.congr sigma d
   have hc : AbelianProSigmaQuotient.map sigma
-        (relativeFirstStageMap ((ContinuousMonoidHom.toContinuousMonoidHom e).comp s) q a h) =
-      (ContinuousMonoidHom.toContinuousMonoidHom dₐ).comp
+        (relativeFirstStageMap ((ContinuousMonoidHom.ofClass e).comp s) q a h) =
+      (ContinuousMonoidHom.ofClass dₐ).comp
         (AbelianProSigmaQuotient.map sigma (relativeFirstStageMap s q a₀ h)) := by
     apply AbelianProSigmaQuotient.hom_ext
     intro g

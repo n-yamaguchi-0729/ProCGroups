@@ -53,7 +53,7 @@ def kernelFoxRow
     (P : FiniteProPPresentation p d r sourceData G)
     (x : P.quotient.toMonoidHom.ker) :
     PresentationFoxCoordinates (p := p) (d := d) (G := G) :=
-  presentationFoxDerivative P x.1
+  presentationFoxDerivative P x.val
 
 /-- Displayed rows are the restriction of the full kernel-row family. -/
 @[simp] theorem kernelFoxRow_displayedRelator

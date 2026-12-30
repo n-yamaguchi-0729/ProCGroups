@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -88,9 +88,9 @@ theorem residualCore_eq_kernel :
     have hf : Function.Surjective f :=
       (OpenNormalSubgroupInClass.quotientProj_surjective U).comp
         (QuotientGroup.mk'_surjective R)
-    have : Finite ((G ⧸ R) ⧸ (U.1 : Subgroup (G ⧸ R))) :=
-      (FiniteGroupClass.abelianSigmaByAbelian sigma).finite U.2
-    have hkill := (kernel_le_ker_iff_formation sigma f hf).mpr U.2
+    have : Finite ((G ⧸ R) ⧸ (U.val : Subgroup (G ⧸ R))) :=
+      (FiniteGroupClass.abelianSigmaByAbelian sigma).finite U.property
+    have hkill := (kernel_le_ker_iff_formation sigma f hf).mpr U.property
     exact OpenNormalSubgroupInClass.quotientProj_eq_one_iff.mp (hkill hg)
 
 end ProCGroups.Abelian.MixedAbelianProSigma

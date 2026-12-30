@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -31,7 +31,7 @@ variable (A : Type u) [CommGroup A] [TopologicalSpace A] [IsTopologicalGroup A]
 /-- The original primary quotient has its canonical continuous section into the full group. -/
 def primaryQuotientSection :
     A ⧸ proCResidualCore (FiniteGroupClass.pGroup p) A →ₜ* A :=
-  (ContinuousMonoidHom.toContinuousMonoidHom (primaryQuotientPairEquiv p A).symm).comp
+  (ContinuousMonoidHom.ofClass (primaryQuotientPairEquiv p A).symm).comp
     { toMonoidHom := (MonoidHom.id _).prod (1 : _ →* _)
       continuous_toFun := continuous_id.prodMk continuous_const }
 

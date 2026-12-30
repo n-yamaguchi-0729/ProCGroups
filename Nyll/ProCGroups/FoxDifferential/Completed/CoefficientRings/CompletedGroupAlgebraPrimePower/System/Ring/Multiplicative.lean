@@ -56,23 +56,23 @@ group-algebra products.
 -/
 instance instMulPrimePowerCompletedGroupAlgebra : Mul (PrimePowerCompletedGroupAlgebra ℓ G) where
   mul x y := ⟨fun i =>
-      (show PrimePowerCompletedGroupAlgebraStage ℓ G i from x.1 i) *
-        (show PrimePowerCompletedGroupAlgebraStage ℓ G i from y.1 i), by
+      (show PrimePowerCompletedGroupAlgebraStage ℓ G i from x.val i) *
+        (show PrimePowerCompletedGroupAlgebraStage ℓ G i from y.val i), by
     intro i j hij
     calc
       primePowerCompletedGroupAlgebraTransition (ℓ := ℓ) (G := G) hij
-          ((show PrimePowerCompletedGroupAlgebraStage ℓ G j from x.1 j) *
-            (show PrimePowerCompletedGroupAlgebraStage ℓ G j from y.1 j))
+          ((show PrimePowerCompletedGroupAlgebraStage ℓ G j from x.val j) *
+            (show PrimePowerCompletedGroupAlgebraStage ℓ G j from y.val j))
         =
       primePowerCompletedGroupAlgebraTransition (ℓ := ℓ) (G := G) hij
-          (show PrimePowerCompletedGroupAlgebraStage ℓ G j from x.1 j) *
+          (show PrimePowerCompletedGroupAlgebraStage ℓ G j from x.val j) *
         primePowerCompletedGroupAlgebraTransition (ℓ := ℓ) (G := G) hij
-          (show PrimePowerCompletedGroupAlgebraStage ℓ G j from y.1 j) := by
+          (show PrimePowerCompletedGroupAlgebraStage ℓ G j from y.val j) := by
             rw [map_mul]
       _ =
-      (show PrimePowerCompletedGroupAlgebraStage ℓ G i from x.1 i) *
-        (show PrimePowerCompletedGroupAlgebraStage ℓ G i from y.1 i) := by
-            exact congrArg₂ HMul.hMul (x.2 i j hij) (y.2 i j hij)⟩
+      (show PrimePowerCompletedGroupAlgebraStage ℓ G i from x.val i) *
+        (show PrimePowerCompletedGroupAlgebraStage ℓ G i from y.val i) := by
+            exact congrArg₂ HMul.hMul (x.property i j hij) (y.property i j hij)⟩
 
 /-- Natural number casts in the prime-power completed group algebra are computed coordinatewise. -/
 instance instNatCastPrimePowerCompletedGroupAlgebra :
@@ -115,13 +115,13 @@ attribute [local instance] instRingPrimePowerCompletedGroupAlgebraFamily
 
 /-- Powers in the prime-power completed group algebra are computed coordinatewise. -/
 instance instPowPrimePowerCompletedGroupAlgebra : Pow (PrimePowerCompletedGroupAlgebra ℓ G) ℕ where
-  pow x n := ⟨fun i => (show PrimePowerCompletedGroupAlgebraStage ℓ G i from x.1 i) ^ n, by
+  pow x n := ⟨fun i => (show PrimePowerCompletedGroupAlgebraStage ℓ G i from x.val i) ^ n, by
     intro i j hij
     change primePowerCompletedGroupAlgebraTransition (ℓ := ℓ) (G := G) hij
-        ((show PrimePowerCompletedGroupAlgebraStage ℓ G j from x.1 j) ^ n) =
-      (show PrimePowerCompletedGroupAlgebraStage ℓ G i from x.1 i) ^ n
+        ((show PrimePowerCompletedGroupAlgebraStage ℓ G j from x.val j) ^ n) =
+      (show PrimePowerCompletedGroupAlgebraStage ℓ G i from x.val i) ^ n
     rw [map_pow]
-    exact congrArg (fun t => t ^ n) (x.2 i j hij)⟩
+    exact congrArg (fun t => t ^ n) (x.property i j hij)⟩
 
 omit [Fact (0 < ℓ)] in
 /--

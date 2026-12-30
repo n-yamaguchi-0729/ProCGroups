@@ -327,7 +327,7 @@ theorem completedGroupAlgebraMapInClass_id
       C hHer (MonoidHom.id G) continuous_id
   · exact continuous_id
   · rw [completedGroupAlgebraMapInClass_comp_toCompletedGroupAlgebraInClass,
-      finiteGroupAlgebra_mapDomainRingHom_id]
+      MonoidAlgebra.mapDomainRingHom_id]
     rfl
 
 /--
@@ -386,7 +386,7 @@ theorem completedGroupAlgebraMapInClass_comp
       (MonoidAlgebra.mapDomainRingHom R φ x)
     have hdomain := congrFun
       (congrArg DFunLike.coe
-        (finiteGroupAlgebra_mapDomainRingHom_comp R G H K φ ψ))
+        (MonoidAlgebra.mapDomainRingHom_comp (R := R) ψ φ).symm)
       x
     have hcompdense := congrFun
       (congrArg DFunLike.coe
@@ -470,7 +470,8 @@ theorem completedGroupAlgebraMapInClass_toCompletedGroupAlgebraInClass_of
       (completedGroupAlgebraMapInClass_comp_toCompletedGroupAlgebraInClass
         (R := R) (G := G) (H := H) C hHer φ hφ))
     (MonoidAlgebra.of R G g)
-  simpa [RingHom.comp_apply, finiteGroupAlgebra_mapDomainRingHom_of] using h
+  simpa [RingHom.comp_apply, MonoidAlgebra.mapDomainRingHom_apply, MonoidAlgebra.of_apply,
+    MonoidAlgebra.mapDomain_single] using h
 
 /--
 The in-class completed group-algebra map sends group-like augmentation generators to their

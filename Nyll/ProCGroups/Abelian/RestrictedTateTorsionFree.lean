@@ -34,13 +34,13 @@ theorem eq_zero_of_prime_nsmul_eq_zero (x : RestrictedTateModule M S)
   apply ext
   intro n
   rw [map_zero]
-  by_cases hdiv : p ∣ (n.1 : ℕ)
+  by_cases hdiv : p ∣ (n.val : ℕ)
   · obtain ⟨a, ha⟩ := hdiv
     calc
-      evaluation M S n x = (n.1 : ℕ) • evaluation M S (n * n) x :=
+      evaluation M S n x = (n.val : ℕ) • evaluation M S (n * n) x :=
         (evaluation_compatible x n n).symm
       _ = 0 := by rw [ha, Nat.mul_comm p a, mul_smul, hval, nsmul_zero]
-  · have hn : (n.1 : ℕ) • evaluation M S n x = 0 := (projection M S n x).property
+  · have hn : (n.val : ℕ) • evaluation M S n x = 0 := (projection M S n x).property
     apply AddMonoid.addOrderOf_eq_one_iff.mp
     exact Nat.eq_one_of_dvd_coprimes (hp.coprime_iff_not_dvd.mpr hdiv)
       (addOrderOf_dvd_of_nsmul_eq_zero (hval n))

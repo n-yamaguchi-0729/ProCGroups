@@ -45,7 +45,7 @@ instance arithmeticKernel_normal : (arithmeticKernel p D).Normal := by
   refine ⟨?_⟩
   rintro x ⟨d, hd, rfl⟩ g
   let c : D →ₜ* D :=
-    ContinuousMonoidHom.toContinuousMonoidHom (Subgroup.conjNormalContinuousMulEquiv D g)
+    ContinuousMonoidHom.ofClass (Subgroup.conjNormalContinuousMulEquiv D g)
   exact ⟨c d, map_kernel_le p c ⟨d, hd, rfl⟩, rfl⟩
 
 /-- The actual arithmetic mixed quotient `P / Nₚ(D)`. -/
@@ -60,7 +60,7 @@ def arithmeticMk : P →ₜ* ArithmeticQuotient p D :=
 def arithmeticGeometricInclusion : D →ₜ* ArithmeticQuotient p D :=
   (arithmeticMk p D).comp
     { toMonoidHom := D.subtype
-      continuous_toFun := continuous_subtype_val }
+      continuous_toFun := continuous_subtypeVal }
 
 /-- Its kernel is the intrinsic mixed kernel of the geometric group. -/
 theorem arithmeticGeometricInclusion_ker :
@@ -146,7 +146,7 @@ omit [D.Normal] in
 theorem arithmeticKernel_isClosed [T2Space P] : IsClosed (arithmeticKernel p D : Set P) := by
   have hcompact := (kernel_isClosed p (G := D)).isCompact
   change IsClosed (D.subtype '' (kernel p D : Set D))
-  exact (hcompact.image (show Continuous (D.subtype : D → P) from continuous_subtype_val)).isClosed
+  exact (hcompact.image (show Continuous (D.subtype : D → P) from continuous_subtypeVal)).isClosed
 
 instance arithmeticQuotient_t2Space [T2Space P] : T2Space (ArithmeticQuotient p D) := by
   have : IsClosed (arithmeticKernel p D : Set P) := arithmeticKernel_isClosed p D

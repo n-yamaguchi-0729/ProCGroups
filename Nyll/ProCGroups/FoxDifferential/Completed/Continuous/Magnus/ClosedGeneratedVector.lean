@@ -327,11 +327,11 @@ theorem freeProC_zcUnivDiff_kernel_le_closedCommutator_of_closedGenFoxVector
     (hDker :
       ∀ n : ProfiniteKernelSubgroup psi,
         freeProCCompletedFoxDerivativeVectorViaClosedGeneratedProCInteger
-            (H := H) (C := C) sourceData hbasis psi htarget n.1 = 0 →
+            (H := H) (C := C) sourceData hbasis psi htarget n.val = 0 →
           n ∈ Subgroup.closedCommutator (ProfiniteKernelSubgroup psi)) :
     ∀ n : ProfiniteKernelSubgroup psi,
       FoxDifferential.zcUniversalDifferential
-          C psi.toMonoidHom n.1 = 0 →
+          C psi.toMonoidHom n.val = 0 →
         n ∈ Subgroup.closedCommutator (ProfiniteKernelSubgroup psi) := by
   exact
     FoxDifferential.zcUniversalDifferential_kernel_le_closedCommutator_of_crossedDifferential

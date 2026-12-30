@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -50,11 +50,11 @@ theorem arithmeticThirdDerived_map_of_markedEquiv :
   constructor
   · rintro ⟨x, ⟨d, hd, rfl⟩, rfl⟩
     exact ⟨e d, topDerived_map_le
-      (ContinuousMonoidHom.toContinuousMonoidHom e) 3 ⟨d, hd, rfl⟩, rfl⟩
+      (ContinuousMonoidHom.ofClass e) 3 ⟨d, hd, rfl⟩, rfl⟩
   · rintro ⟨d, hd, rfl⟩
     refine ⟨b.symm d.val, ?_, b.apply_symm_apply d.val⟩
     exact ⟨e.symm d, topDerived_map_le
-      (ContinuousMonoidHom.toContinuousMonoidHom e.symm) 3 ⟨d, hd, rfl⟩, rfl⟩
+      (ContinuousMonoidHom.ofClass e.symm) 3 ⟨d, hd, rfl⟩, rfl⟩
 
 /-- The three-step comparison induced by the specified original marked
 arithmetic equivalence. -/
@@ -83,7 +83,7 @@ transport of the original covering subgroup. -/
 theorem threeStepCoverPreimage_arithmeticThreeStepCongr
     (H : OpenSubgroup (ArithmeticThreeStepQuotient πQ.toMonoidHom.ker)) :
     (threeStepCoverPreimage πP (preimageOpenSubgroup
-      (ContinuousMonoidHom.toContinuousMonoidHom (arithmeticThreeStepCongr πP πQ b hb))
+      (ContinuousMonoidHom.ofClass (arithmeticThreeStepCongr πP πQ b hb))
         H)).toSubgroup =
       (threeStepCoverPreimage πQ H).toSubgroup.comap b.toMulEquiv.toMonoidHom := by
   ext x
@@ -119,8 +119,8 @@ can be transported to the literal subgroup required by the native endpoint
 without changing its underlying original group homomorphism. -/
 theorem paired_threeStep_repointing_cover_transport :
     let en := βS.trans (e.trans βT.symm)
-    let HS := preimageOpenSubgroup (ContinuousMonoidHom.toContinuousMonoidHom βS) H
-    let HT := preimageOpenSubgroup (ContinuousMonoidHom.toContinuousMonoidHom βT)
+    let HS := preimageOpenSubgroup (ContinuousMonoidHom.ofClass βS) H
+    let HT := preimageOpenSubgroup (ContinuousMonoidHom.ofClass βT)
       (transportThreeStepCover πS₀ πT₀ e H)
     (∀ g, arithmeticThreeStepProjection πTn (en g) = arithmeticThreeStepProjection πSn g) ∧
       transportThreeStepCover πSn πTn en HS = HT ∧

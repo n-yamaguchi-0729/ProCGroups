@@ -1,8 +1,7 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi. All rights reserved.
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
-https://github.com/n-yamaguchi-0729
 -/
 
 module
@@ -42,17 +41,17 @@ theorem bijective_compLeft_of_coefficient_equiv
     (h : Function.Bijective (f.compLeft A)) : Function.Bijective (f.compLeft B) := by
   constructor
   · intro χ ψ hχψ
-    have hh : (e.symm : B →ₜ* A).comp χ =
-        (e.symm : B →ₜ* A).comp ψ := by
+    have hh : (ContinuousMonoidHom.ofClass e.symm).comp χ =
+        (ContinuousMonoidHom.ofClass e.symm).comp ψ := by
       apply h.injective
-      exact congrArg (fun z : G →ₜ* B => (e.symm : B →ₜ* A).comp z) hχψ
+      exact congrArg (fun z : G →ₜ* B => (ContinuousMonoidHom.ofClass e.symm).comp z) hχψ
     apply ContinuousMonoidHom.ext
     intro x
     apply e.symm.injective
     exact congrArg (fun z : H →ₜ* A => z x) hh
   · intro χ
-    obtain ⟨ψ, hψ⟩ := h.surjective ((e.symm : B →ₜ* A).comp χ)
-    refine ⟨(e : A →ₜ* B).comp ψ, ?_⟩
+    obtain ⟨ψ, hψ⟩ := h.surjective ((ContinuousMonoidHom.ofClass e.symm).comp χ)
+    refine ⟨(ContinuousMonoidHom.ofClass e).comp ψ, ?_⟩
     apply ContinuousMonoidHom.ext
     intro x
     have hx := congrArg (fun z : G →ₜ* A => z x) hψ
@@ -156,7 +155,7 @@ theorem bijective_character_pullback_of_sigma (sigma : Set ℕ)
     obtain ⟨ψ, hψ⟩ := (hf A hAsigma).surjective χA
     let i : A →ₜ* Circle :=
       { toMonoidHom := A.subtype
-        continuous_toFun := continuous_subtype_val }
+        continuous_toFun := continuous_subtypeVal }
     refine ⟨i.comp ψ, ?_⟩
     apply PontryaginDual.ext
     intro g

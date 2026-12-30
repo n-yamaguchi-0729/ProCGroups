@@ -53,10 +53,10 @@ theorem primePowerCompletedGroupAlgebraAugmentation_comp_coeffToGroupAlgebra
   intro i
   change modNCompletedGroupAlgebraStageAugmentation (ℓ ^ i.1) G i.2
       (primePowerCompletedGroupAlgebraProjection (ℓ := ℓ) (G := G) i
-        (primePowerCompletedCoeffToGroupAlgebra (ℓ := ℓ) (G := G) x)) = x.1 i
+        (primePowerCompletedCoeffToGroupAlgebra (ℓ := ℓ) (G := G) x)) = x.val i
   change modNCompletedGroupAlgebraStageAugmentation (ℓ ^ i.1) G i.2
-      (algebraMap (ZMod (ℓ ^ i.1)) (PrimePowerCompletedGroupAlgebraStage ℓ G i) (x.1 i)) = x.1 i
-  exact primePowerCompletedGroupAlgebraStageAugmentation_algebraMap (ℓ := ℓ) (G := G) i (x.1 i)
+      (algebraMap (ZMod (ℓ ^ i.1)) (PrimePowerCompletedGroupAlgebraStage ℓ G i) (x.val i)) = x.val i
+  exact primePowerCompletedGroupAlgebraStageAugmentation_algebraMap (ℓ := ℓ) (G := G) i (x.val i)
 
 /-- The canonical prime-power augmentation as an additive homomorphism. -/
 def primePowerCompletedGroupAlgebraAugmentationAddHom :
@@ -200,7 +200,7 @@ theorem exact_primePowerCompletedGroupAlgebraAugmentationAddSubgroup_subtype :
   · intro hx
     exact ⟨⟨x, hx⟩, rfl⟩
   · rintro ⟨y, rfl⟩
-    exact y.2
+    exact y.property
 
 omit [Fact (0 < ℓ)] in
 /--

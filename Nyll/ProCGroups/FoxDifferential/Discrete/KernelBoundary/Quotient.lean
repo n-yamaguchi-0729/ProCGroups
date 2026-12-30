@@ -100,9 +100,9 @@ theorem toIdentityDifferentialModule_kernelAbelianizationBoundaryLinearOfSurject
   have hinner :
       toIdentityDifferentialModule ψ
           (kernelAbelianizationBoundaryAdd ψ (Additive.ofMul (Group.Abelianization.of n))) =
-        toIdentityDifferentialModule ψ (universalDifferential ψ n.1) := by
+        toIdentityDifferentialModule ψ (universalDifferential ψ n.val) := by
     exact congrArg (toIdentityDifferentialModule ψ) (kernelAbelianizationBoundaryAdd_of ψ n)
-  rw [hinner, toIdentityDifferentialModule_d, n.2, universalDifferential_one]
+  rw [hinner, toIdentityDifferentialModule_d, n.property, universalDifferential_one]
 
 /--
 The surjective-case kernel-boundary range lies in the kernel of the map to the identity
@@ -164,18 +164,18 @@ private theorem headQuotientSectionOfSurjective_map_mul
             simp only [map_mul, Function.surjInv_eq hψ h₁, Function.surjInv_eq hψ h₂,
                 mul_inv_rev, s]
       _ = 1 := by simp only [mul_assoc, mul_inv_cancel_left, mul_inv_cancel]⟩
-  have hn_zero : q.mkQ (universalDifferential ψ n.1) = 0 := by
-    have hn_mem : universalDifferential ψ n.1 ∈ q := by
+  have hn_zero : q.mkQ (universalDifferential ψ n.val) = 0 := by
+    have hn_mem : universalDifferential ψ n.val ∈ q := by
       let := kernelAbelianizationModuleOfSurjective ψ hψ
       rw [← kernelAbelianizationBoundaryLinearOfSurjective_of (ψ := ψ) (hψ := hψ) n]
       exact LinearMap.mem_range_self _ _
-    exact (Submodule.Quotient.mk_eq_zero (p := q) (x := universalDifferential ψ n.1)).2 hn_mem
+    exact (Submodule.Quotient.mk_eq_zero (p := q) (x := universalDifferential ψ n.val)).2 hn_mem
   have hs :
-      universalDifferential ψ (s (h₁ * h₂)) = universalDifferential ψ n.1 +
+      universalDifferential ψ (s (h₁ * h₂)) = universalDifferential ψ n.val +
           universalDifferential ψ (s h₁ * s h₂) := by
-    have hmul := universalDifferential_mul ψ n.1 (s h₁ * s h₂)
-    have hψn : (MonoidAlgebra.of ℤ H (ψ n.1) : GroupRing H) = 1 := by
-      rw [n.2, groupRing_of_one (H := H)]
+    have hmul := universalDifferential_mul ψ n.val (s h₁ * s h₂)
+    have hψn : (MonoidAlgebra.of ℤ H (ψ n.val) : GroupRing H) = 1 := by
+      rw [n.property, groupRing_of_one (H := H)]
     rw [hψn, one_smul] at hmul
     simpa [n, s, mul_assoc] using hmul
   have hq :
@@ -268,17 +268,17 @@ theorem fromIdentityDifferentialModuleOfSurjective_comp_toIdentityDifferentialMo
   let n : ψ.ker := ⟨g * (s (ψ g))⁻¹, by
     simp only [MonoidHom.mem_ker, map_mul, map_inv, Function.surjInv_eq hψ (ψ g),
         mul_inv_cancel, s]⟩
-  have hn_zero : q.mkQ (universalDifferential ψ n.1) = 0 := by
-    have hn_mem : universalDifferential ψ n.1 ∈ q := by
+  have hn_zero : q.mkQ (universalDifferential ψ n.val) = 0 := by
+    have hn_mem : universalDifferential ψ n.val ∈ q := by
       let := kernelAbelianizationModuleOfSurjective ψ hψ
       rw [← kernelAbelianizationBoundaryLinearOfSurjective_of (ψ := ψ) (hψ := hψ) n]
       exact LinearMap.mem_range_self _ _
-    exact (Submodule.Quotient.mk_eq_zero (p := q) (x := universalDifferential ψ n.1)).2 hn_mem
-  have hgdecomp : universalDifferential ψ g = universalDifferential ψ n.1 +
+    exact (Submodule.Quotient.mk_eq_zero (p := q) (x := universalDifferential ψ n.val)).2 hn_mem
+  have hgdecomp : universalDifferential ψ g = universalDifferential ψ n.val +
       universalDifferential ψ (s (ψ g)) := by
-    have hmul := universalDifferential_mul ψ n.1 (s (ψ g))
-    have hψn : (MonoidAlgebra.of ℤ H (ψ n.1) : GroupRing H) = 1 := by
-      rw [n.2, groupRing_of_one (H := H)]
+    have hmul := universalDifferential_mul ψ n.val (s (ψ g))
+    have hψn : (MonoidAlgebra.of ℤ H (ψ n.val) : GroupRing H) = 1 := by
+      rw [n.property, groupRing_of_one (H := H)]
     rw [hψn, one_smul] at hmul
     simpa [n, s, mul_assoc] using hmul
   have hq : q.mkQ (universalDifferential ψ g) = q.mkQ (universalDifferential ψ (s (ψ g))) := by

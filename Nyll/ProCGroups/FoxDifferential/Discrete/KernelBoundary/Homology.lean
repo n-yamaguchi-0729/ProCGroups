@@ -57,7 +57,7 @@ def kernelSplitEquiv : G ≃ ↥(ψ.ker) × H where
     (⟨g * (Function.surjInv hψ (ψ g))⁻¹, by
         simp only [MonoidHom.mem_ker, map_mul, map_inv, Function.surjInv_eq hψ (ψ g),
             mul_inv_cancel]⟩, ψ g)
-  invFun x := x.1.1 * Function.surjInv hψ x.2
+  invFun x := x.1.val * Function.surjInv hψ x.2
   left_inv g := by
     simp only [mul_assoc, inv_mul_cancel, mul_one]
   right_inv x := by
@@ -65,12 +65,12 @@ def kernelSplitEquiv : G ≃ ↥(ψ.ker) × H where
     apply Prod.ext
     · apply Subtype.ext
       change
-        n.1 * Function.surjInv hψ h *
-            (Function.surjInv hψ (ψ (n.1 * Function.surjInv hψ h)))⁻¹ = n.1
-      rw [map_mul, n.2, Function.surjInv_eq hψ h]
+        n.val * Function.surjInv hψ h *
+            (Function.surjInv hψ (ψ (n.val * Function.surjInv hψ h)))⁻¹ = n.val
+      rw [map_mul, n.property, Function.surjInv_eq hψ h]
       simp only [one_mul, mul_assoc, mul_inv_cancel, mul_one]
-    · change ψ (n.1 * Function.surjInv hψ h) = h
-      rw [map_mul, n.2, one_mul, Function.surjInv_eq hψ h]
+    · change ψ (n.val * Function.surjInv hψ h) = h
+      rw [map_mul, n.property, one_mul, Function.surjInv_eq hψ h]
 
 /--
 The kernel-splitting equivalence is equivariant for the left action of \(\ker\psi\): acting by
@@ -82,12 +82,12 @@ theorem kernelSplitEquiv_smul (n : ↥(ψ.ker)) (g : G) :
   apply Prod.ext
   · apply Subtype.ext
     change
-      n.1 * g * (Function.surjInv hψ (ψ (n.1 * g)))⁻¹ =
-        n.1 * (g * (Function.surjInv hψ (ψ g))⁻¹)
-    rw [map_mul, n.2, one_mul]
+      n.val * g * (Function.surjInv hψ (ψ (n.val * g)))⁻¹ =
+        n.val * (g * (Function.surjInv hψ (ψ g))⁻¹)
+    rw [map_mul, n.property, one_mul]
     simp only [mul_assoc]
-  · change ψ (n.1 * g) = ψ g
-    rw [map_mul, n.2, one_mul]
+  · change ψ (n.val * g) = ψ g
+    rw [map_mul, n.property, one_mul]
 
 end KernelSplit
 
@@ -340,18 +340,18 @@ abbrev groupAugmentationIdealRep : Rep ℤ G :=
   Rep.of (X := augmentationIdeal G)
     { toFun := fun g =>
         { toFun := fun x =>
-            ⟨((groupRingRep (G := G)).ρ g) x.1, by
+            ⟨((groupRingRep (G := G)).ρ g) x.val, by
               rw [mem_augmentationIdeal_iff]
-              rw [augmentation_groupRingRep (G := G) g x.1]
-              exact (mem_augmentationIdeal_iff (H := G) (x := x.1)).1 x.2⟩
+              rw [augmentation_groupRingRep (G := G) g x.val]
+              exact (mem_augmentationIdeal_iff (H := G) (x := x.val)).1 x.property⟩
           map_add' := by
             intro x y
             apply Subtype.ext
-            exact map_add ((groupRingRep (G := G)).ρ g) x.1 y.1
+            exact map_add ((groupRingRep (G := G)).ρ g) x.val y.val
           map_smul' := by
             intro m x
             apply Subtype.ext
-            exact map_smul ((groupRingRep (G := G)).ρ g) m x.1 }
+            exact map_smul ((groupRingRep (G := G)).ρ g) m x.val }
       map_one' := by
         ext x h
         simp only [groupRingRep, map_one, one_apply_eq_self, Subtype.coe_eta,
@@ -367,18 +367,18 @@ abbrev kernelAugmentationIdealRep : Rep ℤ ↥(ψ.ker) :=
   Rep.of (X := augmentationIdeal G)
     { toFun := fun n =>
         { toFun := fun x =>
-            ⟨((kernelGroupRingRep (ψ := ψ)).ρ n) x.1, by
+            ⟨((kernelGroupRingRep (ψ := ψ)).ρ n) x.val, by
               rw [mem_augmentationIdeal_iff]
-              rw [augmentation_kernelGroupRingRep (ψ := ψ) n x.1]
-              exact (mem_augmentationIdeal_iff (H := G) (x := x.1)).1 x.2⟩
+              rw [augmentation_kernelGroupRingRep (ψ := ψ) n x.val]
+              exact (mem_augmentationIdeal_iff (H := G) (x := x.val)).1 x.property⟩
           map_add' := by
             intro x y
             apply Subtype.ext
-            exact map_add ((kernelGroupRingRep (ψ := ψ)).ρ n) x.1 y.1
+            exact map_add ((kernelGroupRingRep (ψ := ψ)).ρ n) x.val y.val
           map_smul' := by
             intro m x
             apply Subtype.ext
-            exact map_smul ((kernelGroupRingRep (ψ := ψ)).ρ n) m x.1 }
+            exact map_smul ((kernelGroupRingRep (ψ := ψ)).ρ n) m x.val }
       map_one' := by
         ext x g
         simp only [kernelGroupRingRep, map_one, one_apply_eq_self, Subtype.coe_eta,
@@ -429,7 +429,7 @@ def kernelAugmentationShortComplex :
     (kernelGroupRingAugmentation (ψ := ψ))
     (by
       ext x
-      exact x.2)
+      exact x.property)
 
 omit [DecidableEq H] [DecidableEq G] in
 /--
@@ -444,7 +444,7 @@ theorem kernelAugmentationShortComplex_exact :
   ext x
   constructor
   · rintro ⟨y, rfl⟩
-    exact y.2
+    exact y.property
   · intro hx
     change augmentation G x = 0 at hx
     refine ⟨⟨x, ?_⟩, rfl⟩
@@ -527,25 +527,25 @@ class.
 -/
 theorem kernelAugmentationConnecting_boundaryCycle_of (n : ψ.ker) :
     Finsupp.mapRange.linearMap (kernelAugmentationShortComplex (ψ := ψ)).g.hom.toLinearMap
-      (Finsupp.single n (MonoidAlgebra.single n.1 (1 : ℤ))) =
+      (Finsupp.single n (MonoidAlgebra.single n.val (1 : ℤ))) =
     ((groupHomology.cycles₁IsoOfIsTrivial (kernelTrivialIntRep (ψ := ψ))).inv
-      (Finsupp.single n 1)).1 := by
+      (Finsupp.single n 1)).val := by
   change
     Finsupp.mapRange.linearMap (kernelGroupRingAugmentation (ψ := ψ)).hom.toLinearMap
-      (Finsupp.single n (MonoidAlgebra.single n.1 (1 : ℤ))) =
+      (Finsupp.single n (MonoidAlgebra.single n.val (1 : ℤ))) =
     (Finsupp.single n (1 : ℤ))
   rw [show
       (Finsupp.mapRange.linearMap (kernelGroupRingAugmentation (ψ := ψ)).hom.toLinearMap)
-          (Finsupp.single n (MonoidAlgebra.single n.1 (1 : ℤ))) =
+          (Finsupp.single n (MonoidAlgebra.single n.val (1 : ℤ))) =
         Finsupp.mapRange (kernelGroupRingAugmentation (ψ := ψ)).hom.toLinearMap
           ((kernelGroupRingAugmentation (ψ := ψ)).hom.toLinearMap.map_zero)
-          (Finsupp.single n (MonoidAlgebra.single n.1 (1 : ℤ))) by
+          (Finsupp.single n (MonoidAlgebra.single n.val (1 : ℤ))) by
         rfl]
   rw [Finsupp.mapRange_single]
   have hcoeff :
       (kernelGroupRingAugmentation (ψ := ψ)).hom.toLinearMap
-        (MonoidAlgebra.single n.1 (1 : ℤ)) = 1 := by
-    change augmentation G (MonoidAlgebra.single n.1 (1 : ℤ)) = 1
+        (MonoidAlgebra.single n.val (1 : ℤ)) = 1 := by
+    change augmentation G (MonoidAlgebra.single n.val (1 : ℤ)) = 1
     simp only [augmentation, augmentationAlgHom, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
   MonoidAlgebra.lift_single, MonoidHom.one_apply, Int.zsmul_eq_mul, mul_one]
   simpa using congrArg (Finsupp.single n) hcoeff
@@ -554,24 +554,24 @@ omit [DecidableEq H] [DecidableEq G] in
 /-- The connecting morphism has the displayed representative on a boundary element. -/
 theorem kernelAugmentationConnecting_boundaryElement_of (n : ψ.ker) :
     (kernelAugmentationShortComplex (ψ := ψ)).f.hom
-      (-(augmentationGeneratorSubtype (H := G) n.1)) =
+      (-(augmentationGeneratorSubtype (H := G) n.val)) =
     groupHomology.d₁₀ (kernelGroupRingRep (ψ := ψ))
-      (Finsupp.single n (MonoidAlgebra.single n.1 (1 : ℤ))) := by
-  have hn : (n⁻¹ : ψ.ker) • n.1 = (1 : G) := by
-    change n.1⁻¹ * n.1 = 1
+      (Finsupp.single n (MonoidAlgebra.single n.val (1 : ℤ))) := by
+  have hn : (n⁻¹ : ψ.ker) • n.val = (1 : G) := by
+    change n.val⁻¹ * n.val = 1
     simp only [inv_mul_cancel]
-  change (-(augmentationGenerator (H := G) n.1) : GroupRing G) =
+  change (-(augmentationGenerator (H := G) n.val) : GroupRing G) =
     groupHomology.d₁₀ (kernelGroupRingRep (ψ := ψ))
-      (Finsupp.single n (MonoidAlgebra.single n.1 (1 : ℤ)))
+      (Finsupp.single n (MonoidAlgebra.single n.val (1 : ℤ)))
   rw [groupHomology.d₁₀_single, kernelGroupRingRep_apply_single, hn]
   unfold augmentationGenerator
-  change (-(MonoidAlgebra.single n.1 (1 : ℤ) -
+  change (-(MonoidAlgebra.single n.val (1 : ℤ) -
       MonoidAlgebra.single (1 : G) (1 : ℤ)) : GroupRing G) =
-    MonoidAlgebra.single (1 : G) (1 : ℤ) - MonoidAlgebra.single n.1 (1 : ℤ)
+    MonoidAlgebra.single (1 : G) (1 : ℤ) - MonoidAlgebra.single n.val (1 : ℤ)
   simp only [sub_eq_add_neg]
   rw [neg_add, neg_neg]
-  change -MonoidAlgebra.single n.1 (1 : ℤ) + MonoidAlgebra.single (1 : G) (1 : ℤ) =
-    MonoidAlgebra.single (1 : G) (1 : ℤ) + -MonoidAlgebra.single n.1 (1 : ℤ)
+  change -MonoidAlgebra.single n.val (1 : ℤ) + MonoidAlgebra.single (1 : G) (1 : ℤ) =
+    MonoidAlgebra.single (1 : G) (1 : ℤ) + -MonoidAlgebra.single n.val (1 : ℤ)
   abel_nf
 
 omit [DecidableEq H] [DecidableEq G] in
@@ -582,7 +582,7 @@ theorem kernelAugmentationConnecting_H0Iso_of (n : ψ.ker) :
         ((kernelTrivialH1AddEquivAbelianization (ψ := ψ)).symm
           (Additive.ofMul (Group.Abelianization.of n)))) =
       -Representation.Coinvariants.mk ((kernelAugmentationIdealRep (ψ := ψ)).ρ)
-          (augmentationGeneratorSubtype (H := G) n.1) := by
+          (augmentationGeneratorSubtype (H := G) n.val) := by
   rw [kernelTrivialH1AddEquivAbelianization_symm_of (ψ := ψ) n]
   have hδ :
       (kernelAugmentationConnecting (ψ := ψ)).hom
@@ -590,14 +590,14 @@ theorem kernelAugmentationConnecting_H0Iso_of (n : ψ.ker) :
           ((groupHomology.cycles₁IsoOfIsTrivial (kernelTrivialIntRep (ψ := ψ))).inv
             (Finsupp.single n 1))) =
       (groupHomology.H0π (kernelAugmentationIdealRep (ψ := ψ))).hom
-        (-(augmentationGeneratorSubtype (H := G) n.1)) := by
+        (-(augmentationGeneratorSubtype (H := G) n.val)) := by
     exact
       groupHomology.δ₀_apply
         (hX := kernelAugmentationShortExact (ψ := ψ))
         (z := (groupHomology.cycles₁IsoOfIsTrivial (kernelTrivialIntRep (ψ := ψ))).inv
           (Finsupp.single n 1))
-        (y := Finsupp.single n (MonoidAlgebra.single n.1 (1 : ℤ)))
-        (x := -(augmentationGeneratorSubtype (H := G) n.1))
+        (y := Finsupp.single n (MonoidAlgebra.single n.val (1 : ℤ)))
+        (x := -(augmentationGeneratorSubtype (H := G) n.val))
         (kernelAugmentationConnecting_boundaryCycle_of (ψ := ψ) n)
         (kernelAugmentationConnecting_boundaryElement_of (ψ := ψ) n)
   have hδ' := congrArg
@@ -610,7 +610,7 @@ theorem kernelAugmentationConnecting_H0Iso_of (n : ψ.ker) :
               (Finsupp.single n 1)))) =
       (groupHomology.H0Iso (kernelAugmentationIdealRep (ψ := ψ))).hom.hom
         ((groupHomology.H0π (kernelAugmentationIdealRep (ψ := ψ))).hom
-          (-(augmentationGeneratorSubtype (H := G) n.1))) := by
+          (-(augmentationGeneratorSubtype (H := G) n.val))) := by
     exact hδ'
   calc
     (groupHomology.H0Iso (kernelAugmentationIdealRep (ψ := ψ))).hom.hom
@@ -621,15 +621,15 @@ theorem kernelAugmentationConnecting_H0Iso_of (n : ψ.ker) :
         =
       (groupHomology.H0Iso (kernelAugmentationIdealRep (ψ := ψ))).hom.hom
         ((groupHomology.H0π (kernelAugmentationIdealRep (ψ := ψ))).hom
-          (-(augmentationGeneratorSubtype (H := G) n.1))) := hδ''
+          (-(augmentationGeneratorSubtype (H := G) n.val))) := hδ''
     _ = ((coinvariantsMk ℤ ↥ψ.ker).app (kernelAugmentationIdealRep (ψ := ψ)))
-          (-(augmentationGeneratorSubtype (H := G) n.1)) := by
+          (-(augmentationGeneratorSubtype (H := G) n.val)) := by
           exact
             (groupHomology.H0π_comp_H0Iso_hom_apply
               (A := kernelAugmentationIdealRep (ψ := ψ))
-              (x := -(augmentationGeneratorSubtype (H := G) n.1)))
+              (x := -(augmentationGeneratorSubtype (H := G) n.val)))
     _ = -Representation.Coinvariants.mk ((kernelAugmentationIdealRep (ψ := ψ)).ρ)
-          (augmentationGeneratorSubtype (H := G) n.1) := by
+          (augmentationGeneratorSubtype (H := G) n.val) := by
           rfl
 
 omit [DecidableEq H] [DecidableEq G] in
@@ -681,7 +681,7 @@ augmentation-ideal representative.
 theorem kernelAugmentationIdealRep_rho_eq_groupAugmentationIdealRep_rho
     (n : ψ.ker) :
     (kernelAugmentationIdealRep (ψ := ψ)).ρ n =
-      (groupAugmentationIdealRep (G := G)).ρ n.1 := by
+      (groupAugmentationIdealRep (G := G)).ρ n.val := by
   ext x
   rfl
 
@@ -701,44 +701,44 @@ def kernelAugmentationIdealCoinvariantsEndOfSurjective
       let s : G := Function.surjInv hψ h
       have hs : ψ s = h := by
         simpa [s] using Function.surjInv_eq hψ h
-      let n' : ψ.ker := ⟨s * n.1 * s⁻¹, by
-        change ψ (s * n.1 * s⁻¹) = 1
-        rw [map_mul, map_mul, n.2, map_inv, hs]
+      let n' : ψ.ker := ⟨s * n.val * s⁻¹, by
+        change ψ (s * n.val * s⁻¹) = 1
+        rw [map_mul, map_mul, n.property, map_inv, hs]
         simp only [mul_one, mul_inv_cancel]⟩
       have hs_mul :
           ((groupAugmentationIdealRep (G := G)).ρ s)
-              (((groupAugmentationIdealRep (G := G)).ρ n.1) x) =
-            ((groupAugmentationIdealRep (G := G)).ρ (s * n.1)) x := by
+              (((groupAugmentationIdealRep (G := G)).ρ n.val) x) =
+            ((groupAugmentationIdealRep (G := G)).ρ (s * n.val)) x := by
         exact congrArg
           (fun f : augmentationIdeal G →ₗ[ℤ] augmentationIdeal G => f x)
-          (((groupAugmentationIdealRep (G := G)).ρ).map_mul s n.1).symm
+          (((groupAugmentationIdealRep (G := G)).ρ).map_mul s n.val).symm
       have hs'_mul :
-          ((groupAugmentationIdealRep (G := G)).ρ n'.1)
+          ((groupAugmentationIdealRep (G := G)).ρ n'.val)
               (((groupAugmentationIdealRep (G := G)).ρ s) x) =
-            ((groupAugmentationIdealRep (G := G)).ρ (n'.1 * s)) x := by
+            ((groupAugmentationIdealRep (G := G)).ρ (n'.val * s)) x := by
         exact congrArg
           (fun f : augmentationIdeal G →ₗ[ℤ] augmentationIdeal G => f x)
-          (((groupAugmentationIdealRep (G := G)).ρ).map_mul n'.1 s).symm
+          (((groupAugmentationIdealRep (G := G)).ρ).map_mul n'.val s).symm
       calc
         Representation.Coinvariants.mk ((kernelAugmentationIdealRep (ψ := ψ)).ρ)
             (((groupAugmentationIdealRep (G := G)).ρ s)
               (((kernelAugmentationIdealRep (ψ := ψ)).ρ n) x))
             = Representation.Coinvariants.mk ((kernelAugmentationIdealRep (ψ := ψ)).ρ)
                 (((groupAugmentationIdealRep (G := G)).ρ s)
-                  (((groupAugmentationIdealRep (G := G)).ρ n.1) x)) := by
+                  (((groupAugmentationIdealRep (G := G)).ρ n.val) x)) := by
                     rw [kernelAugmentationIdealRep_rho_eq_groupAugmentationIdealRep_rho
                       (ψ := ψ) n]
         _ = Representation.Coinvariants.mk ((kernelAugmentationIdealRep (ψ := ψ)).ρ)
-              (((groupAugmentationIdealRep (G := G)).ρ (s * n.1)) x) := by
+              (((groupAugmentationIdealRep (G := G)).ρ (s * n.val)) x) := by
                 rw [hs_mul]
         _ = Representation.Coinvariants.mk ((kernelAugmentationIdealRep (ψ := ψ)).ρ)
-              (((groupAugmentationIdealRep (G := G)).ρ (n'.1 * s)) x) := by
+              (((groupAugmentationIdealRep (G := G)).ρ (n'.val * s)) x) := by
                 congr 1
                 simp only [MonoidHom.coe_mk, OneHom.coe_mk, map_mul, mul_apply_eq_comp,
                     LinearMap.coe_mk,
   AddHom.coe_mk, mul_assoc, inv_mul_cancel, mul_one, s, n']
         _ = Representation.Coinvariants.mk ((kernelAugmentationIdealRep (ψ := ψ)).ρ)
-              (((groupAugmentationIdealRep (G := G)).ρ n'.1)
+              (((groupAugmentationIdealRep (G := G)).ρ n'.val)
                 (((groupAugmentationIdealRep (G := G)).ρ s) x)) := by
                   rw [hs'_mul]
         _ = Representation.Coinvariants.mk ((kernelAugmentationIdealRep (ψ := ψ)).ρ)
@@ -826,19 +826,19 @@ def kernelAugmentationIdealCoinvariantsModuleEndOfSurjective
             (((groupAugmentationIdealRep (G := G)).ρ s₁₂) x)) := by
               rw [Representation.Coinvariants.mk_self_apply]
       _ = Representation.Coinvariants.mk ((kernelAugmentationIdealRep (ψ := ψ)).ρ)
-            (((groupAugmentationIdealRep (G := G)).ρ n.1)
+            (((groupAugmentationIdealRep (G := G)).ρ n.val)
               (((groupAugmentationIdealRep (G := G)).ρ s₁₂) x)) := by
                 rw [kernelAugmentationIdealRep_rho_eq_groupAugmentationIdealRep_rho
                   (ψ := ψ) n]
       _ = Representation.Coinvariants.mk ((kernelAugmentationIdealRep (ψ := ψ)).ρ)
-            (((groupAugmentationIdealRep (G := G)).ρ (n.1 * s₁₂)) x) := by
+            (((groupAugmentationIdealRep (G := G)).ρ (n.val * s₁₂)) x) := by
               have hs' :
-                  ((groupAugmentationIdealRep (G := G)).ρ n.1)
+                  ((groupAugmentationIdealRep (G := G)).ρ n.val)
                       (((groupAugmentationIdealRep (G := G)).ρ s₁₂) x) =
-                    ((groupAugmentationIdealRep (G := G)).ρ (n.1 * s₁₂)) x := by
+                    ((groupAugmentationIdealRep (G := G)).ρ (n.val * s₁₂)) x := by
                   exact congrArg
                     (fun f : augmentationIdeal G →ₗ[ℤ] augmentationIdeal G => f x)
-                    (((groupAugmentationIdealRep (G := G)).ρ).map_mul n.1 s₁₂).symm
+                    (((groupAugmentationIdealRep (G := G)).ρ).map_mul n.val s₁₂).symm
               rw [hs']
       _ = Representation.Coinvariants.mk ((kernelAugmentationIdealRep (ψ := ψ)).ρ)
             (((groupAugmentationIdealRep (G := G)).ρ (s₁ * s₂)) x) := by
@@ -934,7 +934,7 @@ def kernelCoinvariantsBoundary (ψ : G →* H) :
     ψ.ker →* Multiplicative (KernelAugmentationIdealCoinvariants (ψ := ψ)) where
   toFun n := Multiplicative.ofAdd <|
     Representation.Coinvariants.mk ((kernelAugmentationIdealRep (ψ := ψ)).ρ)
-      (augmentationGeneratorSubtype (H := G) n.1)
+      (augmentationGeneratorSubtype (H := G) n.val)
   map_one' := by
     apply Multiplicative.toAdd.injective
     have hzero : augmentationGeneratorSubtype (H := G) (1 : G) = 0 := by
@@ -947,26 +947,26 @@ def kernelCoinvariantsBoundary (ψ : G →* H) :
     apply Multiplicative.toAdd.injective
     change
       Representation.Coinvariants.mk ((kernelAugmentationIdealRep (ψ := ψ)).ρ)
-        (augmentationGeneratorSubtype (H := G) (n₁.1 * n₂.1)) =
+        (augmentationGeneratorSubtype (H := G) (n₁.val * n₂.val)) =
       Representation.Coinvariants.mk ((kernelAugmentationIdealRep (ψ := ψ)).ρ)
-          (augmentationGeneratorSubtype (H := G) n₁.1) +
+          (augmentationGeneratorSubtype (H := G) n₁.val) +
         Representation.Coinvariants.mk ((kernelAugmentationIdealRep (ψ := ψ)).ρ)
-          (augmentationGeneratorSubtype (H := G) n₂.1)
+          (augmentationGeneratorSubtype (H := G) n₂.val)
     rw [augmentationGeneratorSubtype_mul, map_add]
     congr 1
     calc
       Representation.Coinvariants.mk ((kernelAugmentationIdealRep (ψ := ψ)).ρ)
-          (((groupAugmentationIdealRep (G := G)).ρ n₁.1)
-            (augmentationGeneratorSubtype (H := G) n₂.1))
+          (((groupAugmentationIdealRep (G := G)).ρ n₁.val)
+            (augmentationGeneratorSubtype (H := G) n₂.val))
         = Representation.Coinvariants.mk ((kernelAugmentationIdealRep (ψ := ψ)).ρ)
             (((kernelAugmentationIdealRep (ψ := ψ)).ρ n₁)
-              (augmentationGeneratorSubtype (H := G) n₂.1)) := by
+              (augmentationGeneratorSubtype (H := G) n₂.val)) := by
               rw [kernelAugmentationIdealRep_rho_eq_groupAugmentationIdealRep_rho (ψ := ψ) n₁]
       _ = Representation.Coinvariants.mk ((kernelAugmentationIdealRep (ψ := ψ)).ρ)
-            (augmentationGeneratorSubtype (H := G) n₂.1) := by
+            (augmentationGeneratorSubtype (H := G) n₂.val) := by
               exact Representation.Coinvariants.mk_self_apply
                 ((kernelAugmentationIdealRep (ψ := ψ)).ρ) n₁
-                (augmentationGeneratorSubtype (H := G) n₂.1)
+                (augmentationGeneratorSubtype (H := G) n₂.val)
 
 /-- The map \(n \mapsto [n-1]\) factors through the abelianization of \(\ker \psi\). -/
 def kernelAbelianizationToCoinvariants (ψ : G →* H) :
@@ -992,7 +992,7 @@ theorem kernelAbelianizationToCoinvariantsAdd_of (n : ψ.ker) :
     kernelAbelianizationToCoinvariantsAdd (ψ := ψ)
         (Additive.ofMul (Group.Abelianization.of n)) =
       Representation.Coinvariants.mk ((kernelAugmentationIdealRep (ψ := ψ)).ρ)
-        (augmentationGeneratorSubtype (H := G) n.1) := by
+        (augmentationGeneratorSubtype (H := G) n.val) := by
   simp only [kernelAbelianizationToCoinvariantsAdd, kernelAbelianizationToCoinvariants,
   kernelCoinvariantsBoundary, AddMonoidHom.coe_mk, ZeroHom.coe_mk, toMul_ofMul,
       Group.Abelianization.lift_apply_of,
@@ -1043,14 +1043,14 @@ theorem kernelAbelianizationToCoinvariantsViaConnectingAdd_of (n : ψ.ker) :
     kernelAbelianizationToCoinvariantsViaConnectingAdd (ψ := ψ)
         (Additive.ofMul (Group.Abelianization.of n)) =
       Representation.Coinvariants.mk ((kernelAugmentationIdealRep (ψ := ψ)).ρ)
-        (augmentationGeneratorSubtype (H := G) n.1) := by
+        (augmentationGeneratorSubtype (H := G) n.val) := by
   change
     -((groupHomology.H0Iso (kernelAugmentationIdealRep (ψ := ψ))).hom.hom
       ((kernelAugmentationConnecting (ψ := ψ)).hom
         ((kernelTrivialH1AddEquivAbelianization (ψ := ψ)).symm
           (Additive.ofMul (Group.Abelianization.of n))))) =
       Representation.Coinvariants.mk ((kernelAugmentationIdealRep (ψ := ψ)).ρ)
-        (augmentationGeneratorSubtype (H := G) n.1)
+        (augmentationGeneratorSubtype (H := G) n.val)
   rw [kernelAugmentationConnecting_H0Iso_of]
   simp only [coinvariantsFunctor_obj_carrier, neg_neg]
 
@@ -1061,7 +1061,7 @@ theorem kernelAbelianizationToCoinvariantsViaConnectingLinear_of (n : ψ.ker) :
     kernelAbelianizationToCoinvariantsViaConnectingLinear (ψ := ψ)
         (Additive.ofMul (Group.Abelianization.of n)) =
       Representation.Coinvariants.mk ((kernelAugmentationIdealRep (ψ := ψ)).ρ)
-        (augmentationGeneratorSubtype (H := G) n.1) := by
+        (augmentationGeneratorSubtype (H := G) n.val) := by
   change kernelAbelianizationToCoinvariantsViaConnectingAdd (ψ := ψ)
       (Additive.ofMul (Group.Abelianization.of n)) = _
   exact kernelAbelianizationToCoinvariantsViaConnectingAdd_of (ψ := ψ) n
@@ -1090,7 +1090,7 @@ theorem kernelAbelianizationToCoinvariantsLinear_eq_viaConnecting
           (Additive.ofMul (Group.Abelianization.of n)) := by
             rfl
     _ = Representation.Coinvariants.mk ((kernelAugmentationIdealRep (ψ := ψ)).ρ)
-          (augmentationGeneratorSubtype (H := G) n.1) := by
+          (augmentationGeneratorSubtype (H := G) n.val) := by
             rw [kernelAbelianizationToCoinvariantsAdd_of]
     _ = kernelAbelianizationToCoinvariantsViaConnectingLinear (ψ := ψ)
           (Additive.ofMul (Group.Abelianization.of n)) := by
@@ -1167,18 +1167,18 @@ theorem kernelAugmentationIdealCoinvariants_mk_group_action_eq_of_eq
     Representation.Coinvariants.mk ((kernelAugmentationIdealRep (ψ := ψ)).ρ)
         (((groupAugmentationIdealRep (G := G)).ρ g₁) x)
       = Representation.Coinvariants.mk ((kernelAugmentationIdealRep (ψ := ψ)).ρ)
-          (((groupAugmentationIdealRep (G := G)).ρ (n.1 * g₂)) x) := by
+          (((groupAugmentationIdealRep (G := G)).ρ (n.val * g₂)) x) := by
             congr 1
             simp only [MonoidHom.coe_mk, OneHom.coe_mk, LinearMap.coe_mk, AddHom.coe_mk,
                 mul_assoc, inv_mul_cancel,
   mul_one, n]
     _ = Representation.Coinvariants.mk ((kernelAugmentationIdealRep (ψ := ψ)).ρ)
-          (((groupAugmentationIdealRep (G := G)).ρ n.1)
+          (((groupAugmentationIdealRep (G := G)).ρ n.val)
             (((groupAugmentationIdealRep (G := G)).ρ g₂) x)) := by
             congr 1
             exact congrArg
               (fun f : augmentationIdeal G →ₗ[ℤ] augmentationIdeal G => f x)
-              (((groupAugmentationIdealRep (G := G)).ρ).map_mul n.1 g₂)
+              (((groupAugmentationIdealRep (G := G)).ρ).map_mul n.val g₂)
     _ = Representation.Coinvariants.mk ((kernelAugmentationIdealRep (ψ := ψ)).ρ)
           (((kernelAugmentationIdealRep (ψ := ψ)).ρ n)
             (((groupAugmentationIdealRep (G := G)).ρ g₂) x)) := by
@@ -1304,14 +1304,14 @@ theorem differentialToKernelAugmentationIdealCoinvariantsLinearOfSurjective_boun
     differentialToKernelAugmentationIdealCoinvariantsLinearOfSurjective (ψ := ψ) hψ
         ((kernelAbelianizationBoundaryAdd ψ) (Additive.ofMul (Group.Abelianization.of n))) =
       differentialToKernelAugmentationIdealCoinvariantsLinearOfSurjective (ψ := ψ) hψ
-        (universalDifferential ψ n.1) := by
+        (universalDifferential ψ n.val) := by
           exact congrArg
             (differentialToKernelAugmentationIdealCoinvariantsLinearOfSurjective
               (ψ := ψ) hψ)
             (kernelAbelianizationBoundaryAdd_of (ψ := ψ) n)
-    _ = kernelAugmentationIdealCoinvariantsGeneratorOfSurjective (ψ := ψ) n.1 := by
+    _ = kernelAugmentationIdealCoinvariantsGeneratorOfSurjective (ψ := ψ) n.val := by
           exact differentialToKernelAugmentationIdealCoinvariantsLinearOfSurjective_d
-            (ψ := ψ) hψ n.1
+            (ψ := ψ) hψ n.val
     _ = kernelAbelianizationToCoinvariantsAdd (ψ := ψ)
         (Additive.ofMul (Group.Abelianization.of n)) := by
           symm

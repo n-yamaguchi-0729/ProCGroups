@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -235,7 +235,7 @@ def arithmeticFirstGeometricFillingMap :
     ((arithmeticFirstMapOfSurjective π π' f hf hπ).map_mul x.val y.val)
   continuous_toFun :=
     ((arithmeticFirstMapOfSurjective π π' f hf hπ).continuous_toFun.comp
-      continuous_subtype_val).subtype_mk _
+      continuous_subtypeVal).subtype_mk _
 
 /-- Surjectivity on the actual geometric kernels follows from the retained
 arithmetic labels, rather than from a separate connectedness assumption. -/

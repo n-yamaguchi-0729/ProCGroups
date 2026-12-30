@@ -105,7 +105,7 @@ theorem mem_profiniteFrattini_iff
     x ∈ profiniteFrattini G ↔
       ∀ U : OpenNormalSubgroup G,
         QuotientGroup.mk' (U : Subgroup G) x ∈ frattini (G ⧸ (U : Subgroup G)) := by
-  simp [profiniteFrattini, Subgroup.mem_iInf]
+  simp only [profiniteFrattini, Subgroup.mem_iInf, Subgroup.mem_comap, QuotientGroup.mk'_apply]
 
 /-- In a pro-`p` group, the closed power--commutator subgroup lies in the profinite Frattini
 subgroup. -/

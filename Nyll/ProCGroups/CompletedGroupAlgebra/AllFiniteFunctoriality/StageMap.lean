@@ -134,13 +134,13 @@ theorem completedGroupAlgebraFunctorialStageMap_transition
         (completedGroupAlgebraTransition R G
           (completedGroupAlgebraComapIndex_mono (G := G) φ hφ hVW)) := by
   have hVW' :
-      (((OrderDual.ofDual W).1 : OpenNormalSubgroup H) : Subgroup H) ≤
-        (((OrderDual.ofDual V).1 : OpenNormalSubgroup H) : Subgroup H) :=
+      (((OrderDual.ofDual W).val : OpenNormalSubgroup H) : Subgroup H) ≤
+        (((OrderDual.ofDual V).val : OpenNormalSubgroup H) : Subgroup H) :=
     hVW
   have hcomap :
-      (((OrderDual.ofDual (completedGroupAlgebraComapIndex (G := G) φ hφ W)).1 :
+      (((OrderDual.ofDual (completedGroupAlgebraComapIndex (G := G) φ hφ W)).val :
         OpenNormalSubgroup G) : Subgroup G) ≤
-        (((OrderDual.ofDual (completedGroupAlgebraComapIndex (G := G) φ hφ V)).1 :
+        (((OrderDual.ofDual (completedGroupAlgebraComapIndex (G := G) φ hφ V)).val :
           OpenNormalSubgroup G) : Subgroup G) :=
     completedGroupAlgebraComapIndex_mono (G := G) φ hφ hVW
   have hmaps :
@@ -158,7 +158,7 @@ theorem completedGroupAlgebraFunctorialStageMap_transition
     apply MonoidHom.ext
     intro q
     rcases QuotientGroup.mk'_surjective
-        ((((OrderDual.ofDual (completedGroupAlgebraComapIndex (G := G) φ hφ W)).1 :
+        ((((OrderDual.ofDual (completedGroupAlgebraComapIndex (G := G) φ hφ W)).val :
           OpenNormalSubgroup G) : Subgroup G)) q with
       ⟨g, rfl⟩
     rfl

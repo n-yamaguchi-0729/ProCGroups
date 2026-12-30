@@ -73,7 +73,7 @@ theorem exists_finiteIndexBasisCarrierAndMap_openSubgroup
   let : DiscreteTopology (Set.range κ) :=
     DiscreteTopology.of_finite_of_isClosed_singleton fun _ => isClosed_singleton
   let B : Type u := {y : Set.range κ // y ≠ x0}
-  let μ : B → ↥(H : Subgroup F) := fun y => y.1.1
+  let μ : B → ↥(H : Subgroup F) := fun y => y.val.val
   have hμfree :
       IsEpimorphicallyFreeProCGroupOnConvergingSet
         (C := C) B ↥(H : Subgroup F) μ := by
@@ -301,7 +301,7 @@ theorem exists_basis_openSubgroup_of_extensionClosed_finiteRank
     let βF : FreeGroup X →* F := FreeGroup.lift ι
     let L : Subgroup (FreeGroup X) := Subgroup.comap βF (H : Subgroup F)
     let ψ : L →* ↥(H : Subgroup F) :=
-      { toFun := fun g => ⟨βF g.1, g.2⟩
+      { toFun := fun g => ⟨βF g.val, g.property⟩
         map_one' := by simp only [OneMemClass.coe_one, map_one, Subgroup.mk_eq_one]
         map_mul' := by
           intro a b

@@ -137,7 +137,7 @@ theorem freeProCRelationReflectionStageSourceHom_surjective
     zcCompletedDifferentialModuleStageSource
       C psi.toMonoidHom i
   let : DiscreteTopology Q :=
-    QuotientGroup.discreteTopology i.source.1.toOpenSubgroup.isOpen'
+    QuotientGroup.discreteTopology i.source.val.toOpenSubgroup.isOpen'
   let g : X → Q := fun x =>
     zcCompletedDifferentialModuleStageSourceProj
       C psi.toMonoidHom i (ι x)
@@ -149,19 +149,14 @@ theorem freeProCRelationReflectionStageSourceHom_surjective
   have hquot_image :
       ProCGroups.Generation.TopologicallyGenerates
         (G := Q)
-        ((QuotientGroup.mk' (i.source.1 : Subgroup sourceData.carrier)) '' Set.range ι) := by
+        ((QuotientGroup.mk' (i.source.val : Subgroup sourceData.carrier)) '' Set.range ι) := by
     simpa [Q] using
       ProCGroups.Generation.topologicallyGenerates_quotient_image
-        (G := sourceData.carrier) (N := (i.source.1 : Subgroup sourceData.carrier)) hsource
+        (G := sourceData.carrier) (N := (i.source.val : Subgroup sourceData.carrier)) hsource
   have hrange :
-      ((QuotientGroup.mk' (i.source.1 : Subgroup sourceData.carrier)) '' Set.range ι) =
+      ((QuotientGroup.mk' (i.source.val : Subgroup sourceData.carrier)) '' Set.range ι) =
         Set.range g := by
-    ext y
-    constructor
-    · rintro ⟨x, ⟨a, rfl⟩, rfl⟩
-      exact ⟨a, rfl⟩
-    · rintro ⟨a, rfl⟩
-      exact ⟨ι a, ⟨a, rfl⟩, rfl⟩
+    exact (Set.range_comp' (QuotientGroup.mk' (i.source.val : Subgroup sourceData.carrier)) ι).symm
   have hg :
       ProCGroups.Generation.TopologicallyGenerates (G := Q) (Set.range g) := by
     rw [← hrange]
@@ -298,7 +293,7 @@ def freeProCRelationReflectionTargetStageQMap
       (CompletedGroupAlgebraQuotientInClass H C i.target.2) :=
     QuotientGroup.discreteTopology
       (ProCGroups.openNormalSubgroup_isOpen (G := H)
-        ((OrderDual.ofDual i.target.2).1 : OpenNormalSubgroup H))
+        ((OrderDual.ofDual i.target.2).val : OpenNormalSubgroup H))
   exact freeProCFiniteQuotientStageQMap
     (C := C) φ i.target.2
     (freeProCFiniteQuotientStageHom_surjective_of_topologicallyGenerates
@@ -372,12 +367,12 @@ theorem freeProCRelationReflectionTargetStageQMap_transition
       (CompletedGroupAlgebraQuotientInClass H C i.target.2) :=
     QuotientGroup.discreteTopology
       (ProCGroups.openNormalSubgroup_isOpen (G := H)
-        ((OrderDual.ofDual i.target.2).1 : OpenNormalSubgroup H))
+        ((OrderDual.ofDual i.target.2).val : OpenNormalSubgroup H))
   let : DiscreteTopology
       (CompletedGroupAlgebraQuotientInClass H C j.target.2) :=
     QuotientGroup.discreteTopology
       (ProCGroups.openNormalSubgroup_isOpen (G := H)
-        ((OrderDual.ofDual j.target.2).1 : OpenNormalSubgroup H))
+        ((OrderDual.ofDual j.target.2).val : OpenNormalSubgroup H))
   unfold freeProCRelationReflectionTargetStageQMap
   exact freeProCFiniteQuotientStageQMap_transition
     (C := C) φ hij.2.2

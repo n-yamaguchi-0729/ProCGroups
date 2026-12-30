@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -37,13 +37,9 @@ local notation "A" => metabelianAbelianProjection P
 local notation "hM" => metabelian_hasPGroupOpenNormalBasis P p hμ.hasOpenNormalBasisInClass
 local notation "hA" => abelianization_hasPGroupOpenNormalBasis P p hμ.hasOpenNormalBasisInClass
 
-local instance : TotallyDisconnectedSpace 𝓜 :=
-  ProCGroups.totallyDisconnectedSpace_quotient_closedNormal
-    (topDerivedTop P 2) (inferInstance : IsClosed (topDerivedTop P 2 : Set P))
+attribute [local instance] CrowellExactSequence.totallyDisconnectedSpace_maxSolvQuot
 
-local instance : TotallyDisconnectedSpace (TopologicalAbelianization P) :=
-  ProCGroups.totallyDisconnectedSpace_quotient_closedNormal
-    (Subgroup.closedCommutator P) (Subgroup.isClosed_closedCommutator P)
+attribute [local instance] CrowellExactSequence.totallyDisconnectedSpace_topologicalAbelianization
 
 /-- Actual commuting outer classes and identity on the original abelian quotient force innerness. -/
 theorem actualFreeProPBasis_IA_inner_of_commuting_outer_classes
@@ -58,8 +54,8 @@ theorem actualFreeProPBasis_IA_inner_of_commuting_outer_classes
     (houter : Commute (MulAut.toOuter 𝓜 φ.toMulEquiv) (MulAut.toOuter 𝓜 ψ.toMulEquiv)) :
     ψ.toMulEquiv ∈ MulAut.innerSubgroup 𝓜 := by
   obtain ⟨d, hd⟩ := actualFreeProPBasis_IA_is_inner hμ hcard hr i
-    (ContinuousMonoidHom.toContinuousMonoidHom φ)
-    (ContinuousMonoidHom.toContinuousMonoidHom ψ) q hq hφ hψ hx
+    (ContinuousMonoidHom.ofClass φ)
+    (ContinuousMonoidHom.ofClass ψ) q hq hφ hψ hx
     ((MulAut.commute_toOuter_iff φ.toMulEquiv ψ.toMulEquiv).mp houter)
   refine ⟨d, ?_⟩
   apply MulEquiv.ext

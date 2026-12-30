@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -40,7 +40,7 @@ theorem embeddedDerived_normal (D : Subgroup P) (n : ℕ) [D.Normal] :
   refine ⟨?_⟩
   rintro x ⟨d, hd, rfl⟩ g
   let c : D →ₜ* D :=
-    ContinuousMonoidHom.toContinuousMonoidHom (Subgroup.conjNormalContinuousMulEquiv D g)
+    ContinuousMonoidHom.ofClass (Subgroup.conjNormalContinuousMulEquiv D g)
   exact ⟨c d, topDerived_map_le c n ⟨d, hd, rfl⟩, rfl⟩
 
 /-- Each embedded derived subgroup of a compact geometric group is closed
@@ -49,7 +49,7 @@ theorem embeddedDerived_isClosed (D : Subgroup P) (n : ℕ) [T2Space P] [Compact
     IsClosed ((topDerivedTop D n).map D.subtype : Set P) := by
   have hclosed : IsClosed (topDerivedTop D n : Set D) := inferInstance
   exact (hclosed.isCompact.image
-    (show Continuous (D.subtype : D → P) from continuous_subtype_val)).isClosed
+    (show Continuous (D.subtype : D → P) from continuous_subtypeVal)).isClosed
 
 /-- The actual second geometric derived subgroup embedded in the arithmetic group. -/
 def arithmeticSecondDerived (D : Subgroup P) : Subgroup P :=
@@ -129,7 +129,7 @@ theorem arithmeticKernel_eq_comap_of_ker_le_secondDerived :
     { toFun x := ⟨f x.val, (h x.val).trans x.property⟩
       map_one' := Subtype.ext f.map_one
       map_mul' x y := Subtype.ext (f.map_mul x.val y.val)
-      continuous_toFun := (f.continuous_toFun.comp continuous_subtype_val).subtype_mk _ }
+      continuous_toFun := (f.continuous_toFun.comp continuous_subtypeVal).subtype_mk _ }
   have hd : Function.Surjective d := by
     intro y
     obtain ⟨x, hx⟩ := hf y.val
@@ -306,10 +306,10 @@ an original mixed arithmetic map, without a lift to the full groups. -/
 def mixedMapOfMetabelian :
     ArithmeticQuotient sigma πP.toMonoidHom.ker →ₜ*
       ArithmeticQuotient sigma πQ.toMonoidHom.ker :=
-  (ContinuousMonoidHom.toContinuousMonoidHom (arithmeticMetabelianMixedEquiv sigma πQ).symm).comp
+  (ContinuousMonoidHom.ofClass (arithmeticMetabelianMixedEquiv sigma πQ).symm).comp
     ((arithmeticMap sigma (arithmeticMetabelianProjection πP)
       (arithmeticMetabelianProjection πQ) f (ContinuousMonoidHom.id Γ) h).comp
-        (ContinuousMonoidHom.toContinuousMonoidHom (arithmeticMetabelianMixedEquiv sigma πP)))
+        (ContinuousMonoidHom.ofClass (arithmeticMetabelianMixedEquiv sigma πP)))
 
 /-- Comparison with the two-step groups intertwines the induced mixed map. -/
 @[simp] theorem mixedMapOfMetabelian_compare

@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -37,7 +37,7 @@ def arithmeticFirstMap : ArithmeticFirstQuotient D →ₜ* ArithmeticFirstQuotie
       { toFun := fun x => ⟨f x.val, hf x.property⟩
         map_one' := Subtype.ext f.map_one
         map_mul' x y := Subtype.ext (f.map_mul x.val y.val)
-        continuous_toFun := (f.continuous_toFun.comp continuous_subtype_val).subtype_mk _ }
+        continuous_toFun := (f.continuous_toFun.comp continuous_subtypeVal).subtype_mk _ }
     rintro z ⟨d, hd, rfl⟩
     exact ⟨fD d, Subgroup.closedCommutator_map_le fD ⟨d, hd, rfl⟩, rfl⟩)
 

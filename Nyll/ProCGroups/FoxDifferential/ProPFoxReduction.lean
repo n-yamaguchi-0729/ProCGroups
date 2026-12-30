@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -149,15 +149,17 @@ theorem freeProPMetabelianReducedScalar_conj (i₀ : ULift.{u} (Fin r)) (h g : �
   congrArg (freeProPMetabelianReductionCoeff p sourceData hbasis i₀)
     (freeProPMetabelianFoxScalar_conj p sourceData hbasis h g)
 
-local instance : TotallyDisconnectedSpace 𝓜 :=
+/-- Every finite-step solvable quotient of a profinite group is totally disconnected. -/
+theorem totallyDisconnectedSpace_maxSolvQuot
+    {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+    [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G]
+    (n : ℕ) : TotallyDisconnectedSpace (MaxSolvQuot G n) :=
   ProCGroups.totallyDisconnectedSpace_quotient_closedNormal
-    (topDerivedTop sourceData.carrier 2) (inferInstance : IsClosed
-      (topDerivedTop sourceData.carrier 2 : Set sourceData.carrier))
+    (topDerivedTop G n) (inferInstance : IsClosed (topDerivedTop G n : Set G))
 
-local instance : TotallyDisconnectedSpace 𝓐 :=
-  ProCGroups.totallyDisconnectedSpace_quotient_closedNormal
-    (Subgroup.closedCommutator sourceData.carrier)
-    (Subgroup.isClosed_closedCommutator sourceData.carrier)
+attribute [local instance] totallyDisconnectedSpace_maxSolvQuot
+
+attribute [local instance] totallyDisconnectedSpace_topologicalAbelianization
 
 /-- The actual metabelian quotient inherits its original pro-p open normal basis. -/
 theorem freeProPMetabelian_hasOpenNormalBasis :

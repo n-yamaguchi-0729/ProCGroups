@@ -40,7 +40,7 @@ theorem groupAlgebraOpenFiniteQuotientMap_surjective
     (K : CompletedGroupAlgebraOpenQuotientIndex R G) :
     Function.Surjective (groupAlgebraOpenFiniteQuotientMap R G K) :=
   groupAlgebraFiniteQuotientMap_surjective (R := R) (G := G)
-    ((OrderDual.ofDual K.1).1 : Ideal R) K.2
+    ((OrderDual.ofDual K.1).val : Ideal R) K.2
 
 /-- The abstract group-algebra maps to open-finite quotient stages are compatible. -/
 theorem groupAlgebraOpenFiniteQuotientMap_compatibleMaps

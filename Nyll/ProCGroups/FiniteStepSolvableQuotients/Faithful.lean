@@ -54,28 +54,28 @@ theorem quotientConjAbelianization_injective_of_continuousMulEquiv_image
         (quotientConjugationTopologicalAbelianizationMap
           (G := H)
           (N := (ProCGroups.ProC.OpenNormalSubgroup.map
-            (ContinuousMonoidHom.toContinuousMonoidHom e) (Homeomorph.isOpenMap e.toHomeomorph)
+            (ContinuousMonoidHom.ofClass e) (Homeomorph.isOpenMap e.toHomeomorph)
             e.surjective N : Subgroup H)))) :
     Function.Injective
       (quotientConjugationTopologicalAbelianizationMap
         (G := G) (N := (N : Subgroup G))) := by
   let Nmap : OpenNormalSubgroup H :=
     ProCGroups.ProC.OpenNormalSubgroup.map
-      (ContinuousMonoidHom.toContinuousMonoidHom e) (Homeomorph.isOpenMap e.toHomeomorph)
+      (ContinuousMonoidHom.ofClass e) (Homeomorph.isOpenMap e.toHomeomorph)
       e.surjective N
   let eN : ((N : Subgroup G) : Type u) ≃ₜ*
       ((Nmap : Subgroup H) : Type v) :=
     { toMulEquiv :=
-        { toFun := fun x => ⟨e x.1, by
-            change e x.1 ∈
-              (N : Subgroup G).map (ContinuousMonoidHom.toContinuousMonoidHom e).toMonoidHom
-            exact ⟨x.1, x.2, rfl⟩⟩
-          invFun := fun y => ⟨e.symm y.1, by
-            have hy : y.1 ∈
-                (N : Subgroup G).map (ContinuousMonoidHom.toContinuousMonoidHom e).toMonoidHom := by
+        { toFun := fun x => ⟨e x.val, by
+            change e x.val ∈
+              (N : Subgroup G).map (ContinuousMonoidHom.ofClass e).toMonoidHom
+            exact ⟨x.val, x.property, rfl⟩⟩
+          invFun := fun y => ⟨e.symm y.val, by
+            have hy : y.val ∈
+                (N : Subgroup G).map (ContinuousMonoidHom.ofClass e).toMonoidHom := by
               exact y.property
             rcases hy with ⟨x, hxN, hxy⟩
-            have hs : e.symm y.1 = x := by
+            have hs : e.symm y.val = x := by
               apply e.injective
               simpa using hxy.symm
             rw [hs]
@@ -83,32 +83,32 @@ theorem quotientConjAbelianization_injective_of_continuousMulEquiv_image
           left_inv := by
             intro x
             apply Subtype.ext
-            exact e.symm_apply_apply x.1
+            exact e.symm_apply_apply x.val
           right_inv := by
             intro y
             apply Subtype.ext
-            exact e.apply_symm_apply y.1
+            exact e.apply_symm_apply y.val
           map_mul' := by
             intro x y
             apply Subtype.ext
-            exact e.map_mul x.1 y.1 }
+            exact e.map_mul x.val y.val }
       continuous_toFun := by
         exact Continuous.subtype_mk
-          (e.continuous_toFun.comp continuous_subtype_val)
+          (e.continuous_toFun.comp continuous_subtypeVal)
           (fun x => by
-            change e x.1 ∈
-              (N : Subgroup G).map (ContinuousMonoidHom.toContinuousMonoidHom e).toMonoidHom
-            exact ⟨x.1, x.2, rfl⟩)
+            change e x.val ∈
+              (N : Subgroup G).map (ContinuousMonoidHom.ofClass e).toMonoidHom
+            exact ⟨x.val, x.property, rfl⟩)
       continuous_invFun := by
         exact Continuous.subtype_mk
-          (e.symm.continuous_toFun.comp continuous_subtype_val)
+          (e.symm.continuous_toFun.comp continuous_subtypeVal)
           (fun y => by
-            change e.symm y.1 ∈ (N : Subgroup G)
-            have hy : y.1 ∈
-                (N : Subgroup G).map (ContinuousMonoidHom.toContinuousMonoidHom e).toMonoidHom := by
+            change e.symm y.val ∈ (N : Subgroup G)
+            have hy : y.val ∈
+                (N : Subgroup G).map (ContinuousMonoidHom.ofClass e).toMonoidHom := by
               exact y.property
             rcases hy with ⟨x, hxN, hxy⟩
-            have hs : e.symm y.1 = x := by
+            have hs : e.symm y.val = x := by
               apply e.injective
               simpa using hxy.symm
             rw [hs]
@@ -120,38 +120,22 @@ theorem quotientConjAbelianization_injective_of_continuousMulEquiv_image
   let qMap : G ⧸ (N : Subgroup G) →*
       H ⧸ (Nmap : Subgroup H) :=
     QuotientGroup.map (N := (N : Subgroup G)) (M := (Nmap : Subgroup H))
-      (f := (ContinuousMonoidHom.toContinuousMonoidHom e).toMonoidHom) (by
+      (f := (ContinuousMonoidHom.ofClass e).toMonoidHom) (by
         intro x hx
         change e x ∈
-          (N : Subgroup G).map (ContinuousMonoidHom.toContinuousMonoidHom e).toMonoidHom
+          (N : Subgroup G).map (ContinuousMonoidHom.ofClass e).toMonoidHom
         exact ⟨x, hx, rfl⟩)
   have hqMapKer : qMap.ker = ⊥ := by
     exact TopologicalGroup.ker_map_eq_bot_of_comap_eq
-      (f := (ContinuousMonoidHom.toContinuousMonoidHom e).toMonoidHom)
+      (f := (ContinuousMonoidHom.ofClass e).toMonoidHom)
       (N := (N : Subgroup G))
       (M := (Nmap : Subgroup H))
       (h := by
         intro x hx
         change e x ∈
-          (N : Subgroup G).map (ContinuousMonoidHom.toContinuousMonoidHom e).toMonoidHom
+          (N : Subgroup G).map (ContinuousMonoidHom.ofClass e).toMonoidHom
         exact ⟨x, hx, rfl⟩)
-      (hcomap := by
-        ext x
-        constructor
-        · intro hx
-          have hx' : e x ∈
-              (N : Subgroup G).map (ContinuousMonoidHom.toContinuousMonoidHom e).toMonoidHom := by
-            exact hx
-          rcases hx' with ⟨y, hyN, hyx⟩
-          have hxy : x = y := by
-            apply e.injective
-            simpa using hyx.symm
-          simpa [hxy] using hyN
-        · intro hx
-          change e x ∈ (Nmap : Subgroup H)
-          change e x ∈
-            (N : Subgroup G).map (ContinuousMonoidHom.toContinuousMonoidHom e).toMonoidHom
-          exact ⟨x, hx, rfl⟩)
+      (hcomap := Subgroup.comap_map_eq_self_of_injective e.injective (N : Subgroup G))
   have hqMapInj : Function.Injective qMap := by
     exact (MonoidHom.ker_eq_bot_iff (f := qMap)).1 hqMapKer
   let ρG : G ⧸ (N : Subgroup G) →*
@@ -175,8 +159,9 @@ theorem quotientConjAbelianization_injective_of_continuousMulEquiv_image
     have hconj :
         eN ((MulAut.conjNormal g) x) =
           (MulAut.conjNormal (e g)) (eN x) := by
-      ext
-      simp [eN]
+      apply Subtype.ext
+      change e (g * x.val * g⁻¹) = e g * e x.val * (e g)⁻¹
+      rw [map_mul, map_mul, map_inv]
     rw [show
         ρG (QuotientGroup.mk' (N : Subgroup G) g)
           (TopologicalAbelianization.mk
@@ -224,9 +209,9 @@ theorem quotientConjAbelianization_injective_of_continuousMulEquiv_image
         qMap (QuotientGroup.mk' (N : Subgroup G) g) =
           QuotientGroup.mk' (Nmap : Subgroup H) (e g) := by
       exact QuotientGroup.map_mk' (N : Subgroup G) (Nmap : Subgroup H)
-        (ContinuousMonoidHom.toContinuousMonoidHom e).toMonoidHom
+        (ContinuousMonoidHom.ofClass e).toMonoidHom
         (fun x hx => show e x ∈ (N : Subgroup G).map
-          (ContinuousMonoidHom.toContinuousMonoidHom e).toMonoidHom from ⟨x, hx, rfl⟩) g
+          (ContinuousMonoidHom.ofClass e).toMonoidHom from ⟨x, hx, rfl⟩) g
     have hcongr_apply
         (a₀ : TopologicalAbelianization ((N : Subgroup G) : Type u)) :
         (MulAut.congr eAb.toMulEquiv)
@@ -260,22 +245,22 @@ theorem isAbFaithful_of_continuousMulEquiv
   intro K N
   let Kmap : OpenSubgroup H := by
     refine
-      { toSubgroup := (K : Subgroup G).map (ContinuousMonoidHom.toContinuousMonoidHom e).toMonoidHom
+      { toSubgroup := (K : Subgroup G).map (ContinuousMonoidHom.ofClass e).toMonoidHom
         isOpen' := ?_ }
     change IsOpen (e '' ((K : Subgroup G) : Set G))
     exact Homeomorph.isOpenMap e.toHomeomorph _ K.isOpen'
   let eK : ((K : Subgroup G) : Type u) ≃ₜ* ((Kmap : Subgroup H) : Type v) :=
     { toMulEquiv :=
-        { toFun := fun x => ⟨e x.1, by
-            change e x.1 ∈
-              (K : Subgroup G).map (ContinuousMonoidHom.toContinuousMonoidHom e).toMonoidHom
-            exact ⟨x.1, x.2, rfl⟩⟩
-          invFun := fun y => ⟨e.symm y.1, by
-            have hy : y.1 ∈
-                (K : Subgroup G).map (ContinuousMonoidHom.toContinuousMonoidHom e).toMonoidHom := by
+        { toFun := fun x => ⟨e x.val, by
+            change e x.val ∈
+              (K : Subgroup G).map (ContinuousMonoidHom.ofClass e).toMonoidHom
+            exact ⟨x.val, x.property, rfl⟩⟩
+          invFun := fun y => ⟨e.symm y.val, by
+            have hy : y.val ∈
+                (K : Subgroup G).map (ContinuousMonoidHom.ofClass e).toMonoidHom := by
               exact y.property
             rcases hy with ⟨x, hxK, hxy⟩
-            have hs : e.symm y.1 = x := by
+            have hs : e.symm y.val = x := by
               apply e.injective
               simpa using hxy.symm
             rw [hs]
@@ -283,32 +268,32 @@ theorem isAbFaithful_of_continuousMulEquiv
           left_inv := by
             intro x
             apply Subtype.ext
-            exact e.symm_apply_apply x.1
+            exact e.symm_apply_apply x.val
           right_inv := by
             intro y
             apply Subtype.ext
-            exact e.apply_symm_apply y.1
+            exact e.apply_symm_apply y.val
           map_mul' := by
             intro x y
             apply Subtype.ext
-            exact e.map_mul x.1 y.1 }
+            exact e.map_mul x.val y.val }
       continuous_toFun := by
         exact Continuous.subtype_mk
-          (e.continuous_toFun.comp continuous_subtype_val)
+          (e.continuous_toFun.comp continuous_subtypeVal)
           (fun x => by
-            change e x.1 ∈
-              (K : Subgroup G).map (ContinuousMonoidHom.toContinuousMonoidHom e).toMonoidHom
-            exact ⟨x.1, x.2, rfl⟩)
+            change e x.val ∈
+              (K : Subgroup G).map (ContinuousMonoidHom.ofClass e).toMonoidHom
+            exact ⟨x.val, x.property, rfl⟩)
       continuous_invFun := by
         exact Continuous.subtype_mk
-          (e.symm.continuous_toFun.comp continuous_subtype_val)
+          (e.symm.continuous_toFun.comp continuous_subtypeVal)
           (fun y => by
-            change e.symm y.1 ∈ (K : Subgroup G)
-            have hy : y.1 ∈
-                (K : Subgroup G).map (ContinuousMonoidHom.toContinuousMonoidHom e).toMonoidHom := by
+            change e.symm y.val ∈ (K : Subgroup G)
+            have hy : y.val ∈
+                (K : Subgroup G).map (ContinuousMonoidHom.ofClass e).toMonoidHom := by
               exact y.property
             rcases hy with ⟨x, hxK, hxy⟩
-            have hs : e.symm y.1 = x := by
+            have hs : e.symm y.val = x := by
               apply e.injective
               simpa using hxy.symm
             rw [hs]
@@ -316,7 +301,7 @@ theorem isAbFaithful_of_continuousMulEquiv
   exact quotientConjAbelianization_injective_of_continuousMulEquiv_image
     (e := eK) (N := N)
     (hH Kmap
-      (ProCGroups.ProC.OpenNormalSubgroup.map (ContinuousMonoidHom.toContinuousMonoidHom eK)
+      (ProCGroups.ProC.OpenNormalSubgroup.map (ContinuousMonoidHom.ofClass eK)
         (Homeomorph.isOpenMap eK.toHomeomorph) eK.surjective N))
 
 /-- Continuous multiplicative equivalence invariance of `IsAbFaithful`. -/
@@ -345,11 +330,11 @@ theorem isAbFaithful_openSubgroup
       (((fun x : ((U : Subgroup G) : Type u) => (x : G)) ''
         ((H : Subgroup ((U : Subgroup G) : Type u)) :
           Set ((U : Subgroup G) : Type u))) : Set G)
-    exact U.isOpen'.isOpenMap_subtype_val _ H.isOpen'
+    exact U.isOpen'.isOpenMap_subtypeVal _ H.isOpen'
   have hHmap_le_U : (Hmap : Subgroup G) ≤ (U : Subgroup G) := by
     intro x hx
     rcases hx with ⟨y, _hyH, rfl⟩
-    exact y.2
+    exact y.property
   have hsubgroupOf_eq :
       (Hmap : Subgroup G).subgroupOf (U : Subgroup G) =
         (H : Subgroup ((U : Subgroup G) : Type u)) := by
@@ -366,10 +351,10 @@ theorem isAbFaithful_openSubgroup
   let eEq : ((H : Subgroup ((U : Subgroup G) : Type u)) : Type u) ≃ₜ*
       (((Hmap : Subgroup G).subgroupOf (U : Subgroup G)) : Type u) :=
     { toMulEquiv :=
-        { toFun := fun x => ⟨x.1, by
-            exact hsubgroupOf_eq.symm ▸ x.2⟩
-          invFun := fun x => ⟨x.1, by
-            exact hsubgroupOf_eq ▸ x.2⟩
+        { toFun := fun x => ⟨x.val, by
+            exact hsubgroupOf_eq.symm ▸ x.property⟩
+          invFun := fun x => ⟨x.val, by
+            exact hsubgroupOf_eq ▸ x.property⟩
           left_inv := by
             intro x
             ext
@@ -382,18 +367,18 @@ theorem isAbFaithful_openSubgroup
             intro x y
             rfl }
       continuous_toFun := by
-        exact Continuous.subtype_mk continuous_subtype_val
-          (fun x => hsubgroupOf_eq.symm ▸ x.2)
+        exact Continuous.subtype_mk continuous_subtypeVal
+          (fun x => hsubgroupOf_eq.symm ▸ x.property)
       continuous_invFun := by
-        exact Continuous.subtype_mk continuous_subtype_val
-          (fun x => hsubgroupOf_eq ▸ x.2) }
+        exact Continuous.subtype_mk continuous_subtypeVal
+          (fun x => hsubgroupOf_eq ▸ x.property) }
   let eH : ((H : Subgroup ((U : Subgroup G) : Type u)) : Type u) ≃ₜ*
       ((Hmap : Subgroup G) : Type u) :=
     eEq.trans (Subgroup.subgroupOfContinuousMulEquivOfLe hHmap_le_U)
   exact quotientConjAbelianization_injective_of_continuousMulEquiv_image
     (e := eH) (N := N)
     (hG Hmap
-      (ProCGroups.ProC.OpenNormalSubgroup.map (ContinuousMonoidHom.toContinuousMonoidHom eH)
+      (ProCGroups.ProC.OpenNormalSubgroup.map (ContinuousMonoidHom.ofClass eH)
         (Homeomorph.isOpenMap eH.toHomeomorph) eH.surjective N))
 
 /-- The same open normal subgroup viewed inside the \(\top\) open subgroup. -/
@@ -402,7 +387,7 @@ def openNormalSubgroupTop
     (U : OpenNormalSubgroup G) :
     OpenNormalSubgroup ↥((⊤ : OpenSubgroup G) : Subgroup G) where
   toOpenSubgroup :=
-    OpenSubgroup.comap ((⊤ : Subgroup G).subtype) continuous_subtype_val U.toOpenSubgroup
+    OpenSubgroup.comap ((⊤ : Subgroup G).subtype) continuous_subtypeVal U.toOpenSubgroup
   isNormal' := by
     change ((U : Subgroup G).comap ((⊤ : Subgroup G).subtype)).Normal
     infer_instance
@@ -424,14 +409,14 @@ theorem inj_quotientConjugationTopologicalAbelianizationMap_of_openNormalSubgrou
   let eG : Gtop ≃ₜ* G := OpenSubgroup.topContinuousMulEquiv G
   let eU : ↥(UTop : Subgroup Gtop) ≃ₜ* ↥(U : Subgroup G) :=
     { toMulEquiv :=
-        { toFun := fun x => ⟨x.1.1, by
-              change x.1.1 ∈ U.toOpenSubgroup
-              have hx := x.2
-              change x.1.1 ∈ U.toOpenSubgroup at hx
+        { toFun := fun x => ⟨x.val.val, by
+              change x.val.val ∈ U.toOpenSubgroup
+              have hx := x.property
+              change x.val.val ∈ U.toOpenSubgroup at hx
               exact hx⟩
-          invFun := fun x => ⟨⟨x.1, Subgroup.mem_top x.1⟩, by
-              change x.1 ∈ U.toOpenSubgroup
-              exact x.2⟩
+          invFun := fun x => ⟨⟨x.val, Subgroup.mem_top x.val⟩, by
+              change x.val ∈ U.toOpenSubgroup
+              exact x.property⟩
           left_inv := by
             intro x
             apply Subtype.ext
@@ -446,19 +431,19 @@ theorem inj_quotientConjugationTopologicalAbelianizationMap_of_openNormalSubgrou
             rfl }
       continuous_toFun := by
         exact Continuous.subtype_mk
-          (continuous_subtype_val.comp continuous_subtype_val)
+          (continuous_subtypeVal.comp continuous_subtypeVal)
           (fun x => by
-            change x.1.1 ∈ U.toOpenSubgroup
-            have hx := x.2
-            change x.1.1 ∈ U.toOpenSubgroup at hx
+            change x.val.val ∈ U.toOpenSubgroup
+            have hx := x.property
+            change x.val.val ∈ U.toOpenSubgroup at hx
             exact hx)
       continuous_invFun := by
         exact Continuous.subtype_mk
-          (Continuous.subtype_mk continuous_subtype_val
-            (fun x => Subgroup.mem_top x.1))
+          (Continuous.subtype_mk continuous_subtypeVal
+            (fun x => Subgroup.mem_top x.val))
           (fun x => by
-            change x.1 ∈ U.toOpenSubgroup
-            exact x.2) }
+            change x.val ∈ U.toOpenSubgroup
+            exact x.property) }
   let eAb : TopologicalAbelianization ↥(UTop : Subgroup Gtop) ≃ₜ*
       TopologicalAbelianization ↥(U : Subgroup G) :=
     TopologicalAbelianization.congr (G := ↥(UTop : Subgroup Gtop))
@@ -526,8 +511,8 @@ theorem inj_quotientConjugationTopologicalAbelianizationMap_of_openNormalSubgrou
       have hval : ((eG.symm g : Gtop) : G) = g := by
         exact eG.apply_symm_apply g
       change
-        ((eG.symm g : Gtop) : G) * x.1.1 * ((eG.symm g : Gtop) : G)⁻¹ =
-          g * x.1.1 * g⁻¹
+        ((eG.symm g : Gtop) : G) * x.val.val * ((eG.symm g : Gtop) : G)⁻¹ =
+          g * x.val.val * g⁻¹
       rw [hval]
     rw [show ρTop (QuotientGroup.mk' (UTop : Subgroup Gtop) (eG.symm g))
         (TopologicalAbelianization.mk ↥(UTop : Subgroup Gtop) x) =
@@ -598,14 +583,14 @@ theorem inj_quotientConjugationTopologicalAbelianizationMap_on_openNormalSubgrou
   let eG : Gtop ≃ₜ* G := OpenSubgroup.topContinuousMulEquiv G
   let eU : ↥(UTop : Subgroup Gtop) ≃ₜ* ↥(U : Subgroup G) :=
     { toMulEquiv :=
-        { toFun := fun x => ⟨x.1.1, by
-              change x.1.1 ∈ U.toOpenSubgroup
-              have hx := x.2
-              change x.1.1 ∈ U.toOpenSubgroup at hx
+        { toFun := fun x => ⟨x.val.val, by
+              change x.val.val ∈ U.toOpenSubgroup
+              have hx := x.property
+              change x.val.val ∈ U.toOpenSubgroup at hx
               exact hx⟩
-          invFun := fun x => ⟨⟨x.1, Subgroup.mem_top x.1⟩, by
-              change x.1 ∈ U.toOpenSubgroup
-              exact x.2⟩
+          invFun := fun x => ⟨⟨x.val, Subgroup.mem_top x.val⟩, by
+              change x.val ∈ U.toOpenSubgroup
+              exact x.property⟩
           left_inv := by
             intro x
             apply Subtype.ext
@@ -620,19 +605,19 @@ theorem inj_quotientConjugationTopologicalAbelianizationMap_on_openNormalSubgrou
             rfl }
       continuous_toFun := by
         exact Continuous.subtype_mk
-          (continuous_subtype_val.comp continuous_subtype_val)
+          (continuous_subtypeVal.comp continuous_subtypeVal)
           (fun x => by
-            change x.1.1 ∈ U.toOpenSubgroup
-            have hx := x.2
-            change x.1.1 ∈ U.toOpenSubgroup at hx
+            change x.val.val ∈ U.toOpenSubgroup
+            have hx := x.property
+            change x.val.val ∈ U.toOpenSubgroup at hx
             exact hx)
       continuous_invFun := by
         exact Continuous.subtype_mk
-          (Continuous.subtype_mk continuous_subtype_val
-            (fun x => Subgroup.mem_top x.1))
+          (Continuous.subtype_mk continuous_subtypeVal
+            (fun x => Subgroup.mem_top x.val))
           (fun x => by
-            change x.1 ∈ U.toOpenSubgroup
-            exact x.2) }
+            change x.val ∈ U.toOpenSubgroup
+            exact x.property) }
   let eAb : TopologicalAbelianization ↥(UTop : Subgroup Gtop) ≃ₜ*
       TopologicalAbelianization ↥(U : Subgroup G) :=
     TopologicalAbelianization.congr (G := ↥(UTop : Subgroup Gtop))
@@ -642,8 +627,8 @@ theorem inj_quotientConjugationTopologicalAbelianizationMap_on_openNormalSubgrou
       (f := eG.toMonoidHom) (by
         intro x hx
         change eG x ∈ U.toOpenSubgroup
-        change x.1 ∈ U.toOpenSubgroup at hx
-        have hval : eG x = x.1 := by
+        change x.val ∈ U.toOpenSubgroup at hx
+        have hval : eG x = x.val := by
           exact OpenSubgroup.topContinuousMulEquiv_apply G x
         rw [hval]
         exact hx)
@@ -655,8 +640,8 @@ theorem inj_quotientConjugationTopologicalAbelianizationMap_on_openNormalSubgrou
       (h := by
         intro x hx
         change eG x ∈ U.toOpenSubgroup
-        change x.1 ∈ U.toOpenSubgroup at hx
-        have hval : eG x = x.1 := by
+        change x.val ∈ U.toOpenSubgroup at hx
+        have hval : eG x = x.val := by
           exact OpenSubgroup.topContinuousMulEquiv_apply G x
         rw [hval]
         exact hx)
@@ -665,15 +650,15 @@ theorem inj_quotientConjugationTopologicalAbelianizationMap_on_openNormalSubgrou
         constructor
         · intro hx
           change eG x ∈ U.toOpenSubgroup at hx
-          change x.1 ∈ U.toOpenSubgroup
-          have hval : eG x = x.1 := by
+          change x.val ∈ U.toOpenSubgroup
+          have hval : eG x = x.val := by
             exact OpenSubgroup.topContinuousMulEquiv_apply G x
           rw [hval] at hx
           exact hx
         · intro hx
-          change x.1 ∈ U.toOpenSubgroup at hx
+          change x.val ∈ U.toOpenSubgroup at hx
           change eG x ∈ U.toOpenSubgroup
-          have hval : eG x = x.1 := by
+          have hval : eG x = x.val := by
             exact OpenSubgroup.topContinuousMulEquiv_apply G x
           rw [hval]
           exact hx)
@@ -700,11 +685,11 @@ theorem inj_quotientConjugationTopologicalAbelianizationMap_on_openNormalSubgrou
           (MulAut.conjNormal (eG g)) (eU x) := by
       apply Subtype.ext
       simp only [MulAut.conjNormal_apply]
-      have hval : eG g = g.1 := by
+      have hval : eG g = g.val := by
         exact OpenSubgroup.topContinuousMulEquiv_apply G g
       change
-        g.1 * x.1.1 * g.1⁻¹ =
-          eG g * x.1.1 * (eG g)⁻¹
+        g.val * x.val.val * g.val⁻¹ =
+          eG g * x.val.val * (eG g)⁻¹
       rw [hval]
     rw [show ρTop (QuotientGroup.mk' (UTop : Subgroup Gtop) g)
         (TopologicalAbelianization.mk ↥(UTop : Subgroup Gtop) x) =
@@ -864,6 +849,183 @@ theorem openSubgroup_center_eq_bot_of_isAbFaithful
             (G := Q) U' hU'
         exact hUTopEq ▸ hTop)
 
+/-- Faithfulness descends along a surjection inducing an isomorphism on the
+abelianizations of the subgroup and its preimage. -/
+private theorem faithful_of_preimage
+    {A B : Type u} [TopologicalSpace A] [Group A] [IsTopologicalGroup A]
+    [TopologicalSpace B] [Group B] [IsTopologicalGroup B]
+    (φ : A →ₜ* B) (T : Subgroup B) [T.Normal]
+    (hsurj : Function.Surjective φ)
+    (hclosedN : IsClosedMap (ProCGroups.ContinuousMonoidHom.restrictPreimage φ T))
+    (hkerN : (ProCGroups.ContinuousMonoidHom.restrictPreimage φ T).ker ≤
+      topDerivedTop ↥(T.comap φ.toMonoidHom) 1)
+    (hρpre : Function.Injective
+      (quotientConjugationTopologicalAbelianizationMap (N := T.comap φ.toMonoidHom))) :
+    Function.Injective (quotientConjugationTopologicalAbelianizationMap (N := T)) := by
+  let S := T.comap φ.toMonoidHom
+  let qMap :
+      (A ⧸ S) →*
+        (B ⧸ T) :=
+    QuotientGroup.map
+      (N := S)
+      (M := T)
+      (f := (φ : A →* B))
+      (by
+        intro x hx
+        exact hx)
+  have hqMap_mk (g : A) :
+      qMap (QuotientGroup.mk' S g) =
+        QuotientGroup.mk' T (φ g) :=
+    QuotientGroup.map_mk' S
+      T φ.toMonoidHom (fun x hx => hx) g
+  have hqMapKer : qMap.ker = ⊥ := by
+    exact
+      TopologicalGroup.ker_map_eq_bot_of_comap_eq
+        (f := (φ : A →* B))
+        (N := S)
+        (M := T)
+        (h := by
+          intro x hx
+          exact hx)
+        (hcomap := by
+          rfl)
+  have hqMapInj : Function.Injective qMap := by
+    exact (MonoidHom.ker_eq_bot_iff (f := qMap)).1 hqMapKer
+  have hqMapSurj : Function.Surjective qMap := by
+    intro q
+    obtain ⟨h, rfl⟩ := QuotientGroup.mk'_surjective T q
+    rcases hsurj h with ⟨g, rfl⟩
+    refine ⟨QuotientGroup.mk' S g, ?_⟩
+    exact hqMap_mk g
+  let eQ :
+      (A ⧸ S) ≃*
+        (B ⧸ T) :=
+    MulEquiv.ofBijective qMap ⟨hqMapInj, hqMapSurj⟩
+  let eA :
+      TopologicalAbelianization ↥S ≃*
+        TopologicalAbelianization ↥T :=
+    TopologicalGroup.restrictPreimage_topMaxSolvQuot_mulEquiv
+      (π := φ) (Q₁ := T) (m := 1)
+      hsurj hclosedN hkerN
+  have heA_mk (x : ↥S) :
+      eA (TopologicalAbelianization.mk ↥S x) =
+        TopologicalAbelianization.mk ↥T
+          (ProCGroups.ContinuousMonoidHom.restrictPreimage φ T
+              x) := by
+    exact TopologicalGroup.restrictPreimage_topMaxSolvQuot_mulEquiv_mk
+      (π := φ) (Q₁ := T) (m := 1)
+      hsurj hclosedN hkerN x
+  let ρpre :
+      (A ⧸ S) →*
+        MulAut (TopologicalAbelianization ↥S) :=
+    quotientConjugationTopologicalAbelianizationMap
+      (G := A)
+      (N := S)
+  let ρ :
+      (B ⧸ T) →*
+        MulAut (TopologicalAbelianization ↥T) :=
+    quotientConjugationTopologicalAbelianizationMap
+      (G := B)
+      (N := T)
+  have haction_mk
+      (g : A)
+      (x : ↥S) :
+      eA
+        (ρpre (QuotientGroup.mk' S g)
+          (TopologicalAbelianization.mk ↥S x)) =
+      ρ (QuotientGroup.mk' T (φ g))
+        (eA (TopologicalAbelianization.mk ↥S x)) := by
+    have hρpre_eval :
+      ρpre (QuotientGroup.mk' S g)
+          (TopologicalAbelianization.mk ↥S x) =
+        TopologicalAbelianization.mk ↥S
+          ((MulAut.conjNormal g) x) := by
+      simpa [ρpre] using
+        (quotientConjugationTopologicalAbelianizationMap_mk_apply_mk
+          (N := S) (g := g) (n := x))
+    have hconj :
+        ProCGroups.ContinuousMonoidHom.restrictPreimage φ T
+          ((MulAut.conjNormal g) x) =
+        (MulAut.conjNormal (φ g))
+          (ProCGroups.ContinuousMonoidHom.restrictPreimage φ T
+              x) := by
+      ext
+      change φ (g * x.val * g⁻¹) = φ g * φ x.val * (φ g)⁻¹
+      rw [map_mul, map_mul, map_inv]
+    rw [hρpre_eval, heA_mk (x := (MulAut.conjNormal g) x), heA_mk (x := x)]
+    calc
+      TopologicalAbelianization.mk ↥T
+          (ProCGroups.ContinuousMonoidHom.restrictPreimage φ T
+            ((MulAut.conjNormal g) x))
+          =
+        TopologicalAbelianization.mk ↥T
+          ((MulAut.conjNormal (φ g))
+            (ProCGroups.ContinuousMonoidHom.restrictPreimage φ T
+                x)) := by
+              exact congrArg (TopologicalAbelianization.mk ↥T) hconj
+      _ =
+        ρ (QuotientGroup.mk' T (φ g))
+          (TopologicalAbelianization.mk ↥T
+            (ProCGroups.ContinuousMonoidHom.restrictPreimage φ T
+                x)) := by
+              exact (quotientConjugationTopologicalAbelianizationMap_mk_apply_mk
+                (N := T) (g := φ g)
+                (n := ProCGroups.ContinuousMonoidHom.restrictPreimage φ T x)).symm
+  have hρpre_inj : Function.Injective ρpre := hρpre
+  have hcomp :
+      ∀ p : A ⧸ S,
+        ρ (eQ p) = (MulAut.congr eA) (ρpre p) := by
+    intro p
+    obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective
+      S p
+    ext z
+    obtain ⟨zpre, rfl⟩ := eA.surjective z
+    obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective
+      (Subgroup.topologicalClosure
+        (commutator ↥S)) zpre
+    have heQ_mk :
+        eQ (QuotientGroup.mk' S g) =
+          QuotientGroup.mk' T (φ g) := by
+      change
+        qMap (QuotientGroup.mk' S g) =
+          QuotientGroup.mk' T (φ g)
+      exact hqMap_mk g
+    have hcongr_apply
+        (a₀ : TopologicalAbelianization
+          ↥S) :
+        (MulAut.congr eA)
+            (ρpre (QuotientGroup.mk' S g))
+            (eA a₀) =
+          eA
+            (ρpre
+              (QuotientGroup.mk' S g)
+              a₀) := by
+      change
+        eA
+            (ρpre
+              (QuotientGroup.mk' S g)
+              (eA.symm (eA a₀))) =
+          eA
+            (ρpre
+              (QuotientGroup.mk' S g)
+              a₀)
+      rw [eA.symm_apply_apply]
+    rw [heQ_mk, hcongr_apply]
+    exact (haction_mk g x).symm
+  have hcomp_inj :
+      Function.Injective (fun p : A ⧸
+          S => ρ (eQ p)) := by
+    intro p₁ p₂ hp
+    have hp' :
+        (MulAut.congr eA) (ρpre p₁) = (MulAut.congr eA) (ρpre p₂) := by
+      simpa [hcomp p₁, hcomp p₂] using hp
+    have hp'' : ρpre p₁ = ρpre p₂ := (MulAut.congr eA).injective hp'
+    exact hρpre_inj hp''
+  intro q₁ q₂ hq
+  rcases eQ.surjective q₁ with ⟨p₁, rfl⟩
+  rcases eQ.surjective q₂ with ⟨p₂, rfl⟩
+  exact congrArg eQ (hcomp_inj hq)
+
 /-- If an open normal subgroup in an open subgroup of a maximal finite-step solvable quotient
 contains the last derived term, then the quotient conjugation action on its topological
 abelianization is faithful. -/
@@ -906,14 +1068,14 @@ theorem
     change IsOpen
       (((fun y : ↥(H : Subgroup Q) => (y : Q)) ''
         ((N : Subgroup ↥(H : Subgroup Q)) : Set ↥(H : Subgroup Q))))
-    exact H.isOpen'.isOpenMap_subtype_val _ N.isOpen'
+    exact H.isOpen'.isOpenMap_subtypeVal _ N.isOpen'
   have hNpreMap :
       (Npre : Subgroup ↥(Hpre : Subgroup G)).map ((Hpre : Subgroup G).subtype) =
         ((Nrealized : Subgroup Q).comap (π : G →* Q)) := by
     ext x
     constructor
     · rintro ⟨y, hy, rfl⟩
-      change π y.1 ∈ Nrealized
+      change π y.val ∈ Nrealized
       exact ⟨φH y, hy, rfl⟩
     · intro hx
       change π x ∈ Nrealized at hx
@@ -932,14 +1094,14 @@ theorem
     simpa [π, Q] using continuousToMaxSolvQuot_surjective (G := G) m
   have hφHsurj : Function.Surjective φH := by
     intro y
-    rcases hπsurj y.1 with ⟨x, hx⟩
+    rcases hπsurj y.val with ⟨x, hx⟩
     have hxHpre : x ∈ Hpre := by
       change π x ∈ H
       rw [hx]
-      exact y.2
+      exact y.property
     refine ⟨⟨x, hxHpre⟩, ?_⟩
     apply Subtype.ext
-    change π x = y.1
+    change π x = y.val
     exact hx
   have hclosedφH : IsClosedMap φH := by
     exact
@@ -965,17 +1127,18 @@ theorem
       (ProCGroups.ContinuousMonoidHom.restrictPreimage φH (N : Subgroup ↥(H : Subgroup Q))).ker ≤
         topDerivedTop ↥((Npre : Subgroup ↥(Hpre : Subgroup G))) 1 := by
     intro x hx
-    have hxφ : φH x.1 = 1 := by
+    have hxφ : φH x.val = 1 := by
       exact
         (ProCGroups.ContinuousMonoidHom.restrictPreimage_eq_one_iff (f := φH)
           (H := (N : Subgroup ↥(H : Subgroup Q))) (x := x)).1 hx
-    have hxπ : π x.1.1 = 1 := by
+    have hxπ : π x.val.val = 1 := by
       exact congrArg Subtype.val hxφ
-    have hxder : x.1.1 ∈ topDerivedTop G m := by
+    have hxder : x.val.val ∈ topDerivedTop G m := by
       simpa [π, Q] using
-        (continuousToMaxSolvQuot_eq_one_iff (G := G) (m := m) (x := x.1.1)).1 hxπ
+        (continuousToMaxSolvQuot_eq_one_iff (G := G) (m := m) (x := x.val.val)).1 hxπ
     have hxder' :
-        x.1.1 ∈ closedDerivedSeries (G := G) ((Nrealized : Subgroup Q).comap (π : G →* Q)) 1 := by
+        x.val.val ∈ closedDerivedSeries (G := G) ((Nrealized : Subgroup Q).comap (π : G →*
+          Q)) 1 := by
       have hm1 : 1 ≤ m := le_trans (by decide) hm
       simpa [topDerivedTop] using
         (mem_topDerived_one_of_mem_topDerived_of_le
@@ -1000,12 +1163,7 @@ theorem
           ((⊤ : Subgroup ↥((Npre : Subgroup ↥(Hpre : Subgroup G)))).map
             ((Npre : Subgroup ↥(Hpre : Subgroup G)).subtype)) =
             (Npre : Subgroup ↥(Hpre : Subgroup G)) := by
-        ext y
-        constructor
-        · rintro ⟨x, -, rfl⟩
-          exact x.2
-        · intro hy
-          exact ⟨⟨y, hy⟩, by simp only [Subgroup.coe_top, Set.mem_univ], rfl⟩
+        rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
       calc
         (topDerivedTop ↥((Npre : Subgroup ↥(Hpre : Subgroup G))) 1).map
             ((Npre : Subgroup ↥(Hpre : Subgroup G)).subtype) =
@@ -1022,185 +1180,23 @@ theorem
               (Npre : Subgroup ↥(Hpre : Subgroup G)) 1 := by
               simp only [hmapTop, closedDerivedSeries_succ, closedDerivedSeries_zero]
     have hxderMap :
-        x.1.1 ∈ closedDerivedSeries (G := G)
+        x.val.val ∈ closedDerivedSeries (G := G)
           ((Npre : Subgroup ↥(Hpre : Subgroup G)).map ((Hpre : Subgroup G).subtype)) 1 := by
       simpa [hNpreMap] using hxder'
     have hxderHpre :
-        x.1 ∈ closedDerivedSeries (G := ↥((Hpre : Subgroup G)))
+        x.val ∈ closedDerivedSeries (G := ↥((Hpre : Subgroup G)))
           (Npre : Subgroup ↥(Hpre : Subgroup G)) 1 := by
       rw [← hmapN2] at hxderMap
       rcases hxderMap with ⟨y, hy, hyx⟩
       exact Subtype.ext hyx ▸ hy
     have hxderNpreMap :
-        x.1 ∈ (topDerivedTop ↥((Npre : Subgroup ↥(Hpre : Subgroup G))) 1).map
+        x.val ∈ (topDerivedTop ↥((Npre : Subgroup ↥(Hpre : Subgroup G))) 1).map
           ((Npre : Subgroup ↥(Hpre : Subgroup G)).subtype) := by
       rw [hmapN1]
       exact hxderHpre
     rcases hxderNpreMap with ⟨y, hy, hyx⟩
     exact Subtype.ext hyx ▸ hy
-  let qMap :
-      (↥(Hpre : Subgroup G) ⧸ (Npre : Subgroup ↥(Hpre : Subgroup G))) →*
-        (↥(H : Subgroup Q) ⧸ (N : Subgroup ↥(H : Subgroup Q))) :=
-    QuotientGroup.map
-      (N := (Npre : Subgroup ↥(Hpre : Subgroup G)))
-      (M := (N : Subgroup ↥(H : Subgroup Q)))
-      (f := (φH : ↥(Hpre : Subgroup G) →* ↥(H : Subgroup Q)))
-      (by
-        intro x hx
-        exact hx)
-  have hqMap_mk (g : ↥(Hpre : Subgroup G)) :
-      qMap (QuotientGroup.mk' (Npre : Subgroup ↥(Hpre : Subgroup G)) g) =
-        QuotientGroup.mk' (N : Subgroup ↥(H : Subgroup Q)) (φH g) :=
-    QuotientGroup.map_mk' (Npre : Subgroup ↥(Hpre : Subgroup G))
-      (N : Subgroup ↥(H : Subgroup Q)) φH.toMonoidHom (fun x hx => hx) g
-  have hqMapKer : qMap.ker = ⊥ := by
-    exact
-      TopologicalGroup.ker_map_eq_bot_of_comap_eq
-        (f := (φH : ↥(Hpre : Subgroup G) →* ↥(H : Subgroup Q)))
-        (N := (Npre : Subgroup ↥(Hpre : Subgroup G)))
-        (M := (N : Subgroup ↥(H : Subgroup Q)))
-        (h := by
-          intro x hx
-          exact hx)
-        (hcomap := by
-          rfl)
-  have hqMapInj : Function.Injective qMap := by
-    exact (MonoidHom.ker_eq_bot_iff (f := qMap)).1 hqMapKer
-  have hqMapSurj : Function.Surjective qMap := by
-    intro q
-    obtain ⟨h, rfl⟩ := QuotientGroup.mk'_surjective (N : Subgroup ↥(H : Subgroup Q)) q
-    rcases hφHsurj h with ⟨g, rfl⟩
-    refine ⟨QuotientGroup.mk' (Npre : Subgroup ↥(Hpre : Subgroup G)) g, ?_⟩
-    exact hqMap_mk g
-  let eQ :
-      (↥(Hpre : Subgroup G) ⧸ (Npre : Subgroup ↥(Hpre : Subgroup G))) ≃*
-        (↥(H : Subgroup Q) ⧸ (N : Subgroup ↥(H : Subgroup Q))) :=
-    MulEquiv.ofBijective qMap ⟨hqMapInj, hqMapSurj⟩
-  let eA :
-      TopologicalAbelianization ↥(Npre : Subgroup ↥(Hpre : Subgroup G)) ≃*
-        TopologicalAbelianization ↥(N : Subgroup ↥(H : Subgroup Q)) :=
-    TopologicalGroup.restrictPreimage_topMaxSolvQuot_mulEquiv
-      (π := φH) (Q₁ := (N : Subgroup ↥(H : Subgroup Q))) (m := 1)
-      hφHsurj hclosedN hkerN
-  have heA_mk (x : ↥(Npre : Subgroup ↥(Hpre : Subgroup G))) :
-      eA (TopologicalAbelianization.mk ↥(Npre : Subgroup ↥(Hpre : Subgroup G)) x) =
-        TopologicalAbelianization.mk ↥(N : Subgroup ↥(H : Subgroup Q))
-          (ProCGroups.ContinuousMonoidHom.restrictPreimage φH (N : Subgroup ↥(H : Subgroup Q))
-              x) := by
-    exact TopologicalGroup.restrictPreimage_topMaxSolvQuot_mulEquiv_mk
-      (π := φH) (Q₁ := (N : Subgroup ↥(H : Subgroup Q))) (m := 1)
-      hφHsurj hclosedN hkerN x
-  let ρpre :
-      (↥(Hpre : Subgroup G) ⧸ (Npre : Subgroup ↥(Hpre : Subgroup G))) →*
-        MulAut (TopologicalAbelianization ↥(Npre : Subgroup ↥(Hpre : Subgroup G))) :=
-    quotientConjugationTopologicalAbelianizationMap
-      (G := ↥(Hpre : Subgroup G))
-      (N := (Npre : Subgroup ↥(Hpre : Subgroup G)))
-  let ρ :
-      (↥(H : Subgroup Q) ⧸ (N : Subgroup ↥(H : Subgroup Q))) →*
-        MulAut (TopologicalAbelianization ↥(N : Subgroup ↥(H : Subgroup Q))) :=
-    quotientConjugationTopologicalAbelianizationMap
-      (G := ↥(H : Subgroup Q))
-      (N := (N : Subgroup ↥(H : Subgroup Q)))
-  have haction_mk
-      (g : ↥(Hpre : Subgroup G))
-      (x : ↥(Npre : Subgroup ↥(Hpre : Subgroup G))) :
-      eA
-        (ρpre (QuotientGroup.mk' (Npre : Subgroup ↥(Hpre : Subgroup G)) g)
-          (TopologicalAbelianization.mk ↥(Npre : Subgroup ↥(Hpre : Subgroup G)) x)) =
-      ρ (QuotientGroup.mk' (N : Subgroup ↥(H : Subgroup Q)) (φH g))
-        (eA (TopologicalAbelianization.mk ↥(Npre : Subgroup ↥(Hpre : Subgroup G)) x)) := by
-    have hρpre_eval :
-      ρpre (QuotientGroup.mk' (Npre : Subgroup ↥(Hpre : Subgroup G)) g)
-          (TopologicalAbelianization.mk ↥(Npre : Subgroup ↥(Hpre : Subgroup G)) x) =
-        TopologicalAbelianization.mk ↥(Npre : Subgroup ↥(Hpre : Subgroup G))
-          ((MulAut.conjNormal g) x) := by
-      simpa [ρpre] using
-        (quotientConjugationTopologicalAbelianizationMap_mk_apply_mk
-          (N := (Npre : Subgroup ↥(Hpre : Subgroup G))) (g := g) (n := x))
-    have hconj :
-        ProCGroups.ContinuousMonoidHom.restrictPreimage φH (N : Subgroup ↥(H : Subgroup Q))
-          ((MulAut.conjNormal g) x) =
-        (MulAut.conjNormal (φH g))
-          (ProCGroups.ContinuousMonoidHom.restrictPreimage φH (N : Subgroup ↥(H : Subgroup Q))
-              x) := by
-      ext
-      rfl
-    rw [hρpre_eval, heA_mk (x := (MulAut.conjNormal g) x), heA_mk (x := x)]
-    calc
-      TopologicalAbelianization.mk ↥(N : Subgroup ↥(H : Subgroup Q))
-          (ProCGroups.ContinuousMonoidHom.restrictPreimage φH (N : Subgroup ↥(H : Subgroup Q))
-            ((MulAut.conjNormal g) x))
-          =
-        TopologicalAbelianization.mk ↥(N : Subgroup ↥(H : Subgroup Q))
-          ((MulAut.conjNormal (φH g))
-            (ProCGroups.ContinuousMonoidHom.restrictPreimage φH (N : Subgroup ↥(H : Subgroup Q))
-                x)) := by
-              exact congrArg (TopologicalAbelianization.mk ↥(N : Subgroup ↥(H : Subgroup Q))) hconj
-      _ =
-        ρ (QuotientGroup.mk' (N : Subgroup ↥(H : Subgroup Q)) (φH g))
-          (TopologicalAbelianization.mk ↥(N : Subgroup ↥(H : Subgroup Q))
-            (ProCGroups.ContinuousMonoidHom.restrictPreimage φH (N : Subgroup ↥(H : Subgroup Q))
-                x)) := by
-              exact (quotientConjugationTopologicalAbelianizationMap_mk_apply_mk
-                (N := (N : Subgroup ↥(H : Subgroup Q))) (g := φH g)
-                (n := ProCGroups.ContinuousMonoidHom.restrictPreimage φH (N : Subgroup ↥(H :
-                    Subgroup Q)) x)).symm
-  have hρpre_inj : Function.Injective ρpre := by
-    simpa [ρpre] using hρpre
-  have hcomp :
-      ∀ p : ↥(Hpre : Subgroup G) ⧸ (Npre : Subgroup ↥(Hpre : Subgroup G)),
-        ρ (eQ p) = (MulAut.congr eA) (ρpre p) := by
-    intro p
-    obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective
-      (Npre : Subgroup ↥(Hpre : Subgroup G)) p
-    ext z
-    obtain ⟨zpre, rfl⟩ := eA.surjective z
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective
-      (Subgroup.topologicalClosure
-        (commutator ↥(Npre : Subgroup ↥(Hpre : Subgroup G)))) zpre
-    have heQ_mk :
-        eQ (QuotientGroup.mk' (Npre : Subgroup ↥(Hpre : Subgroup G)) g) =
-          QuotientGroup.mk' (N : Subgroup ↥(H : Subgroup Q)) (φH g) := by
-      change
-        qMap (QuotientGroup.mk' (Npre : Subgroup ↥(Hpre : Subgroup G)) g) =
-          QuotientGroup.mk' (N : Subgroup ↥(H : Subgroup Q)) (φH g)
-      exact hqMap_mk g
-    have hcongr_apply
-        (a₀ : TopologicalAbelianization
-          ↥(Npre : Subgroup ↥(Hpre : Subgroup G))) :
-        (MulAut.congr eA)
-            (ρpre (QuotientGroup.mk' (Npre : Subgroup ↥(Hpre : Subgroup G)) g))
-            (eA a₀) =
-          eA
-            (ρpre
-              (QuotientGroup.mk' (Npre : Subgroup ↥(Hpre : Subgroup G)) g)
-              a₀) := by
-      change
-        eA
-            (ρpre
-              (QuotientGroup.mk' (Npre : Subgroup ↥(Hpre : Subgroup G)) g)
-              (eA.symm (eA a₀))) =
-          eA
-            (ρpre
-              (QuotientGroup.mk' (Npre : Subgroup ↥(Hpre : Subgroup G)) g)
-              a₀)
-      rw [eA.symm_apply_apply]
-    rw [heQ_mk, hcongr_apply]
-    exact (haction_mk g x).symm
-  have hcomp_inj :
-      Function.Injective (fun p : ↥(Hpre : Subgroup G) ⧸
-          (Npre : Subgroup ↥(Hpre : Subgroup G)) => ρ (eQ p)) := by
-    intro p₁ p₂ hp
-    have hp' :
-        (MulAut.congr eA) (ρpre p₁) = (MulAut.congr eA) (ρpre p₂) := by
-      simpa [hcomp p₁, hcomp p₂] using hp
-    have hp'' : ρpre p₁ = ρpre p₂ := (MulAut.congr eA).injective hp'
-    exact hρpre_inj hp''
-  intro q₁ q₂ hq
-  rcases eQ.surjective q₁ with ⟨p₁, rfl⟩
-  rcases eQ.surjective q₂ with ⟨p₂, rfl⟩
-  exact congrArg eQ (hcomp_inj hq)
+  exact faithful_of_preimage φH (N : Subgroup ↥(H : Subgroup Q)) hφHsurj hclosedN hkerN hρpre
 
 /--
 Open normal subgroups inside open subgroups of a maximal finite-step solvable quotient inherit

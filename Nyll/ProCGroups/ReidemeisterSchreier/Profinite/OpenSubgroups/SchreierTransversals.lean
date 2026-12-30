@@ -227,7 +227,7 @@ instance finite_nontrivialPairs
     (S : SchreierCocycleData (F := F) (X := X) H) (ι : X → F)
     [Finite X] [Finite S.Q] :
     Finite (S.NontrivialPairs ι) :=
-  Finite.of_injective (fun p : S.NontrivialPairs ι => p.1) (by
+  Finite.of_injective (fun p : S.NontrivialPairs ι => p.val) (by
     intro a b h
     exact Subtype.ext h)
 
@@ -236,7 +236,7 @@ omit [IsTopologicalGroup F] in
 noncomputable def nontrivialPairsToGeneratorSet
     (S : SchreierCocycleData (F := F) (X := X) H) (ι : X → F) :
     S.NontrivialPairs ι → ↥(S.generatorSet ι) := fun p =>
-  ⟨S.generator ι p.1.1 p.1.2, ⟨p.1.1, p.1.2, rfl, p.2⟩⟩
+  ⟨S.generator ι p.val.1 p.val.2, ⟨p.val.1, p.val.2, rfl, p.property⟩⟩
 
 omit [IsTopologicalGroup F] in
 /--
@@ -247,7 +247,7 @@ theorem surjective_nontrivialPairsToGeneratorSet
     (S : SchreierCocycleData (F := F) (X := X) H) (ι : X → F) :
     Function.Surjective (S.nontrivialPairsToGeneratorSet ι) := by
   intro z
-  rcases z.2 with ⟨q, x, hz, hz_ne⟩
+  rcases z.property with ⟨q, x, hz, hz_ne⟩
   refine ⟨⟨(q, x), ?_⟩, ?_⟩
   · simpa [hz] using hz_ne
   · apply Subtype.ext
@@ -275,7 +275,7 @@ theorem natCard_nontrivialPairs_le
     [Finite X] [Finite S.Q] :
     Nat.card (S.NontrivialPairs ι) ≤ Nat.card S.Q * Nat.card X := by
   have hle : Nat.card (S.NontrivialPairs ι) ≤ Nat.card (S.Q × X) :=
-    Nat.card_le_card_of_injective (fun p : S.NontrivialPairs ι => p.1) (by
+    Nat.card_le_card_of_injective (fun p : S.NontrivialPairs ι => p.val) (by
       intro a b h
       exact Subtype.ext h)
   simpa [Nat.card_prod] using hle

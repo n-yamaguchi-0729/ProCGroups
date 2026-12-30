@@ -1,8 +1,19 @@
 COPYRIGHT AND THIRD-PARTY NOTICES
 
+Nyll source and documentation © 2026 Naganori Yamaguchi, except as credited.
 Apache License, Version 2.0. See LICENSE.
-The following notices apply only to the Lean files included in this extract.
-Source-specific copyright and author notices remain in those files.
+
+This distribution is part of NYLL. It uses Lean, Mathlib and Stacks as
+external dependencies. Their licenses and attribution apply separately.
+https://github.com/leanprover/lean4
+https://github.com/leanprover-community/mathlib4
+https://github.com/n-yamaguchi-0729/Stacks
+
+The following credits preserve source history from the public NYLL snapshot
+https://github.com/n-yamaguchi-0729/NYLL/blob/62bbd45d58434d117905b0afd54fd487db8dd101/NOTICE
+Current proofs and imports may differ. Credits for files that moved or
+left the distribution are marked as historical. Retaining these records
+does not reassign ownership or certify the current build.
 
 Anthropic FLT: ProCGroups
 -------------------------
@@ -13,6 +24,9 @@ Included-file source mapping: Nyll/ProCGroups/ANTHROPIC_FLT_SOURCE.md
 Preserved upstream NOTICE: Nyll/ProCGroups/ANTHROPIC_FLT_NOTICE
 Preserved earlier-source attribution: Nyll/ProCGroups/ANTHROPIC_FLT_ATTRIBUTION.md
 Earlier copyright holders and authors are not replaced by Anthropic.
+
+Current paths with earlier attribution
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Nyll/ProCGroups/Abelian/AddCommGroupApplyZsmulAddEq.lean
 Nyll/ProCGroups/Abelian/AddCommGroupBasisSmulEq.lean

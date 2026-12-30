@@ -41,7 +41,7 @@ operation underlying Lemma 5.3.5(e)'s functoriality in the group variable.
 def completedGroupAlgebraComapIndex
     (φ : G →* H) (hφ : Continuous φ)
     (V : CompletedGroupAlgebraIndex H) : CompletedGroupAlgebraIndex G := by
-  let V₀ : OpenNormalSubgroup H := (OrderDual.ofDual V).1
+  let V₀ : OpenNormalSubgroup H := (OrderDual.ofDual V).val
   let W : OpenNormalSubgroup G := ProCGroups.OpenNormalSubgroup.comap φ hφ V₀
   refine OrderDual.toDual ⟨W, ?_⟩
   let f : G ⧸ (W : Subgroup G) →* H ⧸ (V₀ : Subgroup H) :=
@@ -56,7 +56,7 @@ def completedGroupAlgebraComapIndex
     change φ (a⁻¹ * b) ∈ (V₀ : Subgroup H)
     have hv : (φ a)⁻¹ * φ b ∈ (V₀ : Subgroup H) := QuotientGroup.eq.1 hxy
     simpa using hv
-  let : Finite (H ⧸ (V₀ : Subgroup H)) := (OrderDual.ofDual V).2
+  let : Finite (H ⧸ (V₀ : Subgroup H)) := (OrderDual.ofDual V).property
   exact Finite.of_injective f hf
 
 omit [IsTopologicalGroup G] [IsTopologicalGroup H] in
@@ -65,9 +65,9 @@ omit [IsTopologicalGroup G] [IsTopologicalGroup H] in
 theorem completedGroupAlgebraComapIndex_subgroup
     (φ : G →* H) (hφ : Continuous φ)
     (V : CompletedGroupAlgebraIndex H) :
-    (((OrderDual.ofDual (completedGroupAlgebraComapIndex (G := G) φ hφ V)).1 :
+    (((OrderDual.ofDual (completedGroupAlgebraComapIndex (G := G) φ hφ V)).val :
         OpenNormalSubgroup G) : Subgroup G) =
-      (((OrderDual.ofDual V).1 : OpenNormalSubgroup H) : Subgroup H).comap φ :=
+      (((OrderDual.ofDual V).val : OpenNormalSubgroup H) : Subgroup H).comap φ :=
   rfl
 
 omit [IsTopologicalGroup G] [IsTopologicalGroup H] in
@@ -77,8 +77,8 @@ theorem completedGroupAlgebraComapIndex_mono
     {V W : CompletedGroupAlgebraIndex H} (hVW : V ≤ W) :
     completedGroupAlgebraComapIndex (G := G) φ hφ V ≤
       completedGroupAlgebraComapIndex (G := G) φ hφ W := by
-  change (((OrderDual.ofDual W).1 : OpenNormalSubgroup H) : Subgroup H).comap φ ≤
-    (((OrderDual.ofDual V).1 : OpenNormalSubgroup H) : Subgroup H).comap φ
+  change (((OrderDual.ofDual W).val : OpenNormalSubgroup H) : Subgroup H).comap φ ≤
+    (((OrderDual.ofDual V).val : OpenNormalSubgroup H) : Subgroup H).comap φ
   exact Subgroup.comap_mono hVW
 
 /--
@@ -104,10 +104,10 @@ theorem completedGroupAlgebraComapQuotientMap_mk
     (V : CompletedGroupAlgebraIndex H) (g : G) :
     completedGroupAlgebraComapQuotientMap (G := G) φ hφ V
         (QuotientGroup.mk'
-          ((((OrderDual.ofDual (completedGroupAlgebraComapIndex (G := G) φ hφ V)).1 :
+          ((((OrderDual.ofDual (completedGroupAlgebraComapIndex (G := G) φ hφ V)).val :
             OpenNormalSubgroup G) : Subgroup G)) g) =
       QuotientGroup.mk'
-        ((((OrderDual.ofDual V).1 : OpenNormalSubgroup H) : Subgroup H)) (φ g) :=
+        ((((OrderDual.ofDual V).val : OpenNormalSubgroup H) : Subgroup H)) (φ g) :=
   rfl
 
 /-- A surjective homomorphism induces a surjective map on the comap quotients. -/
@@ -117,11 +117,11 @@ theorem completedGroupAlgebraComapQuotientMap_surjective
     Function.Surjective (completedGroupAlgebraComapQuotientMap (G := G) φ hφ V) := by
   intro q
   rcases QuotientGroup.mk'_surjective
-      ((((OrderDual.ofDual V).1 : OpenNormalSubgroup H) : Subgroup H)) q with
+      ((((OrderDual.ofDual V).val : OpenNormalSubgroup H) : Subgroup H)) q with
     ⟨h, rfl⟩
   rcases hφsurj h with ⟨g, rfl⟩
   refine ⟨QuotientGroup.mk'
-      ((((OrderDual.ofDual (completedGroupAlgebraComapIndex (G := G) φ hφ V)).1 :
+      ((((OrderDual.ofDual (completedGroupAlgebraComapIndex (G := G) φ hφ V)).val :
         OpenNormalSubgroup G) : Subgroup G)) g, ?_⟩
   rw [completedGroupAlgebraComapQuotientMap_mk]
 

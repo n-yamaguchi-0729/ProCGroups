@@ -171,7 +171,7 @@ def projection (d : Construction.FiniteDiagram C G₁ G₂) :
   toFun x := x.val d
   map_one' := rfl
   map_mul' _ _ := rfl
-  continuous_toFun := (continuous_apply d).comp continuous_subtype_val
+  continuous_toFun := (continuous_apply d).comp continuous_subtypeVal
 
 /-- The left factor formula for a finite-stage projection. -/
 @[simp] theorem projection_inl (d : Construction.FiniteDiagram C G₁ G₂) :
@@ -210,8 +210,8 @@ theorem existsUnique_lift_finite
     { e'.symm.mulEquiv with
       continuous_toFun := continuous_of_discreteTopology
       continuous_invFun := continuous_of_discreteTopology }
-  let toQ : H →ₜ* Q := ContinuousMonoidHom.toContinuousMonoidHom eQ.symm
-  let fromQ : Q →ₜ* H := ContinuousMonoidHom.toContinuousMonoidHom eQ
+  let toQ : H →ₜ* Q := ContinuousMonoidHom.ofClass eQ.symm
+  let fromQ : Q →ₜ* H := ContinuousMonoidHom.ofClass eQ
   let d : Construction.FiniteDiagram C G₁ G₂ :=
     { target := Q
       inClass := C.mem_of_mulEquiv eQ.toMulEquiv.symm hH

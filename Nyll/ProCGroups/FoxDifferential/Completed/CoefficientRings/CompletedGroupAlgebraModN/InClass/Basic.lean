@@ -65,7 +65,7 @@ theorem finite_modNCompletedGroupAlgebraStageInClass
     Finite (ModNCompletedGroupAlgebraStageInClass n G C U) := by
   classical
   let : Finite (CompletedGroupAlgebraQuotientInClass G C U) :=
-    C.finite (OrderDual.ofDual U).2
+    C.finite (OrderDual.ofDual U).property
   let : Fintype (CompletedGroupAlgebraQuotientInClass G C U) := Fintype.ofFinite _
   let : DecidableEq (CompletedGroupAlgebraQuotientInClass G C U) := Classical.decEq _
   let : NeZero n := ⟨Nat.ne_of_gt (show 0 < n from Fact.out)⟩

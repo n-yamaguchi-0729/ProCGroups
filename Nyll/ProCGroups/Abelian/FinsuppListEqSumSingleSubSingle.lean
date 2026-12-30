@@ -1,169 +1,92 @@
 /-
-Anthropic FLT upstream notice: Copyright 2026 Anthropic, PBC.
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Adapted Anthropic FLT source (pinned comparison revision):
-https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b34692b16c70f699536de0d8e75b9a3e9ef/P2M/Sol/S_Finsupp_exists_list_eq_sum_single_sub_single_of_sum_fibre_eq_zero.lean
-Upstream NOTICE: https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b34692b16c70f699536de0d8e75b9a3e9ef/NOTICE
-Upstream per-file ATTRIBUTION (earlier FLT and Mathlib notices): https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b34692b16c70f699536de0d8e75b9a3e9ef/ATTRIBUTION.md
-
-Local adaptation and maintenance: Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
-AI assistance in local adaptation and maintenance: OpenAI Codex.
+Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
 module
 
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
-public import Mathlib.Algebra.Group.Finsupp
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Tactic.Abel
-public import Mathlib.Tactic.Linarith.Frontend
-public import Mathlib.Tactic.Push
-public import Mathlib.Tactic.Ring.RingNF
-public import Mathlib.Tactic.Tauto
+public import Mathlib.Algebra.BigOperators.Finsupp.Basic
+public import Mathlib.Data.Finsupp.SMul
 
-/-!
-# Finsupp exists list eq sum single sub single of sum fibre eq zero
--/
+import Mathlib.Algebra.Module.BigOperators
+import Mathlib.Algebra.Module.NatInt
+
+/-! # Integer combinations with zero sums on each fibre -/
 
 @[expose] public section
 
-section ProofImplementation
-
-namespace AlgebraicCurves.Foundations.Algebra.Proofs
-namespace Finsupp_exists_list_eq_sum_single_sub_single_of_sum_fibre_eq_zero
-
-namespace Finsupp
-open _root_.Finsupp
-
-variable {α β : Type*} [DecidableEq β] (ℓ : α → β)
-
-private theorem sum_filter_eq_of_support_subset (D : α →₀ ℤ) (T : Finset α) (hT : D.support ⊆ T) (b
-  : β) :
-    ((D.support.filter fun a => ℓ a = b).sum fun a => D a) = (T.filter fun a => ℓ a = b).sum fun a
-      => D a := by
-  classical
-  apply Finset.sum_subset (Finset.filter_subset_filter _ hT)
-  intro a _ ha
-  rw [Finset.mem_filter, not_and'] at ha
-  by_contra h0
-  exact ha (by rw [Finset.mem_filter] at *; tauto) (Finsupp.mem_support_iff.mpr h0)
-
-private theorem exists_pos_neg_of_sum_fibre_eq_zero (D : α →₀ ℤ)
-    (hD : ∀ b : β, ((D.support.filter fun a => ℓ a = b).sum fun a => D a) = 0) (hD0 : D ≠ 0) :
-    ∃ x y : α, ℓ x = ℓ y ∧ 0 < D x ∧ D y < 0 := by
-  classical
-  obtain ⟨a, ha⟩ : ∃ a, a ∈ D.support := by
-    by_contra h
-    push Not at h
-    exact hD0 (Finsupp.support_eq_empty.mp (Finset.eq_empty_of_forall_notMem h))
-  have ha0 : D a ≠ 0 := Finsupp.mem_support_iff.mp ha
-  set Fb := D.support.filter fun c => ℓ c = ℓ a with hFb
-  have haF : a ∈ Fb := Finset.mem_filter.mpr ⟨ha, rfl⟩
-  have hsum : (Fb.sum fun c => D c) = 0 := hD (ℓ a)
-  rcases lt_or_gt_of_ne ha0 with hneg | hpos
-  · have : ∃ x ∈ Fb, 0 < D x := by
-      by_contra h
-      push Not at h
-      have hle : (Fb.sum fun c => D c) ≤ D a := by
-        rw [← Finset.sum_erase_add _ _ haF]
-        have : ((Fb.erase a).sum fun c => D c) ≤ 0 := Finset.sum_nonpos fun c hc => h c
-          (Finset.mem_of_mem_erase hc)
-        linarith
-      linarith
-    obtain ⟨x, hx, hxpos⟩ := this
-    exact ⟨x, a, (Finset.mem_filter.mp hx).2, hxpos, hneg⟩
-  · have : ∃ y ∈ Fb, D y < 0 := by
-      by_contra h
-      push Not at h
-      have hle : D a ≤ (Fb.sum fun c => D c) := by
-        rw [← Finset.sum_erase_add _ _ haF]
-        have : 0 ≤ ((Fb.erase a).sum fun c => D c) := Finset.sum_nonneg fun c hc => h c
-          (Finset.mem_of_mem_erase hc)
-        linarith
-      linarith
-    obtain ⟨y, hy, hyneg⟩ := this
-    exact ⟨a, y, ((Finset.mem_filter.mp hy).2).symm, hpos, hyneg⟩
-
-end Finsupp
-
-theorem _root_.Finsupp.exists_list_eq_sum_single_sub_single_of_sum_fibre_eq_zero
+/-- An integer combination with zero sum on each fibre is a sum of unit differences
+between distinct supported terms in the same fibre. -/
+theorem Finsupp.exists_list_eq_sum_single_sub_single_of_sum_fibre_eq_zero
     {α β : Type*} [DecidableEq β] (ℓ : α → β) (D : α →₀ ℤ)
     (hD : ∀ b : β, ((D.support.filter fun a => ℓ a = b).sum fun a => D a) = 0) :
     ∃ l : List (α × α), (∀ p ∈ l, ℓ p.1 = ℓ p.2 ∧ p.1 ∈ D.support ∧ p.2 ∈ D.support ∧ p.1 ≠ p.2) ∧
       D = (l.map fun p => (Finsupp.single p.1 1 - Finsupp.single p.2 1 : α →₀ ℤ)).sum := by
   classical
-  suffices H : ∀ (N : ℕ) (D : α →₀ ℤ), (D.support.sum fun a => (D a).natAbs) = N →
-      (∀ b : β, ((D.support.filter fun a => ℓ a = b).sum fun a => D a) = 0) →
-      ∃ l : List (α × α), (∀ p ∈ l, ℓ p.1 = ℓ p.2 ∧ p.1 ∈ D.support ∧ p.2 ∈ D.support ∧ p.1 ≠ p.2) ∧
-        D = (l.map fun p => (Finsupp.single p.1 1 - Finsupp.single p.2 1 : α →₀ ℤ)).sum from
-    H _ D rfl hD
-  intro N
-  induction N using Nat.strong_induction_on with
-  | _ N ih =>
-    intro D hN hD
-    by_cases hD0 : D = 0
-    · exact ⟨[], fun _ hp => (List.not_mem_nil hp).elim, hD0⟩
-    obtain ⟨x, y, hxy, hx, hy⟩ := Finsupp.exists_pos_neg_of_sum_fibre_eq_zero ℓ D hD hD0
-    have hxs : x ∈ D.support := Finsupp.mem_support_iff.mpr hx.ne'
-    have hys : y ∈ D.support := Finsupp.mem_support_iff.mpr hy.ne
-    have hxy' : x ≠ y := by rintro rfl; linarith
-    set D' : α →₀ ℤ := D - (Finsupp.single x 1 - Finsupp.single y 1) with hD'
-    have hD'app : ∀ a, D' a = D a - (if x = a then 1 else 0) + (if y = a then 1 else 0) := by
-      intro a; simp only [hD', Finsupp.sub_apply, Finsupp.single_apply]; ring
-    have hsupp : D'.support ⊆ D.support := by
-      intro a ha
-      rw [Finsupp.mem_support_iff] at ha ⊢
-      intro h0
-      apply ha
-      rw [hD'app, h0]
-      have hxa : x ≠ a := fun h => by rw [← h] at h0; exact hx.ne' h0
-      have hya : y ≠ a := fun h => by rw [← h] at h0; exact hy.ne h0
-      rw [ite_eq_right hxa, ite_eq_right hya]; ring
-    have hD'fib : ∀ b : β, ((D'.support.filter fun a => ℓ a = b).sum fun a => D' a) = 0 := by
-      intro b
-      rw [Finsupp.sum_filter_eq_of_support_subset ℓ D' D.support hsupp b]
-      have h1 : ((D.support.filter fun a => ℓ a = b).sum fun a => D' a) =
-          ((D.support.filter fun a => ℓ a = b).sum fun a => D a) -
-          ((D.support.filter fun a => ℓ a = b).sum fun a => (if x = a then (1 : ℤ) else 0)) +
-          ((D.support.filter fun a => ℓ a = b).sum fun a => (if y = a then (1 : ℤ) else 0)) := by
-        rw [← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
-        exact Finset.sum_congr rfl fun a _ => hD'app a
-      rw [h1, hD b, Finset.sum_ite_eq, Finset.sum_ite_eq]
-      simp only [Finset.mem_filter, hxs, hys, true_and]
-      by_cases hb : ℓ x = b
-      · rw [ite_eq_left hb, ite_eq_left (hxy ▸ hb)]; ring
-      · rw [ite_eq_right hb, ite_eq_right (fun h => hb (hxy ▸ h))]; ring
-    have hmass : (D'.support.sum fun a => (D' a).natAbs) + 2 = N := by
-      have hT : (D'.support.sum fun a => (D' a).natAbs) = D.support.sum fun a => (D' a).natAbs := by
-        apply Finset.sum_subset hsupp
-        intro a _ ha
-        rw [Finsupp.notMem_support_iff.mp ha, Int.natAbs_zero]
-      rw [hT, ← hN, ← Finset.sum_erase_add _ _ hxs, ← Finset.sum_erase_add _ _ hxs,
-        ← Finset.sum_erase_add _ _ (Finset.mem_erase.mpr ⟨Ne.symm hxy', hys⟩),
-        ← Finset.sum_erase_add _ _ (Finset.mem_erase.mpr ⟨Ne.symm hxy', hys⟩)]
-      have hrest : (((D.support.erase x).erase y).sum fun a => (D' a).natAbs) =
-          ((D.support.erase x).erase y).sum fun a => (D a).natAbs := by
-        refine Finset.sum_congr rfl fun a ha => ?_
-        obtain ⟨hay, hax⟩ : a ≠ y ∧ a ∈ D.support.erase x := Finset.mem_erase.mp ha
-        have hax' : a ≠ x := (Finset.mem_erase.mp hax).1
-        rw [hD'app, ite_eq_right (Ne.symm hax'), ite_eq_right (Ne.symm hay)]; ring_nf
-      have hxv : (D' x).natAbs + 1 = (D x).natAbs := by
-        rw [hD'app, ite_eq_left rfl, ite_eq_right (Ne.symm hxy')]
-        omega
-      have hyv : (D' y).natAbs + 1 = (D y).natAbs := by
-        rw [hD'app, ite_eq_right hxy', ite_eq_left rfl]
-        omega
-      rw [hrest]; omega
-    obtain ⟨l, hl, hlsum⟩ := ih _ (by omega) D' rfl hD'fib
-    refine ⟨(x, y) :: l, ?_, ?_⟩
-    · intro p hp
-      rcases List.mem_cons.mp hp with rfl | hp
-      · exact ⟨hxy, hxs, hys, hxy'⟩
-      · obtain ⟨h1, h2, h3, h4⟩ := hl p hp
-        exact ⟨h1, hsupp h2, hsupp h3, h4⟩
-    · rw [List.map_cons, List.sum_cons, ← hlsum, hD']
-      abel
-end Finsupp_exists_list_eq_sum_single_sub_single_of_sum_fibre_eq_zero
-end AlgebraicCurves.Foundations.Algebra.Proofs
-end ProofImplementation
+  by_cases hα : Nonempty α
+  swap
+  · refine ⟨[], fun _ hp ↦ (List.not_mem_nil hp).elim, ?_⟩
+    ext a
+    exact (hα ⟨a⟩).elim
+  let anchor (b : β) : α :=
+    if h : ∃ a ∈ D.support, ℓ a = b then h.choose else Classical.choice hα
+  have ha (a : α) (h : a ∈ D.support) : anchor (ℓ a) ∈ D.support ∧ ℓ (anchor (ℓ a)) = ℓ a := by
+    have hex : ∃ x ∈ D.support, ℓ x = ℓ a := ⟨a, h, rfl⟩
+    simpa only [anchor, dite_eq_left hex] using hex.choose_spec
+  let block (a : α) : List (α × α) :=
+    if a = anchor (ℓ a) then [] else
+      if 0 ≤ D a then List.replicate (D a).natAbs (a, anchor (ℓ a))
+      else List.replicate (D a).natAbs (anchor (ℓ a), a)
+  let diff (p : α × α) : α →₀ ℤ := Finsupp.single p.1 1 - Finsupp.single p.2 1
+  have hblock (a : α) : ((block a).map diff).sum = D a • diff (a, anchor (ℓ a)) := by
+    by_cases h : a = anchor (ℓ a)
+    · have hsingle := congrArg (fun x : α ↦ Finsupp.single x (1 : ℤ)) h
+      simp only [block, ite_eq_left h, List.map_nil, List.sum_nil, diff, hsingle, sub_self,
+        smul_zero]
+    by_cases hnonneg : 0 ≤ D a
+    · simp only [block, ite_eq_right h, ite_eq_left hnonneg, List.map_replicate, List.sum_replicate]
+      rw [← natCast_zsmul, Int.natAbs_of_nonneg hnonneg]
+    · simp only [block, ite_eq_right h, ite_eq_right hnonneg, List.map_replicate,
+        List.sum_replicate, diff]
+      rw [← natCast_zsmul, Int.ofNat_natAbs_of_nonpos (le_of_not_ge hnonneg), neg_smul,
+        ← smul_neg, neg_sub]
+  have hlist (l : List α) : ((l.flatMap block).map diff).sum =
+      (l.map fun a ↦ D a • diff (a, anchor (ℓ a))).sum := by
+    induction l with
+    | nil => rfl
+    | cons a l ih =>
+      rw [List.flatMap_cons, List.map_append, List.sum_append, hblock, ih, List.map_cons,
+        List.sum_cons]
+  have hanchors : ∑ a ∈ D.support, D a • Finsupp.single (anchor (ℓ a)) (1 : ℤ) = 0 := by
+    rw [← Finset.sum_fiberwise_of_maps_to (t := D.support.image ℓ)
+      (fun a ha ↦ Finset.mem_image_of_mem ℓ ha)]
+    apply Finset.sum_eq_zero
+    intro b _
+    calc
+      _ = ∑ a ∈ D.support.filter (fun a ↦ ℓ a = b), D a • Finsupp.single (anchor b) (1 : ℤ) :=
+        Finset.sum_congr rfl fun a ha ↦ by rw [(Finset.mem_filter.mp ha).2]
+      _ = 0 := by rw [← Finset.sum_smul, hD b, zero_smul]
+  refine ⟨D.support.toList.flatMap block, ?_, ?_⟩
+  · intro p hp
+    obtain ⟨a, hmem, hp⟩ := List.mem_flatMap.mp hp
+    have hmem := Finset.mem_toList.mp hmem
+    obtain ⟨hmem', heq⟩ := ha a hmem
+    by_cases h : a = anchor (ℓ a)
+    · rw [show block a = [] by simp only [block, ite_eq_left h]] at hp
+      exact (List.not_mem_nil hp).elim
+    by_cases hnonneg : 0 ≤ D a
+    · rw [show block a = List.replicate (D a).natAbs (a, anchor (ℓ a)) by
+        simp only [block, ite_eq_right h, ite_eq_left hnonneg]] at hp
+      obtain rfl := List.eq_of_mem_replicate hp
+      exact ⟨heq.symm, hmem, hmem', h⟩
+    · rw [show block a = List.replicate (D a).natAbs (anchor (ℓ a), a) by
+        simp only [block, ite_eq_right h, ite_eq_right hnonneg]] at hp
+      obtain rfl := List.eq_of_mem_replicate hp
+      exact ⟨heq, hmem', hmem, Ne.symm h⟩
+  · change D = ((D.support.toList.flatMap block).map diff).sum
+    rw [hlist, Finset.sum_map_toList]
+    simp_rw [diff, smul_sub]
+    rw [Finset.sum_sub_distrib, hanchors, sub_zero]
+    simp_rw [Finsupp.smul_single_one]
+    exact (Finsupp.sum_single D).symm

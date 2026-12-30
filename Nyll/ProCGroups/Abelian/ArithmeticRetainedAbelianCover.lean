@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -107,7 +107,7 @@ def arithmeticMetabelianCoverPreimage : OpenSubgroup P :=
 def arithmeticMetabelianCoverBase :
     (arithmeticMetabelianCoverPreimage π H : Subgroup P) →ₜ* Γ :=
   π.comp ⟨(arithmeticMetabelianCoverPreimage π H : Subgroup P).subtype,
-    continuous_subtype_val⟩
+    continuous_subtypeVal⟩
 
 /-- The original quotient restricted to the covering subgroup. -/
 def arithmeticMetabelianCoverMap :
@@ -119,7 +119,7 @@ def arithmeticMetabelianCoverMap :
 /-- The arithmetic projection of the subgroup retained by the quotient. -/
 def retainedArithmeticCoverBase :
     (H : Subgroup (ArithmeticMetabelianQuotient π.toMonoidHom.ker)) →ₜ* Γ :=
-  (arithmeticMetabelianProjection π).comp ⟨H.toSubgroup.subtype, continuous_subtype_val⟩
+  (arithmeticMetabelianProjection π).comp ⟨H.toSubgroup.subtype, continuous_subtypeVal⟩
 
 omit [CompactSpace P] [T2Space P] [T2Space Γ] in
 /-- The kernel lost by geometric metabelianization is already in the original
@@ -131,14 +131,14 @@ theorem arithmeticMetabelianCoverMap_ker_le
       arithmeticFirstKernel (arithmeticMetabelianCoverBase π H).toMonoidHom.ker := by
   let D := π.toMonoidHom.ker
   let Hpre := arithmeticMetabelianCoverPreimage π H
-  let U : OpenSubgroup D := Hpre.comap D.subtype continuous_subtype_val
+  let U : OpenSubgroup D := Hpre.comap D.subtype continuous_subtypeVal
   let K := (arithmeticMetabelianCoverBase π H).toMonoidHom.ker
   let e : (U : Subgroup D) →ₜ* K :=
     { toFun z := ⟨⟨z.val.val, z.property⟩, z.val.property⟩
       map_one' := Subtype.ext (Subtype.ext rfl)
       map_mul' _ _ := Subtype.ext (Subtype.ext rfl)
       continuous_toFun :=
-        ((continuous_subtype_val.comp continuous_subtype_val).subtype_mk
+        ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk
           (fun z => z.property)).subtype_mk (fun z => z.val.property) }
   have hU : topDerivedTop D 1 ≤ (U : Subgroup D) := by
     intro d hd

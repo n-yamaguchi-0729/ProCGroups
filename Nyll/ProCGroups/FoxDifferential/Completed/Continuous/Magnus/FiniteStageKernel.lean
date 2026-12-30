@@ -259,7 +259,7 @@ theorem exists_openNormalSubgroupInClass_eq_on_right_coset_closedGenFoxVector_pr
     (g₀ : sourceData.carrier) :
     ∃ U : OpenNormalSubgroupInClass C sourceData.carrier,
       ∀ g : sourceData.carrier,
-        g * g₀⁻¹ ∈ (U.1 : Subgroup sourceData.carrier) →
+        g * g₀⁻¹ ∈ (U.val : Subgroup sourceData.carrier) →
           (fun i : ULift.{u} (Fin r) =>
             FoxDifferential.zcCompletedGroupAlgebraProjection C K j
               ((FoxDifferential.zcFreeFoxCoordinatesMap
@@ -301,9 +301,9 @@ theorem exists_openNormalSubgroupInClass_eq_on_right_coset_closedGenFoxVector_pr
       ((FoxDifferential.zcFreeFoxCoordinatesMap
         (X := ULift.{u} (Fin r)) C hC η
         (freeProCCompletedFoxDerivativeVectorViaClosedGeneratedProCInteger
-          (H := H) (C := C) sourceData hbasis psi htarget g)) i).1 j)
+          (H := H) (C := C) sourceData hbasis psi htarget g)) i).val j)
     exact (continuous_apply j).comp
-      (continuous_subtype_val.comp ((continuous_apply i).comp hmap))
+      (continuous_subtypeVal.comp ((continuous_apply i).comp hmap))
   have hdisc :
       DiscreteTopology
         (ULift.{u} (Fin r) →

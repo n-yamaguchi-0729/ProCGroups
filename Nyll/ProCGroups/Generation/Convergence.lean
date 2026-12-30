@@ -92,8 +92,8 @@ continuous equivalence operation.
 -/
 theorem ConvergesToOneAlongOpenSubgroups.union_finite_iff {X F : Set G}
     (hF : F.Finite) :
-    ConvergesToOneAlongOpenSubgroups (G := G) (X ∪ F) ↔ ConvergesToOneAlongOpenSubgroups (G :=
-        G) X := by
+    ConvergesToOneAlongOpenSubgroups (G := G) (X ∪ F) ↔
+      ConvergesToOneAlongOpenSubgroups (G := G) X := by
   constructor
   · intro h
     exact ConvergesToOneAlongOpenSubgroups.mono (G := G) h (by
@@ -275,14 +275,14 @@ noncomputable def closure_generatorsConvergingToOne_homeomorph_onePoint
     simp only [union_singleton, mem_insert_iff, true_or]
   let toClosure : OnePoint X → closure X
     | OnePoint.infty => ⟨1, h1closure⟩
-    | (x : X) => ⟨x.1, subset_closure x.2⟩
+    | (x : X) => ⟨x.val, subset_closure x.property⟩
   let fromClosure : closure X → OnePoint X := fun y =>
     if hy : (y : G) = 1 then
       OnePoint.infty
     else
       OnePoint.some ⟨(y : G), by
         have hy' : (y : G) ∈ X ∪ ({1} : Set G) := by
-          simpa [hclosure hXinfinite] using y.2
+          simpa [hclosure hXinfinite] using y.property
         rcases hy' with hyX | hy1
         · exact hyX
         · exact False.elim (hy hy1)⟩
@@ -293,7 +293,7 @@ noncomputable def closure_generatorsConvergingToOne_homeomorph_onePoint
     · intro x
       have hx1 : (x : G) ≠ 1 := by
         intro hx1
-        exact h1X (hx1 ▸ x.2)
+        exact h1X (hx1 ▸ x.property)
       simp only [hx1, ↓reduceDIte, Subtype.coe_eta, fromClosure, toClosure]
   have hright : Function.RightInverse fromClosure toClosure := by
     intro y

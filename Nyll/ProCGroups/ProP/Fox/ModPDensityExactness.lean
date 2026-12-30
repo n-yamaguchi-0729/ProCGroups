@@ -94,9 +94,9 @@ theorem presentationModPFiniteStageMatchSet_nonempty
     (j : CompletedGroupAlgebra.CompletedGroupAlgebraIndexInClass G
       (FiniteGroupClass.pGroup p)) :
     (presentationModPFiniteStageMatchSet P v j).Nonempty := by
-  let U : OpenNormalSubgroup G := (OrderDual.ofDual j).1
+  let U : OpenNormalSubgroup G := (OrderDual.ofDual j).val
   have hU : FiniteGroupClass.pGroup p (G ⧸ (U : Subgroup G)) :=
-    (OrderDual.ofDual j).2
+    (OrderDual.ofDual j).property
   have hvcycle :
       presentationModPFiniteStageCoordinateMap P U hU v ∈
         foxAlgebraicStageBoundaryCycleSubmodule
@@ -194,7 +194,7 @@ theorem isClosed_presentationModPFiniteStageMatchSet
           (openNormalSubgroupInClassProj
             (C := FiniteGroupClass.pGroup p) (G := G) j) := by
         change Continuous (QuotientGroup.mk'
-          (((OrderDual.ofDual j).1 : OpenNormalSubgroup G) : Subgroup G))
+          (((OrderDual.ofDual j).val : OpenNormalSubgroup G) : Subgroup G))
         exact continuous_quotient_mk'
       exact hproj.comp P.quotient.continuous
     · exact continuous_const

@@ -25,7 +25,14 @@ BODY_COMMANDS = {
     "mutual", "deriving", "declare_syntax_cat", "register_option", "with_weak_namespace",
     "alias", "notation3", "unif_hint", "assert_not_exists", "assert_not_imported",
 }
-FORBIDDEN = re.compile(r"(?<![\w'.])(?:sorry|admit|native_decide|axiom|constant)(?![\w'])")
+FORBIDDEN = re.compile(r"(?<![\w'.])(?:sorry|admit|native_decide|axiom)(?![\w'])")
+# In Lean 4, "constant" also names genuine functions such as constant sheaves.
+# Only a declaration command is suspect. All axiom declarations are checked
+# again in the elaborated environment, including those introduced by macros.
+CONSTANT_COMMAND = re.compile(
+    r"(?m)^[ \t]*(?:(?:@\[[^\n\]]*\]|public|private|protected|noncomputable)\s+)*"
+    r"constant\s+[\w'][\w'.]*\s*(?=[:({\[])"
+)
 LIMITATION = ("Static lexical/configuration checks do not establish proof safety. "
               "They do not elaborate Lean, expand macros, resolve external modules, "
               "or verify compiled proof terms. Run the private-level axiom inventory, "
@@ -33,11 +40,15 @@ LIMITATION = ("Static lexical/configuration checks do not establish proof safety
 PUBLISHED_PAPER_ROOTS = ('Nyll.Papers.Yamaguchi26AbfaithfulGalois', 'Nyll.Papers.Yamaguchi26SolvableCoverings')
 
 
+SUPPLEMENTAL_ROOTS = ('Nyll.GaloisCohomology.ProP.All', 'Nyll.GaloisCohomology.Dimension.All', 'Nyll.GaloisCohomology.ClosedShapiro.All', 'Nyll.GaloisCohomology.FiniteQuotientCohomology.All', 'Nyll.Papers.KerzSchmidt09HigherDimensionalClassFieldTheory', 'Nyll.ModuliOfCurves.Belyi.Projective', 'Nyll.Papers.Yamaguchi26MetabelianGeometryI', 'Nyll.Papers.Achinger17WildRamification')
+
+
 def canonical_primary_order(ordered, primary):
     """Use the two published indexes for the paper extract and library aggregates elsewhere."""
     if primary == list(PUBLISHED_PAPER_ROOTS):
         return 'Papers' in ordered
-    return primary == ['Nyll.' + owner + '.All' for owner in ordered
+    primary = [p for p in primary if p not in SUPPLEMENTAL_ROOTS]
+    return bool(primary) and primary == ['Nyll.' + owner + '.All' for owner in ordered
                        if 'Nyll.' + owner + '.All' in primary]
 
 
@@ -329,6 +340,16 @@ def analyze_snapshot(root, config):
         libraries.append(dict(name=name, roots=lib_roots, globs=globs, source=source))
     if not libraries: raise ValueError("No supported lean_lib configuration found.")
 
+    if "stacksRevision" in config:
+        pin = config["stacksRevision"]
+        url = "https://github.com/n-yamaguchi-0729/Stacks.git"
+        pulls = [p for p in lake.get("require", []) if p.get("name") == "Stacks"]
+        locks = [p for p in packages if p.get("name") == "Stacks"]
+        if (not SHA.fullmatch(pin) or len(pulls) != 1 or len(locks) != 1 or
+            pulls[0].get("rev") != pin or pulls[0].get("git") != url or
+            locks[0].get("rev") != pin or locks[0].get("url") != url or
+            locks[0].get("configFile") != "lakefile.toml" or locks[0].get("subDir") is not None):
+            error("stacks-pin", "The Stacks dependency must match the audited upstream source.")
     files, skipped = physical_sources(root, config, error)
     rows, texts, hashes = {}, {}, {}
     for path in sorted(files):
@@ -375,6 +396,8 @@ def analyze_snapshot(root, config):
         try: clean = mask_noncode(text)
         except ValueError as exc:
             error("lexical-unsupported", str(exc), path=path); continue
+        for finding in CONSTANT_COMMAND.finditer(clean):
+            error("forbidden-source-token", "constant declaration", path=path, line=clean.count("\n", 0, finding.start()) + 1)
         for finding in FORBIDDEN.finditer(clean):
             error("forbidden-source-token", finding.group(), path=path, line=clean.count("\n", 0, finding.start()) + 1)
         if re.search(r"(?<![\w'.])set_option(?![\w'])", clean):
@@ -404,7 +427,7 @@ def analyze_snapshot(root, config):
                 not all(valid_name(name) for name in primary) or len(set(primary)) != len(primary)):
             raise ValueError("primaryRoots must be distinct nonempty module names.")
         published_indexes = primary == list(PUBLISHED_PAPER_ROOTS)
-        library_aggregates = all(name.startswith("Nyll.") and name.endswith(".All")
+        library_aggregates = all(name in SUPPLEMENTAL_ROOTS or name.startswith("Nyll.") and name.endswith(".All")
                                  and len(name.split(".")) == 3 for name in primary)
         if roots != ["Nyll"] or not (published_indexes or library_aggregates):
             error("public-primary-roots", "Public entry policy must name primary library roots.")

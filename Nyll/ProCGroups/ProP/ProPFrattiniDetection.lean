@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -50,11 +50,11 @@ theorem subgroup_eq_bot_of_le_open_frattini
     exact ⟨r, hr, rfl⟩
   let f : U.toSubgroup →ₜ* S :=
     { toMonoidHom :=
-        { toFun := fun y => ⟨π y.1, y.property⟩
+        { toFun := fun y => ⟨π y.val, y.property⟩
           map_one' := Subtype.ext (map_one π)
-          map_mul' := fun y z => Subtype.ext (map_mul π y.1 z.1) }
+          map_mul' := fun y z => Subtype.ext (map_mul π y.val z.val) }
       continuous_toFun :=
-        (π.continuous_toFun.comp continuous_subtype_val).subtype_mk _ }
+        (π.continuous_toFun.comp continuous_subtypeVal).subtype_mk _ }
   have hQ := HasOpenNormalBasisInClass.quotient_mem
     (FiniteGroupClass.pGroup_formation p) hG N
   have hS : IsPGroup p S := hQ.2.to_subgroup S

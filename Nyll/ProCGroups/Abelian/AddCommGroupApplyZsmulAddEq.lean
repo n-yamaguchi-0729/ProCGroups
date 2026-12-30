@@ -1,125 +1,80 @@
 /-
-Anthropic FLT upstream notice: Copyright 2026 Anthropic, PBC.
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Adapted Anthropic FLT source (pinned comparison revision):
-https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b34692b16c70f699536de0d8e75b9a3e9ef/P2M/Sol/S_AddCommGroup_apply_zsmul_add_eq_of_forall_cube.lean
-Upstream NOTICE: https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b34692b16c70f699536de0d8e75b9a3e9ef/NOTICE
-Upstream per-file ATTRIBUTION (earlier FLT and Mathlib notices): https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b34692b16c70f699536de0d8e75b9a3e9ef/ATTRIBUTION.md
-
-Local adaptation and maintenance: Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
-AI assistance in local adaptation and maintenance: OpenAI Codex.
+Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
 module
 
 public import Mathlib.Algebra.Module.NatInt
 public import Mathlib.Tactic.Abel
-public import Mathlib.Tactic.Module
-public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring.RingNF
+public import StacksFrontier.Algebra.QuadraticMap.CubeRelation
 
-/-!
-# Add Comm Group apply zsmul add eq of forall cube
--/
+/-! # The cube relation along a translated integral line -/
 
 @[expose] public section
 
-section ProofImplementation
+open Stacks.QuadraticMap
 
-namespace AlgebraicCurves.Foundations.Algebra.Proofs.AddCommGroup_apply_zsmul_add_eq_of_forall_cube
-
-namespace P2mQuad
-
-variable {M N : Type*} [AddCommGroup M] [AddCommGroup N]
-
-theorem tri_succ (n : ℤ) : (n + 1) * (n + 1 - 1) / 2 = n * (n - 1) / 2 + n := by
+private theorem chooseTwo_succ (n : ℤ) :
+    (n + 1) * (n + 1 - 1) / 2 = n * (n - 1) / 2 + n := by
   have h : (n + 1) * (n + 1 - 1) = n * (n - 1) + n * 2 := by ring
   rw [h, Int.add_mul_ediv_right _ _ two_ne_zero]
 
-theorem tri_zero : (0 : ℤ) * (0 - 1) / 2 = 0 := by norm_num
-
-theorem eq_of_second_difference (g : ℤ → N) (D : N)
-    (h : ∀ n : ℤ, g (n + 2) - 2 • g (n + 1) + g n = D) (n : ℤ) :
-    g n = g 0 + n • (g 1 - g 0) + (n * (n - 1) / 2) • D := by
-  have h1 : ∀ n : ℤ, g (n + 1) - g n = (g 1 - g 0) + n • D := by
-    intro n
-    induction n using Int.induction_on with
-    | zero => simp only [zero_add, zero_smul, add_zero]
-    | succ k ih =>
-      have hk := h k
-      have e : (k : ℤ) + 1 + 1 = k + 2 := by ring
-      rw [e]
-      have : g (k + 2) - g (k + 1) = (g (k + 1) - g k) + D := by
-        rw [← hk]; abel
-      rw [this, ih, add_smul, one_smul]
-      abel
-    | pred k ih =>
-      have hk := h (-(k : ℤ) - 1)
-      have e1 : (-(k : ℤ) - 1 + 2) = -k + 1 := by ring
-      have e2 : (-(k : ℤ) - 1 + 1) = -k := by ring
-      rw [e1, e2] at hk
-      rw [e2]
-      have : g (-(k : ℤ)) - g (-k - 1) = (g (-k + 1) - g (-k)) - D := by
-        rw [← hk]; abel
-      rw [this, ih, sub_smul, one_smul]
-      abel
-  induction n using Int.induction_on with
-  | zero => simp only [tri_zero, zero_smul, add_zero]
-  | succ k ih =>
-    have := h1 k
-    rw [tri_succ, add_smul, eq_add_of_sub_eq' this |>.trans (by rfl), ih, add_smul, one_smul]
-    abel
-  | pred k ih =>
-    have hk := h1 (-(k : ℤ) - 1)
-    have e2 : (-(k : ℤ) - 1 + 1) = -k := by ring
-    rw [e2] at hk
-    have : g (-(k : ℤ) - 1) = g (-k) - ((g 1 - g 0) + (-(k : ℤ) - 1) • D) := by
-      rw [← hk]; abel
-    rw [this, ih]
-    have ht : (-(k : ℤ)) * (-(k : ℤ) - 1) / 2 = (-(k : ℤ) - 1) * (-(k : ℤ) - 1 - 1) / 2 + (-(k : ℤ)
-      - 1) := by
-      have := tri_succ (-(k : ℤ) - 1)
-      rw [e2] at this
-      exact this
-    rw [ht, add_smul, sub_smul, sub_smul, one_smul]
-    abel
-
-theorem main (Λ : M → N)
-    (hΛ : ∀ x y z : M, Λ (x + y + z) - Λ (x + y) - Λ (x + z) - Λ (y + z) + Λ x + Λ y + Λ z = Λ 0)
-    (x y : M) (n : ℤ) :
-    Λ (n • x + y) = Λ y + n • (Λ (x + y) - Λ y) + (n * (n - 1) / 2) • (Λ (2 • x) - 2 • Λ x + Λ 0)
-      := by
-  set g : ℤ → M := fun n => n • x + y with hg
-  have h2 : ∀ n : ℤ, Λ (g (n + 2)) - 2 • Λ (g (n + 1)) + Λ (g n) = Λ (2 • x) - 2 • Λ x + Λ 0 := by
-    intro n
-    have hc := hΛ (n • x + y) x x
-    have e1 : n • x + y + x + x = g (n + 2) := by simp only [hg]; module
-    have e2 : n • x + y + x = g (n + 1) := by simp only [hg]; module
-    have e3 : x + x = 2 • x := (two_nsmul x).symm
-    rw [e1, e2, e3] at hc
-    have e4 : Λ (g n) = Λ (n • x + y) := rfl
-    rw [two_nsmul (Λ (g (n + 1))), two_nsmul (Λ x)]
-    have := hc
-    calc Λ (g (n + 2)) - (Λ (g (n + 1)) + Λ (g (n + 1))) + Λ (g n)
-        = (Λ (g (n + 2)) - Λ (g (n + 1)) - Λ (g (n + 1)) - Λ (2 • x) + Λ (n • x + y) + Λ x + Λ x)
-            + (Λ (2 • x) - (Λ x + Λ x)) := by rw [e4]; abel
-      _ = Λ 0 + (Λ (2 • x) - (Λ x + Λ x)) := by rw [this]
-      _ = Λ (2 • x) - (Λ x + Λ x) + Λ 0 := by abel
-  have hmain := eq_of_second_difference (fun n => Λ (g n)) _ h2 n
-  have g0 : g 0 = y := by simp only [hg, zero_smul, zero_add]
-  have g1 : g 1 = x + y := by simp only [hg, one_smul]
-  simp only [g0, g1] at hmain
-  exact hmain
-
-end P2mQuad
-
-theorem _root_.AddCommGroup.apply_zsmul_add_eq_of_forall_cube
+/-- A map satisfying the cube relation has the indicated quadratic expansion along an
+integral line, including when the target has two-torsion. -/
+theorem AddCommGroup.apply_zsmul_add_eq_of_forall_cube
     {M N : Type*} [AddCommGroup M] [AddCommGroup N] (Λ : M → N)
     (hΛ : ∀ x y z : M,
       Λ (x + y + z) - Λ (x + y) - Λ (x + z) - Λ (y + z) + Λ x + Λ y + Λ z = Λ 0)
     (x y : M) (n : ℤ) :
     Λ (n • x + y) =
-      Λ y + n • (Λ (x + y) - Λ y) + (n * (n - 1) / 2) • (Λ (2 • x) - 2 • Λ x + Λ 0) :=
-  P2mQuad.main Λ hΛ x y n
-end AlgebraicCurves.Foundations.Algebra.Proofs.AddCommGroup_apply_zsmul_add_eq_of_forall_cube
-end ProofImplementation
+      Λ y + n • (Λ (x + y) - Λ y) + (n * (n - 1) / 2) • (Λ (2 • x) - 2 • Λ x + Λ 0) := by
+  let Q : M → N := fun z ↦ Λ (z + y) - Λ y
+  have hQ (a b c : M) :
+      Q (a + b + c) + Q a + Q b + Q c = Q (a + b) + Q (a + c) + Q (b + c) := by
+    apply sub_eq_zero.mp
+    calc
+      _ = (Λ (a + b + (c + y)) - Λ (a + b) - Λ (a + (c + y)) - Λ (b + (c + y)) +
+          Λ a + Λ b + Λ (c + y)) -
+          (Λ (a + b + y) - Λ (a + b) - Λ (a + y) - Λ (b + y) + Λ a + Λ b + Λ y) := by
+        simp only [Q, add_assoc]
+        abel
+      _ = 0 := by rw [hΛ a b (c + y), hΛ a b y, sub_self]
+  let d : N := Λ (2 • x) - 2 • Λ x + Λ 0
+  have hd : Q x + Q (-x) = d := by
+    have h₂ : Q (2 • x) = Q x + Q x + (Q x + Q (-x)) := by
+      simpa only [show (1 : ℤ) + 1 = ((2 : ℕ) : ℤ) by rfl, natCast_zsmul, one_zsmul] using
+        map_add_one_zsmul_of_cube hQ 1 x
+    calc
+      _ = Q (2 • x) - Q x - Q x := by
+        rw [h₂]
+        abel
+      _ = d := by
+        apply sub_eq_zero.mp
+        calc
+          _ = Λ (x + x + y) - Λ (x + x) - Λ (x + y) - Λ (x + y) +
+              Λ x + Λ x + Λ y - Λ 0 := by
+            simp only [Q, d, two_nsmul]
+            abel
+          _ = 0 := sub_eq_zero.mpr (hΛ x x y)
+  let error (m : ℤ) : N := Q (m • x) - (m • Q x + (m * (m - 1) / 2) • d)
+  have hstep (m : ℤ) : error (m + 1) = error m := by
+    dsimp only [error]
+    rw [map_add_one_zsmul_of_cube hQ, hd, chooseTwo_succ]
+    simp only [add_smul, one_smul]
+    abel
+  have hz : error n = 0 := by
+    induction n using Int.induction_on with
+    | zero =>
+      simp only [error, zero_smul, map_zero_of_cube hQ, zero_mul, Int.zero_ediv, add_zero, sub_self]
+    | succ k ih => exact (hstep k).trans ih
+    | pred k ih =>
+      have h := hstep (-(k : ℤ) - 1)
+      rw [sub_add_cancel] at h
+      exact h.symm.trans ih
+  have hline : Q (n • x) = n • Q x + (n * (n - 1) / 2) • d := sub_eq_zero.mp hz
+  dsimp only [Q, d] at hline
+  refine (sub_eq_iff_eq_add.mp hline).trans ?_
+  abel

@@ -50,21 +50,10 @@ theorem proCIntegerOne_pow_nat_injective :
     Function.Injective (fun n : ℕ =>
       (Multiplicative.ofAdd (1 : ZHat)) ^ n) := by
   intro a b hab
-  let m := a + b + 1
-  have hm : 0 < m := by simp only [lt_add_iff_pos_left, Order.lt_add_one_iff, zero_le, m]
-  have ha : a < m := by omega
-  have hb : b < m := by omega
-  have habAdd := congrArg Multiplicative.toAdd hab
-  have habAdd' : a • (1 : ZHat) = b • (1 : ZHat) := by
-    simpa using habAdd
-  have habRed := congrArg (fun z : ZHat => zHatReduction m hm z) habAdd'
-  have hredOne : zHatReduction m hm (1 : ZHat) = 1 :=
-    rfl
-  change zHatReduction m hm (a • (1 : ZHat)) =
-      zHatReduction m hm (b • (1 : ZHat)) at habRed
-  rw [map_nsmul, map_nsmul, hredOne] at habRed
-  have hval := congrArg ZMod.val habRed
-  simpa [ZMod.val_natCast_of_lt ha, ZMod.val_natCast_of_lt hb] using hval
+  have h : a • (1 : ZHat) = b • (1 : ZHat) := congrArg Multiplicative.toAdd hab
+  apply Int.natCast_inj.mp
+  apply zHat_intCast_injective
+  simpa only [Int.cast_natCast, nsmul_one] using h
 
 /-- Multiplication by `n` on the additive group of the profinite integers. -/
 def zHatMulNat (n : ℕ) : ContinuousAddMonoidHom ZHat ZHat where
@@ -200,7 +189,7 @@ theorem zHatMulNat_range_index (n : ℕ) (hn : 0 < n) :
   calc
     Nat.card (↑(⊤ : AddSubgroup (ZMod n))) = Nat.card (ZMod n) :=
       Nat.card_congr
-        { toFun := fun x => x.1
+        { toFun := fun x => x.val
           invFun := fun x => ⟨x, AddSubgroup.mem_top x⟩
           left_inv := fun x => Subtype.ext rfl
           right_inv := fun _ => rfl }
@@ -265,15 +254,15 @@ noncomputable def zHatMulNatRangeEquiv (n : ℕ) (hn : 0 < n) :
 /-- Division by `n` on the subgroup `n ℤ̂`. -/
 noncomputable def zHatDivide (n : ℕ) (hn : 0 < n) :
     ContinuousAddMonoidHom ((zHatMulNat n).toAddMonoidHom.range) ZHat :=
-  (zHatMulNatRangeEquiv n hn).symm
+  ContinuousAddMonoidHom.ofClass (zHatMulNatRangeEquiv n hn).symm
 
 /-- Establishes the identity `zHatMulNat n (zHatDivide n hn y) = y.1`. -/
 @[simp]
 theorem zHatMulNat_zHatDivide (n : ℕ) (hn : 0 < n)
     (y : (zHatMulNat n).toAddMonoidHom.range) :
-    zHatMulNat n (zHatDivide n hn y) = y.1 := by
+    zHatMulNat n (zHatDivide n hn y) = y.val := by
   change ((zHatMulNatRangeEquiv n hn)
-    ((zHatMulNatRangeEquiv n hn).symm y)).1 = y.1
+    ((zHatMulNatRangeEquiv n hn).symm y)).val = y.val
   exact congrArg Subtype.val ((zHatMulNatRangeEquiv n hn).apply_symm_apply y)
 
 /-- Establishes the identity `zHatDivide n hn ⟨zHatMulNat n x, ⟨x, rfl⟩⟩ = x`. -/

@@ -39,7 +39,7 @@ theorem topologicallyFinitelyGenerated_openSubgroup
   obtain ⟨s, hs⟩ := hfg
   have hfinite : topologicalRank G < Cardinal.aleph0 :=
     (topologicalRank_le_mk_of_topologicallyGenerates hs).trans_lt
-      (Cardinal.lt_aleph0_iff_finite.mpr inferInstance)
+      (Cardinal.mk_lt_aleph0_iff.mpr inferInstance)
   have hrank : topologicalRank G = (topologicalRank G).toNat :=
     (Cardinal.cast_toNat_of_lt_aleph0 hfinite).symm
   have hbound :=
@@ -49,7 +49,7 @@ theorem topologicallyFinitelyGenerated_openSubgroup
     exists_topologicallyGenerates_card_eq_topologicalRank (G := (U : Subgroup G))
   have hXfinite : Cardinal.mk X < Cardinal.aleph0 :=
     (hXcard.trans_le hbound).trans_lt Cardinal.natCast_lt_aleph0
-  let : Finite X := Cardinal.lt_aleph0_iff_finite.mp hXfinite
+  let : Finite X := Cardinal.mk_lt_aleph0_iff.mp hXfinite
   refine ⟨(Set.toFinite X).toFinset, ?_⟩
   simpa only [Set.Finite.coe_toFinset] using hX
 

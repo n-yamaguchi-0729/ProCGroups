@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -31,7 +31,7 @@ theorem exists_scalar_of_mem_closure_zpowers
   let u := E (Additive.ofMul γ)
   let lift : S → M := fun z => ((E.symm (c z * u)).toMul : p.ker)
   have hLift : Continuous lift :=
-    continuous_subtype_val.comp (continuous_toMul.comp (hE.comp ((hmul u).comp hc)))
+    continuous_subtypeVal.comp (continuous_toMul.comp (hE.comp ((hmul u).comp hc)))
   have hz : ↑(Subgroup.zpowers (γ : M)) ⊆ Set.range lift := by
     intro x hx
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
@@ -67,7 +67,7 @@ theorem exists_scalar_on_derivedKernel_of_peripheralIA
     { toFun := fun k => ⟨f k, (hf k).trans k.property⟩
       map_one' := Subtype.ext (map_one f)
       map_mul' := fun x y => Subtype.ext (map_mul f (x : M) (y : M)) }
-  have hfK : Continuous fK := (f.continuous.comp continuous_subtype_val).subtype_mk _
+  have hfK : Continuous fK := (f.continuous.comp continuous_subtypeVal).subtype_mk _
   obtain ⟨z, hz⟩ := exists_scalar_of_mem_closure_zpowers p.toMonoidHom E hE' c hc
     (fun x => continuous_id.mul continuous_const) (γ := γ) (κ := fK γ) hperiph
   let scale : R →+ R :=
@@ -95,7 +95,7 @@ theorem exists_scalar_on_derivedKernel_of_peripheralIA
   have hN : IsClosed (N : Set M) := by
     have hK : IsClosed (K : Set M) := (isClosed_singleton (x := (1 : A))).preimage p.continuous
     let : CompactSpace K := hK.isClosedEmbedding_subtypeVal.compactSpace
-    exact (hClosed.isCompact.image continuous_subtype_val).isClosed
+    exact (hClosed.isCompact.image continuous_subtypeVal).isClosed
   have hNormal : N.Normal := by
     constructor
     intro n hn g

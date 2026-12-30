@@ -99,7 +99,7 @@ theorem presentationModPFiniteStageQMap_injective
     QuotientGroup.discreteTopology
       (ProCGroups.openNormalSubgroup_isOpen (G := G)
         ((OrderDual.ofDual
-          (presentationModPFiniteStageIndex P U hU).target.2).1 :
+          (presentationModPFiniteStageIndex P U hU).target.2).val :
             OpenNormalSubgroup G))
   unfold presentationModPFiniteStageQMap
     freeProCRelationReflectionTargetStageQMap

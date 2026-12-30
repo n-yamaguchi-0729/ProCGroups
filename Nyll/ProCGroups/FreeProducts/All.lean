@@ -9,6 +9,9 @@ module
 public import Nyll.ProCGroups.FreeProducts.UniversalProperty
 public import Nyll.ProCGroups.FreeProducts.Construction
 public import Nyll.ProCGroups.FreeProducts.Coherence
+public import Nyll.ProCGroups.FreeProducts.Cartesian.All
+public import Nyll.ProCGroups.FreeProducts.Embeddings.All
+public import Nyll.ProCGroups.FreeProducts.Malnormality.All
 
 /-!
 # Pro C Groups / Free Products

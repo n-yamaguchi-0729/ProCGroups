@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -109,7 +109,7 @@ theorem exists_freeProPSource_of_openNormal_schreier_generatorRank
   have hrank_lt : topologicalRank G < Cardinal.aleph0 := by
     obtain ⟨S, hS⟩ := hfg
     exact (topologicalRank_le_mk_of_topologicallyGenerates hS).trans_lt
-      (Cardinal.lt_aleph0_iff_finite.mpr inferInstance)
+      (Cardinal.mk_lt_aleph0_iff.mpr inferInstance)
   have hd : topologicalRank G = (d : Cardinal) :=
     (Cardinal.cast_toNat_of_lt_aleph0 hrank_lt).symm
   have hAt : TopologicallyGeneratedByAtMost d G :=
@@ -147,14 +147,14 @@ theorem exists_freeProPSource_of_openNormal_schreier_generatorRank
       isCompact_iff_compactSpace.mp W.toOpenSubgroup.isClosed.isCompact
     let fU : (U : Subgroup source.carrier) →ₜ* (W : Subgroup G) :=
       { toMonoidHom :=
-          { toFun := fun a => ⟨f a.1, ⟨a.1, a.2, rfl⟩⟩
+          { toFun := fun a => ⟨f a.val, ⟨a.val, a.property, rfl⟩⟩
             map_one' := Subtype.ext f.map_one
-            map_mul' := fun a b => Subtype.ext (f.map_mul a.1 b.1) }
+            map_mul' := fun a b => Subtype.ext (f.map_mul a.val b.val) }
         continuous_toFun :=
-          (f.continuous_toFun.comp continuous_subtype_val).subtype_mk _ }
+          (f.continuous_toFun.comp continuous_subtypeVal).subtype_mk _ }
     have hfU : Function.Surjective fU := by
       intro y
-      obtain ⟨a, ha, heq⟩ := y.2
+      obtain ⟨a, ha, heq⟩ := y.property
       exact ⟨⟨a, ha⟩, Subtype.ext heq⟩
     have hU : ProC.HasPGroupOpenNormalBasis p (U : Subgroup source.carrier) :=
       ProC.HasOpenNormalBasisInClass.of_isClosed_subgroup

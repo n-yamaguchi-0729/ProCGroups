@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -69,7 +69,7 @@ def openNormalQuotientSubgroupMap
     (N : OpenNormalSubgroup G) (hker : f.toMonoidHom.ker ≤ N.toSubgroup) :
     N.toSubgroup →ₜ* (openNormalQuotientImage f hf N hker).toSubgroup where
   toMonoidHom := f.toMonoidHom.subgroupMap N.toSubgroup
-  continuous_toFun := (f.continuous_toFun.comp continuous_subtype_val).subtype_mk _
+  continuous_toFun := (f.continuous_toFun.comp continuous_subtypeVal).subtype_mk _
 
 omit [IsTopologicalGroup G] [IsTopologicalGroup Q] in
 /-- On every original subgroup element, this is the actual ambient quotient. -/

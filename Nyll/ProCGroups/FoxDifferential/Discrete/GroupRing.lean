@@ -250,45 +250,45 @@ integrating an augmentation-zero group-ring element.
 def augmentationIdealToIdentityDifferentialModule :
     augmentationIdeal H →ₗ[GroupRing H] DifferentialModule (MonoidHom.id H) where
   toFun x :=
-    monoidAlgebraToIdentityCrossedDifferentialModule (S := ℤ) (G := H) x.1
+    monoidAlgebraToIdentityCrossedDifferentialModule (S := ℤ) (G := H) x.val
   map_add' x y := by
     change
-      monoidAlgebraToIdentityCrossedDifferentialModule (S := ℤ) (G := H) (x.1 + y.1) =
-        monoidAlgebraToIdentityCrossedDifferentialModule (S := ℤ) (G := H) x.1 +
-          monoidAlgebraToIdentityCrossedDifferentialModule (S := ℤ) (G := H) y.1
+      monoidAlgebraToIdentityCrossedDifferentialModule (S := ℤ) (G := H) (x.val + y.val) =
+        monoidAlgebraToIdentityCrossedDifferentialModule (S := ℤ) (G := H) x.val +
+          monoidAlgebraToIdentityCrossedDifferentialModule (S := ℤ) (G := H) y.val
     simp only [map_add]
   map_smul' r x := by
     change
-      monoidAlgebraToIdentityCrossedDifferentialModule (S := ℤ) (G := H) (r * x.1) =
-        r • monoidAlgebraToIdentityCrossedDifferentialModule (S := ℤ) (G := H) x.1
+      monoidAlgebraToIdentityCrossedDifferentialModule (S := ℤ) (G := H) (r * x.val) =
+        r • monoidAlgebraToIdentityCrossedDifferentialModule (S := ℤ) (G := H) x.val
     apply identityCrossedDifferentialBoundary_injective (S := ℤ) (G := H)
     have hxaug :
-        (MonoidAlgebra.lift ℤ ℤ H (1 : H →* ℤ)) x.1 = 0 :=
-      (mem_augmentationIdeal_iff (H := H)).1 x.2
+        (MonoidAlgebra.lift ℤ ℤ H (1 : H →* ℤ)) x.val = 0 :=
+      (mem_augmentationIdeal_iff (H := H)).1 x.property
     have hrxaug :
-        (MonoidAlgebra.lift ℤ ℤ H (1 : H →* ℤ)) (r * x.1) = 0 := by
+        (MonoidAlgebra.lift ℤ ℤ H (1 : H →* ℤ)) (r * x.val) = 0 := by
       rw [map_mul, hxaug, mul_zero]
     calc
       identityCrossedDifferentialBoundary (S := ℤ) (G := H)
-          (monoidAlgebraToIdentityCrossedDifferentialModule (S := ℤ) (G := H) (r * x.1)) =
-        r * x.1 := by
+          (monoidAlgebraToIdentityCrossedDifferentialModule (S := ℤ) (G := H) (r * x.val)) =
+        r * x.val := by
           exact
             idCrossedDiffBoundary_monoidAlgebraToModule_of_augmentation_eq_zero
               (S := ℤ) (G := H) hrxaug
       _ =
         r * identityCrossedDifferentialBoundary (S := ℤ) (G := H)
-          (monoidAlgebraToIdentityCrossedDifferentialModule (S := ℤ) (G := H) x.1) := by
+          (monoidAlgebraToIdentityCrossedDifferentialModule (S := ℤ) (G := H) x.val) := by
           exact congrArg (fun z => r * z)
             (idCrossedDiffBoundary_monoidAlgebraToModule_of_augmentation_eq_zero
               (S := ℤ) (G := H) hxaug).symm
       _ =
         identityCrossedDifferentialBoundary (S := ℤ) (G := H)
-          (r • monoidAlgebraToIdentityCrossedDifferentialModule (S := ℤ) (G := H) x.1) := by
+          (r • monoidAlgebraToIdentityCrossedDifferentialModule (S := ℤ) (G := H) x.val) := by
           exact
             (LinearMap.map_smul
               (identityCrossedDifferentialBoundary (S := ℤ) (G := H)) r
               (monoidAlgebraToIdentityCrossedDifferentialModule
-                (S := ℤ) (G := H) x.1)).symm
+                (S := ℤ) (G := H) x.val)).symm
 
 /--
 Composing from the augmentation ideal to the identity differential module and back gives the
@@ -301,11 +301,11 @@ theorem toAugmentationIdeal_augmentationIdealToIdentityDifferentialModule
   apply Subtype.ext
   change
     toGroupRing (MonoidHom.id H)
-        (monoidAlgebraToIdentityCrossedDifferentialModule (S := ℤ) (G := H) x.1) =
-      x.1
+        (monoidAlgebraToIdentityCrossedDifferentialModule (S := ℤ) (G := H) x.val) =
+      x.val
   have hxaug :
-      (MonoidAlgebra.lift ℤ ℤ H (1 : H →* ℤ)) x.1 = 0 :=
-    (mem_augmentationIdeal_iff (H := H)).1 x.2
+      (MonoidAlgebra.lift ℤ ℤ H (1 : H →* ℤ)) x.val = 0 :=
+    (mem_augmentationIdeal_iff (H := H)).1 x.property
   exact
     idCrossedDiffBoundary_monoidAlgebraToModule_of_augmentation_eq_zero
       (S := ℤ) (G := H) hxaug

@@ -36,15 +36,15 @@ theorem subsingleton_of_hasOpenNormalBasisInClass_distinct_primes
   apply hp.eq_one_of_mem_all_openNormalSubgroupInClass
   intro U
   have hQ :=
-    hq.quotient_mem (FiniteGroupClass.pGroup_fullFormation q).melnikovFormation.formation U.1
-  let z : G ⧸ (U.1 : Subgroup G) := QuotientGroup.mk' (U.1 : Subgroup G) x
+    hq.quotient_mem (FiniteGroupClass.pGroup_fullFormation q).melnikovFormation.formation U.val
+  let z : G ⧸ (U.val : Subgroup G) := QuotientGroup.mk' (U.val : Subgroup G) x
   obtain ⟨a, ha⟩ := U.property.2 z
   obtain ⟨b, hb⟩ := hQ.2 z
   have heq : z = 1 := orderOf_eq_one_iff.mp
     (Nat.eq_one_of_dvd_coprimes
       ((Nat.coprime_primes (Fact.out : p.Prime) (Fact.out : q.Prime)).mpr hpq |>.pow a b)
       (orderOf_dvd_of_pow_eq_one ha) (orderOf_dvd_of_pow_eq_one hb))
-  exact (QuotientGroup.eq_one_iff (N := (U.1 : Subgroup G)) x).mp heq
+  exact (QuotientGroup.eq_one_iff (N := (U.val : Subgroup G)) x).mp heq
 
 /-- The maximal pro-q quotient of a pro-p group is trivial for distinct primes. -/
 theorem residualQuotient_subsingleton_of_distinct_primes

@@ -49,14 +49,14 @@ theorem IsSigmaAbFaithful.openSubgroup {sigma : Set ℕ} {G : Type u}
   intro N
   let Hmap : OpenSubgroup G :=
     { toSubgroup := (H : Subgroup (U : Subgroup G)).map (U : Subgroup G).subtype
-      isOpen' := U.isOpen.isOpenMap_subtype_val _ H.isOpen }
+      isOpen' := U.isOpen.isOpenMap_subtypeVal _ H.isOpen }
   have : CompactSpace (Hmap : Subgroup G) :=
     Hmap.isClosed.isClosedEmbedding_subtypeVal.compactSpace
   let e : (H : Subgroup (U : Subgroup G)) ≃* (Hmap : Subgroup G) :=
     (H : Subgroup (U : Subgroup G)).equivMapOfInjective
       (U : Subgroup G).subtype Subtype.val_injective
   have he : Continuous e :=
-    Continuous.subtype_mk (continuous_subtype_val.comp continuous_subtype_val) _
+    Continuous.subtype_mk (continuous_subtypeVal.comp continuous_subtypeVal) _
   let t : (H : Subgroup (U : Subgroup G)) ≃ₜ* (Hmap : Subgroup G) :=
     { toMulEquiv := e
       continuous_toFun := he
@@ -64,7 +64,7 @@ theorem IsSigmaAbFaithful.openSubgroup {sigma : Set ℕ} {G : Type u}
         (e.toEquiv.toHomeomorphOfContinuousClosed he he.isClosedMap).continuous_invFun }
   let Nmap : OpenNormalSubgroup (Hmap : Subgroup G) :=
     ProCGroups.ProC.OpenNormalSubgroup.map
-      (ContinuousMonoidHom.toContinuousMonoidHom t)
+      (ContinuousMonoidHom.ofClass t)
       t.toHomeomorph.isOpenMap t.surjective N
   exact (residualAbelianizationQuotientConjugation_injective_map_iff
     (FiniteGroupClass.sigmaGroup_fullFormation sigma) t

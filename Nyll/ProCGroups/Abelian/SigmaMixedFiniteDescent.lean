@@ -59,7 +59,7 @@ def finiteFirstStageMap (q : G →ₜ* Q) :
   map_one' := Subtype.ext q.map_one
   map_mul' x y := Subtype.ext (q.map_mul x y)
   continuous_toFun :=
-    (q.continuous_toFun.comp continuous_subtype_val).subtype_mk _
+    (q.continuous_toFun.comp continuous_subtypeVal).subtype_mk _
 
 omit [IsTopologicalGroup G] in
 /-- The first-stage subgroup is closed, without any finite generation assumption. -/

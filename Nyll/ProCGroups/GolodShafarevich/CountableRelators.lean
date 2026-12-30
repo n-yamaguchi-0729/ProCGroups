@@ -47,8 +47,7 @@ private theorem range_addCases_prefix
           (left := a) (right := fun i : Fin N => f i) j).symm⟩
   · rintro (⟨i, rfl⟩ | ⟨n, hn, rfl⟩)
     · exact ⟨Fin.castAdd N i, Fin.addCases_left _⟩
-    · refine ⟨Fin.natAdd r ⟨n, by simpa using hn⟩, ?_⟩
-      exact Fin.addCases_right _
+    · exact ⟨Fin.natAdd r ⟨n, Finset.mem_range.mp hn⟩, Fin.addCases_right _⟩
 
 namespace FiniteProPPresentation
 
@@ -108,16 +107,17 @@ theorem infinite_quotient_of_countable_relator_budget
           rw [QuotientGroup.ker_mk', hrange, hN]⟩ }
   have hdepth : ∀ i, P'.RelatorZassenhausDepthAtLeast (depth i) i := by
     intro i
+    change ZassenhausDepthAtLeast p (depth i) (rel i)
     refine Fin.addCases ?_ ?_ i
     · intro j
-      simpa [P', depth, rel, RelatorZassenhausDepthAtLeast] using hν₀ j
+      simpa only [depth, rel, Fin.addCases_left, RelatorZassenhausDepthAtLeast] using hν₀ j
     · intro j
-      simpa [P', depth, rel, RelatorZassenhausDepthAtLeast] using hν j
+      simpa only [depth, rel, Fin.addCases_right] using hν j
   have hpos := P'.finite_gsPolynomial_pos depth hdepth ht0 ht1
   have hsum : (∑ i : Fin (r + N), t ^ depth i) =
       (∑ i : Fin r, t ^ ν₀ i) + (∑ i : Fin N, t ^ ν i) := by
     rw [Fin.sum_univ_add]
-    simp [depth]
+    simp only [Fin.addCases_left, Fin.addCases_right, depth]
   rw [hsum, ← add_assoc] at hpos
   exact (not_lt_of_ge (hbudget N)) hpos
 

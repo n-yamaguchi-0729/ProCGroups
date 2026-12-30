@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -42,7 +42,7 @@ theorem normalSubgroup_eq_bot_of_le_openNormal_frattini
     ProCGroups.ProC.OpenNormalSubgroup.normalCore_le U
   let f : (N : Subgroup G) →ₜ* U.toSubgroup :=
     { toMonoidHom := Subgroup.inclusion hNU
-      continuous_toFun := continuous_subtype_val.subtype_mk _ }
+      continuous_toFun := continuous_subtypeVal.subtype_mk _ }
   intro x hx
   obtain ⟨y, hy, hyx⟩ := hmin N hRN hx
   refine ⟨f y, ?_, hyx⟩

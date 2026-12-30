@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -37,8 +37,8 @@ def map (sigma : Set ℕ) (f : G →ₜ* H) :
 of the actual mixed quotients. -/
 def congr (sigma : Set ℕ) (e : G ≃ₜ* H) :
     Quotient (G := G) sigma ≃ₜ* Quotient (G := H) sigma := by
-  let f := map sigma (ContinuousMonoidHom.toContinuousMonoidHom e)
-  let g := map sigma (ContinuousMonoidHom.toContinuousMonoidHom e.symm)
+  let f := map sigma (ContinuousMonoidHom.ofClass e)
+  let g := map sigma (ContinuousMonoidHom.ofClass e.symm)
   apply ContinuousMulEquiv.ofHomInv f g
   · intro x
     obtain ⟨v, rfl⟩ := QuotientGroup.mk'_surjective (kernel sigma G) x

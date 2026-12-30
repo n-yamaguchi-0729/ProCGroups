@@ -139,7 +139,7 @@ instance openSubgroupIndexActionRange_mulAction
     {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
     (H : OpenSubgroup G) {n : ℕ} (hn : Nat.card (G ⧸ (H : Subgroup G)) = n) :
     MulAction (openSubgroupIndexActionRange (G := G) H hn) (Fin n) where
-  smul g i := g.down.1 i
+  smul g i := g.down.val i
   one_smul i := by
     rfl
   mul_smul g h i := by
@@ -150,7 +150,7 @@ instance openSubgroupIndexActionRange_mulAction
     {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
     (H : OpenSubgroup G) {n : ℕ} (hn : Nat.card (G ⧸ (H : Subgroup G)) = n)
     (g : openSubgroupIndexActionRange (G := G) H hn) (i : Fin n) :
-    g • i = g.down.1 i :=
+    g • i = g.down.val i :=
   rfl
 
 /-- The inverse transported permutation action of the coset-permutation image on the quotient. -/
@@ -163,7 +163,7 @@ noncomputable def openSubgroupIndexActionRange_leftQuotient_smul
     let e := ProCGroups.FiniteGeneration.openSubgroupIndexEquiv
       (G := G) (H : Subgroup G)
       (Subgroup.quotient_finite_of_isOpen (H : Subgroup G) H.isOpen') hn
-    e.symm (g.down.1 (e q))
+    e.symm (g.down.val (e q))
 
 /-- The finite permutation action evaluates on a coset by applying the represented group element. -/
 @[simp 900] theorem openSubgroupIndexActionRange_leftQuotientMulAction_apply
@@ -173,7 +173,7 @@ noncomputable def openSubgroupIndexActionRange_leftQuotient_smul
     let e := ProCGroups.FiniteGeneration.openSubgroupIndexEquiv
       (G := G) (H : Subgroup G)
       (Subgroup.quotient_finite_of_isOpen (H : Subgroup G) H.isOpen') hn
-    e (openSubgroupIndexActionRange_leftQuotient_smul (G := G) H hn g q) = g.down.1 (e q) := by
+    e (openSubgroupIndexActionRange_leftQuotient_smul (G := G) H hn g q) = g.down.val (e q) := by
   simp only [openSubgroupIndexActionRange_leftQuotient_smul, ContinuousMonoidHom.coe_toMonoidHom,
   Equiv.apply_symm_apply]
 

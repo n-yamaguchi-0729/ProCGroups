@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -40,9 +40,7 @@ variable (hμ : IsEpimorphicallyFreeProCGroupOnConvergingSet
 local notation "𝓜" => MaxSolvQuot P 2
 local notation "S" => actualFreeProPBasisData hμ
 
-local instance : TotallyDisconnectedSpace 𝓜 :=
-  ProCGroups.totallyDisconnectedSpace_quotient_closedNormal
-    (topDerivedTop P 2) (inferInstance : IsClosed (topDerivedTop P 2 : Set P))
+attribute [local instance] CrowellExactSequence.totallyDisconnectedSpace_maxSolvQuot
 
 include hμ in
 /-- The full closed cyclic subgroup of a marked free generator is self-normalizing. -/

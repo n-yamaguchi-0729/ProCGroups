@@ -43,10 +43,10 @@ def subgroupMapContinuousMulEquiv (e : G ≃ₜ* H) (N : Subgroup G) :
   toMulEquiv := e.toMulEquiv.subgroupMap N
   continuous_toFun := by
     apply Continuous.subtype_mk
-    exact e.continuous_toFun.comp continuous_subtype_val
+    exact e.continuous_toFun.comp continuous_subtypeVal
   continuous_invFun := by
     apply Continuous.subtype_mk
-    exact e.symm.continuous_toFun.comp continuous_subtype_val
+    exact e.symm.continuous_toFun.comp continuous_subtypeVal
 
 /-- An ambient equivalence carries a normal subgroup to a normal subgroup. -/
 theorem subgroupMap_normal (e : G ≃ₜ* H) (N : Subgroup G) [h : N.Normal] :

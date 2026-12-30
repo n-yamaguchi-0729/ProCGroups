@@ -55,7 +55,7 @@ def primePowerCompletedGroupAlgebraMap
         (i.1, completedGroupAlgebraComapIndex (G := G) (H := H) ψ i.2) ≤
           (j.1, completedGroupAlgebraComapIndex (G := G) (H := H) ψ j.2) :=
       ⟨hij.1, completedGroupAlgebraComapIndex_mono (G := G) (H := H) ψ hij.2⟩
-    have hx := x.2
+    have hx := x.property
       (i.1, completedGroupAlgebraComapIndex (G := G) (H := H) ψ i.2)
       (j.1, completedGroupAlgebraComapIndex (G := G) (H := H) ψ j.2)
       hsource
@@ -158,7 +158,7 @@ theorem continuous_primePowerCompletedGroupAlgebraMap
   let : ∀ i : PrimePowerCompletedGroupAlgebraIndex G, TopologicalSpace (T.X i) :=
     fun i => T.topologicalSpace i
   refine Continuous.subtype_mk (continuous_pi fun i => ?_) (fun x =>
-    (primePowerCompletedGroupAlgebraMap (ℓ := ℓ) (G := G) (H := H) ψ x).2)
+    (primePowerCompletedGroupAlgebraMap (ℓ := ℓ) (G := G) (H := H) ψ x).property)
   let sourceIndex : PrimePowerCompletedGroupAlgebraIndex G :=
     (i.1, completedGroupAlgebraComapIndex (G := G) (H := H) ψ i.2)
   let : TopologicalSpace (PrimePowerCompletedGroupAlgebraStage ℓ G sourceIndex) :=

@@ -97,12 +97,12 @@ theorem foxAlgebraicStagePrimePowerSourceCompletedIndex_le_targetQuotientComap
   change foxCommutatorPowerSubgroup (F := FreeGroup X) N (ℓ ^ j.1) ≤
     Subgroup.comap
       (foxAlgebraicStageTargetQuotientContinuousMonoidHom (X := X) N).toMonoidHom
-      (((OrderDual.ofDual j.2).1 :
+      (((OrderDual.ofDual j.2).val :
         OpenNormalSubgroup (foxAlgebraicStageTargetQuotient (X := X) N)) :
         Subgroup (foxAlgebraicStageTargetQuotient (X := X) N))
   intro g hg
   change QuotientGroup.mk' N g ∈
-    (((OrderDual.ofDual j.2).1 :
+    (((OrderDual.ofDual j.2).val :
       OpenNormalSubgroup (foxAlgebraicStageTargetQuotient (X := X) N)) :
       Subgroup (foxAlgebraicStageTargetQuotient (X := X) N))
   have hgN : g ∈ N :=

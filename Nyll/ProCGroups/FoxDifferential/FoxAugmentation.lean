@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -259,10 +259,15 @@ theorem constantCoeff_chosenPowerSeriesInverse (a : Λ) :
   rw [RingEquiv.apply_symm_apply] at h
   exact h.symm
 
-local instance : TotallyDisconnectedSpace 𝓐 :=
+/-- The topological abelianization of a profinite group is totally disconnected. -/
+theorem totallyDisconnectedSpace_topologicalAbelianization
+    {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+    [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] :
+    TotallyDisconnectedSpace (TopologicalAbelianization G) :=
   ProCGroups.totallyDisconnectedSpace_quotient_closedNormal
-    (Subgroup.closedCommutator sourceData.carrier)
-    (Subgroup.isClosed_closedCommutator sourceData.carrier)
+    (Subgroup.closedCommutator G) (Subgroup.isClosed_closedCommutator G)
+
+attribute [local instance] totallyDisconnectedSpace_topologicalAbelianization
 
 /-- The original abelianization inherits its pro-p basis from the actual free group. -/
 theorem freeProPAbelian_hasOpenNormalBasis :

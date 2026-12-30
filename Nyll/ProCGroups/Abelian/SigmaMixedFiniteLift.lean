@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -45,7 +45,7 @@ def relativeFirstStageMap
     exact hev.trans (TopologicalAbelianization.mk_eq_one_iff.mpr hb)⟩
   map_one' := Subtype.ext (map_one s)
   map_mul' b c := Subtype.ext (map_mul s (b : B) (c : B))
-  continuous_toFun := (s.continuous_toFun.comp continuous_subtype_val).subtype_mk _
+  continuous_toFun := (s.continuous_toFun.comp continuous_subtypeVal).subtype_mk _
 
 variable {B T Q : Type u}
   [Group B] [TopologicalSpace B] [IsTopologicalGroup B] [CompactSpace B]
@@ -132,8 +132,8 @@ private theorem relativeFirstStage_kerMap_normal [CompactSpace T]
   let cQ (b : B) := Subgroup.conjNormalContinuousMulEquiv Q' (q b)
   have : (S).Normal := Subgroup.Normal.comap inferInstance _
   have hconj (b : B) (z : D) : d (c b z) = cQ b (d z) := by
-    have h : d.comp (ContinuousMonoidHom.toContinuousMonoidHom (c b)) =
-        (ContinuousMonoidHom.toContinuousMonoidHom (cQ b)).comp d := by
+    have h : d.comp (ContinuousMonoidHom.ofClass (c b)) =
+        (ContinuousMonoidHom.ofClass (cQ b)).comp d := by
       apply relativeFirstStage_comp_injective s q a ha sigma hQ hs
       intro w
       let cw := Subgroup.conjNormalContinuousMulEquiv S b w
@@ -170,7 +170,7 @@ theorem existsUnique_finiteMixedLift_of_firstStageComparison
   let e := ContinuousMulEquiv.ofBijectiveCompactToT2
     f.toMonoidHom f.continuous_toFun hs
   let d : D →ₜ* Q' := (finiteFirstStageLift sigma q hQ).comp
-    ((ContinuousMonoidHom.toContinuousMonoidHom e.symm).comp
+    ((ContinuousMonoidHom.ofClass e.symm).comp
       (AbelianProSigmaQuotient.mk sigma D))
   have hd (b : S) : d (sD b) = qD b := by
     change finiteFirstStageLift sigma q hQ
@@ -180,7 +180,7 @@ theorem existsUnique_finiteMixedLift_of_firstStageComparison
   let N := d.toMonoidHom.ker.map (D).subtype
   have : N.Normal := relativeFirstStage_kerMap_normal s q a ha sigma hq hQ hs.2 d hd
   have hN : IsClosed (N : Set T) :=
-    (ContinuousMonoidHom.isClosed_ker a).isClosedMap_subtype_val _
+    (ContinuousMonoidHom.isClosed_ker a).isClosedMap_subtypeVal _
       (ContinuousMonoidHom.isClosed_ker d)
   let π : T →ₜ* T ⧸ N := ⟨QuotientGroup.mk' N, QuotientGroup.continuous_mk⟩
   let g := π.comp s
@@ -246,7 +246,7 @@ theorem existsUnique_finiteMixedLift_of_firstStageComparison
         ((DFunLike.congr_fun hk (z : T)).trans z.property)⟩
       map_one' := Subtype.ext (map_one k)
       map_mul' z w := Subtype.ext (map_mul k (z : T) (w : T))
-      continuous_toFun := (k.continuous_toFun.comp continuous_subtype_val).subtype_mk _ }
+      continuous_toFun := (k.continuous_toFun.comp continuous_subtypeVal).subtype_mk _ }
   have hrD : restrict r' hr'.2 = restrict r hra := by
     apply relativeFirstStage_comp_injective s q a ha sigma hQ hs.2
     intro b

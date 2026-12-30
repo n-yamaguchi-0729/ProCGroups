@@ -140,7 +140,7 @@ theorem zcToCompletedGroupAlgebra_mem_standardAugmentationIdeal
     zcToCompletedGroupAlgebra C ψ x ∈
       zcCompletedGroupAlgebraStandardAugmentationIdeal C H := by
   simpa [zcToStdAugIdeal_val] using
-    (zcToStdAugIdeal C H ψ x).2
+    (zcToStdAugIdeal C H ψ x).property
 
 /--
 The range of the completed Fox tail is contained in the algebraic standard
@@ -187,7 +187,7 @@ theorem zcToStdAugIdeal_surjective_of_surjective
         LinearMap.range (zcToCompletedGroupAlgebra C ψ) := by
     rw [zcToCompletedGroupAlgebra_range_eq_standardAugmentationIdeal_of_surjective
       C H ψ hψ]
-    exact y.2
+    exact y.property
   rcases hy with ⟨x, hx⟩
   refine ⟨x, Subtype.ext ?_⟩
   simpa [zcToStdAugIdeal_val] using hx

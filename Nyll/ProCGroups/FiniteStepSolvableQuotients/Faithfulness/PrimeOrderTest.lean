@@ -61,7 +61,7 @@ theorem exists_prime_quotient_trivial_action_of_not_injective
       isOpen' := (isOpen_discrete (C : Set Q)).preimage π.continuous_toFun }
   let J : OpenSubgroup G :=
     { toSubgroup := (P : Subgroup ↥(H : Subgroup G)).map (H : Subgroup G).subtype
-      isOpen' := H.isOpen.isOpenMap_subtype_val _ P.isOpen }
+      isOpen' := H.isOpen.isOpenMap_subtypeVal _ P.isOpen }
   have hJH : (J : Subgroup G) ≤ (H : Subgroup G) := by
     intro g hg
     obtain ⟨h, hh, hhg⟩ := hg
@@ -71,7 +71,7 @@ theorem exists_prime_quotient_trivial_action_of_not_injective
       map_one' := rfl
       map_mul' := fun g k => rfl
       continuous_toFun :=
-        Continuous.subtype_mk continuous_subtype_val (fun g => hJH g.property) }
+        Continuous.subtype_mk continuous_subtypeVal (fun g => hJH g.property) }
   have hjP : ∀ g : ↥(J : Subgroup G), j g ∈ (P : Subgroup ↥(H : Subgroup G)) := by
     intro g
     obtain ⟨h, hh, hhg⟩ := g.property
@@ -127,10 +127,10 @@ theorem exists_prime_quotient_trivial_action_of_not_injective
           right_inv := fun n => Subtype.ext (Subtype.ext rfl)
           map_mul' := fun m k => Subtype.ext (map_mul j m.val k.val) }
       continuous_toFun :=
-        Continuous.subtype_mk (j.continuous_toFun.comp continuous_subtype_val) hMtoN
+        Continuous.subtype_mk (j.continuous_toFun.comp continuous_subtypeVal) hMtoN
       continuous_invFun :=
         Continuous.subtype_mk
-          (Continuous.subtype_mk (continuous_subtype_val.comp continuous_subtype_val)
+          (Continuous.subtype_mk (continuous_subtypeVal.comp continuous_subtypeVal)
             (fun n => ⟨n.val, hNtoP n, rfl⟩)) hliftN }
   refine ⟨J, M, hMcard.symm ▸ hCprime, ?_⟩
   apply MonoidHom.ext

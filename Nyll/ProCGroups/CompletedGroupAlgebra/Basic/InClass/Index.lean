@@ -50,7 +50,7 @@ theorem finite_completedGroupAlgebraQuotientInClass
     (C : ProCGroups.FiniteGroupClass.{v})
     (U : CompletedGroupAlgebraIndexInClass G C) :
     Finite (CompletedGroupAlgebraQuotientInClass G C U) :=
-  C.finite (OrderDual.ofDual U).2
+  C.finite (OrderDual.ofDual U).property
 
 /-- The terminal \(C\)-indexed completed-group-algebra quotient, corresponding to \(G/G\). -/
 def terminalCompletedGroupAlgebraIndexInClass
@@ -66,7 +66,7 @@ theorem terminalCompletedGroupAlgebraIndexInClass_le
     [ProCGroups.FiniteGroupClass.ContainsTrivialQuotients C]
     (U : CompletedGroupAlgebraIndexInClass G C) :
     terminalCompletedGroupAlgebraIndexInClass (G := G) C ≤ U := by
-  change ((OrderDual.ofDual U).1 : Subgroup G) ≤ (⊤ : Subgroup G)
+  change ((OrderDual.ofDual U).val : Subgroup G) ≤ (⊤ : Subgroup G)
   exact le_top
 
 variable (R : Type u) [CommRing R]

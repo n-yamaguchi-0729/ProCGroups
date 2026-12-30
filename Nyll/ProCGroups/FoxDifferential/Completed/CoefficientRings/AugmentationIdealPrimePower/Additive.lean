@@ -61,24 +61,24 @@ instance instAddPrimePowerCompletedGroupAlgebraAugmentationIdeal :
     Add (PrimePowerCompletedGroupAlgebraAugmentationIdeal ℓ G) where
   add x y := ⟨fun i =>
       (show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) i
-        from x.1 i) +
+        from x.val i) +
         (show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) i
-          from y.1 i), by
+          from y.val i), by
     intro i j hij
     apply Subtype.ext
     change primePowerCompletedGroupAlgebraTransition (ℓ := ℓ) (G := G) hij
         (((show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) j
-            from x.1 j) : PrimePowerCompletedGroupAlgebraStage ℓ G j) +
+            from x.val j) : PrimePowerCompletedGroupAlgebraStage ℓ G j) +
           ((show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) j
-            from y.1 j) : PrimePowerCompletedGroupAlgebraStage ℓ G j)) =
+            from y.val j) : PrimePowerCompletedGroupAlgebraStage ℓ G j)) =
       (((show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) i
-          from x.1 i) : PrimePowerCompletedGroupAlgebraStage ℓ G i) +
+          from x.val i) : PrimePowerCompletedGroupAlgebraStage ℓ G i) +
         ((show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) i
-          from y.1 i) : PrimePowerCompletedGroupAlgebraStage ℓ G i))
+          from y.val i) : PrimePowerCompletedGroupAlgebraStage ℓ G i))
     rw [map_add]
     exact congrArg₂ HAdd.hAdd
-      (congrArg Subtype.val (x.2 i j hij))
-      (congrArg Subtype.val (y.2 i j hij))⟩
+      (congrArg Subtype.val (x.property i j hij))
+      (congrArg Subtype.val (y.property i j hij))⟩
 
 /--
 Coordinatewise zero and addition on the prime-power completed augmentation ideal satisfy the
@@ -93,9 +93,11 @@ instance instAddZeroClassPrimePowerCompletedGroupAlgebraAugmentationIdeal :
     funext i
     apply Subtype.ext
     change (0 : PrimePowerCompletedGroupAlgebraStage ℓ G i) +
-      ((show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) i from x.1 i) :
+      ((show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ)
+        (G := G) i from x.val i) :
         PrimePowerCompletedGroupAlgebraStage ℓ G i) =
-      ((show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) i from x.1 i) :
+      ((show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ)
+        (G := G) i from x.val i) :
         PrimePowerCompletedGroupAlgebraStage ℓ G i)
     simp only [zero_add]
   add_zero x := by
@@ -103,10 +105,11 @@ instance instAddZeroClassPrimePowerCompletedGroupAlgebraAugmentationIdeal :
     funext i
     apply Subtype.ext
     change ((show primePowerCompletedGroupAlgebraStageAugmentationIdeal
-        (ℓ := ℓ) (G := G) i from x.1 i) :
+        (ℓ := ℓ) (G := G) i from x.val i) :
         PrimePowerCompletedGroupAlgebraStage ℓ G i) +
       (0 : PrimePowerCompletedGroupAlgebraStage ℓ G i) =
-      ((show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) i from x.1 i) :
+      ((show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ)
+        (G := G) i from x.val i) :
         PrimePowerCompletedGroupAlgebraStage ℓ G i)
     simp only [add_zero]
 
@@ -118,16 +121,16 @@ instance instNegPrimePowerCompletedGroupAlgebraAugmentationIdeal :
     Neg (PrimePowerCompletedGroupAlgebraAugmentationIdeal ℓ G) where
   neg x := ⟨fun i =>
     -(show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) i
-      from x.1 i), by
+      from x.val i), by
     intro i j hij
     apply Subtype.ext
     change primePowerCompletedGroupAlgebraTransition (ℓ := ℓ) (G := G) hij
         (-(((show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) j
-            from x.1 j) : PrimePowerCompletedGroupAlgebraStage ℓ G j))) =
+            from x.val j) : PrimePowerCompletedGroupAlgebraStage ℓ G j))) =
       -(((show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) i
-          from x.1 i) : PrimePowerCompletedGroupAlgebraStage ℓ G i))
+          from x.val i) : PrimePowerCompletedGroupAlgebraStage ℓ G i))
     rw [map_neg]
-    exact congrArg Neg.neg (congrArg Subtype.val (x.2 i j hij))⟩
+    exact congrArg Neg.neg (congrArg Subtype.val (x.property i j hij))⟩
 
 /--
 Subtraction on the prime-power completed augmentation ideal is defined coordinatewise through
@@ -137,24 +140,24 @@ instance instSubPrimePowerCompletedGroupAlgebraAugmentationIdeal :
     Sub (PrimePowerCompletedGroupAlgebraAugmentationIdeal ℓ G) where
   sub x y := ⟨fun i =>
       (show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) i
-        from x.1 i) -
+        from x.val i) -
         (show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) i
-          from y.1 i), by
+          from y.val i), by
     intro i j hij
     apply Subtype.ext
     change primePowerCompletedGroupAlgebraTransition (ℓ := ℓ) (G := G) hij
         ((((show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) j
-            from x.1 j) : PrimePowerCompletedGroupAlgebraStage ℓ G j)) -
+            from x.val j) : PrimePowerCompletedGroupAlgebraStage ℓ G j)) -
           (((show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) j
-            from y.1 j) : PrimePowerCompletedGroupAlgebraStage ℓ G j))) =
+            from y.val j) : PrimePowerCompletedGroupAlgebraStage ℓ G j))) =
       ((((show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) i
-            from x.1 i) : PrimePowerCompletedGroupAlgebraStage ℓ G i)) -
+            from x.val i) : PrimePowerCompletedGroupAlgebraStage ℓ G i)) -
         (((show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) i
-            from y.1 i) : PrimePowerCompletedGroupAlgebraStage ℓ G i)))
+            from y.val i) : PrimePowerCompletedGroupAlgebraStage ℓ G i)))
     rw [map_sub]
     exact congrArg₂ HSub.hSub
-      (congrArg Subtype.val (x.2 i j hij))
-      (congrArg Subtype.val (y.2 i j hij))⟩
+      (congrArg Subtype.val (x.property i j hij))
+      (congrArg Subtype.val (y.property i j hij))⟩
 
 /--
 The prime-power completed augmentation ideal carries natural-number scalar multiplication
@@ -164,16 +167,16 @@ instance instSMulNatPrimePowerCompletedGroupAlgebraAugmentationIdeal :
     SMul ℕ (PrimePowerCompletedGroupAlgebraAugmentationIdeal ℓ G) where
   smul m x := ⟨fun i =>
     m • (show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) i
-      from x.1 i), by
+      from x.val i), by
     intro i j hij
     apply Subtype.ext
     change primePowerCompletedGroupAlgebraTransition (ℓ := ℓ) (G := G) hij
         (m • (((show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) j
-            from x.1 j) : PrimePowerCompletedGroupAlgebraStage ℓ G j))) =
+            from x.val j) : PrimePowerCompletedGroupAlgebraStage ℓ G j))) =
       m • (((show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) i
-          from x.1 i) : PrimePowerCompletedGroupAlgebraStage ℓ G i))
+          from x.val i) : PrimePowerCompletedGroupAlgebraStage ℓ G i))
     rw [map_nsmul]
-    exact congrArg (m • ·) (congrArg Subtype.val (x.2 i j hij))⟩
+    exact congrArg (m • ·) (congrArg Subtype.val (x.property i j hij))⟩
 
 /--
 The prime-power completed augmentation ideal carries integer scalar multiplication
@@ -183,16 +186,16 @@ instance instSMulIntPrimePowerCompletedGroupAlgebraAugmentationIdeal :
     SMul ℤ (PrimePowerCompletedGroupAlgebraAugmentationIdeal ℓ G) where
   smul m x := ⟨fun i =>
     m • (show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) i
-      from x.1 i), by
+      from x.val i), by
     intro i j hij
     apply Subtype.ext
     change primePowerCompletedGroupAlgebraTransition (ℓ := ℓ) (G := G) hij
         (m • (((show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) j
-            from x.1 j) : PrimePowerCompletedGroupAlgebraStage ℓ G j))) =
+            from x.val j) : PrimePowerCompletedGroupAlgebraStage ℓ G j))) =
       m • (((show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) i
-          from x.1 i) : PrimePowerCompletedGroupAlgebraStage ℓ G i))
+          from x.val i) : PrimePowerCompletedGroupAlgebraStage ℓ G i))
     rw [map_zsmul]
-    exact congrArg (m • ·) (congrArg Subtype.val (x.2 i j hij))⟩
+    exact congrArg (m • ·) (congrArg Subtype.val (x.property i j hij))⟩
 
 /--
 Each finite-stage prime-power augmentation ideal inherits an additive commutative group structure

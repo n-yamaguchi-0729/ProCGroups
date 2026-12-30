@@ -479,7 +479,8 @@ omit [IsTopologicalGroup H] [IsTopologicalGroup H₁] [IsTopologicalGroup H₂] 
     (β₁ : H →ₜ* H₁) (β₂ : H →ₜ* H₂)
     (hpo : HasProfiniteTestPushoutProperty β₁ β₂ α₁ α₂)
     (hpo' : HasProfiniteTestPushoutProperty β₁ β₂ α₁' α₂')
-    : ((pushoutContEquivOfIsPushout β₁ β₂ hpo hpo' : G →ₜ* G').comp α₁) = α₁' := by
+    : ((ContinuousMonoidHom.ofClass
+        (pushoutContEquivOfIsPushout β₁ β₂ hpo hpo')).comp α₁) = α₁' := by
   change (pushoutContMapOfIsPushout β₁ β₂ hpo hpo').comp α₁ = α₁'
   exact pushoutContMapOfIsPushout_left β₁ β₂ hpo hpo'
 
@@ -492,7 +493,8 @@ omit [IsTopologicalGroup H] [IsTopologicalGroup H₁] [IsTopologicalGroup H₂] 
     (β₁ : H →ₜ* H₁) (β₂ : H →ₜ* H₂)
     (hpo : HasProfiniteTestPushoutProperty β₁ β₂ α₁ α₂)
     (hpo' : HasProfiniteTestPushoutProperty β₁ β₂ α₁' α₂')
-    : ((pushoutContEquivOfIsPushout β₁ β₂ hpo hpo' : G →ₜ* G').comp α₂) = α₂' := by
+    : ((ContinuousMonoidHom.ofClass
+        (pushoutContEquivOfIsPushout β₁ β₂ hpo hpo')).comp α₂) = α₂' := by
   change (pushoutContMapOfIsPushout β₁ β₂ hpo hpo').comp α₂ = α₂'
   exact pushoutContMapOfIsPushout_right β₁ β₂ hpo hpo'
 
@@ -504,12 +506,13 @@ omit [IsTopologicalGroup H] [IsTopologicalGroup H₁] [IsTopologicalGroup H₂] 
     (β₁ : H →ₜ* H₁) (β₂ : H →ₜ* H₂)
     (hpo : HasProfiniteTestPushoutProperty β₁ β₂ α₁ α₂)
     (hpo' : HasProfiniteTestPushoutProperty β₁ β₂ α₁' α₂')
-    : (((pushoutContEquivOfIsPushout β₁ β₂ hpo hpo').symm : G' →ₜ* G).comp α₁') = α₁ := by
+    : ((ContinuousMonoidHom.ofClass
+        (pushoutContEquivOfIsPushout β₁ β₂ hpo hpo').symm).comp α₁') = α₁ := by
   ext x
   let e := pushoutContEquivOfIsPushout β₁ β₂ hpo hpo'
   exact e.injective <| by
     calc
-      e ((((e.symm : G' →ₜ* G).comp α₁') x)) = α₁' x := by
+      e ((((ContinuousMonoidHom.ofClass e.symm).comp α₁') x)) = α₁' x := by
         change e (e.symm (α₁' x)) = α₁' x
         simp only [ContinuousMulEquiv.apply_symm_apply]
       _ = e (α₁ x) := by
@@ -530,12 +533,13 @@ omit [IsTopologicalGroup H] [IsTopologicalGroup H₁] [IsTopologicalGroup H₂] 
     (β₁ : H →ₜ* H₁) (β₂ : H →ₜ* H₂)
     (hpo : HasProfiniteTestPushoutProperty β₁ β₂ α₁ α₂)
     (hpo' : HasProfiniteTestPushoutProperty β₁ β₂ α₁' α₂')
-    : (((pushoutContEquivOfIsPushout β₁ β₂ hpo hpo').symm : G' →ₜ* G).comp α₂') = α₂ := by
+    : ((ContinuousMonoidHom.ofClass
+        (pushoutContEquivOfIsPushout β₁ β₂ hpo hpo').symm).comp α₂') = α₂ := by
   ext x
   let e := pushoutContEquivOfIsPushout β₁ β₂ hpo hpo'
   exact e.injective <| by
     calc
-      e ((((e.symm : G' →ₜ* G).comp α₂') x)) = α₂' x := by
+      e ((((ContinuousMonoidHom.ofClass e.symm).comp α₂') x)) = α₂' x := by
         change e (e.symm (α₂' x)) = α₂' x
         simp only [ContinuousMulEquiv.apply_symm_apply]
       _ = e (α₂ x) := by

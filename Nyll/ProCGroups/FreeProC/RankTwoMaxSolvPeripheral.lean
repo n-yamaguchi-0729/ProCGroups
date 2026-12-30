@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -77,7 +77,7 @@ theorem exists_conjugation_of_rankTwoMaxSolvPeripheralIA
     rw [← hd]
     exact ⟨w, (Subgroup.zpowers w).le_topologicalClosure (Subgroup.mem_zpowers w), rfl⟩
   obtain ⟨k, hk⟩ := exists_conjugation_of_rankTwoMetabelianPeripheralIA D hr
-    (ContinuousMonoidHom.toContinuousMonoidHom d) hAb' hPer
+    (ContinuousMonoidHom.ofClass d) hAb' hPer
   exact ⟨k, hk⟩
 
 end ProCGroups.FreeProC

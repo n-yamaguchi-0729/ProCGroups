@@ -17,12 +17,15 @@ weak.linter.mathlibStandardSet = true
 name = "mathlib"
 scope = "leanprover-community"
 git = "https://github.com/leanprover-community/mathlib4.git"
-rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+rev = "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
 
-# All sources share one library configuration and the package-wide checks.
+[[require]]
+name = "Stacks"
+git = "https://github.com/n-yamaguchi-0729/Stacks.git"
+rev = "eb0a4de82637b391b4d9847df34c25de628507db"
+
 [[lean_lib]]
 name = "Nyll"
-# Performance-only compiler threads; excluded from incremental build hashes.
 weakLeanArgs = ["-j1"]
 globs = [
   "Nyll.All",

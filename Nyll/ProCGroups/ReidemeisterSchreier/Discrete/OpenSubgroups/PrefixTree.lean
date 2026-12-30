@@ -115,8 +115,8 @@ noncomputable def schreierPrefixTree {X : Type u} [DecidableEq X]
             prefixParent_mem_of_mem (X := X) hT tb.property⟩
           a.back = pb ∧
             match e with
-            | Sum.inl g => (FreeGroup.toWord (tb : FreeGroup X)).getLast hw = (g.1, true)
-            | Sum.inr g => (FreeGroup.toWord (tb : FreeGroup X)).getLast hw = (g.1, false) }
+            | Sum.inl g => (FreeGroup.toWord (tb : FreeGroup X)).getLast hw = (g.val, true)
+            | Sum.inr g => (FreeGroup.toWord (tb : FreeGroup X)).getLast hw = (g.val, false) }
 
 /--
 Membership in the left branch of the Schreier prefix tree is equivalent to the displayed prefix
@@ -140,7 +140,7 @@ theorem mem_schreierPrefixTree_inl_iff {X : Type u} [DecidableEq X]
           let pb : T := ⟨FreeGroup.prefixParent (tb : FreeGroup X),
             prefixParent_mem_of_mem (X := X) hT tb.property⟩
           a.back = pb ∧
-            (FreeGroup.toWord (tb : FreeGroup X)).getLast hw = (g.1, true) := by
+            (FreeGroup.toWord (tb : FreeGroup X)).getLast hw = (g.val, true) := by
   intro a b g
   rfl
 
@@ -166,7 +166,7 @@ theorem mem_schreierPrefixTree_inr_iff {X : Type u} [DecidableEq X]
           let pb : T := ⟨FreeGroup.prefixParent (tb : FreeGroup X),
             prefixParent_mem_of_mem (X := X) hT tb.property⟩
           a.back = pb ∧
-            (FreeGroup.toWord (tb : FreeGroup X)).getLast hw = (g.1, false) := by
+            (FreeGroup.toWord (tb : FreeGroup X)).getLast hw = (g.val, false) := by
   intro a b g
   rfl
 
@@ -334,43 +334,43 @@ lemma schreierPrefixTree_unique_arrow {X : Type u} [DecidableEq X]
     | inl ge =>
         cases f0 with
         | inl gf =>
-            have hxeq : ge.1 = gf.1 := by
-              have hlast : (ge.1, true) = (gf.1, true) := by
+            have hxeq : ge.val = gf.val := by
+              have hlast : (ge.val, true) = (gf.val, true) := by
                 calc
-                  (ge.1, true) = (FreeGroup.toWord (tc : FreeGroup X)).getLast hwe := by
+                  (ge.val, true) = (FreeGroup.toWord (tc : FreeGroup X)).getLast hwe := by
                     simpa [tc] using hlast_e.symm
-                  _ = (gf.1, true) := by simpa [tc] using hlast_f
+                  _ = (gf.val, true) := by simpa [tc] using hlast_f
               exact congrArg Prod.fst hlast
             have hgegf : ge = gf := Subtype.ext hxeq
             subst hgegf
             rfl
         | inr gf =>
             exfalso
-            have hlast : (ge.1, true) = (gf.1, false) := by
+            have hlast : (ge.val, true) = (gf.val, false) := by
               calc
-                (ge.1, true) = (FreeGroup.toWord (tc : FreeGroup X)).getLast hwe := by
+                (ge.val, true) = (FreeGroup.toWord (tc : FreeGroup X)).getLast hwe := by
                   simpa [tc] using hlast_e.symm
-                _ = (gf.1, false) := by simpa [tc] using hlast_f
+                _ = (gf.val, false) := by simpa [tc] using hlast_f
             have : (true : Bool) = false := congrArg Prod.snd hlast
             cases this
     | inr ge =>
         cases f0 with
         | inl gf =>
             exfalso
-            have hlast : (ge.1, false) = (gf.1, true) := by
+            have hlast : (ge.val, false) = (gf.val, true) := by
               calc
-                (ge.1, false) = (FreeGroup.toWord (tc : FreeGroup X)).getLast hwe := by
+                (ge.val, false) = (FreeGroup.toWord (tc : FreeGroup X)).getLast hwe := by
                   simpa [tc] using hlast_e.symm
-                _ = (gf.1, true) := by simpa [tc] using hlast_f
+                _ = (gf.val, true) := by simpa [tc] using hlast_f
             have : (false : Bool) = true := congrArg Prod.snd hlast
             cases this
         | inr gf =>
-            have hxeq : ge.1 = gf.1 := by
-              have hlast : (ge.1, false) = (gf.1, false) := by
+            have hxeq : ge.val = gf.val := by
+              have hlast : (ge.val, false) = (gf.val, false) := by
                 calc
-                  (ge.1, false) = (FreeGroup.toWord (tc : FreeGroup X)).getLast hwe := by
+                  (ge.val, false) = (FreeGroup.toWord (tc : FreeGroup X)).getLast hwe := by
                     simpa [tc] using hlast_e.symm
-                  _ = (gf.1, false) := by simpa [tc] using hlast_f
+                  _ = (gf.val, false) := by simpa [tc] using hlast_f
               exact congrArg Prod.fst hlast
             have hgegf : ge = gf := Subtype.ext hxeq
             subst hgegf
@@ -485,24 +485,24 @@ noncomputable def schreierRootEndMulEquiv {X : Type u} [DecidableEq X]
         ActionCategory (FreeGroup X) T)) ≃* L := by
   let rootT : T := ⟨(1 : FreeGroup X), hT.2.1⟩
   refine
-    { toFun := fun g => ⟨g.asHom.1, ?_⟩
-      invFun := fun l => .of ⟨l.1, ?_⟩
+    { toFun := fun g => ⟨g.asHom.hom, ?_⟩
+      invFun := fun l => .of ⟨l.val, ?_⟩
       left_inv := ?_
       right_inv := ?_
       map_mul' := ?_ }
-  · let gF : FreeGroup X := g.asHom.1
+  · let gF : FreeGroup X := g.asHom.hom
     have hrep : schreierRepresentative (X := X) hT (gF⁻¹) = rootT := by
       simpa only [rootT, one_mul] using
-        (schreierTransversalRightCosetAction_smul (X := X) hT gF rootT).symm.trans g.asHom.2
+        (schreierTransversalRightCosetAction_smul (X := X) hT gF rootT).symm.trans g.asHom.map_val
     have hmemInv : gF⁻¹ ∈ L := by
       have hm : gF⁻¹ *
           (((schreierRepresentative (X := X) hT (gF⁻¹) : T) : FreeGroup X))⁻¹ ∈ L :=
         hT.1.mul_inv_toRightFun_mem (gF⁻¹)
       simpa only [hrep, rootT, inv_one, mul_one] using hm
     simpa only [inv_inv] using L.inv_mem hmemInv
-  · exact (schreierTransversalRightCosetAction_smul (X := X) hT l.1 rootT).trans
+  · exact (schreierTransversalRightCosetAction_smul (X := X) hT l.val rootT).trans
       (by simpa only [rootT, one_mul] using
-        schreierRepresentative_eq_one_of_mem (X := X) hT (L.inv_mem l.2))
+        schreierRepresentative_eq_one_of_mem (X := X) hT (L.inv_mem l.property))
   · intro g
     rfl
   · intro l
@@ -526,13 +526,13 @@ noncomputable def schreierLabelFunctor {X : Type u} [DecidableEq X]
       map := fun {a b} p => ?_
       map_id := ?_
       map_comp := ?_ }
-  · let g : FreeGroup X := p.1
+  · let g : FreeGroup X := p.hom
     refine ⟨Subtype.val b.back * g * (Subtype.val a.back)⁻¹, ?_⟩
     have hp : schreierRepresentative (X := X) hT
         (Subtype.val a.back * g⁻¹) = b.back := by
       simpa only [CategoryTheory.ActionCategory.back] using
         (schreierTransversalRightCosetAction_smul (X := X) hT g
-          a.back).symm.trans p.2
+          a.back).symm.trans p.map_val
     have hmem : Subtype.val a.back * g⁻¹ * (Subtype.val b.back)⁻¹ ∈ L := by
       have hmem0 : Subtype.val a.back * g⁻¹ *
           (((schreierRepresentative (X := X) hT
@@ -547,8 +547,8 @@ noncomputable def schreierLabelFunctor {X : Type u} [DecidableEq X]
     change (Subtype.val a.back * (1 : FreeGroup X) * (Subtype.val a.back)⁻¹) = 1
     simp only [mul_one, mul_inv_cancel]
   · intro a b c p q
-    let gp : FreeGroup X := p.1
-    let gq : FreeGroup X := q.1
+    let gp : FreeGroup X := p.hom
+    let gq : FreeGroup X := q.hom
     apply Subtype.ext
     change (Subtype.val c.back * (gq * gp) * (Subtype.val a.back)⁻¹) =
         ((Subtype.val c.back * gq * (Subtype.val b.back)⁻¹) *
@@ -565,17 +565,17 @@ noncomputable def schreierLabelFunctor {X : Type u} [DecidableEq X]
     ∀ {a b : ActionCategory (FreeGroup X) T}
       (e : ((show IsFreeGroupoid.Generators (ActionCategory (FreeGroup X) T) from a) ⟶ b)),
       ((schreierLabelFunctor (X := X) hT).map (IsFreeGroupoid.of e) : L) =
-        (schreierGenerator (X := X) hT ((a.back : T) : FreeGroup X) e.1)⁻¹ := by
+        (schreierGenerator (X := X) hT ((a.back : T) : FreeGroup X) e.val)⁻¹ := by
   let _ := schreierTransversalRightCosetAction (X := X) hT
   intro a b e
   have hb : schreierRepresentative (X := X) hT
-      (Subtype.val a.back * FreeGroup.of e.1) = b.back := by
+      (Subtype.val a.back * FreeGroup.of e.val) = b.back := by
     simpa only [FreeGroup.inverseBasis_apply, inv_inv, CategoryTheory.ActionCategory.back] using
       (schreierTransversalRightCosetAction_smul (X := X) hT
-        (FreeGroup.inverseBasis X e.1) a.back).symm.trans e.property
+        (FreeGroup.inverseBasis X e.val) a.back).symm.trans e.property
   apply Subtype.ext
-  change (Subtype.val b.back * (FreeGroup.of e.1)⁻¹ * (Subtype.val a.back)⁻¹) =
-      ((((schreierGenerator (X := X) hT (Subtype.val a.back) e.1 : L) :
+  change (Subtype.val b.back * (FreeGroup.of e.val)⁻¹ * (Subtype.val a.back)⁻¹) =
+      ((((schreierGenerator (X := X) hT (Subtype.val a.back) e.val : L) :
         FreeGroup X))⁻¹)
   simp only [mul_assoc, schreierGenerator, hb, mul_inv_rev, inv_inv]
 
@@ -601,16 +601,16 @@ lemma schreierLabelFunctor_map_of_eq_one_of_mem_tree {X : Type u} [DecidableEq X
       simpa [tb] using hsrc
     have hgen :
         schreierGenerator (X := X) hT
-          (FreeGroup.prefixParent (tb : FreeGroup X)) e.1 = (1 : L) := by
+          (FreeGroup.prefixParent (tb : FreeGroup X)) e.val = (1 : L) := by
       exact schreierGenerator_eq_one_of_prefixParent_last_pos (X := X) hT
         (t := (tb : FreeGroup X)) tb.property hw hlast
     have hgen' :
-        schreierGenerator (X := X) hT (Subtype.val a.back) e.1 = (1 : L) := by
+        schreierGenerator (X := X) hT (Subtype.val a.back) e.val = (1 : L) := by
       simpa [hsrc'] using hgen
     exact inv_eq_one.mpr hgen'
   · rcases htree with ⟨hw, hsrc, hlast⟩
     let ta : T := a.back
-    have hgen : schreierGenerator (X := X) hT (ta : FreeGroup X) e.1 = (1 : L) := by
+    have hgen : schreierGenerator (X := X) hT (ta : FreeGroup X) e.val = (1 : L) := by
       exact schreierGenerator_eq_one_of_cancels (X := X) hT
         (t := (ta : FreeGroup X)) ta.property hw hlast
     exact inv_eq_one.mpr (by simpa [ta] using hgen)
@@ -626,56 +626,56 @@ lemma schreierGenerator_eq_one_implies_mem_prefixTree {X : Type u} [DecidableEq 
       (e :
         (show IsFreeGroupoid.Generators (CategoryTheory.ActionCategory (FreeGroup X) T) from
           a) ⟶ b),
-      schreierGenerator (X := X) hT (a.back : FreeGroup X) e.1 = 1 →
+      schreierGenerator (X := X) hT (a.back : FreeGroup X) e.val = 1 →
         e ∈ Quiver.wideSubquiverSymmetrify (schreierPrefixTree (X := X) hT) a b := by
   let _ := schreierTransversalRightCosetAction (X := X) hT
   intro a b e hgen
   let ta : T := a.back
   have hrep : schreierRepresentative (X := X) hT
-      ((((ta : T) : FreeGroup X)) * FreeGroup.of e.1) = b.back := by
+      ((((ta : T) : FreeGroup X)) * FreeGroup.of e.val) = b.back := by
     simpa only [FreeGroup.inverseBasis_apply, inv_inv, ta,
       CategoryTheory.ActionCategory.back] using
       (schreierTransversalRightCosetAction_smul (X := X) hT
-        (FreeGroup.inverseBasis X e.1) a.back).symm.trans e.property
+        (FreeGroup.inverseBasis X e.val) a.back).symm.trans e.property
   have hraw :
       (((schreierRepresentative (X := X) hT
-          ((((ta : T) : FreeGroup X)) * FreeGroup.of e.1) : T) : FreeGroup X)) =
-        ((ta : T) : FreeGroup X) * FreeGroup.of e.1 := by
+          ((((ta : T) : FreeGroup X)) * FreeGroup.of e.val) : T) : FreeGroup X)) =
+        ((ta : T) : FreeGroup X) * FreeGroup.of e.val := by
     exact (schreierGenerator_eq_one_iff (X := X) (hT := hT)
-      (t := ((ta : T) : FreeGroup X)) (x := e.1)).mp hgen
+      (t := ((ta : T) : FreeGroup X)) (x := e.val)).mp hgen
   by_cases hcancel : ∃ hw : FreeGroup.toWord ((ta : T) : FreeGroup X) ≠ [],
-      (FreeGroup.toWord ((ta : T) : FreeGroup X)).getLast hw = (e.1, false)
+      (FreeGroup.toWord ((ta : T) : FreeGroup X)).getLast hw = (e.val, false)
   · rcases hcancel with ⟨hw, hlast⟩
     have hb : Subtype.val b.back =
         FreeGroup.prefixParent ((ta : T) : FreeGroup X) := by
       calc
         Subtype.val b.back
             = (((schreierRepresentative (X := X) hT
-                ((((ta : T) : FreeGroup X)) * FreeGroup.of e.1) : T) : FreeGroup X)) := by
+                ((((ta : T) : FreeGroup X)) * FreeGroup.of e.val) : T) : FreeGroup X)) := by
                   exact congrArg Subtype.val hrep.symm
-        _ = ((ta : T) : FreeGroup X) * FreeGroup.of e.1 := hraw
+        _ = ((ta : T) : FreeGroup X) * FreeGroup.of e.val := hraw
         _ = FreeGroup.prefixParent ((ta : T) : FreeGroup X) :=
               Internal.FreeGroupWord.FreeGroup.mul_of_eq_prefixParent_of_cancels
-                ((ta : T) : FreeGroup X) e.1 hw hlast
+                ((ta : T) : FreeGroup X) e.val hw hlast
     refine Or.inr ?_
     refine ⟨hw, ?_⟩
     constructor
     · apply Subtype.ext
       simpa [ta] using hb
     · simpa [ta] using hlast
-  · have hword : FreeGroup.toWord (((ta : T) : FreeGroup X) * FreeGroup.of e.1) =
-        FreeGroup.toWord ((ta : T) : FreeGroup X) ++ [(e.1, true)] :=
+  · have hword : FreeGroup.toWord (((ta : T) : FreeGroup X) * FreeGroup.of e.val) =
+        FreeGroup.toWord ((ta : T) : FreeGroup X) ++ [(e.val, true)] :=
       Internal.FreeGroupWord.FreeGroup.toWord_mul_of_of_not_cancels
-        ((ta : T) : FreeGroup X) e.1 hcancel
-    have hb : Subtype.val b.back = ((ta : T) : FreeGroup X) * FreeGroup.of e.1 := by
+        ((ta : T) : FreeGroup X) e.val hcancel
+    have hb : Subtype.val b.back = ((ta : T) : FreeGroup X) * FreeGroup.of e.val := by
       calc
         Subtype.val b.back
             = (((schreierRepresentative (X := X) hT
-                ((((ta : T) : FreeGroup X)) * FreeGroup.of e.1) : T) : FreeGroup X)) := by
+                ((((ta : T) : FreeGroup X)) * FreeGroup.of e.val) : T) : FreeGroup X)) := by
                   exact congrArg Subtype.val hrep.symm
-        _ = ((ta : T) : FreeGroup X) * FreeGroup.of e.1 := hraw
+        _ = ((ta : T) : FreeGroup X) * FreeGroup.of e.val := hraw
     have hbw : FreeGroup.toWord (Subtype.val b.back) =
-        FreeGroup.toWord ((ta : T) : FreeGroup X) ++ [(e.1, true)] := by
+        FreeGroup.toWord ((ta : T) : FreeGroup X) ++ [(e.val, true)] := by
       simpa [hb] using hword
     have hbw_ne : FreeGroup.toWord (Subtype.val b.back) ≠ [] := by
       rw [hbw]
@@ -710,7 +710,7 @@ theorem schreierGenerator_eq_one_iff_mem_prefixTree {X : Type u} [DecidableEq X]
       {e :
         (show IsFreeGroupoid.Generators (CategoryTheory.ActionCategory (FreeGroup X) T) from
           a) ⟶ b},
-      schreierGenerator (X := X) hT (a.back : FreeGroup X) e.1 = 1 ↔
+      schreierGenerator (X := X) hT (a.back : FreeGroup X) e.val = 1 ↔
         e ∈ Quiver.wideSubquiverSymmetrify (schreierPrefixTree (X := X) hT) a b := by
   let _ := schreierTransversalRightCosetAction (X := X) hT
   intro a b e

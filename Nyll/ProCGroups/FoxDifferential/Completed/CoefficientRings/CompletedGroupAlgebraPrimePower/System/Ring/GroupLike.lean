@@ -60,9 +60,9 @@ theorem primePowerCompletedGroupAlgebraProjection_mul
     primePowerCompletedGroupAlgebraProjection (ℓ := ℓ) (G := G) i (x * y) =
       primePowerCompletedGroupAlgebraProjection (ℓ := ℓ) (G := G) i x *
         primePowerCompletedGroupAlgebraProjection (ℓ := ℓ) (G := G) i y := by
-  change (show PrimePowerCompletedGroupAlgebraStage ℓ G i from (x * y).1 i) =
-    (show PrimePowerCompletedGroupAlgebraStage ℓ G i from x.1 i) *
-      (show PrimePowerCompletedGroupAlgebraStage ℓ G i from y.1 i)
+  change (show PrimePowerCompletedGroupAlgebraStage ℓ G i from (x * y).val i) =
+    (show PrimePowerCompletedGroupAlgebraStage ℓ G i from x.val i) *
+      (show PrimePowerCompletedGroupAlgebraStage ℓ G i from y.val i)
   rfl
 
 omit [Fact (0 < ℓ)] in

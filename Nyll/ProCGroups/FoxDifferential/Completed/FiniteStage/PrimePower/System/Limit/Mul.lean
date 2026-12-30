@@ -62,17 +62,18 @@ instance instMulFoxAlgebraicStagePrimePowerSourceLimit
     (N : Subgroup (FreeGroup X)) :
     Mul (FoxAlgebraicStagePrimePowerSourceLimit (ℓ := ℓ) (X := X) N) where
   mul x y := ⟨fun a =>
-      (show foxAlgebraicStagePrimePowerSourceGroupAlgebra (ℓ := ℓ) (X := X) N a from x.1 a) *
-        (show foxAlgebraicStagePrimePowerSourceGroupAlgebra (ℓ := ℓ) (X := X) N a from y.1 a),
+      (show foxAlgebraicStagePrimePowerSourceGroupAlgebra (ℓ := ℓ) (X := X) N a from x.val a) *
+        (show foxAlgebraicStagePrimePowerSourceGroupAlgebra (ℓ := ℓ) (X := X) N a from y.val a),
     by
       intro a b hab
       change foxAlgebraicStagePrimePowerSourceTransition (ℓ := ℓ) (X := X) N hab
-          ((show foxAlgebraicStagePrimePowerSourceGroupAlgebra (ℓ := ℓ) (X := X) N b from x.1 b) *
-            (show foxAlgebraicStagePrimePowerSourceGroupAlgebra (ℓ := ℓ) (X := X) N b from y.1 b)) =
-        (show foxAlgebraicStagePrimePowerSourceGroupAlgebra (ℓ := ℓ) (X := X) N a from x.1 a) *
-          (show foxAlgebraicStagePrimePowerSourceGroupAlgebra (ℓ := ℓ) (X := X) N a from y.1 a)
+          ((show foxAlgebraicStagePrimePowerSourceGroupAlgebra (ℓ := ℓ) (X := X) N b from x.val b) *
+            (show foxAlgebraicStagePrimePowerSourceGroupAlgebra (ℓ := ℓ)
+              (X := X) N b from y.val b)) =
+        (show foxAlgebraicStagePrimePowerSourceGroupAlgebra (ℓ := ℓ) (X := X) N a from x.val a) *
+          (show foxAlgebraicStagePrimePowerSourceGroupAlgebra (ℓ := ℓ) (X := X) N a from y.val a)
       rw [map_mul]
-      exact congrArg₂ HMul.hMul (x.2 a b hab) (y.2 a b hab)⟩
+      exact congrArg₂ HMul.hMul (x.property a b hab) (y.property a b hab)⟩
 
 /-- The prime-power finite Fox target inverse limit has a coordinatewise multiplicative identity. -/
 instance instOneFoxAlgebraicStagePrimePowerTargetLimit
@@ -93,17 +94,18 @@ instance instMulFoxAlgebraicStagePrimePowerTargetLimit
     (N : Subgroup (FreeGroup X)) [N.Normal] :
     Mul (FoxAlgebraicStagePrimePowerTargetLimit (ℓ := ℓ) (X := X) N) where
   mul x y := ⟨fun a =>
-      (show foxAlgebraicStagePrimePowerTargetGroupAlgebra (ℓ := ℓ) (X := X) N a from x.1 a) *
-        (show foxAlgebraicStagePrimePowerTargetGroupAlgebra (ℓ := ℓ) (X := X) N a from y.1 a),
+      (show foxAlgebraicStagePrimePowerTargetGroupAlgebra (ℓ := ℓ) (X := X) N a from x.val a) *
+        (show foxAlgebraicStagePrimePowerTargetGroupAlgebra (ℓ := ℓ) (X := X) N a from y.val a),
     by
       intro a b hab
       change foxAlgebraicStagePrimePowerTargetTransition (ℓ := ℓ) (X := X) N hab
-          ((show foxAlgebraicStagePrimePowerTargetGroupAlgebra (ℓ := ℓ) (X := X) N b from x.1 b) *
-            (show foxAlgebraicStagePrimePowerTargetGroupAlgebra (ℓ := ℓ) (X := X) N b from y.1 b)) =
-        (show foxAlgebraicStagePrimePowerTargetGroupAlgebra (ℓ := ℓ) (X := X) N a from x.1 a) *
-          (show foxAlgebraicStagePrimePowerTargetGroupAlgebra (ℓ := ℓ) (X := X) N a from y.1 a)
+          ((show foxAlgebraicStagePrimePowerTargetGroupAlgebra (ℓ := ℓ) (X := X) N b from x.val b) *
+            (show foxAlgebraicStagePrimePowerTargetGroupAlgebra (ℓ := ℓ)
+              (X := X) N b from y.val b)) =
+        (show foxAlgebraicStagePrimePowerTargetGroupAlgebra (ℓ := ℓ) (X := X) N a from x.val a) *
+          (show foxAlgebraicStagePrimePowerTargetGroupAlgebra (ℓ := ℓ) (X := X) N a from y.val a)
       rw [map_mul]
-      exact congrArg₂ HMul.hMul (x.2 a b hab) (y.2 a b hab)⟩
+      exact congrArg₂ HMul.hMul (x.property a b hab) (y.property a b hab)⟩
 
 omit [DecidableEq X] in
 /-- The source-limit family of one is the one family. -/

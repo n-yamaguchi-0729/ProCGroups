@@ -2272,7 +2272,7 @@ def zcSeparatedCompletedContinuousCrossedDifferentialEquivContinuousLinearMap
       ZCSeparatedCompletedDifferentialModule C ψ →L[ZCCompletedGroupAlgebra C H] A) where
   toFun delta :=
     zcSeparatedCompletedDifferentialModuleLiftContinuousLinearMapOfContinuousPrelift
-      C ψ hdir delta.1 (hprelift delta.1 delta.2)
+      C ψ hdir delta.val (hprelift delta.val delta.property)
   invFun f := by
     letI : TopologicalSpace (ZCSeparatedCompletedDifferentialModule C ψ) :=
       zcSeparatedCompletedDifferentialModuleNaturalTopology C ψ
@@ -2285,7 +2285,7 @@ def zcSeparatedCompletedContinuousCrossedDifferentialEquivContinuousLinearMap
     intro g
     exact
       zcSeparatedCompletedDifferentialModuleLiftOfContinuousPrelift_universal
-        C ψ hdir delta.1 (hprelift delta.1 delta.2) g
+        C ψ hdir delta.val (hprelift delta.val delta.property) g
   right_inv f := by
     let : TopologicalSpace (ZCSeparatedCompletedDifferentialModule C ψ) :=
       zcSeparatedCompletedDifferentialModuleNaturalTopology C ψ
@@ -2522,26 +2522,26 @@ theorem crossedDifferentialModuleLiftLinear_factors_finite_discrete
       (completedGroupAlgebraComapIndexInClass
         (G := G) (H := H) C hC ψc target.2)
   let source : OpenNormalSubgroupInClass C G :=
-    ⟨V0.1 ⊓ comapSource.1,
+    ⟨V0.val ⊓ comapSource.val,
       ProCGroups.FiniteGroupClass.Formation.quotient_inf_mem
-        (C := C) (G := G) hForm V0.1 comapSource.1 V0.2 comapSource.2⟩
+        (C := C) (G := G) hForm V0.val comapSource.val V0.property comapSource.property⟩
   let i : ZCCompletedDifferentialModuleIndex C ψc.toMonoidHom :=
     { source := source
       target := target
       compatible := by
         intro g hg
-        have hgcomap : g ∈ (comapSource.1 : Subgroup G) := hg.2
+        have hgcomap : g ∈ (comapSource.val : Subgroup G) := hg.2
         change ψc.toMonoidHom g ∈
-          ((((OrderDual.ofDual target.2).1 : OpenNormalSubgroup H) : Subgroup H))
+          ((((OrderDual.ofDual target.2).val : OpenNormalSubgroup H) : Subgroup H))
         simpa [comapSource, completedGroupAlgebraComapIndexInClass] using hgcomap }
   have hsource_delta_zero :
-      ∀ g : G, g ∈ (source.1 : Subgroup G) → delta g = 0 := by
+      ∀ g : G, g ∈ (source.val : Subgroup G) → delta g = 0 := by
     intro g hg
     exact hV0W hg.1
   let deltaBar : zcCompletedDifferentialModuleStageSource C ψc.toMonoidHom i → A :=
     Quotient.lift delta (by
       intro a b hab
-      have hab_source : a⁻¹ * b ∈ (source.1 : Subgroup G) :=
+      have hab_source : a⁻¹ * b ∈ (source.val : Subgroup G) :=
         (QuotientGroup.leftRel_apply).1 hab
       have hab_zero : delta (a⁻¹ * b) = 0 :=
         hsource_delta_zero (a⁻¹ * b) hab_source
@@ -3078,7 +3078,7 @@ theorem continuous_zcCompletedDifferentialModuleStageDifferential
     (i : ZCCompletedDifferentialModuleIndex C ψ) :
     Continuous (zcCompletedDifferentialModuleStageDifferential C ψ i) := by
   let : DiscreteTopology (zcCompletedDifferentialModuleStageSource C ψ i) :=
-    ProCGroups.ProC.OpenNormalSubgroup.quotientDiscrete (G := G) i.source.1
+    ProCGroups.ProC.OpenNormalSubgroup.quotientDiscrete (G := G) i.source.val
   have hdiff :
       Continuous (fun q : zcCompletedDifferentialModuleStageSource C ψ i =>
         universalCrossedDifferential (zcCompletedDifferentialModuleStageScalar C ψ i) q) :=

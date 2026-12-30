@@ -47,7 +47,7 @@ def TopologicalFiberProduct.fst
     (β₁ : H₁ →ₜ* H) (β₂ : H₂ →ₜ* H) :
     TopologicalFiberProduct.carrier β₁ β₂ →ₜ* H₁ :=
   { FiberProduct.fst (β₁ : H₁ →* H) (β₂ : H₂ →* H) with
-    continuous_toFun := continuous_fst.comp continuous_subtype_val }
+    continuous_toFun := continuous_fst.comp continuous_subtypeVal }
 
 /-- The second projection from the continuous pullback. -/
 def TopologicalFiberProduct.snd
@@ -56,7 +56,7 @@ def TopologicalFiberProduct.snd
     (β₁ : H₁ →ₜ* H) (β₂ : H₂ →ₜ* H) :
     TopologicalFiberProduct.carrier β₁ β₂ →ₜ* H₂ :=
   { FiberProduct.snd (β₁ : H₁ →* H) (β₂ : H₂ →* H) with
-    continuous_toFun := continuous_snd.comp continuous_subtype_val }
+    continuous_toFun := continuous_snd.comp continuous_subtypeVal }
 
 /-- Extensionality for continuous homomorphisms into the concrete continuous fiber product. -/
 theorem TopologicalFiberProduct.hom_ext
@@ -173,7 +173,7 @@ def TopologicalFiberProduct.lift
     TopologicalFiberProduct.lift β₁ β₂
       ((TopologicalFiberProduct.fst β₁ β₂).comp ψ)
       ((TopologicalFiberProduct.snd β₁ β₂).comp ψ)
-      (fun k => by exact (ψ k).2) = ψ := by
+      (fun k => by exact (ψ k).property) = ψ := by
   apply TopologicalFiberProduct.hom_ext
   · intro k
     rfl
@@ -193,7 +193,7 @@ def TopologicalFiberProduct.cone
     (by
       apply TopGrp.hom_ext
       ext x
-      exact x.2)
+      exact x.property)
 
 /-- The concrete topological fiber product cone is a limit cone in TopGrp. -/
 def TopologicalFiberProduct.isLimit
@@ -205,7 +205,7 @@ def TopologicalFiberProduct.isLimit
   refine PullbackCone.IsLimit.mk (by
     apply TopGrp.hom_ext
     ext x
-    exact x.2) ?lift ?fac_left ?fac_right ?uniq
+    exact x.property) ?lift ?fac_left ?fac_right ?uniq
   · intro s
     exact TopGrp.ofHom <|
       TopologicalFiberProduct.lift β₁ β₂ s.fst.hom s.snd.hom (fun x => by
@@ -401,7 +401,7 @@ theorem TopologicalFiberProduct.hasProfiniteTestPullbackProperty
         (TopologicalFiberProduct.snd β₁ β₂) β₁ β₂ := by
   refine ⟨?_, ?_⟩
   · ext x
-    exact x.2
+    exact x.property
   · intro K _ _ _ _ _ _ φ₁ φ₂ hφ
     refine ⟨TopologicalFiberProduct.lift β₁ β₂ φ₁ φ₂ (fun k => DFunLike.congr_fun hφ k), ?_, ?_⟩
     · exact ⟨pullbackFstCont_pullbackLiftCont β₁ β₂ φ₁ φ₂
@@ -469,7 +469,7 @@ theorem hasProfiniteTestPullbackProperty_of_bijective_toConcretePullback
       simpa using congrArg (fun f : G →ₜ* H₂ => f g) h₂
     calc
       β₁ (α₁ g) = β₁ (TopologicalFiberProduct.fst β₁ β₂ (τ g)) := by rw [← hτ₁]
-      _ = β₂ (TopologicalFiberProduct.snd β₁ β₂ (τ g)) := (τ g).2
+      _ = β₂ (TopologicalFiberProduct.snd β₁ β₂ (τ g)) := (τ g).property
       _ = β₂ (α₂ g) := by rw [hτ₂]
   · intro K _ _ _ _ _ _ φ₁ φ₂ hφ
     let e : G ≃ₜ* TopologicalFiberProduct.carrier β₁ β₂ :=
@@ -482,7 +482,7 @@ theorem hasProfiniteTestPullbackProperty_of_bijective_toConcretePullback
     have hθ₂ : (TopologicalFiberProduct.snd β₁ β₂).comp θ = φ₂ := by
       ext k
       rfl
-    refine ⟨(ContinuousMonoidHom.toContinuousMonoidHom e.symm).comp θ, ?_, ?_⟩
+    refine ⟨(ContinuousMonoidHom.ofClass e.symm).comp θ, ?_, ?_⟩
     · constructor
       · ext k
         have hτ₁ : TopologicalFiberProduct.fst β₁ β₂ (τ (e.symm (θ k))) = α₁ (e.symm (θ k)) := by
@@ -539,7 +539,7 @@ theorem hasProfiniteTestPullbackProperty_of_bijective_toConcretePullback
         τ (ψ k) = (τ.comp ψ) k := by rfl
         _ = θ k := by
           exact congrArg (fun f : K →ₜ* TopologicalFiberProduct.carrier β₁ β₂ => f k) hcoord
-        _ = τ (((ContinuousMonoidHom.toContinuousMonoidHom e.symm).comp θ) k) := by
+        _ = τ (((ContinuousMonoidHom.ofClass e.symm).comp θ) k) := by
           change θ k = τ (e.symm (θ k))
           symm
           exact e.apply_symm_apply (θ k)
@@ -555,9 +555,9 @@ theorem hasProfiniteTestPullbackProperty_of_equiv_toConcretePullback
     (α₁ : G →ₜ* H₁) (α₂ : G →ₜ* H₂)
     (β₁ : H₁ →ₜ* H) (β₂ : H₂ →ₜ* H)
     (e : G ≃ₜ* TopologicalFiberProduct.carrier β₁ β₂)
-    (h₁ : (TopologicalFiberProduct.fst β₁ β₂).comp (ContinuousMonoidHom.toContinuousMonoidHom e)
+    (h₁ : (TopologicalFiberProduct.fst β₁ β₂).comp (ContinuousMonoidHom.ofClass e)
         = α₁)
-    (h₂ : (TopologicalFiberProduct.snd β₁ β₂).comp (ContinuousMonoidHom.toContinuousMonoidHom e)
+    (h₂ : (TopologicalFiberProduct.snd β₁ β₂).comp (ContinuousMonoidHom.ofClass e)
         = α₂) :
     HasProfiniteTestPullbackProperty α₁ α₂ β₁ β₂ := by
   refine ⟨?_, ?_⟩
@@ -568,18 +568,18 @@ theorem hasProfiniteTestPullbackProperty_of_equiv_toConcretePullback
       simpa using congrArg (fun f : G →ₜ* H₂ => f g) h₂
     calc
       β₁ (α₁ g) = β₁ (TopologicalFiberProduct.fst β₁ β₂ (e g)) := by rw [← h₁g]
-      _ = β₂ (TopologicalFiberProduct.snd β₁ β₂ (e g)) := (e g).2
+      _ = β₂ (TopologicalFiberProduct.snd β₁ β₂ (e g)) := (e g).property
       _ = β₂ (α₂ g) := by rw [h₂g]
   · intro K _ _ _ _ _ _ φ₁ φ₂ hφ
     let θ : K →ₜ* TopologicalFiberProduct.carrier β₁ β₂ :=
       TopologicalFiberProduct.lift β₁ β₂ φ₁ φ₂ (fun k => DFunLike.congr_fun hφ k)
-    refine ⟨(ContinuousMonoidHom.toContinuousMonoidHom e.symm).comp θ, ?_, ?_⟩
+    refine ⟨(ContinuousMonoidHom.ofClass e.symm).comp θ, ?_, ?_⟩
     · constructor
       · ext k
         have h₁k : TopologicalFiberProduct.fst β₁ β₂ (e (e.symm (θ k))) = α₁ (e.symm (θ k)) := by
           simpa using congrArg (fun f : G →ₜ* H₁ => f (e.symm (θ k))) h₁
         calc
-          α₁ (((ContinuousMonoidHom.toContinuousMonoidHom e.symm).comp θ) k) = α₁ (e.symm (θ k))
+          α₁ (((ContinuousMonoidHom.ofClass e.symm).comp θ) k) = α₁ (e.symm (θ k))
               := rfl
           _ = TopologicalFiberProduct.fst β₁ β₂ (e (e.symm (θ k))) := by
             simpa using h₁k.symm
@@ -594,7 +594,7 @@ theorem hasProfiniteTestPullbackProperty_of_equiv_toConcretePullback
         have h₂k : TopologicalFiberProduct.snd β₁ β₂ (e (e.symm (θ k))) = α₂ (e.symm (θ k)) := by
           simpa using congrArg (fun f : G →ₜ* H₂ => f (e.symm (θ k))) h₂
         calc
-          α₂ (((ContinuousMonoidHom.toContinuousMonoidHom e.symm).comp θ) k) = α₂ (e.symm (θ k))
+          α₂ (((ContinuousMonoidHom.ofClass e.symm).comp θ) k) = α₂ (e.symm (θ k))
               := rfl
           _ = TopologicalFiberProduct.snd β₁ β₂ (e (e.symm (θ k))) := by
             simpa using h₂k.symm
@@ -606,7 +606,7 @@ theorem hasProfiniteTestPullbackProperty_of_equiv_toConcretePullback
                   φ₂ k
             rfl
     · intro ψ hψ
-      have hcoord : (ContinuousMonoidHom.toContinuousMonoidHom e).comp ψ = θ := by
+      have hcoord : (ContinuousMonoidHom.ofClass e).comp ψ = θ := by
         apply TopologicalFiberProduct.hom_ext
         · intro k
           have h₁ψ : TopologicalFiberProduct.fst β₁ β₂ (e (ψ k)) = α₁ (ψ k) := by
@@ -614,7 +614,7 @@ theorem hasProfiniteTestPullbackProperty_of_equiv_toConcretePullback
           have hψ₁ : α₁ (ψ k) = φ₁ k := by
             simpa using congrArg (fun f : K →ₜ* H₁ => f k) hψ.1
           calc
-            TopologicalFiberProduct.fst β₁ β₂ (((ContinuousMonoidHom.toContinuousMonoidHom
+            TopologicalFiberProduct.fst β₁ β₂ (((ContinuousMonoidHom.ofClass
                 e).comp ψ) k) = α₁ (ψ k) := by
               simpa using h₁ψ
             _ = φ₁ k := hψ₁
@@ -630,7 +630,7 @@ theorem hasProfiniteTestPullbackProperty_of_equiv_toConcretePullback
           have hψ₂ : α₂ (ψ k) = φ₂ k := by
             simpa using congrArg (fun f : K →ₜ* H₂ => f k) hψ.2
           calc
-            TopologicalFiberProduct.snd β₁ β₂ (((ContinuousMonoidHom.toContinuousMonoidHom
+            TopologicalFiberProduct.snd β₁ β₂ (((ContinuousMonoidHom.ofClass
                 e).comp ψ) k) = α₂ (ψ k) := by
               simpa using h₂ψ
             _ = φ₂ k := hψ₂
@@ -643,7 +643,7 @@ theorem hasProfiniteTestPullbackProperty_of_equiv_toConcretePullback
       ext k
       apply e.injective
       calc
-        e (ψ k) = ((ContinuousMonoidHom.toContinuousMonoidHom e).comp ψ) k := by rfl
+        e (ψ k) = ((ContinuousMonoidHom.ofClass e).comp ψ) k := by rfl
         _ = θ k := by
           exact congrArg (fun f : K →ₜ* TopologicalFiberProduct.carrier β₁ β₂ => f k) hcoord
         _ = e (e.symm (θ k)) := by rw [e.apply_symm_apply]

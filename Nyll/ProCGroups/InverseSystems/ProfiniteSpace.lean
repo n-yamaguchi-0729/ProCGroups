@@ -122,7 +122,7 @@ its discrete quotients has \(Q\)-coordinate equal to the quotient projection of 
   let S := discreteQuotientSystem X
   change (S.inverseLimitLift (fun Q : OrderDual (DiscreteQuotient X) =>
       (show DiscreteQuotient X from Q).proj)
-      (compatibleMaps_discreteQuotientProj X) x).1 Q =
+      (compatibleMaps_discreteQuotientProj X) x).val Q =
     (show DiscreteQuotient X from Q).proj x
   rfl
 

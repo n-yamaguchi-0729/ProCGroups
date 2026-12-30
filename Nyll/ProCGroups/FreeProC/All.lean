@@ -46,11 +46,28 @@ public import Nyll.ProCGroups.FreeProC.RankTwoMetabelianCoverMarking
 public import Nyll.ProCGroups.FreeProC.RankTwoMetabelianDerivedBasis
 public import Nyll.ProCGroups.FreeProC.RankTwoMetabelianNormalGenerator
 public import Nyll.ProCGroups.FreeProC.RankTwoMetabelianPeripheral
+public import Nyll.ProCGroups.FreeProC.Converging.All
+public import Nyll.ProCGroups.FreeProC.Examples.All
+public import Nyll.ProCGroups.FreeProC.IsomorphismLifting.All
+public import Nyll.ProCGroups.FreeProC.Lifting.All
+public import Nyll.ProCGroups.FreeProC.Multiplicity.All
+public import Nyll.ProCGroups.FreeProC.PerfectKernel.All
+public import Nyll.ProCGroups.FreeProC.Pointed.All
+public import Nyll.ProCGroups.FreeProC.PointedRank.All
+public import Nyll.ProCGroups.FreeProC.RankCriteria.All
+public import Nyll.ProCGroups.FreeProC.Residual.All
+public import Nyll.ProCGroups.FreeProC.ResidualQuotients.All
+public import Nyll.ProCGroups.FreeProC.Subdirect.All
+public import Nyll.ProCGroups.FreeProC.WeakLifting.All
+public import Nyll.ProCGroups.FreeProC.Cardinalities.All
+public import Nyll.ProCGroups.FreeProC.InvariantBases.All
+public import Nyll.ProCGroups.FreeProC.InverseLimits.All
 
 /-!
 # Free pro-`C` groups
 
 This aggregate module exposes the construction and universal property of free pro-`C` groups,
 finite-basis and finite-generation results, canonical source data, characterizations, and
-applications to abelian and solvable quotients.
+applications to abelian and solvable quotients. It includes pointed and converging bases,
+residual quotients, and freeness criteria via finite embedding problems.
 -/

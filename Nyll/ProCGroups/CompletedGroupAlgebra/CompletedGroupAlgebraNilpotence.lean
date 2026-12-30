@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -83,11 +83,11 @@ theorem zcGroupLike_sub_one_isTopologicallyNilpotent
   apply IsNilpotent.isTopologicallyNilpotent
   change IsNilpotent
     (MonoidAlgebra.of (ZMod i.1.modulus)
-      (H ⧸ ((OrderDual.ofDual i.2).1 : Subgroup H))
-      (QuotientGroup.mk' ((OrderDual.ofDual i.2).1 : Subgroup H) g) - 1)
+      (H ⧸ ((OrderDual.ofDual i.2).val : Subgroup H))
+      (QuotientGroup.mk' ((OrderDual.ofDual i.2).val : Subgroup H) g) - 1)
   obtain ⟨k, hk⟩ :=
     ProCGroups.Completion.ProCIntegerIndex.modulus_dvd_pow_of_mem_pGroup p i.1
-  exact isNilpotent_groupLike_sub_one_mod_primePower p (OrderDual.ofDual i.2).2.2
+  exact isNilpotent_groupLike_sub_one_mod_primePower p (OrderDual.ofDual i.2).property.2
     i.1.modulus k hk _
 
 end FoxDifferential

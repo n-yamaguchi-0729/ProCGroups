@@ -38,11 +38,11 @@ theorem HasOpenNormalBasisInClass.pow_left_injective_of_prime_not_mem
   intro x y hxy
   apply hG.eq_of_forall_openNormalSubgroupInClass_quotient_eq
   intro U
-  have hcop : (Nat.card (G ⧸ (U.1 : Subgroup G))).Coprime r :=
+  have hcop : (Nat.card (G ⧸ (U.val : Subgroup G))).Coprime r :=
     ((Fact.out : r.Prime).coprime_iff_not_dvd.mpr
-      (U.2.2 r (Fact.out : r.Prime) hr)).symm
+      (U.property.2 r (Fact.out : r.Prime) hr)).symm
   apply hcop.pow_left_bijective.injective
-  simpa only [map_pow] using congrArg (QuotientGroup.mk' (U.1 : Subgroup G)) hxy
+  simpa only [map_pow] using congrArg (QuotientGroup.mk' (U.val : Subgroup G)) hxy
 
 /-- The actual abelianization of the maximal pro-Sigma residual quotient has
 injective r-th power map for every excluded prime r. -/

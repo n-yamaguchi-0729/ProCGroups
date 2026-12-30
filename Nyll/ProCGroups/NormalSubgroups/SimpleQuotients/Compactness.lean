@@ -39,20 +39,20 @@ theorem maximal_open_normal_intersections_compactness_step
   · rcases h𝓜 with ⟨M₀, hM₀⟩
     let coset : Set G := {x | g⁻¹ * x ∈ K}
     let I := {M : Subgroup G // M ∈ 𝓜}
-    let F : I → Set G := fun i => (i.1 : Set G) ∩ coset
+    let F : I → Set G := fun i => (i.val : Set G) ∩ coset
     have hcosetClosed : IsClosed coset := by
       change IsClosed ((fun x : G => g⁻¹ * x) ⁻¹' (K : Set G))
       exact hKclosed.preimage (continuous_const_mul g⁻¹)
     have hclosed : ∀ i : I, IsClosed (F i) := by
       intro i
-      exact (hMclosed i.1 i.2).inter hcosetClosed
+      exact (hMclosed i.val i.property).inter hcosetClosed
     have hfiniteNonempty : ∀ s : Finset I, (⋂ i ∈ s, F i).Nonempty := by
       intro s
-      let S : Set (Subgroup G) := (fun i : I => i.1) '' (s : Set _)
+      let S : Set (Subgroup G) := (fun i : I => i.val) '' (s : Set _)
       have hSfinite : S.Finite := s.finite_toSet.image _
       have hSsub : S ⊆ 𝓜 := by
         rintro M ⟨i, _hi, rfl⟩
-        exact i.2
+        exact i.property
       have htop : sInf S ⊔ K = ⊤ := hfinite S hSfinite hSsub
       have hgmem : g ∈ sInf S ⊔ K := by
         rw [htop]
@@ -63,7 +63,7 @@ theorem maximal_open_normal_intersections_compactness_step
       simp only [Set.mem_iInter]
       intro i hi
       constructor
-      · exact (Subgroup.mem_sInf.mp hlS) i.1 ⟨i, hi, rfl⟩
+      · exact (Subgroup.mem_sInf.mp hlS) i.val ⟨i, hi, rfl⟩
       · have hg : g = l * k := hlk.symm
         have : g⁻¹ * l = k⁻¹ := by
           rw [hg]

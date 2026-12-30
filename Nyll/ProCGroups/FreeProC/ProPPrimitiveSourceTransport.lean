@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -78,7 +78,7 @@ theorem exists_freeProPBasis_containing_of_equiv_and_not_mem_powerCommutator
     intro h
     apply hx
     have hmap := ClassFieldTower.ProP.closedPowerCommutator_map_le p sourceData.carrier
-      (e : sourceData.carrier →ₜ* G) ⟨e.symm x, h, e.apply_symm_apply x⟩
+      (ContinuousMonoidHom.ofClass e) ⟨e.symm x, h, e.apply_symm_apply x⟩
     exact hmap
   obtain ⟨I, μ, hcard, hfree, i, hi⟩ :=
     ClassFieldTower.ProP.exists_freeProPBasis_containing_of_not_mem_powerCommutator
@@ -86,6 +86,6 @@ theorem exists_freeProPBasis_containing_of_equiv_and_not_mem_powerCommutator
   let eI : I ≃ Fin d := Classical.choice (Cardinal.mk_eq_nat_iff.mp hcard)
   let : Finite I := Finite.of_injective eI eI.injective
   refine ⟨I, fun i => e (μ i), hcard, hfree.ofContinuousMulEquiv_of_finite e, i, ?_⟩
-  exact (congrArg e hi).trans (e.apply_symm_apply x)
+  exact e.toMulEquiv.eq_symm_apply.mp hi
 
 end ProCGroups.FreeProC

@@ -42,7 +42,7 @@ theorem proCResidualCore_self_eq_top
   have hSR : S ≤ R := Subgroup.map_subtype_le S₀
   have hSclosed : IsClosed (S : Set G) := by
     change IsClosed (R.subtype '' (S₀ : Set R))
-    exact (hS₀closed.isCompact.image continuous_subtype_val).isClosed
+    exact (hS₀closed.isCompact.image continuous_subtypeVal).isClosed
   have hSnormal : S.Normal := by
     refine ⟨?_⟩
     intro x hx g
@@ -67,21 +67,21 @@ theorem proCResidualCore_self_eq_top
     exact (hRclosed.isCompact.image q.continuous_toFun).isClosed
   let f : R →ₜ* P :=
     { toMonoidHom :=
-        { toFun := fun r => ⟨q r.1, ⟨r.1, r.2, rfl⟩⟩
+        { toFun := fun r => ⟨q r.val, ⟨r.val, r.property, rfl⟩⟩
           map_one' := Subtype.ext q.map_one
-          map_mul' := fun r s => Subtype.ext (q.map_mul r.1 s.1) }
+          map_mul' := fun r s => Subtype.ext (q.map_mul r.val s.val) }
       continuous_toFun :=
-        (q.continuous_toFun.comp continuous_subtype_val).subtype_mk
-          (fun r => ⟨r.1, r.2, rfl⟩) }
+        (q.continuous_toFun.comp continuous_subtypeVal).subtype_mk
+          (fun r => ⟨r.val, r.property, rfl⟩) }
   have hfsurj : Function.Surjective f := by
     intro x
-    rcases x.2 with ⟨g, hg, hqx⟩
+    rcases x.property with ⟨g, hg, hqx⟩
     exact ⟨⟨g, hg⟩, Subtype.ext hqx⟩
   have hS₀ker : S₀ ≤ f.toMonoidHom.ker := by
     intro r hr
     apply Subtype.ext
-    change QuotientGroup.mk' S r.1 = 1
-    exact (QuotientGroup.eq_one_iff (N := S) r.1).2 ⟨r, hr, rfl⟩
+    change QuotientGroup.mk' S r.val = 1
+    exact (QuotientGroup.eq_one_iff (N := S) r.val).2 ⟨r, hr, rfl⟩
   let fbar : R ⧸ S₀ →ₜ* P := QuotientGroup.liftₜ S₀ f hS₀ker
   have hfbarsurj : Function.Surjective fbar := by
     intro x
@@ -109,7 +109,7 @@ theorem proCResidualCore_self_eq_top
   change S₀ = ⊤
   apply top_unique
   intro r _hr
-  rcases hRS r.2 with ⟨s, hs, hsr⟩
+  rcases hRS r.property with ⟨s, hs, hsr⟩
   exact (Subtype.ext hsr : s = r) ▸ hs
 
 /-- Every continuous homomorphism from the residual core to a Hausdorff pro-C target is trivial. -/
@@ -137,20 +137,20 @@ theorem proCResidualCore_eq_comap_of_le
   have hle :
       proCResidualCore C J ≤ (proCResidualCore C G).comap J.subtype :=
     Subgroup.map_le_iff_le_comap.1
-      (map_proCResidualCore_le_of_hom hC.hereditary J.subtype continuous_subtype_val)
+      (map_proCResidualCore_le_of_hom hC.hereditary J.subtype continuous_subtypeVal)
   let R : Subgroup G := proCResidualCore C G
   have hRclosed : IsClosed (R : Set G) := proCResidualCore_isClosed C G
   have : CompactSpace R := hRclosed.isClosedEmbedding_subtypeVal.compactSpace
   let i : R →* J := Subgroup.inclusion hRJ
   have hi : Continuous i :=
-    continuous_subtype_val.subtype_mk (fun r : R => hRJ r.2)
+    continuous_subtypeVal.subtype_mk (fun r : R => hRJ r.property)
   have hmap : (proCResidualCore C R).map i ≤ proCResidualCore C J :=
     map_proCResidualCore_le_of_hom hC.hereditary i hi
   have hRcore : proCResidualCore C R = ⊤ := proCResidualCore_self_eq_top (G := G) hC
   rw [hRcore] at hmap
   refine le_antisymm hle ?_
   intro x hx
-  let r : R := ⟨x.1, hx⟩
+  let r : R := ⟨x.val, hx⟩
   exact hmap ⟨r, Subgroup.mem_top r, Subtype.ext rfl⟩
 
 end ProCGroups.ProC

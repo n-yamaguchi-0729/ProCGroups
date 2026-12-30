@@ -80,7 +80,7 @@ theorem proCResidualCore_preimage_eq_ker
     exact U.one_mem
   rw [proCResidualCore_eq_comap_of_le hC (U.comap π.toMonoidHom) hJclosed hRJ]
   ext x
-  change x.1 ∈ proCResidualCore C G ↔
+  change x.val ∈ proCResidualCore C G ↔
     ContinuousMonoidHom.restrictPreimage π U x = 1
   rw [← hker]
   exact ContinuousMonoidHom.restrictPreimage_eq_one_iff.symm
@@ -155,7 +155,7 @@ theorem IsMaximalProCQuotient.restrictPreimage
     { toMonoidHom := φ, continuous_toFun := hφ }
   let e := residualQuotientPreimageContinuousMulEquiv hC π hπ U hU
   let l := lift_proCResidualCoreQuotient hC.hereditary φₜ hH
-  let φbar : U →ₜ* H := l.comp (ContinuousMonoidHom.toContinuousMonoidHom e.symm)
+  let φbar : U →ₜ* H := l.comp (ContinuousMonoidHom.ofClass e.symm)
   have heq : φbar.toMonoidHom.comp f.toMonoidHom = φ := by
     apply MonoidHom.ext
     intro x

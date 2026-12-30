@@ -112,14 +112,8 @@ data.
 -/
 def toTargetPresentationData
     (C : D.CleanedReidemeisterSchreierTargetPresentationNormalWordData R Y) :
-    D.CleanedReidemeisterSchreierTargetPresentationData R Y where
-  targetRelators := C.targetRelators
-  toTargetGenerator := C.toTargetGenerator
-  fromTargetGenerator := C.fromTargetGenerator
-  mapsCleanedRelators := C.mapsCleanedRelators
-  mapsTargetRelators := C.mapsTargetRelators
-  from_toTargetGenerator := C.from_toTargetGenerator
-  to_fromTargetGenerator := C.to_fromTargetGenerator
+    D.CleanedReidemeisterSchreierTargetPresentationData R Y :=
+  { C with mapsCleanedRelators := C.mapsCleanedRelators }
 
 /-- The normal-word cleaned target presentation data yields a Tietze equivalence. -/
 def toTietzeEquiv

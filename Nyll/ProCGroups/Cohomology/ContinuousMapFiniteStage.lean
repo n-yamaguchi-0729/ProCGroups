@@ -39,7 +39,7 @@ theorem exists_openNormalSubgroupInClass_factor_continuousMap_finite
     {Y : Type w} [TopologicalSpace Y] [Finite Y] [DiscreteTopology Y]
     (rho : G → Y) (hrho : Continuous rho) :
     ∃ U : OpenNormalSubgroupInClass C G,
-      ∃ rhoU : (G ⧸ (U.1 : Subgroup G)) → Y,
+      ∃ rhoU : (G ⧸ (U.val : Subgroup G)) → Y,
         Continuous rhoU ∧
           rho = rhoU ∘ OpenNormalSubgroupInClass.quotientProj U := by
   let _ : Nonempty Y := ⟨rho 1⟩
@@ -50,12 +50,12 @@ theorem exists_openNormalSubgroupInClass_factor_continuousMap_finite
     HasOpenNormalBasisInClass.openNormalSubgroupInClass_nonempty hG
   let _ : ∀ U : OrderDual (OpenNormalSubgroupInClass C G), Finite (S.X U) := fun U => by
     dsimp [S, openNormalSubgroupInClassSystem]
-    exact openNormalSubgroup_finiteQuotient (G := G) (OrderDual.ofDual U).1
+    exact openNormalSubgroup_finiteQuotient (G := G) (OrderDual.ofDual U).val
   let _ : ∀ U : OrderDual (OpenNormalSubgroupInClass C G), DiscreteTopology (S.X U) :=
     fun U => by
       dsimp [S, openNormalSubgroupInClassSystem]
       exact QuotientGroup.discreteTopology
-        (openNormalSubgroup_isOpen (G := G) (OrderDual.ofDual U).1)
+        (openNormalSubgroup_isOpen (G := G) (OrderDual.ofDual U).val)
   have hdir : Directed (· ≤ ·)
       (id : OrderDual (OpenNormalSubgroupInClass C G) →
         OrderDual (OpenNormalSubgroupInClass C G)) :=

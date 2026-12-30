@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -192,7 +192,7 @@ theorem lift_openSubgroupTransfer_congr_apply_mk
           (TopologicalAbelianization.mk G g))) =
       MonoidHom.transfer (χ.toMonoidHom.comp k.toMulEquiv.toMonoidHom) g := by
   intro hindex
-  let χH := χ.comp (ContinuousMonoidHom.toContinuousMonoidHom k)
+  let χH := χ.comp (ContinuousMonoidHom.ofClass k)
   have hLift (x : TopologicalAbelianization H) :
       TopologicalAbelianization.lift χ (TopologicalAbelianization.congr k x) =
         TopologicalAbelianization.lift χH x := by
@@ -216,8 +216,8 @@ theorem openSubgroupTransfer_congr_of_inclusion
       TopologicalAbelianization.congr l
         (openSubgroupTransfer J (TopologicalAbelianization.congr f z)) := by
   let e : H ≃ₜ* J := (k.trans g).trans l.symm
-  let e₀ := ContinuousMonoidHom.toContinuousMonoidHom e
-  let f₀ := ContinuousMonoidHom.toContinuousMonoidHom f
+  let e₀ := ContinuousMonoidHom.ofClass e
+  let f₀ := ContinuousMonoidHom.ofClass f
   have hcomap : (J : Subgroup Q).comap f₀.toMonoidHom = (H : Subgroup G) := by
     ext a
     change f a ∈ J ↔ a ∈ H
@@ -249,14 +249,14 @@ raises its original value to the index of the subgroup. -/
 theorem openSubgroupTransfer_character (A : Type*) [CommGroup A] [TopologicalSpace A] [T1Space A]
     (chi : G →ₜ* A) (g : G) :
     TopologicalAbelianization.lift
-      (chi.comp (⟨(H : Subgroup G).subtype, continuous_subtype_val⟩ : H →ₜ* G))
+      (chi.comp (⟨(H : Subgroup G).subtype, continuous_subtypeVal⟩ : H →ₜ* G))
       (openSubgroupTransfer H (TopologicalAbelianization.mk G g)) =
       chi g ^ (H : Subgroup G).index := by
   classical
   let : (H : Subgroup G).FiniteIndex := Subgroup.finiteIndex_of_finite_quotient
   let : Fintype (G ⧸ (H : Subgroup G)) := (H : Subgroup G).fintypeQuotientOfFiniteIndex
   let rho := quotientOpenSubgroupSection (H : Subgroup G)
-  let chiH := chi.comp (⟨(H : Subgroup G).subtype, continuous_subtype_val⟩ : H →ₜ* G)
+  let chiH := chi.comp (⟨(H : Subgroup G).subtype, continuous_subtypeVal⟩ : H →ₜ* G)
   change TopologicalAbelianization.lift chiH
     (openSubgroupTransfer H (TopologicalAbelianization.mk G g)) = _
   rw [openSubgroupTransfer_apply_mk, openSubgroupTransfer_mk_eq_prod, map_prod]

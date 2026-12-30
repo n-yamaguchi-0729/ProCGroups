@@ -60,7 +60,7 @@ def derivedMap
     exact f.map_mul x y
   continuous_toFun := by
     apply Continuous.subtype_mk
-    exact f.continuous_toFun.comp continuous_subtype_val
+    exact f.continuous_toFun.comp continuous_subtypeVal
 
 variable [CompactSpace G]
 
@@ -97,7 +97,7 @@ theorem kernel_isClosed : IsClosed (kernel p G : Set G) := by
       Set (Subgroup.closedCommutator G)))
   exact (hcompact.image
     (show Continuous ((Subgroup.closedCommutator G).subtype :
-      Subgroup.closedCommutator G → G) from continuous_subtype_val)).isClosed
+      Subgroup.closedCommutator G → G) from continuous_subtypeVal)).isClosed
 
 /-- The geometric mixed quotient, keeping the full first abelian layer. -/
 abbrev Quotient := G ⧸ kernel p G
@@ -111,7 +111,7 @@ instance coverKernel_normal (H : Subgroup G) : (coverKernel p H).Normal := by
 
 /-- Closedness of the kernel inside a cover subgroup. -/
 theorem coverKernel_isClosed (H : Subgroup G) : IsClosed (coverKernel p H : Set H) :=
-  (kernel_isClosed p (G := G)).preimage continuous_subtype_val
+  (kernel_isClosed p (G := G)).preimage continuous_subtypeVal
 
 /-- The quotient of the actual cover subgroup by the mixed kernel. -/
 abbrev CoverQuotient (H : Subgroup G) := H ⧸ coverKernel p H
@@ -131,7 +131,7 @@ def derivedInclusion {H : Subgroup G} (hH : Subgroup.closedCommutator G ≤ H) :
   { toMonoidHom := Subgroup.inclusion hH
     continuous_toFun := by
       apply Continuous.subtype_mk
-      exact continuous_subtype_val }
+      exact continuous_subtypeVal }
 
 omit [T2Space G] in
 /-- Every continuous abelian pro-p character of a subgroup containing `G′`
@@ -199,7 +199,7 @@ def inclusion {H K : Subgroup G} (hHK : H ≤ K) : H →ₜ* K :=
   { toMonoidHom := Subgroup.inclusion hHK
     continuous_toFun := by
       apply Continuous.subtype_mk
-      exact continuous_subtype_val }
+      exact continuous_subtypeVal }
 
 /-- A subgroup inclusion induces its actual map of mixed cover quotients. -/
 def coverInclusion {H K : Subgroup G} (hHK : H ≤ K) :
@@ -239,7 +239,7 @@ def restrictMap
     exact f.map_mul x y
   continuous_toFun := by
     apply Continuous.subtype_mk
-    exact f.continuous_toFun.comp continuous_subtype_val
+    exact f.continuous_toFun.comp continuous_subtypeVal
 
 /-- Ambient maps induce maps of actual mixed cover quotients; kernel preservation is proved. -/
 def coverMap
@@ -272,7 +272,7 @@ theorem descend_natural_map
 
 /-- Ambient conjugation restricts to a normal cover subgroup. -/
 noncomputable def conjugation (H : Subgroup G) [H.Normal] (g : G) : H →ₜ* H :=
-  ContinuousMonoidHom.toContinuousMonoidHom (Subgroup.conjNormalContinuousMulEquiv H g)
+  ContinuousMonoidHom.ofClass (Subgroup.conjNormalContinuousMulEquiv H g)
 
 /-- Actual ambient conjugation descends to the mixed cover quotient. -/
 noncomputable def coverConjugation (H : Subgroup G) [H.Normal] (g : G) :

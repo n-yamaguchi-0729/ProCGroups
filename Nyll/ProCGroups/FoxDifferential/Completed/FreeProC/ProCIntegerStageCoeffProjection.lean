@@ -405,14 +405,14 @@ theorem zcCompletedGroupAlgebraFoxAlgebraicStageCoeffMap_transition
       zcCompletedGroupAlgebraFoxAlgebraicStageCoeffMap_apply]
     change foxAlgebraicStageBifilteredTargetGroupAlgebraMap (X := X) hNM hnm
         (zcCompletedGroupAlgebraStageToFoxAlgebraicStage
-          (C := C) (X := X) (H := H) N m j hmod_j qmap_j (a.1 j)) =
+          (C := C) (X := X) (H := H) N m j hmod_j qmap_j (a.val j)) =
       zcCompletedGroupAlgebraStageToFoxAlgebraicStage
-        (C := C) (X := X) (H := H) M n i hmod_i qmap_i (a.1 i)
-    rw [← a.2 i j hij]
+        (C := C) (X := X) (H := H) M n i hmod_i qmap_i (a.val i)
+    rw [← a.property i j hij]
     exact zcCompletedGroupAlgebraStageToFoxAlgebraicStage_transition
       (C := C) (X := X) (H := H) hNM hnm hij hmod_i hmod_j hcoeff
       qmap_i qmap_j hqmap
-      (a.1 j)
+      (a.val j)
 
 end Transition
 

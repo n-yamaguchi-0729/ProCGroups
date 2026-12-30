@@ -36,9 +36,9 @@ theorem character_conjugation_eq_of_projection_eq
     (π : P →* Γ) {a b : P} (hab : π a = π b)
     {A : Type w} [CommGroup A] [TopologicalSpace A] [T1Space A]
     (χ : π.ker →ₜ* A) :
-    χ.comp (ContinuousMonoidHom.toContinuousMonoidHom
+    χ.comp (ContinuousMonoidHom.ofClass
       (Subgroup.conjNormalContinuousMulEquiv π.ker a)) =
-      χ.comp (ContinuousMonoidHom.toContinuousMonoidHom
+      χ.comp (ContinuousMonoidHom.ofClass
         (Subgroup.conjNormalContinuousMulEquiv π.ker b)) := by
   have hclass : (a : P ⧸ π.ker) = (b : P ⧸ π.ker) := by
     apply QuotientGroup.eq.mpr
@@ -57,9 +57,9 @@ theorem character_conjugation_eq_of_projection_eq
 of a chosen lift, with the same pointwise module structures as mixed descent. -/
 theorem padicCharacterPullback_conjugation_eq_of_projection_eq
     (p : ℕ) [Fact p.Prime] (π : P →* Γ) {a b : P} (hab : π a = π b) :
-    padicCharacterPullback p (ContinuousMonoidHom.toContinuousMonoidHom
+    padicCharacterPullback p (ContinuousMonoidHom.ofClass
       (Subgroup.conjNormalContinuousMulEquiv π.ker a)) =
-      padicCharacterPullback p (ContinuousMonoidHom.toContinuousMonoidHom
+      padicCharacterPullback p (ContinuousMonoidHom.ofClass
         (Subgroup.conjNormalContinuousMulEquiv π.ker b)) := by
   let : Module ℤ_[p] (Additive (π.ker →ₜ* Multiplicative ℤ_[p])) :=
     padicCharacterModule p π.ker

@@ -1,0 +1,38 @@
+/-
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
+-/
+
+module
+
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Projective.BundledProjectivity
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Projective.ChangeOfDiagram
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Projective.CharacterTransposition
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Projective.CofreeInjectivity
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Projective.Definitions
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Projective.DirectFactors
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Projective.DiscreteCriterion
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Projective.DiscreteHomCriterion
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Projective.DiscreteLifting
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Projective.DualDiagrams
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Projective.EnoughInjectives
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Projective.EnoughProjectives
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Projective.EvaluationPairing
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Projective.FiniteSubmoduleExtension
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Projective.FiniteUniverses
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Projective.FreeLifting
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Projective.FreeProjectivity
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Projective.HomExactness
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Projective.HomLeftExact
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Projective.HomShortExact
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Projective.InjectiveDual
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Projective.MaximalExtension
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Projective.OppositeDual
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Projective.ProfiniteExtension
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Projective.ProfiniteHomCriterion
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Projective.ProjectiveCriterion
+
+/-!
+# Projective profinite modules and injective discrete modules
+-/

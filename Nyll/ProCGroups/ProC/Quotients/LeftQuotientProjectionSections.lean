@@ -104,7 +104,7 @@ noncomputable def closedSubgroupOfOpenSubgroup
       constructor <;> rintro ⟨y, hy, rfl⟩ <;> exact ⟨y, hy, rfl⟩
     change IsClosed ((((N : Subgroup T).map ((T : Subgroup G).subtype) : Subgroup G) : Set G))
     rw [← hEq]
-    exact hNcompact.image continuous_subtype_val |>.isClosed
+    exact hNcompact.image continuous_subtypeVal |>.isClosed
 
 omit [TotallyDisconnectedSpace G] in
 /--
@@ -130,7 +130,7 @@ theorem closedSubgroupOfOpenSubgroup_le
     (closedSubgroupOfOpenSubgroup (G := G) T N : Subgroup G) ≤ (T : Subgroup G) := by
   intro x hx
   rcases hx with ⟨y, hy, rfl⟩
-  exact y.2
+  exact y.property
 
 omit [TotallyDisconnectedSpace G] in
 /--
@@ -254,7 +254,7 @@ theorem exists_upperBound_of_chain
   have hI_nonempty : Nonempty I := by
     rcases hcn with ⟨a, ha⟩
     exact ⟨⟨a, ha⟩⟩
-  let L : I → ClosedSubgroup G := fun i => i.1.L
+  let L : I → ClosedSubgroup G := fun i => i.val.L
   have hL : ∀ {i j : I}, i ≤ j → (L j : Subgroup G) ≤ (L i : Subgroup G) := by
     intro i j hij
     rcases hij with ⟨hji, -⟩
@@ -264,7 +264,7 @@ theorem exists_upperBound_of_chain
     by_cases hij : i = j
     · subst hij
       exact ⟨i, le_rfl, le_rfl⟩
-    · have hcmp := hc i.2 j.2 (by
+    · have hcmp := hc i.property j.property (by
         intro hij'
         apply hij
         exact Subtype.ext hij')
@@ -273,7 +273,7 @@ theorem exists_upperBound_of_chain
       · exact ⟨i, le_rfl, hji'⟩
   obtain ⟨ηinf, hηinf_continuous, hηinf_fac, hηinf_one⟩ :=
     exists_continuous_leftQuotient_lift_of_directed (G := G) L hL hdir
-      (η := fun i => i.1.σ) (hηcont := fun i => i.1.continuous_σ)
+      (η := fun i => i.val.σ) (hηcont := fun i => i.val.continuous_σ)
       (hηcompat := by
         intro i j hij
         rcases hij with ⟨hji, hσ⟩
@@ -281,17 +281,17 @@ theorem exists_upperBound_of_chain
       (QuotientGroup.mk (s := (H : Subgroup G)) (1 : G))
       (by
         intro i
-        exact i.1.one_eq)
+        exact i.val.one_eq)
   let Linf : ClosedSubgroup G := closedSubgroup_sInf L
   have hKinf : (K : Subgroup G) ≤ (Linf : Subgroup G) := by
     intro x hx
     change x ∈ iInf fun i => (L i : Subgroup G)
     rw [Subgroup.mem_iInf]
     intro i
-    exact i.1.hKL hx
+    exact i.val.hKL hx
   let i0 : I := Classical.choice hI_nonempty
   have hInfH : (Linf : Subgroup G) ≤ (H : Subgroup G) := by
-    exact (closedSubgroup_sInf_le (L := L) i0).trans i0.1.hLH
+    exact (closedSubgroup_sInf_le (L := L) i0).trans i0.val.hLH
   refine ⟨{ L := Linf
             hKL := hKinf
             hLH := hInfH
@@ -301,20 +301,21 @@ theorem exists_upperBound_of_chain
               intro y
               calc
                 leftQuotientProjection (Linf : Subgroup G) (H : Subgroup G) hInfH (ηinf y)
-                    = leftQuotientProjection (i0.1.L : Subgroup G) (H : Subgroup G) i0.1.hLH
-                        (leftQuotientProjection (Linf : Subgroup G) (i0.1.L : Subgroup G)
+                    = leftQuotientProjection (i0.val.L : Subgroup G) (H : Subgroup G) i0.val.hLH
+                        (leftQuotientProjection (Linf : Subgroup G) (i0.val.L : Subgroup G)
                           (closedSubgroup_sInf_le (L := L) i0) (ηinf y)) := by
                             convert
                               (leftQuotientProjection_comp_apply
-                                (K := (Linf : Subgroup G)) (H := (i0.1.L : Subgroup G))
+                                (K := (Linf : Subgroup G)) (H := (i0.val.L : Subgroup G))
                                 (L := (H : Subgroup G)) (closedSubgroup_sInf_le (L := L) i0)
-                                i0.1.hLH (ηinf y)).symm
-                _ = leftQuotientProjection (i0.1.L : Subgroup G) (H : Subgroup G) i0.1.hLH
-                      (i0.1.σ y) := by
+                                i0.val.hLH (ηinf y)).symm
+                _ = leftQuotientProjection (i0.val.L : Subgroup G) (H : Subgroup G) i0.val.hLH
+                      (i0.val.σ y) := by
                         exact congrArg
-                          (leftQuotientProjection (i0.1.L : Subgroup G) (H : Subgroup G) i0.1.hLH)
+                          (leftQuotientProjection (i0.val.L : Subgroup G)
+                            (H : Subgroup G) i0.val.hLH)
                           (congrFun (hηinf_fac i0) y)
-                _ = y := i0.1.rightInv y
+                _ = y := i0.val.rightInv y
             one_eq := hηinf_one }, ?_⟩
   intro a ha
   refine ⟨closedSubgroup_sInf_le (L := L) ⟨a, ha⟩, ?_⟩
@@ -359,7 +360,7 @@ theorem leftQuotientProjection_hasContinuousSection
       isClosed' := by
         change IsClosed (((↑) : ↥(m.L : Subgroup G) → G) ⁻¹'
           (K : Subgroup G).carrier)
-        exact K.isClosed'.preimage continuous_subtype_val }
+        exact K.isClosed'.preimage continuous_subtypeVal }
     let xT : ↥(m.L : Subgroup G) := ⟨x, hxL⟩
     have hxTK : xT ∉ (KT : Set ↥(m.L : Subgroup G)) := by
       change x ∉ (K : Subgroup G)

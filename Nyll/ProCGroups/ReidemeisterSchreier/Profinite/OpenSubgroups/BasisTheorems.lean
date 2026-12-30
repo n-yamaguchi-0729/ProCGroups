@@ -316,7 +316,7 @@ theorem isProCCompletion_freeGroupLift_of_finiteBasis
     let σ : F →ₜ* G :=
       { toMonoidHom := S.subtype.comp σS
         continuous_toFun := by
-          simpa using continuous_subtype_val.comp hσS.1 }
+          simpa using continuous_subtypeVal.comp hσS.1 }
     have hσfac : σ.comp φ = ψ := by
       apply ContinuousMonoidHom.toMonoidHom_injective
       apply FreeGroup.ext_hom

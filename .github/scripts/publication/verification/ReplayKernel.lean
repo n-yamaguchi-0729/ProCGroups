@@ -104,7 +104,7 @@ private unsafe def auditCoverage (plan : System.FilePath) : IO Unit := do
 
 /--
 Read existing oleans once at private level, then use the unchanged official
-Lean 4.36.0 kernel replay in a fresh trust-level-zero environment.
+Lean 4.37.0 kernel replay in a fresh trust-level-zero environment.
 No imported initializers or environment extensions are executed.
 -/
 unsafe def main (args : List String) : IO UInt32 := do
@@ -126,14 +126,16 @@ unsafe def main (args : List String) : IO UInt32 := do
       reportInventory env roots.toArray
       if let some label := label then
         reportArtifacts env label
-      IO.println "REPLAY_START official_Lean_4_36_0_Environment_replay trustLevel=0"
+      IO.println "REPLAY_START official_Lean_4_37_0_Environment_replay trustLevel=0"
       (← IO.getStdout).flush
       let replayEnv ← mkEmptyEnvironment (trustLevel := 0)
-      discard <| Lean.Kernel.Environment.replay env.constants.map₁ replayEnv.toKernelEnv
+      let constants : Std.HashMap Name ConstantInfo :=
+        env.constants.map₁.foldl (fun m n info => m.insert n info) {}
+      discard <| Lean.Kernel.Environment.replay constants replayEnv.toKernelEnv
       IO.println <| Json.compress <| Json.mkObj [
         ("phase", toJson "replay"),
         ("result", toJson "PASS"),
-        ("kernel", toJson "official Lean 4.36.0"),
+        ("kernel", toJson "official Lean 4.37.0"),
         ("axiom_policy_enforced", toJson false)
       ]
       return 0

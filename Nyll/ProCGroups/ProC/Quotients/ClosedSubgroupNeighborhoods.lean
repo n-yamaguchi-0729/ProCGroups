@@ -39,7 +39,7 @@ theorem exists_openNormalSubgroup_inter_closedSubgroup_le
     [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G]
     (H : ClosedSubgroup G) (U : OpenSubgroup H) :
     ∃ V : OpenNormalSubgroup G,
-      (OpenNormalSubgroup.comap ((H : Subgroup G).subtype) continuous_subtype_val V : Subgroup H) ≤
+      (OpenNormalSubgroup.comap ((H : Subgroup G).subtype) continuous_subtypeVal V : Subgroup H) ≤
         (U : Subgroup H) := by
   have hU_nhds : (((U : Subgroup H) : Set H)) ∈ 𝓝 (1 : H) := by
     exact U.isOpen'.mem_nhds U.one_mem'
@@ -50,7 +50,7 @@ theorem exists_openNormalSubgroup_inter_closedSubgroup_le
   refine ⟨V, ?_⟩
   intro x hx
   exact hWU <| by
-    change x.1 ∈ W
+    change x.val ∈ W
     exact hW'W (hVW' hx)
 
 omit [IsTopologicalGroup G] in
@@ -62,7 +62,7 @@ theorem exists_openNormalSubgroupInClass_inter_closedSubgroup_le
     {C : FiniteGroupClass.{u}} (hG : HasOpenNormalBasisInClass C G)
     (H : ClosedSubgroup G) (U : OpenSubgroup H) :
     ∃ V : OpenNormalSubgroupInClass C G,
-      (OpenNormalSubgroup.comap ((H : Subgroup G).subtype) continuous_subtype_val V.1 :
+      (OpenNormalSubgroup.comap ((H : Subgroup G).subtype) continuous_subtypeVal V.val :
           Subgroup H) ≤
         (U : Subgroup H) := by
   have hU_nhds : (((U : Subgroup H) : Set H)) ∈ 𝓝 (1 : H) := by
@@ -76,7 +76,7 @@ theorem exists_openNormalSubgroupInClass_inter_closedSubgroup_le
   refine ⟨V, ?_⟩
   intro x hx
   exact hWU <| by
-    change x.1 ∈ W
+    change x.val ∈ W
     exact hW'W (hVW' hx)
 
 end ProCGroups.ProC

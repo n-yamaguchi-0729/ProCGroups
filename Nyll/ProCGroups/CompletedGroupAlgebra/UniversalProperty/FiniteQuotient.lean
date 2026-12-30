@@ -139,7 +139,7 @@ theorem exists_completedGroupAlgebraIndex_factor_continuous_discrete
     ⟨U0, ProCGroups.openNormalSubgroup_finiteQuotient (G := G) U0⟩
   let fbar : CompletedGroupAlgebraQuotient G U → N := Quotient.lift f (by
     intro a b hab
-    have habU : a⁻¹ * b ∈ (U0.1 : Subgroup G) :=
+    have habU : a⁻¹ * b ∈ (U0.toOpenSubgroup : Subgroup G) :=
       (QuotientGroup.leftRel_apply).1 hab
     have habV : a⁻¹ * b ∈ V := hU0V habU
     have hA : (a, a⁻¹ * b) ∈ A :=

@@ -51,7 +51,7 @@ coefficient part of the kernel-intersection statement in Lemma 5.3.5(a).
 -/
 theorem profiniteRing_eq_zero_of_forall_openIdeal_quotient_eq_zero
     [CompactSpace R] [T2Space R] [TotallyDisconnectedSpace R] {r : R}
-    (hr : ∀ I : CompletedGroupAlgebraOpenIdeal R, Ideal.Quotient.mk I.1 r = 0) :
+    (hr : ∀ I : CompletedGroupAlgebraOpenIdeal R, Ideal.Quotient.mk I.val r = 0) :
     r = 0 := by
   by_contra hne
   have h0 : (0 : R) ∈ ({r}ᶜ : Set R) := by
@@ -94,15 +94,15 @@ theorem directed_completedGroupAlgebraOpenQuotientIndex
       K.2 L.2 with
     ⟨W, hKW, hLW⟩
   let I : CompletedGroupAlgebraOpenIdeal R :=
-    ⟨(OrderDual.ofDual K.1).1 ⊓ (OrderDual.ofDual L.1).1, by
-      simpa using (OrderDual.ofDual K.1).2.inter (OrderDual.ofDual L.1).2⟩
+    ⟨(OrderDual.ofDual K.1).val ⊓ (OrderDual.ofDual L.1).val, by
+      simpa using (OrderDual.ofDual K.1).property.inter (OrderDual.ofDual L.1).property⟩
   refine ⟨(OrderDual.toDual I, W), ?_, ?_⟩
   · constructor
-    · change (I.1 : Ideal R) ≤ (OrderDual.ofDual K.1).1
+    · change (I.val : Ideal R) ≤ (OrderDual.ofDual K.1).val
       exact inf_le_left
     · exact hKW
   · constructor
-    · change (I.1 : Ideal R) ≤ (OrderDual.ofDual L.1).1
+    · change (I.val : Ideal R) ≤ (OrderDual.ofDual L.1).val
       exact inf_le_right
     · exact hLW
 
@@ -112,7 +112,7 @@ abbrev CompletedGroupAlgebraOpenQuotientStage
     [TopologicalSpace G] [IsTopologicalGroup G]
     (K : CompletedGroupAlgebraOpenQuotientIndex R G) :
     Type (max u v) :=
-  CompletedGroupAlgebraCoeffQuotientStage R G ((OrderDual.ofDual K.1).1 : Ideal R) K.2
+  CompletedGroupAlgebraCoeffQuotientStage R G ((OrderDual.ofDual K.1).val : Ideal R) K.2
 
 /-- The quotient map \(R[G] \to (R/I)[G/U]\) for an open-ideal/finite-group quotient index. -/
 def groupAlgebraOpenFiniteQuotientMap
@@ -120,7 +120,7 @@ def groupAlgebraOpenFiniteQuotientMap
     [TopologicalSpace G] [IsTopologicalGroup G]
     (K : CompletedGroupAlgebraOpenQuotientIndex R G) :
     MonoidAlgebra R G →+* CompletedGroupAlgebraOpenQuotientStage R G K :=
-  groupAlgebraFiniteQuotientMap R G ((OrderDual.ofDual K.1).1 : Ideal R) K.2
+  groupAlgebraFiniteQuotientMap R G ((OrderDual.ofDual K.1).val : Ideal R) K.2
 
 /-- The kernel neighborhood attached to an open-ideal/finite-group quotient index. -/
 def groupAlgebraOpenFiniteQuotientKernel
@@ -128,7 +128,7 @@ def groupAlgebraOpenFiniteQuotientKernel
     [TopologicalSpace G] [IsTopologicalGroup G]
     (K : CompletedGroupAlgebraOpenQuotientIndex R G) :
     Ideal (MonoidAlgebra R G) :=
-  groupAlgebraFiniteQuotientKernel R G ((OrderDual.ofDual K.1).1 : Ideal R) K.2
+  groupAlgebraFiniteQuotientKernel R G ((OrderDual.ofDual K.1).val : Ideal R) K.2
 
 /--
 An element of \(R[G]\) lies in the kernel attached to the open quotient index \(K\) exactly when
@@ -151,8 +151,8 @@ def completedGroupAlgebraOpenFiniteQuotientTransition
     CompletedGroupAlgebraOpenQuotientStage R G L →+*
       CompletedGroupAlgebraOpenQuotientStage R G K :=
   completedGroupAlgebraFiniteQuotientTransition R G
-    (show ((OrderDual.ofDual L.1).1 : Ideal R) ≤
-        ((OrderDual.ofDual K.1).1 : Ideal R) from hKL.1)
+    (show ((OrderDual.ofDual L.1).val : Ideal R) ≤
+        ((OrderDual.ofDual K.1).val : Ideal R) from hKL.1)
     hKL.2
 
 /--
@@ -169,8 +169,8 @@ theorem completedGroupAlgebraOpenFiniteQuotientTransition_comp_map
       groupAlgebraOpenFiniteQuotientMap R G K := by
   exact completedGroupAlgebraFiniteQuotientTransition_comp_finiteQuotientMap
     (R := R) (G := G)
-    (hIJ := (show ((OrderDual.ofDual L.1).1 : Ideal R) ≤
-      ((OrderDual.ofDual K.1).1 : Ideal R) from hKL.1))
+    (hIJ := (show ((OrderDual.ofDual L.1).val : Ideal R) ≤
+      ((OrderDual.ofDual K.1).val : Ideal R) from hKL.1))
     (hUV := hKL.2)
 
 /--
@@ -182,7 +182,7 @@ def completedGroupAlgebraOpenFiniteQuotientProjection
     (K : CompletedGroupAlgebraOpenQuotientIndex R G) :
     CompletedGroupAlgebraCarrier R G →+* CompletedGroupAlgebraOpenQuotientStage R G K :=
   completedGroupAlgebraFiniteQuotientProjection R G
-    ((OrderDual.ofDual K.1).1 : Ideal R) K.2
+    ((OrderDual.ofDual K.1).val : Ideal R) K.2
 
 /--
 Composing the completed-group-algebra projection at the open quotient index \(K\) with the
@@ -212,8 +212,8 @@ theorem completedGroupAlgebraOpenFiniteQuotientTransition_comp_projection
       completedGroupAlgebraOpenFiniteQuotientProjection R G K := by
   exact completedGroupAlgebraFiniteQuotientTransition_comp_projection
     (R := R) (G := G)
-    (hIJ := (show ((OrderDual.ofDual L.1).1 : Ideal R) ≤
-      ((OrderDual.ofDual K.1).1 : Ideal R) from hKL.1))
+    (hIJ := (show ((OrderDual.ofDual L.1).val : Ideal R) ≤
+      ((OrderDual.ofDual K.1).val : Ideal R) from hKL.1))
     (hUV := hKL.2)
 
 /-- The open-finite quotient kernel is antitone with respect to quotient refinement. -/
@@ -269,32 +269,32 @@ theorem continuous_completedGroupAlgebraStageCoeffQuotientMap_openIdeal
     let : TopologicalSpace (CompletedGroupAlgebraOpenQuotientStage R G K) :=
       completedGroupAlgebraOpenFiniteQuotientStageTopology R G K
     Continuous (completedGroupAlgebraStageCoeffQuotientMap R G
-      ((OrderDual.ofDual K.1).1 : Ideal R) K.2) := by
+      ((OrderDual.ofDual K.1).val : Ideal R) K.2) := by
   intro sharedOwner4 sharedOwner5
   let Iopen : CompletedGroupAlgebraOpenIdeal R := OrderDual.ofDual K.1
   let Q := CompletedGroupAlgebraQuotient G K.2
-  let : TopologicalSpace (R ⧸ (Iopen.1 : Ideal R)) := ⊥
-  have : DiscreteTopology (R ⧸ (Iopen.1 : Ideal R)) := ⟨rfl⟩
-  have hmk : Continuous (Ideal.Quotient.mk (Iopen.1 : Ideal R)) :=
+  let : TopologicalSpace (R ⧸ (Iopen.val : Ideal R)) := ⊥
+  have : DiscreteTopology (R ⧸ (Iopen.val : Ideal R)) := ⟨rfl⟩
+  have hmk : Continuous (Ideal.Quotient.mk (Iopen.val : Ideal R)) :=
     continuous_idealQuotient_mk_openIdeal_discrete
-      (R := R) (I := Iopen.1) Iopen.2
+      (R := R) (I := Iopen.val) Iopen.property
   have hcont :
-      letI : TopologicalSpace (CompletedGroupAlgebraCoeffQuotientStage R G Iopen.1 K.2) :=
-        finiteGroupAlgebraTopology (R ⧸ (Iopen.1 : Ideal R)) Q
-      Continuous (completedGroupAlgebraStageCoeffQuotientMap R G Iopen.1 K.2) := by
+      letI : TopologicalSpace (CompletedGroupAlgebraCoeffQuotientStage R G Iopen.val K.2) :=
+        finiteGroupAlgebraTopology (R ⧸ (Iopen.val : Ideal R)) Q
+      Continuous (completedGroupAlgebraStageCoeffQuotientMap R G Iopen.val K.2) := by
     dsimp [CompletedGroupAlgebraStage, CompletedGroupAlgebraCoeffQuotientStage, Q]
     exact finiteGroupAlgebra_mapRangeRingHom_continuous
-      (R := R) (S := R ⧸ (Iopen.1 : Ideal R)) Q
-      (Ideal.Quotient.mk (Iopen.1 : Ideal R)) hmk
+      (R := R) (S := R ⧸ (Iopen.val : Ideal R)) Q
+      (Ideal.Quotient.mk (Iopen.val : Ideal R)) hmk
   have hdisc :
-      letI : TopologicalSpace (CompletedGroupAlgebraCoeffQuotientStage R G Iopen.1 K.2) :=
-        finiteGroupAlgebraTopology (R ⧸ (Iopen.1 : Ideal R)) Q
-      DiscreteTopology (CompletedGroupAlgebraCoeffQuotientStage R G Iopen.1 K.2) := by
+      letI : TopologicalSpace (CompletedGroupAlgebraCoeffQuotientStage R G Iopen.val K.2) :=
+        finiteGroupAlgebraTopology (R ⧸ (Iopen.val : Ideal R)) Q
+      DiscreteTopology (CompletedGroupAlgebraCoeffQuotientStage R G Iopen.val K.2) := by
     dsimp [CompletedGroupAlgebraCoeffQuotientStage, Q]
     exact finiteGroupAlgebraTopology_discrete_of_discrete_coeff
-      (S := R ⧸ (Iopen.1 : Ideal R)) Q
+      (S := R ⧸ (Iopen.val : Ideal R)) Q
   let tfin : TopologicalSpace (CompletedGroupAlgebraOpenQuotientStage R G K) :=
-    finiteGroupAlgebraTopology (R ⧸ (Iopen.1 : Ideal R)) Q
+    finiteGroupAlgebraTopology (R ⧸ (Iopen.val : Ideal R)) Q
   let tdisc : TopologicalSpace (CompletedGroupAlgebraOpenQuotientStage R G K) :=
     sharedOwner5
   have ht : tfin = tdisc := by
@@ -303,7 +303,7 @@ theorem continuous_completedGroupAlgebraStageCoeffQuotientMap_openIdeal
   change @Continuous (CompletedGroupAlgebraStage R G K.2)
     (CompletedGroupAlgebraOpenQuotientStage R G K)
     ((completedGroupAlgebraSystem R G).topologicalSpace K.2) tdisc
-    (completedGroupAlgebraStageCoeffQuotientMap R G Iopen.1 K.2)
+    (completedGroupAlgebraStageCoeffQuotientMap R G Iopen.val K.2)
   rw [← ht]
   exact hcont
 
@@ -424,7 +424,7 @@ theorem completedGroupAlgebraOpenFiniteQuotientTransition_single
     [TopologicalSpace G] [IsTopologicalGroup G]
     {K L : CompletedGroupAlgebraOpenQuotientIndex R G} (hKL : K ≤ L)
     (q : CompletedGroupAlgebraQuotient G L.2)
-    (r : R ⧸ ((OrderDual.ofDual L.1).1 : Ideal R)) :
+    (r : R ⧸ ((OrderDual.ofDual L.1).val : Ideal R)) :
     completedGroupAlgebraOpenFiniteQuotientTransition R G hKL
         (MonoidAlgebra.single q r) =
       MonoidAlgebra.single
@@ -432,11 +432,11 @@ theorem completedGroupAlgebraOpenFiniteQuotientTransition_single
           (C := ProCGroups.FiniteGroupClass.allFinite) (G := G)
           (U := OrderDual.ofDual K.2) (V := OrderDual.ofDual L.2) hKL.2) q)
         (Ideal.Quotient.factor
-          (show ((OrderDual.ofDual L.1).1 : Ideal R) ≤
-            ((OrderDual.ofDual K.1).1 : Ideal R) from hKL.1) r) := by
+          (show ((OrderDual.ofDual L.1).val : Ideal R) ≤
+            ((OrderDual.ofDual K.1).val : Ideal R) from hKL.1) r) := by
   exact completedGroupAlgebraFiniteQuotientTransition_single (R := R) (G := G)
-    (hIJ := (show ((OrderDual.ofDual L.1).1 : Ideal R) ≤
-      ((OrderDual.ofDual K.1).1 : Ideal R) from hKL.1))
+    (hIJ := (show ((OrderDual.ofDual L.1).val : Ideal R) ≤
+      ((OrderDual.ofDual K.1).val : Ideal R) from hKL.1))
     (hUV := hKL.2) q r
 
 /-- The open finite-quotient transition associated to \(K\leq K\) is the identity ring map. -/
@@ -484,27 +484,27 @@ theorem completedGroupAlgebraOpenFiniteQuotientTransition_comp
       completedGroupAlgebraOpenFiniteQuotientTransition R G (hKL.trans hLM) := by
   change
     (completedGroupAlgebraFiniteQuotientTransition R G
-      (show ((OrderDual.ofDual L.1).1 : Ideal R) ≤
-        ((OrderDual.ofDual K.1).1 : Ideal R) from hKL.1) hKL.2).comp
+      (show ((OrderDual.ofDual L.1).val : Ideal R) ≤
+        ((OrderDual.ofDual K.1).val : Ideal R) from hKL.1) hKL.2).comp
         (completedGroupAlgebraFiniteQuotientTransition R G
-          (show ((OrderDual.ofDual M.1).1 : Ideal R) ≤
-            ((OrderDual.ofDual L.1).1 : Ideal R) from hLM.1) hLM.2) =
+          (show ((OrderDual.ofDual M.1).val : Ideal R) ≤
+            ((OrderDual.ofDual L.1).val : Ideal R) from hLM.1) hLM.2) =
       completedGroupAlgebraFiniteQuotientTransition R G
-        (show ((OrderDual.ofDual M.1).1 : Ideal R) ≤
-          ((OrderDual.ofDual K.1).1 : Ideal R) from (hKL.trans hLM).1)
+        (show ((OrderDual.ofDual M.1).val : Ideal R) ≤
+          ((OrderDual.ofDual K.1).val : Ideal R) from (hKL.trans hLM).1)
         (hKL.trans hLM).2
   simp only [completedGroupAlgebraFiniteQuotientTransition,
     completedGroupAlgebraCoeffQuotientTransition,
     completedGroupAlgebraCoeffQuotientGroupTransition]
   let fKL := Ideal.Quotient.factor
-    (show ((OrderDual.ofDual L.1).1 : Ideal R) ≤
-      ((OrderDual.ofDual K.1).1 : Ideal R) from hKL.1)
+    (show ((OrderDual.ofDual L.1).val : Ideal R) ≤
+      ((OrderDual.ofDual K.1).val : Ideal R) from hKL.1)
   let fLM := Ideal.Quotient.factor
-    (show ((OrderDual.ofDual M.1).1 : Ideal R) ≤
-      ((OrderDual.ofDual L.1).1 : Ideal R) from hLM.1)
+    (show ((OrderDual.ofDual M.1).val : Ideal R) ≤
+      ((OrderDual.ofDual L.1).val : Ideal R) from hLM.1)
   let fKM := Ideal.Quotient.factor
-    (show ((OrderDual.ofDual M.1).1 : Ideal R) ≤
-      ((OrderDual.ofDual K.1).1 : Ideal R) from (hKL.trans hLM).1)
+    (show ((OrderDual.ofDual M.1).val : Ideal R) ≤
+      ((OrderDual.ofDual K.1).val : Ideal R) from (hKL.trans hLM).1)
   let gKL :=
     OpenNormalSubgroupInClass.map
       (C := ProCGroups.FiniteGroupClass.allFinite) (G := G)
@@ -522,14 +522,14 @@ theorem completedGroupAlgebraOpenFiniteQuotientTransition_comp
   let cLM := MonoidAlgebra.mapRingHom (CompletedGroupAlgebraQuotient G L.2) fLM
   let cKM := MonoidAlgebra.mapRingHom (CompletedGroupAlgebraQuotient G K.2) fKM
   let dKL := MonoidAlgebra.mapDomainRingHom
-    (R ⧸ ((OrderDual.ofDual L.1).1 : Ideal R)) gKL
+    (R ⧸ ((OrderDual.ofDual L.1).val : Ideal R)) gKL
   let dLM := MonoidAlgebra.mapDomainRingHom
-    (R ⧸ ((OrderDual.ofDual M.1).1 : Ideal R)) gLM
+    (R ⧸ ((OrderDual.ofDual M.1).val : Ideal R)) gLM
   let dKM := MonoidAlgebra.mapDomainRingHom
-    (R ⧸ ((OrderDual.ofDual M.1).1 : Ideal R)) gKM
+    (R ⧸ ((OrderDual.ofDual M.1).val : Ideal R)) gKM
   let cLMK := MonoidAlgebra.mapRingHom (CompletedGroupAlgebraQuotient G K.2) fLM
   let dKLM := MonoidAlgebra.mapDomainRingHom
-    (R ⧸ ((OrderDual.ofDual M.1).1 : Ideal R)) gKL
+    (R ⧸ ((OrderDual.ofDual M.1).val : Ideal R)) gKL
   change (cKL.comp dKL).comp (cLM.comp dLM) = cKM.comp dKM
   have hswap : dKL.comp cLM = cLMK.comp dKLM := by
     exact (MonoidAlgebra.mapRingHom_comp_mapDomainRingHom fLM gKL).symm
@@ -554,7 +554,7 @@ theorem completedGroupAlgebraOpenFiniteQuotientTransition_comp
     _ = (MonoidAlgebra.mapRingHom (CompletedGroupAlgebraQuotient G K.2)
           (fKL.comp fLM)).comp
         (MonoidAlgebra.mapDomainRingHom
-          (R ⧸ ((OrderDual.ofDual M.1).1 : Ideal R)) (gKL.comp gLM)) := by
+          (R ⧸ ((OrderDual.ofDual M.1).val : Ideal R)) (gKL.comp gLM)) := by
       rw [← MonoidAlgebra.mapRingHom_comp,
         ← MonoidAlgebra.mapDomainRingHom_comp]
       rfl
@@ -570,8 +570,8 @@ theorem completedGroupAlgebraOpenFiniteQuotientTransition_surjective
     Function.Surjective (completedGroupAlgebraOpenFiniteQuotientTransition R G hKL) :=
   completedGroupAlgebraFiniteQuotientTransition_surjective
     (R := R) (G := G)
-    (hIJ := (show ((OrderDual.ofDual L.1).1 : Ideal R) ≤
-      ((OrderDual.ofDual K.1).1 : Ideal R) from hKL.1))
+    (hIJ := (show ((OrderDual.ofDual L.1).val : Ideal R) ≤
+      ((OrderDual.ofDual K.1).val : Ideal R) from hKL.1))
     (hUV := hKL.2)
 end
 

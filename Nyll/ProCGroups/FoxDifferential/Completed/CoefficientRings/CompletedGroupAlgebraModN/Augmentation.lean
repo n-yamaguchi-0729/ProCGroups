@@ -277,7 +277,7 @@ theorem modNCompletedGroupAlgebraAugmentationAt_eq_of_le
     modNCompletedGroupAlgebraStageAugmentation n G U
       (modNCompletedGroupAlgebraTransition n G hUV
         (modNCompletedGroupAlgebraProjection n G V x)) := by
-          have hx := x.2 U V hUV
+          have hx := x.property U V hUV
           change modNCompletedGroupAlgebraTransition n G hUV
               (modNCompletedGroupAlgebraProjection n G V x) =
             modNCompletedGroupAlgebraProjection n G U x at hx

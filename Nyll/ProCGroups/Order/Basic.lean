@@ -59,13 +59,13 @@ noncomputable def map [CompactSpace G] [T2Space K] (H : ClosedSubgroup G)
   toSubgroup := (H : Subgroup G).map φ
   isClosed' := by
     let f : H → K := fun x => φ x
-    have hcont : Continuous f := hφ.comp continuous_subtype_val
+    have hcont : Continuous f := hφ.comp continuous_subtypeVal
     have hcompact : IsCompact (Set.range f) := isCompact_range hcont
     have hEq : Set.range f = ((H : Subgroup G).map φ : Set K) := by
       ext y
       constructor
       · rintro ⟨x, rfl⟩
-        exact (Subgroup.mem_map).2 ⟨x.1, x.2, rfl⟩
+        exact (Subgroup.mem_map).2 ⟨x.val, x.property, rfl⟩
       · intro hy
         rcases (Subgroup.mem_map).1 hy with ⟨x, hx, rfl⟩
         exact ⟨⟨x, hx⟩, rfl⟩
@@ -197,7 +197,7 @@ noncomputable def inverseLimitProjectionImage
       rfl
   }
   have hπi : Continuous (fun x : S.inverseLimit => S.projection i x) := by
-    exact (continuous_apply i).comp continuous_subtype_val
+    exact (continuous_apply i).comp continuous_subtypeVal
   ClosedSubgroup.map H πi hπi
 
 section FiniteQuotientImages
@@ -416,24 +416,24 @@ def compatibleClosedSubgroupSystem
   X := fun i => L i
   topologicalSpace := fun i => inferInstance
   map := fun {i j} hij x =>
-    ⟨S.map hij x.1, by
+    ⟨S.map hij x.val, by
       have hx :
-          S.map hij x.1 ∈
+          S.map hij x.val ∈
             ((ClosedSubgroup.map (L j) (inverseSystemStageHom (S := S) hij)
                 (inverseSystemStageHom_continuous (S := S) hij) :
                   ClosedSubgroup (S.X i)) : Subgroup (S.X i)) := by
-        exact (Subgroup.mem_map).2 ⟨x.1, x.2, rfl⟩
+        exact (Subgroup.mem_map).2 ⟨x.val, x.property, rfl⟩
       rw [hcompat hij] at hx
       exact hx⟩
   continuous_map := fun {i j} hij =>
     Continuous.subtype_mk
-      ((inverseSystemStageHom_continuous (S := S) hij).comp continuous_subtype_val) (fun x => by
+      ((inverseSystemStageHom_continuous (S := S) hij).comp continuous_subtypeVal) (fun x => by
       have hx :
-          S.map hij x.1 ∈
+          S.map hij x.val ∈
             ((ClosedSubgroup.map (L j) (inverseSystemStageHom (S := S) hij)
                 (inverseSystemStageHom_continuous (S := S) hij) :
                   ClosedSubgroup (S.X i)) : Subgroup (S.X i)) := by
-        exact (Subgroup.mem_map).2 ⟨x.1, x.2, rfl⟩
+        exact (Subgroup.mem_map).2 ⟨x.val, x.property, rfl⟩
       rw [hcompat hij] at hx
       exact hx)
   map_id := fun i => by
@@ -475,13 +475,13 @@ instance compatibleClosedSubgroupSystem_isGroupSystem
   map_mul := by
     intro i j hij x y
     apply Subtype.ext
-    change S.map hij (x.1 * y.1) = S.map hij x.1 * S.map hij y.1
-    exact ProCGroups.InverseSystems.IsGroupSystem.map_mul (S := S) hij x.1 y.1
+    change S.map hij (x.val * y.val) = S.map hij x.val * S.map hij y.val
+    exact ProCGroups.InverseSystems.IsGroupSystem.map_mul (S := S) hij x.val y.val
   map_inv := by
     intro i j hij x
     apply Subtype.ext
-    change S.map hij x.1⁻¹ = (S.map hij x.1)⁻¹
-    exact ProCGroups.InverseSystems.IsGroupSystem.map_inv (S := S) hij x.1
+    change S.map hij x.val⁻¹ = (S.map hij x.val)⁻¹
+    exact ProCGroups.InverseSystems.IsGroupSystem.map_inv (S := S) hij x.val
 
 /--
 The canonical coordinatewise inclusion of a compatible subgroup system into the ambient system.
@@ -496,7 +496,7 @@ def compatibleClosedSubgroupInclusion
     (compatibleClosedSubgroupSystem (S := S) L hcompat).Morphism S where
   map := fun i => Subtype.val
   continuous_map := fun i =>
-    (continuous_subtype_val : Continuous (fun x : L i => (x : S.X i)))
+    (continuous_subtypeVal : Continuous (fun x : L i => (x : S.X i)))
   comm := fun {i j} hij => by
     funext x
     rfl
@@ -577,16 +577,16 @@ theorem inverseLimitProjectionImage_closedSubgroupFromCompatibleFamily
   have hTsurj : ∀ {i j : I} (hij : i ≤ j), Function.Surjective (T.map hij) := by
     intro i j hij y
     have hy :
-        y.1 ∈
+        y.val ∈
         ((ClosedSubgroup.map (L j) (inverseSystemStageHom (S := S) hij)
             (inverseSystemStageHom_continuous (S := S) hij) :
             ClosedSubgroup (S.X i)) : Subgroup (S.X i)) := by
-      exact (hcompat hij).symm ▸ (show y.1 ∈ (L i : Subgroup (S.X i)) from y.2)
+      exact (hcompat hij).symm ▸ (show y.val ∈ (L i : Subgroup (S.X i)) from y.property)
     rcases (Subgroup.mem_map).1 hy with ⟨x, hx, hxy⟩
     refine ⟨⟨x, hx⟩, ?_⟩
     apply Subtype.ext
-    change S.map hij x = y.1
-    change S.map hij x = y.1 at hxy
+    change S.map hij x = y.val
+    change S.map hij x = y.val at hxy
     exact hxy
   let : ∀ i, CompactSpace (T.X i) := fun i =>
     (inferInstance : CompactSpace (L i))
@@ -598,10 +598,10 @@ theorem inverseLimitProjectionImage_closedSubgroupFromCompatibleFamily
     rcases (Subgroup.mem_map).1 hy with ⟨x, hx, hxy⟩
     rcases hx with ⟨z, rfl⟩
     have hcoord :
-        S.projection i ((φ : T.inverseLimit →* S.inverseLimit) z) = (T.projection i z).1 := by
+        S.projection i ((φ : T.inverseLimit →* S.inverseLimit) z) = (T.projection i z).val := by
       rfl
-    have hmem : (T.projection i z).1 ∈ (L i : Subgroup (S.X i)) := by
-      exact (T.projection i z).2
+    have hmem : (T.projection i z).val ∈ (L i : Subgroup (S.X i)) := by
+      exact (T.projection i z).property
     have hmem' : S.projection i ((φ : T.inverseLimit →* S.inverseLimit) z) ∈ (L i : Subgroup
         (S.X i)) := by
       exact hcoord ▸ hmem
@@ -615,7 +615,7 @@ theorem inverseLimitProjectionImage_closedSubgroupFromCompatibleFamily
         S.projection i ((φ : T.inverseLimit →* S.inverseLimit) z) = y := by
       calc
         S.projection i ((φ : T.inverseLimit →* S.inverseLimit) z) =
-            (T.projection i z).1 := by rfl
+            (T.projection i z).val := by rfl
         _ = y := congrArg Subtype.val hz
     exact hcoord
 
@@ -640,7 +640,7 @@ theorem map_inverseLimitProjectionImage
     calc
       S.projection i z = S.map hij (S.projection j z) := by
         symm
-        simpa using z.2 i j hij
+        simpa using z.property i j hij
       _ = S.map hij y := by simpa using congrArg (S.map hij) hzy
       _ = x := hxy
   · intro hx
@@ -649,7 +649,7 @@ theorem map_inverseLimitProjectionImage
     · exact (Subgroup.mem_map).2 ⟨z, hz, rfl⟩
     · calc
         S.map hij (S.projection j z) = S.projection i z := by
-          simpa using z.2 i j hij
+          simpa using z.property i j hij
         _ = x := hzx
 
 omit [∀ i, IsTopologicalGroup (S.X i)] in

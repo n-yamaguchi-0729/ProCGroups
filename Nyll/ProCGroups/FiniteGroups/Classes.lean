@@ -575,13 +575,13 @@ theorem MelnikovFormation.quotient_inf_mem {C : FiniteGroupClass.{u}}
     ext x
     constructor
     · rintro ⟨y, rfl⟩
-      exact ⟨y.1, y.2, rfl⟩
+      exact ⟨y.val, y.property, rfl⟩
     · rintro ⟨y, hy, rfl⟩
       exact ⟨⟨y, hy⟩, rfl⟩
   have hψ₂ker : ψ₂.ker = N₂.subgroupOf N₁ := by
     ext x
-    change QuotientGroup.mk' N₂ x.1 = 1 ↔ x.1 ∈ N₂
-    simp only [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff (N := N₂) x.1]
+    change QuotientGroup.mk' N₂ x.val = 1 ↔ x.val ∈ N₂
+    simp only [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff (N := N₂) x.val]
   have hQuotN₁ : C (N₁ ⧸ N₂.subgroupOf N₁) := by
     let e₀ : N₁ ⧸ N₂.subgroupOf N₁ ≃* N₁ ⧸ ψ₂.ker :=
       QuotientGroup.quotientMulEquivOfEq hψ₂ker.symm
@@ -593,17 +593,17 @@ theorem MelnikovFormation.quotient_inf_mem {C : FiniteGroupClass.{u}}
     ext x
     constructor
     · rintro ⟨y, rfl⟩
-      exact ⟨y.1, y.2, rfl⟩
+      exact ⟨y.val, y.property, rfl⟩
     · rintro ⟨y, hy, rfl⟩
       exact ⟨⟨y, hy⟩, rfl⟩
   have hψ₁ker : ψ₁.ker = N₂.subgroupOf N₁ := by
     ext x
-    change QuotientGroup.mk' (N₁ ⊓ N₂) x.1 = 1 ↔ x.1 ∈ N₂
+    change QuotientGroup.mk' (N₁ ⊓ N₂) x.val = 1 ↔ x.val ∈ N₂
     constructor
     · intro hx
-      exact (QuotientGroup.eq_one_iff (N := N₁ ⊓ N₂) x.1).1 hx |>.2
+      exact (QuotientGroup.eq_one_iff (N := N₁ ⊓ N₂) x.val).1 hx |>.2
     · intro hx
-      exact (QuotientGroup.eq_one_iff (N := N₁ ⊓ N₂) x.1).2 ⟨x.2, hx⟩
+      exact (QuotientGroup.eq_one_iff (N := N₁ ⊓ N₂) x.val).2 ⟨x.property, hx⟩
   have hL : C L := by
     let e₀ : N₁ ⧸ N₂.subgroupOf N₁ ≃* N₁ ⧸ ψ₁.ker :=
       QuotientGroup.quotientMulEquivOfEq hψ₁ker.symm
@@ -637,26 +637,10 @@ theorem Formation.quotient_inf_mem {C : FiniteGroupClass.{u}}
     cases b with
     | up b =>
         cases b <;> infer_instance
-  let f : G ⧸ (N₁ ⊓ N₂) →* ∀ b : ULift Bool, H b :=
-    { toFun := fun x b =>
-        match b with
-        | ⟨false⟩ => QuotientGroup.map (N₁ ⊓ N₂) N₁ (MonoidHom.id G) inf_le_left x
-        | ⟨true⟩ => QuotientGroup.map (N₁ ⊓ N₂) N₂ (MonoidHom.id G) inf_le_right x
-      map_one' := by
-        funext b
-        cases b with
-        | up b =>
-            cases b <;> rfl
-      map_mul' := by
-        intro x y
-        funext b
-        cases b with
-        | up b =>
-            cases b with
-            | false =>
-                exact (QuotientGroup.map (N₁ ⊓ N₂) N₁ (MonoidHom.id G) inf_le_left).map_mul x y
-            | true =>
-                exact (QuotientGroup.map (N₁ ⊓ N₂) N₂ (MonoidHom.id G) inf_le_right).map_mul x y }
+  let coordinate : ∀ b : ULift Bool, G ⧸ (N₁ ⊓ N₂) →* H b
+    | ⟨false⟩ => QuotientGroup.map (N₁ ⊓ N₂) N₁ (MonoidHom.id G) inf_le_left
+    | ⟨true⟩ => QuotientGroup.map (N₁ ⊓ N₂) N₂ (MonoidHom.id G) inf_le_right
+  let f : G ⧸ (N₁ ⊓ N₂) →* ∀ b : ULift Bool, H b := MonoidHom.pi coordinate
   have hfalse_eval (g : G) :
       f (QuotientGroup.mk' (N₁ ⊓ N₂) g) ⟨false⟩ = QuotientGroup.mk' N₁ g := by
     change QuotientGroup.map (N₁ ⊓ N₂) N₁ (MonoidHom.id G) inf_le_left

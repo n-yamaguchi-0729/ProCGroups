@@ -262,23 +262,23 @@ theorem ker_le_ker_finite_solvable_quotient
   have hrf : r.comp f = qN := factorThroughOfSurjective_comp f hf qN hKqN
   let H : OpenNormalSubgroup Q := ProCGroups.ProC.OpenNormalSubgroup.ker r
   let P : Subgroup G := (H : Subgroup Q).comap (f : G →* Q)
-  have hq_mem_N : ∀ x : P, q x.1 ∈ N := by
+  have hq_mem_N : ∀ x : P, q x.val ∈ N := by
     intro x
-    have hxH : f x.1 ∈ (H : Subgroup Q) := x.2
-    have hrfx : r (f x.1) = 1 := by
+    have hxH : f x.val ∈ (H : Subgroup Q) := x.property
+    have hrfx : r (f x.val) = 1 := by
       exact (ProCGroups.ProC.OpenNormalSubgroup.mem_ker (f := r)).1 hxH
-    have hqNx : qN x.1 = 1 := by
+    have hqNx : qN x.val = 1 := by
       rw [← hrf]
       exact hrfx
-    exact (QuotientGroup.eq_one_iff (N := N) (q x.1)).1 hqNx
+    exact (QuotientGroup.eq_one_iff (N := N) (q x.val)).1 hqNx
   let qP : P →ₜ* N :=
     { toMonoidHom := q.toMonoidHom.comp P.subtype |>.codRestrict N hq_mem_N
       continuous_toFun :=
-        (q.continuous_toFun.comp continuous_subtype_val).subtype_mk hq_mem_N }
+        (q.continuous_toFun.comp continuous_subtypeVal).subtype_mk hq_mem_N }
   have hNderived : topDerivedTop N 1 = ⊤ := by
     apply top_unique
     intro n _
-    rcases n.2 with ⟨k, hkK, hkq⟩
+    rcases n.property with ⟨k, hkK, hkq⟩
     have hkP : k ∈ P := by
       change f k ∈ (H : Subgroup Q)
       have hkK' : k ∈ f.ker := by simpa [K] using hkK
@@ -289,7 +289,7 @@ theorem ker_le_ker_finite_solvable_quotient
         x ∈ (ProCGroups.ContinuousMonoidHom.restrictPreimage f (H : Subgroup Q)).ker := by
       apply MonoidHom.mem_ker.mpr
       apply Subtype.ext
-      change f x.1 = 1
+      change f x.val = 1
       have hkK' : k ∈ f.ker := by simpa [K] using hkK
       exact MonoidHom.mem_ker.mp hkK'
     have hxder : x ∈ topDerivedTop P 1 :=
@@ -357,12 +357,12 @@ theorem ker_le_prosolvableResidualCore
   have hqx : qN x = 1 := by
     apply N.quotient_hasOpenNormalBasisInClass.eq_one_of_mem_all_openNormalSubgroupInClass
     intro U
-    let S : Type u := (G ⧸ N.toSubgroup) ⧸ (U.1 : Subgroup (G ⧸ N.toSubgroup))
-    let : Finite S := U.2.1
-    let : Group.IsSolvable S := U.2.2
+    let S : Type u := (G ⧸ N.toSubgroup) ⧸ (U.val : Subgroup (G ⧸ N.toSubgroup))
+    let : Finite S := U.property.1
+    let : Group.IsSolvable S := U.property.2
     let : DiscreteTopology S :=
       QuotientGroup.discreteTopology
-        (ProCGroups.openNormalSubgroup_isOpen (G := G ⧸ N.toSubgroup) U.1)
+        (ProCGroups.openNormalSubgroup_isOpen (G := G ⧸ N.toSubgroup) U.val)
     let qU : G ⧸ N.toSubgroup →ₜ* S :=
       ProCGroups.ProC.OpenNormalSubgroupInClass.quotientProj U
     let q : G →ₜ* S := qU.comp qN

@@ -63,23 +63,23 @@ instance instMulPrimePowerCompletedGroupAlgebraInClass
     (C : ProCGroups.FiniteGroupClass.{u}) :
     Mul (PrimePowerCompletedGroupAlgebraInClass ℓ G C) where
   mul x y := ⟨fun i =>
-      (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.1 i) *
-        (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from y.1 i), by
+      (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.val i) *
+        (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from y.val i), by
     intro i j hij
     calc
       primePowerCompletedGroupAlgebraTransitionInClass (ℓ := ℓ) (G := G) C hij
-          ((show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C j from x.1 j) *
-            (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C j from y.1 j))
+          ((show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C j from x.val j) *
+            (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C j from y.val j))
         =
       primePowerCompletedGroupAlgebraTransitionInClass (ℓ := ℓ) (G := G) C hij
-          (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C j from x.1 j) *
+          (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C j from x.val j) *
         primePowerCompletedGroupAlgebraTransitionInClass (ℓ := ℓ) (G := G) C hij
-          (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C j from y.1 j) := by
+          (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C j from y.val j) := by
             rw [map_mul]
       _ =
-      (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.1 i) *
-        (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from y.1 i) := by
-            exact congrArg₂ HMul.hMul (x.2 i j hij) (y.2 i j hij)⟩
+      (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.val i) *
+        (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from y.val i) := by
+            exact congrArg₂ HMul.hMul (x.property i j hij) (y.property i j hij)⟩
 
 /--
 Natural number casts in the class-indexed prime-power completed group algebra are computed
@@ -112,13 +112,13 @@ instance instPowPrimePowerCompletedGroupAlgebraInClass
     (C : ProCGroups.FiniteGroupClass.{u}) :
     Pow (PrimePowerCompletedGroupAlgebraInClass ℓ G C) ℕ where
   pow x n := ⟨fun i =>
-      (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.1 i) ^ n, by
+      (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.val i) ^ n, by
     intro i j hij
     change primePowerCompletedGroupAlgebraTransitionInClass (ℓ := ℓ) (G := G) C hij
-        ((show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C j from x.1 j) ^ n) =
-      (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.1 i) ^ n
+        ((show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C j from x.val j) ^ n) =
+      (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.val i) ^ n
     rw [map_pow]
-    exact congrArg (fun t => t ^ n) (x.2 i j hij)⟩
+    exact congrArg (fun t => t ^ n) (x.property i j hij)⟩
 
 omit [Fact (0 < ℓ)] in
 /--

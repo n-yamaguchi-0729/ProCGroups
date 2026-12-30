@@ -148,7 +148,7 @@ theorem ker_le_ker_iff_abelian_kernel_of_proP_open_kernels
             map_one' := Subtype.ext q.map_one
             map_mul' := fun x y => Subtype.ext (q.map_mul x.val y.val) }
         continuous_toFun :=
-          (q.continuous_toFun.comp continuous_subtype_val).subtype_mk hqT }
+          (q.continuous_toFun.comp continuous_subtypeVal).subtype_mk hqT }
     let b : TopologicalAbelianization T →ₜ* commutator A :=
       TopologicalAbelianization.lift qH
     let K : Subgroup (TopologicalAbelianization T) :=

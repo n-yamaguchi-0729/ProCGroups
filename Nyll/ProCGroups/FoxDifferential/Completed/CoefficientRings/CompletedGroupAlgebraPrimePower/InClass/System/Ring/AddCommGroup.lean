@@ -59,23 +59,23 @@ instance instAddPrimePowerCompletedGroupAlgebraInClass
     (C : ProCGroups.FiniteGroupClass.{u}) :
     Add (PrimePowerCompletedGroupAlgebraInClass ℓ G C) where
   add x y := ⟨fun i =>
-      (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.1 i) +
-        (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from y.1 i), by
+      (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.val i) +
+        (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from y.val i), by
     intro i j hij
     calc
       primePowerCompletedGroupAlgebraTransitionInClass (ℓ := ℓ) (G := G) C hij
-          ((show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C j from x.1 j) +
-            (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C j from y.1 j))
+          ((show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C j from x.val j) +
+            (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C j from y.val j))
         =
       primePowerCompletedGroupAlgebraTransitionInClass (ℓ := ℓ) (G := G) C hij
-          (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C j from x.1 j) +
+          (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C j from x.val j) +
         primePowerCompletedGroupAlgebraTransitionInClass (ℓ := ℓ) (G := G) C hij
-          (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C j from y.1 j) := by
+          (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C j from y.val j) := by
             rw [map_add]
       _ =
-      (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.1 i) +
-        (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from y.1 i) := by
-            exact congrArg₂ HAdd.hAdd (x.2 i j hij) (y.2 i j hij)⟩
+      (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.val i) +
+        (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from y.val i) := by
+            exact congrArg₂ HAdd.hAdd (x.property i j hij) (y.property i j hij)⟩
 
 /--
 Coordinatewise zero and addition on the class-indexed prime-power completed group algebra satisfy
@@ -90,15 +90,15 @@ instance instAddZeroClassPrimePowerCompletedGroupAlgebraInClass
     apply Subtype.ext
     funext i
     change (0 : PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i) +
-      (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.1 i) =
-        (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.1 i)
+      (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.val i) =
+        (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.val i)
     simp only [zero_add]
   add_zero x := by
     apply Subtype.ext
     funext i
-    change (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.1 i) +
+    change (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.val i) +
       (0 : PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i) =
-        (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.1 i)
+        (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.val i)
     simp only [add_zero]
 
 /--
@@ -108,13 +108,13 @@ through finite-stage group-algebra negations.
 instance instNegPrimePowerCompletedGroupAlgebraInClass
     (C : ProCGroups.FiniteGroupClass.{u}) :
     Neg (PrimePowerCompletedGroupAlgebraInClass ℓ G C) where
-  neg x := ⟨fun i => -(show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.1 i), by
+  neg x := ⟨fun i => -(show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.val i), by
     intro i j hij
     change primePowerCompletedGroupAlgebraTransitionInClass (ℓ := ℓ) (G := G) C hij
-        (-(show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C j from x.1 j)) =
-      -(show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.1 i)
+        (-(show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C j from x.val j)) =
+      -(show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.val i)
     rw [map_neg]
-    exact congrArg Neg.neg (x.2 i j hij)⟩
+    exact congrArg Neg.neg (x.property i j hij)⟩
 
 /--
 Subtraction on the completed group algebra is defined coordinatewise through the finite-stage
@@ -124,16 +124,16 @@ instance instSubPrimePowerCompletedGroupAlgebraInClass
     (C : ProCGroups.FiniteGroupClass.{u}) :
     Sub (PrimePowerCompletedGroupAlgebraInClass ℓ G C) where
   sub x y := ⟨fun i =>
-      (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.1 i) -
-        (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from y.1 i), by
+      (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.val i) -
+        (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from y.val i), by
     intro i j hij
     change primePowerCompletedGroupAlgebraTransitionInClass (ℓ := ℓ) (G := G) C hij
-        ((show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C j from x.1 j) -
-          (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C j from y.1 j)) =
-      (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.1 i) -
-        (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from y.1 i)
+        ((show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C j from x.val j) -
+          (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C j from y.val j)) =
+      (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.val i) -
+        (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from y.val i)
     rw [map_sub]
-    exact congrArg₂ HSub.hSub (x.2 i j hij) (y.2 i j hij)⟩
+    exact congrArg₂ HSub.hSub (x.property i j hij) (y.property i j hij)⟩
 
 /--
 The completed group algebra carries coefficient-ring scalar multiplication by applying the
@@ -143,13 +143,13 @@ instance instSMulNatPrimePowerCompletedGroupAlgebraInClass
     (C : ProCGroups.FiniteGroupClass.{u}) :
     SMul ℕ (PrimePowerCompletedGroupAlgebraInClass ℓ G C) where
   smul m x := ⟨fun i =>
-      m • (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.1 i), by
+      m • (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.val i), by
     intro i j hij
     change primePowerCompletedGroupAlgebraTransitionInClass (ℓ := ℓ) (G := G) C hij
-        (m • (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C j from x.1 j)) =
-      m • (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.1 i)
+        (m • (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C j from x.val j)) =
+      m • (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.val i)
     rw [map_nsmul]
-    exact congrArg (m • ·) (x.2 i j hij)⟩
+    exact congrArg (m • ·) (x.property i j hij)⟩
 
 /--
 The completed group algebra carries coefficient-ring scalar multiplication by applying the
@@ -159,13 +159,13 @@ instance instSMulIntPrimePowerCompletedGroupAlgebraInClass
     (C : ProCGroups.FiniteGroupClass.{u}) :
     SMul ℤ (PrimePowerCompletedGroupAlgebraInClass ℓ G C) where
   smul m x := ⟨fun i =>
-      m • (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.1 i), by
+      m • (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.val i), by
     intro i j hij
     change primePowerCompletedGroupAlgebraTransitionInClass (ℓ := ℓ) (G := G) C hij
-        (m • (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C j from x.1 j)) =
-      m • (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.1 i)
+        (m • (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C j from x.val j)) =
+      m • (show PrimePowerCompletedGroupAlgebraStageInClass ℓ G C i from x.val i)
     rw [map_zsmul]
-    exact congrArg (m • ·) (x.2 i j hij)⟩
+    exact congrArg (m • ·) (x.property i j hij)⟩
 
 omit [Fact (0 < ℓ)] in
 /-- The inclusion of the class-indexed prime-power completed group algebra preserves zero. -/

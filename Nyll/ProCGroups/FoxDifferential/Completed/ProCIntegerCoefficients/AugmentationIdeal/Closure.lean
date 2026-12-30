@@ -65,7 +65,7 @@ theorem zcCompletedGroupAlgebraStageAugmentationIdeal_mem_projection_standard
   refine Submodule.span_induction (p := fun z _ => P z) ?_ ?_ ?_ ?_ hxSpan
   · rintro _ ⟨q, rfl⟩
     rcases QuotientGroup.mk'_surjective
-        ((((OrderDual.ofDual i.2).1 : OpenNormalSubgroup H) : Subgroup H)) q with
+        ((((OrderDual.ofDual i.2).val : OpenNormalSubgroup H) : Subgroup H)) q with
       ⟨h, rfl⟩
     refine ⟨zcGroupLike C H h - 1,
       zcGroupLike_sub_one_mem_standardAugmentationIdeal C H h, ?_⟩
@@ -143,7 +143,7 @@ theorem closure_zcCompletedGroupAlgebraStandardAugmentationIdeal_eq_augmentation
             zcCompletedGroupAlgebraStageAugmentationIdeal C H i := by
         let zAug : ZCCompletedGroupAlgebraAugmentationIdeal C H := ⟨z, by simpa [Z] using hz⟩
         simpa using
-          (zcCompletedGroupAlgebraAugmentationIdealProjection C H i zAug).2
+          (zcCompletedGroupAlgebraAugmentationIdealProjection C H i zAug).property
       rcases
         zcCompletedGroupAlgebraStageAugmentationIdeal_mem_projection_standard
           (C := C) (H := H) i

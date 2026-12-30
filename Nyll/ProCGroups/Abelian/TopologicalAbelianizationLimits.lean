@@ -56,7 +56,7 @@ noncomputable def abelianizationInverseSystem
   map_id := by
     intro i
     funext x
-    refine Quotient.inductionOn' x ?_
+    refine Quotient.inductionOn x ?_
     intro a
     change
       QuotientGroup.mk'
@@ -71,7 +71,7 @@ noncomputable def abelianizationInverseSystem
   map_comp := by
     intro i j k hij hjk
     funext x
-    refine Quotient.inductionOn' x ?_
+    refine Quotient.inductionOn x ?_
     intro a
     change
       QuotientGroup.mk'
@@ -191,7 +191,7 @@ noncomputable def topologicalAbelianizationInverseLimitComparison
   have hcompat : T.CompatibleMaps ψFun := by
     intro i j hij
     funext x
-    refine Quotient.inductionOn' x ?_
+    refine Quotient.inductionOn x ?_
     intro a
     change
       QuotientGroup.mk'
@@ -245,7 +245,7 @@ The projection from the topological abelianization inverse-limit comparison to a
   have hcompat : T.CompatibleMaps ψFun := by
     intro i j hij
     funext x
-    refine Quotient.inductionOn' x ?_
+    refine Quotient.inductionOn x ?_
     intro a
     change
       QuotientGroup.mk'
@@ -582,7 +582,7 @@ noncomputable def topologicalAbelianizationInverseLimitContinuousMulEquiv
     (x : TopologicalAbelianization S.inverseLimit) :
     topologicalAbelianizationInverseLimitContinuousMulEquiv (S := S) hdir x =
       topologicalAbelianizationInverseLimitComparison S x := by
-  refine Quotient.inductionOn' x ?_
+  refine Quotient.inductionOn x ?_
   intro g
   apply (abelianizationInverseSystem S).ext
   intro i

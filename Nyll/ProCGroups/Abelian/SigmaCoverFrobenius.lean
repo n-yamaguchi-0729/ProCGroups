@@ -36,7 +36,7 @@ instance firstCoverGeometricSubgroup_compactSpace
     CompactSpace (firstCoverGeometricSubgroup D H) := by
   have hclosed : IsClosed (firstCoverGeometricSubgroup D H : Set D) :=
     H.isClosed.preimage
-      ((arithmeticFirstMk D).continuous_toFun.comp continuous_subtype_val)
+      ((arithmeticFirstMk D).continuous_toFun.comp continuous_subtypeVal)
   exact hclosed.isClosedEmbedding_subtypeVal.compactSpace
 
 namespace MixedAbelianProSigma
@@ -92,7 +92,7 @@ def originalFirstCoverConjugation (H : OpenSubgroup (ArithmeticFirstQuotient D))
     (g : P) (hg : arithmeticFirstMk D g ∈ H) :
     firstCoverGeometricSubgroup D H →ₜ* firstCoverGeometricSubgroup D H :=
   MixedAbelianProP.restrictMap
-    (ContinuousMonoidHom.toContinuousMonoidHom (Subgroup.conjNormalContinuousMulEquiv D g))
+    (ContinuousMonoidHom.ofClass (Subgroup.conjNormalContinuousMulEquiv D g))
     (by
       intro x hx
       change arithmeticFirstMk D (g * (x : P) * g⁻¹) ∈ H
@@ -263,8 +263,8 @@ def firstCoverImageEquivOfMarked
           left_inv := fun x => Subtype.ext (e.symm_apply_apply x.val)
           right_inv := fun y => Subtype.ext (e.apply_symm_apply y.val)
           map_mul' := fun x y => Subtype.ext (e.map_mul x.val y.val) }
-      continuous_toFun := (e.continuous_toFun.comp continuous_subtype_val).subtype_mk hf
-      continuous_invFun := (e.symm.continuous_toFun.comp continuous_subtype_val).subtype_mk hb }
+      continuous_toFun := (e.continuous_toFun.comp continuous_subtypeVal).subtype_mk hf
+      continuous_invFun := (e.symm.continuous_toFun.comp continuous_subtypeVal).subtype_mk hb }
 
 /-- Character transport under the specified mixed isomorphism commutes with arithmetic
 conjugation by every element of the actual corresponding covering subgroup. -/

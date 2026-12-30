@@ -54,7 +54,7 @@ theorem finite_gsPolynomial_pos
     simpa [A, backshift, truncatedAugmentationDimensionStar] using
       finitePresentation_truncatedCoefficientInequality P ν hν N
   have hA0 : 0 < A 0 := by
-    simp [A]
+    simp only [truncatedAugmentationDimension_zero, Order.lt_one_iff, A]
   exact gsPolynomial_pos_of_truncated ν A
     (truncatedAugmentationDimension_bounded (p := p) (G := G))
     hA0 hineq ht0 ht1

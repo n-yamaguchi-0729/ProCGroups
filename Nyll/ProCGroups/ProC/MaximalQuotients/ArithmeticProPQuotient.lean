@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -46,7 +46,7 @@ variable (D : Subgroup P) [D.Normal] [CompactSpace D]
 instance arithmeticProPKernel_normal : (arithmeticProPKernel p D).Normal := by
   refine ⟨?_⟩
   rintro x ⟨d, hd, rfl⟩ g
-  let c : D →ₜ* D := ContinuousMonoidHom.toContinuousMonoidHom
+  let c : D →ₜ* D := ContinuousMonoidHom.ofClass
     (Subgroup.conjNormalContinuousMulEquiv D g)
   exact ⟨c d, map_proCResidualCore_le_of_continuousMonoidHom
     (FiniteGroupClass.pGroup_hereditary p) c ⟨d, hd, rfl⟩, rfl⟩
@@ -56,7 +56,7 @@ omit [D.Normal] in
 theorem arithmeticProPKernel_isClosed : IsClosed (arithmeticProPKernel p D : Set P) := by
   change IsClosed (D.subtype '' (proCResidualCore (FiniteGroupClass.pGroup p) D : Set D))
   exact ((proCResidualCore_isClosed (FiniteGroupClass.pGroup p) D).isCompact.image
-    (show Continuous (D.subtype : D → P) from continuous_subtype_val)).isClosed
+    (show Continuous (D.subtype : D → P) from continuous_subtypeVal)).isClosed
 
 /-- The arithmetic quotient whose geometric group is the original maximal pro-p quotient. -/
 abbrev ArithmeticProPQuotient := P ⧸ arithmeticProPKernel p D
@@ -75,7 +75,7 @@ def arithmeticProPMk : P →ₜ* ArithmeticProPQuotient p D :=
 def arithmeticProPGeometricInclusion : D →ₜ* ArithmeticProPQuotient p D :=
   (arithmeticProPMk p D).comp
     { toMonoidHom := D.subtype
-      continuous_toFun := continuous_subtype_val }
+      continuous_toFun := continuous_subtypeVal }
 
 /-- Restriction kills precisely the original geometric pro-p residual core. -/
 theorem arithmeticProPGeometricInclusion_ker :

@@ -129,19 +129,19 @@ theorem properClosedSubgroup_circleTarget_finite
   have : Fact (0 < 2 * Real.pi) := ⟨Real.two_pi_pos⟩
   have hBfinite : Finite B := properClosedAddSubgroup_addCircle_finite B hBclosed hBproper
   let e : B ≃ A :=
-    { toFun := fun θ => ⟨AddCircle.homeomorphCircle' θ, θ.2⟩
+    { toFun := fun θ => ⟨AddCircle.homeomorphCircle' θ, θ.property⟩
       invFun := fun z => ⟨AddCircle.homeomorphCircle'.symm z, by
         change AddCircle.homeomorphCircle' (AddCircle.homeomorphCircle'.symm z) ∈ A
         rw [AddCircle.homeomorphCircle'.apply_symm_apply]
-        exact z.2⟩
+        exact z.property⟩
       left_inv := by
         intro θ
         apply Subtype.ext
-        exact AddCircle.homeomorphCircle'.symm_apply_apply θ.1
+        exact AddCircle.homeomorphCircle'.symm_apply_apply θ.val
       right_inv := by
         intro z
         apply Subtype.ext
-        exact AddCircle.homeomorphCircle'.apply_symm_apply z.1 }
+        exact AddCircle.homeomorphCircle'.apply_symm_apply z.val }
   exact Finite.of_equiv B e
 
 variable {G}
@@ -210,7 +210,7 @@ theorem subgroup_eq_bot_of_isCompact_subset_rightHalfPlane
     simpa using
       (Finset.sum_pos' (s := (Finset.univ : Finset A))
         (f := fun x : A => Complex.re (x : ℂ))
-        (fun x hx => le_of_lt (hApos x x.2))
+        (fun x hx => le_of_lt (hApos x x.property))
         ⟨1, by simp only [Finset.mem_univ], hApos (1 : Circle) A.one_mem⟩)
   exfalso
   rw [hsumA] at hsumRePos
@@ -223,7 +223,7 @@ theorem dualGroup_discrete_of_compact [CompactSpace G] :
   let V : Set (PontryaginDual G) := {χ | Set.MapsTo χ Set.univ U}
   have hUopen : IsOpen U := by
     change IsOpen {z : Circle | 0 < Complex.re (z : ℂ)}
-    exact isOpen_lt continuous_const (Complex.continuous_re.comp continuous_subtype_val)
+    exact isOpen_lt continuous_const (Complex.continuous_re.comp continuous_subtypeVal)
   have hVopen : IsOpen V := by
     let W : Set C(G, Circle) := {f | Set.MapsTo f Set.univ U}
     have hWopen : IsOpen W := by
@@ -285,7 +285,7 @@ theorem dualGroup_totallyDisconnected_of_torsion
     (G : Type u) [CommGroup G] [TopologicalSpace G]
     (htors : IsMulTorsion G) :
     TotallyDisconnectedSpace (PontryaginDual G) := by
-  let n : G → ℕ := fun g => (torsionPowerWitnessOfElement htors g).1
+  let n : G → ℕ := fun g => (torsionPowerWitnessOfElement htors g).val
   let Ω : G → Type := fun g => { z : Circle // (z : ℂ) ^ n g = 1 }
   have hΩfinite : ∀ g : G, Finite (Ω g) := by
     intro g
@@ -297,7 +297,8 @@ theorem dualGroup_totallyDisconnected_of_torsion
     refine Finite.of_injective
       (f := fun z : Ω g =>
         (⟨(z : ℂ),
-          (Polynomial.mem_nthRoots (torsionPowerWitnessOfElement htors g).2.1).2 z.2⟩ :
+          (Polynomial.mem_nthRoots
+            (torsionPowerWitnessOfElement htors g).property.1).2 z.property⟩ :
           {z : ℂ // z ∈ Polynomial.nthRoots (n g) (1 : ℂ)})) ?_
     intro x y hxy
     have hxyComplex : ((x : Ω g) : ℂ) = ((y : Ω g) : ℂ) := by
@@ -309,7 +310,7 @@ theorem dualGroup_totallyDisconnected_of_torsion
     exact Subtype.ext hxyCircle
   let F : PontryaginDual G → ∀ g : G, Ω g := fun χ g =>
     ⟨χ g, by
-      have hgpow : g ^ n g = 1 := (torsionPowerWitnessOfElement htors g).2.2
+      have hgpow : g ^ n g = 1 := (torsionPowerWitnessOfElement htors g).property.2
       have hpow : χ g ^ n g = 1 := by
         calc
           χ g ^ n g = χ (g ^ n g) := by simp only [map_pow]
@@ -321,7 +322,7 @@ theorem dualGroup_totallyDisconnected_of_torsion
     exact
       ((continuous_eval_const (F := C(G, Circle)) g).comp
         (ContinuousMonoidHom.isInducing_toContinuousMap G Circle).continuous).subtype_mk
-        fun χ => (F χ g).2
+        fun χ => (F χ g).property
   have hFinj : Function.Injective F := by
     intro χ ψ hχψ
     apply ContinuousMonoidHom.ext
@@ -410,8 +411,8 @@ noncomputable def dualGroupEquiv
     {H : Type v} [CommGroup H] [TopologicalSpace H]
     (e : G ≃ₜ* H) :
     PontryaginDual H ≃* PontryaginDual G :=
-{ toFun := PontryaginDual.map (ContinuousMonoidHom.toContinuousMonoidHom e)
-  invFun := PontryaginDual.map (ContinuousMonoidHom.toContinuousMonoidHom e.symm)
+{ toFun := PontryaginDual.map (ContinuousMonoidHom.ofClass e)
+  invFun := PontryaginDual.map (ContinuousMonoidHom.ofClass e.symm)
   left_inv := by
     intro χ
     apply ContinuousMonoidHom.ext
@@ -426,7 +427,7 @@ noncomputable def dualGroupEquiv
     rw [e.symm_apply_apply]
   map_mul' := by
     intro χ ψ
-    exact (PontryaginDual.map (ContinuousMonoidHom.toContinuousMonoidHom e)).map_mul χ ψ }
+    exact (PontryaginDual.map (ContinuousMonoidHom.ofClass e)).map_mul χ ψ }
 
 /-- A topological group equivalence induces a continuous equivalence on Pontryagin duals. -/
 noncomputable def dualGroupContinuousMulEquiv
@@ -434,8 +435,8 @@ noncomputable def dualGroupContinuousMulEquiv
     (e : G ≃ₜ* H) :
     PontryaginDual H ≃ₜ* PontryaginDual G :=
   ContinuousMulEquiv.ofHomInv
-    (PontryaginDual.map (ContinuousMonoidHom.toContinuousMonoidHom e))
-    (PontryaginDual.map (ContinuousMonoidHom.toContinuousMonoidHom e.symm))
+    (PontryaginDual.map (ContinuousMonoidHom.ofClass e))
+    (PontryaginDual.map (ContinuousMonoidHom.ofClass e.symm))
     (by
       intro χ
       apply ContinuousMonoidHom.ext

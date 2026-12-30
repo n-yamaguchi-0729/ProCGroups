@@ -1,0 +1,66 @@
+{
+  "owners": {
+    "ProCGroups": [
+      "Nyll.ProCGroups"
+    ],
+    "GaloisCohomology": [
+      "Nyll.GaloisCohomology"
+    ],
+    "SchemeTheory": [
+      "Nyll.SchemeTheory"
+    ],
+    "EntryPoint": [
+      "Nyll"
+    ]
+  },
+  "roots": [
+    "Nyll"
+  ],
+  "leanToolchain": "leanprover/lean4:v4.37.0",
+  "mathlibRevision": "b19a33db3379b26e9dd8e640ee93c4f0548fca0a",
+  "mathlibRepository": "https://github.com/leanprover-community/mathlib4",
+  "externalModuleRoots": [
+    "Mathlib",
+    "Lean",
+    "Init",
+    "Std",
+    "Batteries",
+    "Qq",
+    "Aesop",
+    "Plausible",
+    "StacksCore",
+    "StacksFrontier"
+  ],
+  "excludedDirectories": [
+    ".git",
+    ".lake",
+    "tmp",
+    "__pycache__",
+    "_site"
+  ],
+  "excludedPaths": [
+    ".github",
+    "tools",
+    "site"
+  ],
+  "enforceSourcePolicy": true,
+  "depths": {
+    "ProCGroups": 1,
+    "GaloisCohomology": 1,
+    "SchemeTheory": 1
+  },
+  "orderedLibraries": [
+    "ProCGroups",
+    "GaloisCohomology",
+    "SchemeTheory"
+  ],
+  "primaryRoots": [
+    "Nyll.ProCGroups.All",
+    "Nyll.GaloisCohomology.ProP.All",
+    "Nyll.GaloisCohomology.Dimension.All",
+    "Nyll.GaloisCohomology.ClosedShapiro.All",
+    "Nyll.GaloisCohomology.FiniteQuotientCohomology.All"
+  ],
+  "stacksRevision": "eb0a4de82637b391b4d9847df34c25de628507db",
+  "proofGroupSize": 1650
+}

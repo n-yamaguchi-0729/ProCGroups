@@ -50,9 +50,9 @@ private def completedGroupAlgebraLiftFiberSet
     (f : G → N) (hf : Continuous f)
     (x : CompletedGroupAlgebraCarrier R G)
     (W : ProfiniteModuleOpenSubmodule (R := R) N) : Set N :=
-  {y | Submodule.mkQ W.1 y =
+  {y | Submodule.mkQ W.val y =
     completedGroupAlgebraLiftToOpenSubmoduleQuotient
-      (R := R) (G := G) N f hf W.1 W.2 x}
+      (R := R) (G := G) N f hf W.val W.property x}
 
 /-- The quotient fiber attached to an open submodule is closed. -/
 private theorem completedGroupAlgebraLiftFiberSet_isClosed
@@ -62,15 +62,15 @@ private theorem completedGroupAlgebraLiftFiberSet_isClosed
     (W : ProfiniteModuleOpenSubmodule (R := R) N) :
     IsClosed (completedGroupAlgebraLiftFiberSet
       (R := R) (G := G) N f hf x W) := by
-  let hdisc : IsDiscreteModule R (N ⧸ W.1) :=
-    quotient_openSubmodule_isDiscreteModule R N W.1 W.2
-  let : DiscreteTopology (N ⧸ W.1) := hdisc.2
-  have hqcont : Continuous (Submodule.mkQ W.1 : N → N ⧸ W.1) := by
-    change Continuous (Submodule.Quotient.mk (p := W.1))
+  let hdisc : IsDiscreteModule R (N ⧸ W.val) :=
+    quotient_openSubmodule_isDiscreteModule R N W.val W.property
+  let : DiscreteTopology (N ⧸ W.val) := hdisc.2
+  have hqcont : Continuous (Submodule.mkQ W.val : N → N ⧸ W.val) := by
+    change Continuous (Submodule.Quotient.mk (p := W.val))
     exact continuous_quotient_mk'
-  change IsClosed ((Submodule.mkQ W.1 : N → N ⧸ W.1) ⁻¹'
+  change IsClosed ((Submodule.mkQ W.val : N → N ⧸ W.val) ⁻¹'
     ({(completedGroupAlgebraLiftToOpenSubmoduleQuotient
-      (R := R) (G := G) N f hf W.1 W.2 x)} : Set (N ⧸ W.1)))
+      (R := R) (G := G) N f hf W.val W.property x)} : Set (N ⧸ W.val)))
   exact (isClosed_discrete _).preimage hqcont
 
 /-- Finite intersection property for the fibers used to assemble the profinite-target lift. -/
@@ -83,25 +83,25 @@ private theorem completedGroupAlgebraLiftFiberSet_finite_inter_nonempty
       (R := R) (G := G) N f hf x W).Nonempty := by
   classical
   rcases exists_openSubmodule_le_finset (R := R) N s with ⟨K, hK⟩
-  rcases Submodule.mkQ_surjective K.1
+  rcases Submodule.mkQ_surjective K.val
       (completedGroupAlgebraLiftToOpenSubmoduleQuotient
-        (R := R) (G := G) N f hf K.1 K.2 x) with
+        (R := R) (G := G) N f hf K.val K.property x) with
     ⟨z, hz⟩
   refine ⟨z, ?_⟩
   simp only [Set.mem_iInter]
   intro W hWs
   dsimp [completedGroupAlgebraLiftFiberSet]
   calc
-    Submodule.mkQ W.1 z = Submodule.factor (hK W hWs) (Submodule.mkQ K.1 z) := by
+    Submodule.mkQ W.val z = Submodule.factor (hK W hWs) (Submodule.mkQ K.val z) := by
       rw [Submodule.factor_mk]
     _ = Submodule.factor (hK W hWs)
         (completedGroupAlgebraLiftToOpenSubmoduleQuotient
-          (R := R) (G := G) N f hf K.1 K.2 x) := by
+          (R := R) (G := G) N f hf K.val K.property x) := by
       rw [hz]
     _ = completedGroupAlgebraLiftToOpenSubmoduleQuotient
-        (R := R) (G := G) N f hf W.1 W.2 x := by
+        (R := R) (G := G) N f hf W.val W.property x := by
       exact completedGroupAlgebraLiftToOpenSubmoduleQuotient_factor
-        (R := R) (G := G) N f hf (hK W hWs) K.2 W.2 x
+        (R := R) (G := G) N f hf (hK W hWs) K.property W.property x
 
 /--
 Compactness of the profinite target gives a simultaneous lift of the compatible quotient values.
@@ -140,11 +140,11 @@ private theorem completedGroupAlgebraLiftToProfiniteModuleFun_quotient
     (f : G → N) (hf : Continuous f)
     (W : ProfiniteModuleOpenSubmodule (R := R) N)
     (x : CompletedGroupAlgebraCarrier R G) :
-    Submodule.mkQ W.1
+    Submodule.mkQ W.val
         (completedGroupAlgebraLiftToProfiniteModuleFun
           (R := R) (G := G) N f hf x) =
       completedGroupAlgebraLiftToOpenSubmoduleQuotient
-        (R := R) (G := G) N f hf W.1 W.2 x := by
+        (R := R) (G := G) N f hf W.val W.property x := by
   have hmem := Classical.choose_spec
     (completedGroupAlgebraLiftFiberSet_iInter_nonempty
       (R := R) (G := G) N f hf x)

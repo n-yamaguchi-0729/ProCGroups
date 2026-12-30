@@ -507,7 +507,7 @@ def completedGroupAlgebraInClassAlgEquiv
     (C : ProCGroups.FiniteGroupClass.{v})
     (hForm : ProCGroups.FiniteGroupClass.Formation C) (hG : HasOpenNormalBasisInClass C G) :
     CompletedGroupAlgebraCarrier R G ≃ₐ[R] CompletedGroupAlgebraInClass C R G :=
-  AlgEquiv.ofRingEquiv (f := completedGroupAlgebraInClassRingEquiv (R := R) (G := G) C hForm hG)
+  AlgEquiv.ofCommutes (e := completedGroupAlgebraInClassRingEquiv (R := R) (G := G) C hForm hG)
     (by
       intro r
       rfl)

@@ -48,7 +48,7 @@ variable [Group K] [TopologicalSpace K] [IsTopologicalGroup K]
 theorem continuous_zcCompletedGroupAlgebraMap (η : H →ₜ* K) :
     Continuous (zcCompletedGroupAlgebraMap C hC η) := by
   refine Continuous.subtype_mk (p := ZCCompletedGroupAlgebraCompatible C K)
-    (continuous_pi fun i => ?_) (fun x => (zcCompletedGroupAlgebraMap C hC η x).2)
+    (continuous_pi fun i => ?_) (fun x => (zcCompletedGroupAlgebraMap C hC η x).property)
   let sourceIndex : ZCCompletedGroupAlgebraIndex C H :=
     (i.1, completedGroupAlgebraComapIndexInClass
       (G := H) (H := K) C hC η i.2)
@@ -56,7 +56,7 @@ theorem continuous_zcCompletedGroupAlgebraMap (η : H →ₜ* K) :
   let : DiscreteTopology (ZCCompletedGroupAlgebraStage C H sourceIndex) := ⟨rfl⟩
   have hstage : Continuous (zcCompletedGroupAlgebraMapStage C hC η i) :=
     continuous_of_discreteTopology
-  exact hstage.comp ((continuous_apply sourceIndex).comp continuous_subtype_val)
+  exact hstage.comp ((continuous_apply sourceIndex).comp continuous_subtypeVal)
 
 /-- A surjective target homomorphism induces a surjective completed group-algebra map. -/
 theorem zcCompletedGroupAlgebraMap_surjective_of_surjective
@@ -72,7 +72,7 @@ theorem zcCompletedGroupAlgebraMap_surjective_of_surjective
   have hψcont : ∀ i, Continuous (ψ i) := by
     intro i
     exact (continuous_apply i).comp
-      (continuous_subtype_val.comp (continuous_zcCompletedGroupAlgebraMap C hC η))
+      (continuous_subtypeVal.comp (continuous_zcCompletedGroupAlgebraMap C hC η))
   have hψcompat : S.CompatibleMaps ψ := by
     intro i j hij
     funext x
@@ -81,7 +81,7 @@ theorem zcCompletedGroupAlgebraMap_surjective_of_surjective
           (zcCompletedGroupAlgebraMap C hC η x)) =
       zcCompletedGroupAlgebraProjection C K i
         (zcCompletedGroupAlgebraMap C hC η x)
-    exact (zcCompletedGroupAlgebraMap C hC η x).2 i j hij
+    exact (zcCompletedGroupAlgebraMap C hC η x).property i j hij
   have hψsurj : ∀ i, Function.Surjective (ψ i) := by
     intro i y
     rcases zcCompletedGroupAlgebraMapStage_surjective_of_surjective

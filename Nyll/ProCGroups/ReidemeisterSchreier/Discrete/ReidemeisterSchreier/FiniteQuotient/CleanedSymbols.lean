@@ -80,7 +80,7 @@ theorem trivialGeneratorRelatorsOfPredicate_isDegenerateSchreierSymbol
   have hInverse (z : D.DegenerateSchreierSymbol) :
       (FreeGroup.freeGroupCongr
           (Presented.GeneratorPartition.equiv D.IsDegenerateSchreierSymbol)).symm
-          (FreeGroup.of (Sum.inr z)) = FreeGroup.of z.1 := by
+          (FreeGroup.of (Sum.inr z)) = FreeGroup.of z.val := by
     rw [FreeGroup.freeGroupCongr_symm, FreeGroup.freeGroupCongr_apply, FreeGroup.map.of]
     exact congrArg
       (FreeGroup.of : FiniteSchreierSymbol X Q → FreeGroup (FiniteSchreierSymbol X Q))
@@ -155,13 +155,7 @@ theorem deleteDegenerateSchreierGeneratorsScript_trace
     (D.deleteDegenerateSchreierGeneratorsScript R).trace =
       [ElementaryTietzeMove.Kind.replaceRelators,
         ElementaryTietzeMove.Kind.deleteTrivialGenerators] := by
-  simp [deleteDegenerateSchreierGeneratorsScript,
-    VerifiedTietzeScript.replaceRelators,
-    VerifiedTietzeScript.deleteTrivialGeneratorsOfPredicate,
-    VerifiedTietzeScript.deleteTrivialGeneratorsAlongEquiv,
-    VerifiedTietzeScript.singleton, VerifiedTietzeScript.trans,
-    VerifiedTietzeScript.trace,
-    ElementaryTietzeMove.kind]
+  rfl
 
 /-- The deletion script's weighted cost is the cost of replacing relators plus the weighted
 cost of deleting each degenerate Schreier generator. -/
@@ -172,13 +166,8 @@ theorem deleteDegenerateSchreierGeneratorsScript_cost
     (D.deleteDegenerateSchreierGeneratorsScript R).cost weight =
       weight ElementaryTietzeMove.Kind.replaceRelators +
         weight ElementaryTietzeMove.Kind.deleteTrivialGenerators := by
-  simp [deleteDegenerateSchreierGeneratorsScript,
-    VerifiedTietzeScript.replaceRelators,
-    VerifiedTietzeScript.deleteTrivialGeneratorsOfPredicate,
-    VerifiedTietzeScript.deleteTrivialGeneratorsAlongEquiv,
-    VerifiedTietzeScript.singleton, VerifiedTietzeScript.trans,
-    VerifiedTietzeScript.cost,
-    VerifiedTietzeScript.trace, ElementaryTietzeMove.kind]
+  rw [VerifiedTietzeScript.cost, deleteDegenerateSchreierGeneratorsScript_trace]
+  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
 
 /--
 Deleting degenerate finite Schreier generators produces the cleaned presentation on
@@ -257,7 +246,7 @@ theorem symbolEval_eq_one_of_isDegenerateSchreierSymbol
 /-- The evaluation map on the nondegenerate finite Schreier generators. -/
 def nondegenerateSymbolEval
     (z : D.NondegenerateSchreierSymbol) : FreeGroup X :=
-  D.symbolEval z.1
+  D.symbolEval z.val
 
 /-- The evaluation homomorphism on nondegenerate finite Schreier symbols. -/
 def nondegenerateSymbolEvalHom :

@@ -38,7 +38,7 @@ theorem continuous_quotientConjugationTopologicalAbelianizationMap
   simp_rw [quotientConjugationTopologicalAbelianizationMap_mk_apply_mk]
   have hc : Continuous (fun p : G × N => ((MulAut.conjNormal p.1) p.2 : G)) := by
     change Continuous (fun p : G × N => p.1 * (p.2 : G) * p.1⁻¹)
-    exact (continuous_fst.mul (continuous_subtype_val.comp continuous_snd)).mul
+    exact (continuous_fst.mul (continuous_subtypeVal.comp continuous_snd)).mul
       continuous_fst.inv
   exact (TopologicalAbelianization.mkₜ N).continuous_toFun.comp
     (hc.subtype_mk (fun p => ((MulAut.conjNormal p.1) p.2).property))

@@ -50,13 +50,13 @@ def primePowerCompletedGroupAlgebraAugmentationIdealAddEquivAddSubgroup :
       primePowerCompletedGroupAlgebraAugmentationAddSubgroup (ℓ := ℓ) (G := G) where
   toFun x := by
     refine ⟨(ofPrimePowerCompletedGroupAlgebraAugmentationIdeal
-      (ℓ := ℓ) (G := G) x).1, ?_⟩
+      (ℓ := ℓ) (G := G) x).val, ?_⟩
     exact (ofPrimePowerCompletedGroupAlgebraAugmentationIdeal
-      (ℓ := ℓ) (G := G) x).2
+      (ℓ := ℓ) (G := G) x).property
   invFun x :=
     toPrimePowerCompletedGroupAlgebraAugmentationIdeal (ℓ := ℓ) (G := G) <|
-      ⟨x.1, by
-        exact x.2⟩
+      ⟨x.val, by
+        exact x.property⟩
   left_inv := by
     intro x
     exact toPrimePowerCompletedGroupAlgebraAugmentationIdeal_of
@@ -65,8 +65,8 @@ def primePowerCompletedGroupAlgebraAugmentationIdealAddEquivAddSubgroup :
     intro x
     apply Subtype.ext
     let y : PrimePowerCompletedGroupAlgebraAugmentationKernel (ℓ := ℓ) (G := G) :=
-      ⟨x.1, by
-        exact x.2⟩
+      ⟨x.val, by
+        exact x.property⟩
     exact congrArg Subtype.val
       (ofPrimePowerCompletedGroupAlgebraAugmentationIdeal_to
         (ℓ := ℓ) (G := G) y)
@@ -109,7 +109,7 @@ theorem primePowerCompletedGroupAlgebraAugmentationIdealToGroupAlgebraLinear_app
     primePowerCompletedGroupAlgebraAugmentationIdealToGroupAlgebraLinear
         (ℓ := ℓ) (G := G) x =
       (ofPrimePowerCompletedGroupAlgebraAugmentationIdeal
-        (ℓ := ℓ) (G := G) x).1 := by
+        (ℓ := ℓ) (G := G) x).val := by
   rfl
 
 /--
@@ -120,7 +120,7 @@ def primePowerCompletedGroupAlgebraAugmentationIdealToGroupAlgebraCoeffLinear :
     PrimePowerCompletedGroupAlgebraAugmentationIdeal ℓ G →ₗ[PrimePowerCompletedCoeff ℓ G]
       PrimePowerCompletedGroupAlgebra ℓ G where
   toFun := fun x =>
-    (ofPrimePowerCompletedGroupAlgebraAugmentationIdeal (ℓ := ℓ) (G := G) x).1
+    (ofPrimePowerCompletedGroupAlgebraAugmentationIdeal (ℓ := ℓ) (G := G) x).val
   map_add' := by
     intro x y
     apply (primePowerCompletedGroupAlgebraSystem ℓ G).ext
@@ -133,9 +133,9 @@ def primePowerCompletedGroupAlgebraAugmentationIdealToGroupAlgebraCoeffLinear :
             PrimePowerCompletedGroupAlgebraStage ℓ G i)) =
       primePowerCompletedGroupAlgebraProjection (ℓ := ℓ) (G := G) i
         ((ofPrimePowerCompletedGroupAlgebraAugmentationIdeal
-          (ℓ := ℓ) (G := G) x).1 +
+          (ℓ := ℓ) (G := G) x).val +
           (ofPrimePowerCompletedGroupAlgebraAugmentationIdeal
-            (ℓ := ℓ) (G := G) y).1)
+            (ℓ := ℓ) (G := G) y).val)
     rw [primePowerCompletedGroupAlgebraProjection_add,
       primePowerCompletedGroupAlgebraProjection_ofAugmentationIdeal,
       primePowerCompletedGroupAlgebraProjection_ofAugmentationIdeal]
@@ -151,7 +151,7 @@ def primePowerCompletedGroupAlgebraAugmentationIdealToGroupAlgebraCoeffLinear :
             PrimePowerCompletedGroupAlgebraStage ℓ G i) =
       primePowerCompletedGroupAlgebraProjection (ℓ := ℓ) (G := G) i
         (a • (ofPrimePowerCompletedGroupAlgebraAugmentationIdeal
-          (ℓ := ℓ) (G := G) x).1)
+          (ℓ := ℓ) (G := G) x).val)
     rw [primePowerCompletedGroupAlgebraProjection_smul,
       primePowerCompletedGroupAlgebraProjection_ofAugmentationIdeal]
     rfl
@@ -167,7 +167,7 @@ theorem primePowerCompletedGroupAlgebraAugmentationIdealToGroupAlgebraCoeffLinea
     primePowerCompletedGroupAlgebraAugmentationIdealToGroupAlgebraCoeffLinear
         (ℓ := ℓ) (G := G) x =
       (ofPrimePowerCompletedGroupAlgebraAugmentationIdeal
-        (ℓ := ℓ) (G := G) x).1 := rfl
+        (ℓ := ℓ) (G := G) x).val := rfl
 
 omit [Fact (0 < ℓ)] in
 /-- The canonical linear inclusion of the completed augmentation ideal is injective. -/
@@ -259,14 +259,14 @@ theorem primePowerCompletedGAAugmentationIdealToGACoeffLinear_inj :
     (ℓ := ℓ) (G := G)
   change
     (ofPrimePowerCompletedGroupAlgebraAugmentationIdeal
-        (ℓ := ℓ) (G := G) x).1 =
+        (ℓ := ℓ) (G := G) x).val =
       (ofPrimePowerCompletedGroupAlgebraAugmentationIdeal
-        (ℓ := ℓ) (G := G) y).1
+        (ℓ := ℓ) (G := G) y).val
   change
     (ofPrimePowerCompletedGroupAlgebraAugmentationIdeal
-        (ℓ := ℓ) (G := G) x).1 =
+        (ℓ := ℓ) (G := G) x).val =
       (ofPrimePowerCompletedGroupAlgebraAugmentationIdeal
-        (ℓ := ℓ) (G := G) y).1 at hxy
+        (ℓ := ℓ) (G := G) y).val at hxy
   exact hxy
 
 omit [Fact (0 < ℓ)] in

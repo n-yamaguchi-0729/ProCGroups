@@ -318,7 +318,7 @@ theorem closedSubgroupGeneratedMap_topologicallyGenerates {A : Type v} (φ : A �
           ((L : Subgroup ↥(K : Subgroup G)) : Set ↥(K : Subgroup G))))
     rw [himage, hmap]
     change (y : G) ∈ ((Subgroup.closure (Set.range φ)).topologicalClosure : Set G)
-    exact y.2
+    exact y.property
 
 /--
 Membership in a closed generated subgroup is preserved by continuous homomorphisms, after
@@ -362,7 +362,7 @@ theorem zpowers_subtype_topologically_generated_by_generator
     let gcyc : cyc := ⟨g, Subgroup.mem_zpowers_iff.mpr ⟨1, by simp only [zpow_one]⟩⟩
     ∀ z : cyc, z ∈ Subgroup.zpowers gcyc := by
   intro cyc gcyc z
-  rcases Subgroup.mem_zpowers_iff.mp z.2 with ⟨k, hk⟩
+  rcases Subgroup.mem_zpowers_iff.mp z.property with ⟨k, hk⟩
   refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
   apply Subtype.ext
   simpa [gcyc] using hk
@@ -609,12 +609,7 @@ theorem continuousMonoidHom_surjective_of_topologicallyGenerates_subset_range
     have hEq :
         f '' (Set.univ : Set G) =
           ((f.toMonoidHom.range : Subgroup H) : Set H) := by
-      ext y
-      constructor
-      · rintro ⟨x, _hx, rfl⟩
-        exact ⟨x, rfl⟩
-      · rintro ⟨x, rfl⟩
-        exact ⟨x, trivial, rfl⟩
+      exact Set.image_univ
     exact (hEq ▸ himage).isClosed
   have hclosure_le :
       (Subgroup.closure X).topologicalClosure ≤ f.toMonoidHom.range :=

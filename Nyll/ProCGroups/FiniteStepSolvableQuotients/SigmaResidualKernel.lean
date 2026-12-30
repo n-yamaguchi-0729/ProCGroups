@@ -87,7 +87,7 @@ theorem sigmaResidualKernel_isClosed {G : Type u}
   have : CompactSpace (D : Subgroup G) := D.isClosed'.isClosedEmbedding_subtypeVal.compactSpace
   exact ((ContinuousMonoidHom.isClosed_ker
     (sigmaAbelianizationProjection sigma (D : Subgroup G))).isCompact.image
-    continuous_subtype_val).isClosed
+    continuous_subtypeVal).isClosed
 
 /-- The intrinsic residual kernel is functorial for inclusions of closed subgroups. -/
 theorem sigmaResidualKernel_mono {G : Type u}
@@ -96,7 +96,7 @@ theorem sigmaResidualKernel_mono {G : Type u}
     sigmaResidualKernel sigma D ≤ sigmaResidualKernel sigma E := by
   have : CompactSpace (D : Subgroup G) := D.isClosed'.isClosedEmbedding_subtypeVal.compactSpace
   let i : (D : Subgroup G) →ₜ* (E : Subgroup G) :=
-    ⟨Subgroup.inclusion hDE, continuous_subtype_val.subtype_mk _⟩
+    ⟨Subgroup.inclusion hDE, continuous_subtypeVal.subtype_mk _⟩
   let f := ProCGroups.QuotientGroup.mapContinuousMonoidHom
     (N := proCResidualCore (FiniteGroupClass.sigmaGroup sigma) (D : Subgroup G))
     (M := proCResidualCore (FiniteGroupClass.sigmaGroup sigma) (E : Subgroup G)) i

@@ -84,7 +84,7 @@ theorem closedSubgroup_mul_iInter_eq_iInter_mul [CompactSpace G]
       have hAclosed : ∀ i, IsClosed (A i) := by
         intro i
         change IsClosed (((fun h : H => ((h : G)⁻¹ * x)) ⁻¹' U i))
-        exact (hclosed i).preimage (continuous_subtype_val.inv.mul continuous_const)
+        exact (hclosed i).preimage (continuous_subtypeVal.inv.mul continuous_const)
       have hAfin : ∀ s : Finset ι, (⋂ i ∈ s, A i).Nonempty := by
         intro s
         by_cases hs : s.Nonempty
@@ -109,7 +109,7 @@ theorem closedSubgroup_mul_iInter_eq_iInter_mul [CompactSpace G]
       have hhU : ∀ i, ((h : G)⁻¹ * x) ∈ U i := by
         intro i
         exact Set.mem_iInter.1 hh i
-      refine ⟨(h : G), h.2, ((h : G)⁻¹ * x), Set.mem_iInter.2 hhU, by simp only
+      refine ⟨(h : G), h.property, ((h : G)⁻¹ * x), Set.mem_iInter.2 hhU, by simp only
           [mul_inv_cancel_left]⟩
     · have : IsEmpty ι := not_nonempty_iff.mp hι
       have hxuniv : x ∈ ((H : Set G) * (Set.univ : Set G)) := by

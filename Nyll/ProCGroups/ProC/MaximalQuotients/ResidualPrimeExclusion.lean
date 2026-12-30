@@ -60,9 +60,9 @@ theorem continuousMonoidHom_eq_one_of_proP_to_proSigma
     (f : G →ₜ* H) (x : G) : f x = 1 := by
   apply hH.eq_one_of_mem_all_openNormalSubgroupInClass
   intro U
-  apply (QuotientGroup.eq_one_iff (N := (U.1 : Subgroup H)) (f x)).mp
-  exact continuousMonoidHom_eq_one_of_proP_to_finite_sigmaGroup p hp hG U.2
-    ((OpenNormalSubgroup.quotientProj U.1).comp f) x
+  apply (QuotientGroup.eq_one_iff (N := (U.val : Subgroup H)) (f x)).mp
+  exact continuousMonoidHom_eq_one_of_proP_to_finite_sigmaGroup p hp hG U.property
+    ((OpenNormalSubgroup.quotientProj U.val).comp f) x
 
 /-- Every subgroup with a pro-p basis lies in the actual Sigma residual core
 when `p` is excluded. Neither closedness nor normality of the subgroup is needed. -/
@@ -80,7 +80,7 @@ theorem subgroup_le_sigmaResidualCore_of_proP
   intro x hx
   let f : P →ₜ* G ⧸ N.toSubgroup :=
     { toMonoidHom := (QuotientGroup.mk' N.toSubgroup).comp P.subtype
-      continuous_toFun := continuous_quotient_mk'.comp continuous_subtype_val }
+      continuous_toFun := continuous_quotient_mk'.comp continuous_subtypeVal }
   exact (QuotientGroup.eq_one_iff (N := N.toSubgroup) x).mp
     (continuousMonoidHom_eq_one_of_proP_to_proSigma p hp hP
       N.quotient_hasOpenNormalBasisInClass f ⟨x, hx⟩)

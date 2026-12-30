@@ -53,7 +53,7 @@ theorem zassenhausDepthAtLeast_mono {m n : ℕ} (hmn : m ≤ n) {g : G}
 /-- Every group element has depth at least one. -/
 @[simp] theorem zassenhausDepthAtLeast_one (g : G) :
     ZassenhausDepthAtLeast p 1 g := by
-  simp [ZassenhausDepthAtLeast]
+  simp only [ZassenhausDepthAtLeast, zassenhausSubgroup_one, Subgroup.mem_top]
 
 /-- The identity lies in every Zassenhaus layer. -/
 @[simp] theorem zassenhausDepthInfinite_one :

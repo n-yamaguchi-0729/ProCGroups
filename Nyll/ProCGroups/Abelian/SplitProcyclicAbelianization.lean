@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -52,7 +52,7 @@ theorem abelianization_restrict_kernel_eq_conjugationDifference_range
   let T : Γ →* MulAut A :=
     (MulAut.conjNormal : P →* MulAut A).comp s.toMonoidHom
   have hconj (d : P) : Continuous (MulAut.conjNormal d : A → A) :=
-    ((continuous_const.mul continuous_subtype_val).mul continuous_const).subtype_mk _
+    ((continuous_const.mul continuous_subtypeVal).mul continuous_const).subtype_mk _
   have hdiff : Continuous (conjugationDifference A (s γ)) := by
     change Continuous (fun a : A => MulAut.conjNormal (s γ) a / a)
     exact (hconj (s γ)).div' continuous_id

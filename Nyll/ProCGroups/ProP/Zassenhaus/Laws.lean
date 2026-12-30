@@ -84,7 +84,7 @@ theorem powerSubgroup_map_le_zassenhausSubgroup_mul (i : ℕ) :
   rw [powerSubgroup, MonoidHom.map_closure, Subgroup.closure_le]
   rintro _ ⟨x, ⟨g, rfl⟩, rfl⟩
   change (g : G) ^ p ∈ zassenhausSubgroup p G (p * i)
-  exact pow_mem_zassenhausSubgroup_mul p G g.2
+  exact pow_mem_zassenhausSubgroup_mul p G g.property
 
 end
 

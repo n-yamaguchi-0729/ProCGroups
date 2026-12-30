@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -100,7 +100,7 @@ noncomputable def retainedCoverImageEquiv
     (hsquare : ∀ x, g x = j (proPMetabelianCoverProjection π H (eCover x))) :
     (H : Subgroup (MaxSolvQuot Q 2)) ≃ₜ* g.toMonoidHom.range := by
   let f := (proPMetabelianCoverProjection π H).comp
-    (ContinuousMonoidHom.toContinuousMonoidHom eCover)
+    (ContinuousMonoidHom.ofClass eCover)
   have hf : Function.Surjective f :=
     (ContinuousMonoidHom.restrictPreimage_surjective
       ((continuousToMaxSolvQuot Q 2).comp π)
@@ -178,7 +178,7 @@ theorem retainedCoverCoefficient_inverse_test_value
       (ContinuousMulEquiv.refl (H : Subgroup (MaxSolvQuot Q 2)))
     AbelianProPQuotient.lift p
         (t.comp ((proPMetabelianCoverProjection π H).comp
-          (ContinuousMonoidHom.toContinuousMonoidHom eCover))) hT
+          (ContinuousMonoidHom.ofClass eCover))) hT
         (E.symm (TopologicalAbelianization.mk _ x)) = t x := by
   intro E
   obtain ⟨y, hy⟩ := AbelianProPQuotient.surjective_mk p K

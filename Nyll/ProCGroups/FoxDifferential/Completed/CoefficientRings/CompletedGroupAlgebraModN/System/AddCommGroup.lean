@@ -59,23 +59,23 @@ group-algebra additions.
 -/
 instance instAddModNCompletedGroupAlgebra : Add (ModNCompletedGroupAlgebra n G) where
   add x y := ⟨fun U =>
-      (show ModNCompletedGroupAlgebraStage n G U from x.1 U) +
-        (show ModNCompletedGroupAlgebraStage n G U from y.1 U), by
+      (show ModNCompletedGroupAlgebraStage n G U from x.val U) +
+        (show ModNCompletedGroupAlgebraStage n G U from y.val U), by
     intro U V hUV
     calc
       modNCompletedGroupAlgebraTransition n G hUV
-          ((show ModNCompletedGroupAlgebraStage n G V from x.1 V) +
-            (show ModNCompletedGroupAlgebraStage n G V from y.1 V))
+          ((show ModNCompletedGroupAlgebraStage n G V from x.val V) +
+            (show ModNCompletedGroupAlgebraStage n G V from y.val V))
         =
           modNCompletedGroupAlgebraTransition n G hUV
-              (show ModNCompletedGroupAlgebraStage n G V from x.1 V) +
+              (show ModNCompletedGroupAlgebraStage n G V from x.val V) +
             modNCompletedGroupAlgebraTransition n G hUV
-              (show ModNCompletedGroupAlgebraStage n G V from y.1 V) := by
+              (show ModNCompletedGroupAlgebraStage n G V from y.val V) := by
             rw [map_add]
       _ =
-          (show ModNCompletedGroupAlgebraStage n G U from x.1 U) +
-            (show ModNCompletedGroupAlgebraStage n G U from y.1 U) := by
-            exact congrArg₂ HAdd.hAdd (x.2 U V hUV) (y.2 U V hUV)⟩
+          (show ModNCompletedGroupAlgebraStage n G U from x.val U) +
+            (show ModNCompletedGroupAlgebraStage n G U from y.val U) := by
+            exact congrArg₂ HAdd.hAdd (x.property U V hUV) (y.property U V hUV)⟩
 
 /--
 Coordinatewise zero and addition on the mod-\(n\) completed group algebra satisfy the left and
@@ -89,29 +89,29 @@ instance instAddZeroClassModNCompletedGroupAlgebra :
     apply Subtype.ext
     funext U
     change (0 : ModNCompletedGroupAlgebraStage n G U) +
-      (show ModNCompletedGroupAlgebraStage n G U from x.1 U) =
-        (show ModNCompletedGroupAlgebraStage n G U from x.1 U)
-    exact zero_add (show ModNCompletedGroupAlgebraStage n G U from x.1 U)
+      (show ModNCompletedGroupAlgebraStage n G U from x.val U) =
+        (show ModNCompletedGroupAlgebraStage n G U from x.val U)
+    exact zero_add (show ModNCompletedGroupAlgebraStage n G U from x.val U)
   add_zero x := by
     apply Subtype.ext
     funext U
-    change (show ModNCompletedGroupAlgebraStage n G U from x.1 U) +
+    change (show ModNCompletedGroupAlgebraStage n G U from x.val U) +
       (0 : ModNCompletedGroupAlgebraStage n G U) =
-        (show ModNCompletedGroupAlgebraStage n G U from x.1 U)
-    exact add_zero (show ModNCompletedGroupAlgebraStage n G U from x.1 U)
+        (show ModNCompletedGroupAlgebraStage n G U from x.val U)
+    exact add_zero (show ModNCompletedGroupAlgebraStage n G U from x.val U)
 
 /--
 Negation on the mod-\(n\) completed group algebra is defined coordinatewise through finite-stage
 group-algebra negations.
 -/
 instance instNegModNCompletedGroupAlgebra : Neg (ModNCompletedGroupAlgebra n G) where
-  neg x := ⟨fun U => -(show ModNCompletedGroupAlgebraStage n G U from x.1 U), by
+  neg x := ⟨fun U => -(show ModNCompletedGroupAlgebraStage n G U from x.val U), by
     intro U V hUV
     change modNCompletedGroupAlgebraTransition n G hUV
-        (-(show ModNCompletedGroupAlgebraStage n G V from x.1 V)) =
-      -(show ModNCompletedGroupAlgebraStage n G U from x.1 U)
+        (-(show ModNCompletedGroupAlgebraStage n G V from x.val V)) =
+      -(show ModNCompletedGroupAlgebraStage n G U from x.val U)
     rw [map_neg]
-    exact congrArg Neg.neg (x.2 U V hUV)⟩
+    exact congrArg Neg.neg (x.property U V hUV)⟩
 
 /--
 Subtraction on the completed group algebra is defined coordinatewise through the finite-stage
@@ -119,42 +119,42 @@ group-algebra subtractions.
 -/
 instance instSubModNCompletedGroupAlgebra : Sub (ModNCompletedGroupAlgebra n G) where
   sub x y := ⟨fun U =>
-      (show ModNCompletedGroupAlgebraStage n G U from x.1 U) -
-        (show ModNCompletedGroupAlgebraStage n G U from y.1 U), by
+      (show ModNCompletedGroupAlgebraStage n G U from x.val U) -
+        (show ModNCompletedGroupAlgebraStage n G U from y.val U), by
     intro U V hUV
     change modNCompletedGroupAlgebraTransition n G hUV
-        ((show ModNCompletedGroupAlgebraStage n G V from x.1 V) -
-          (show ModNCompletedGroupAlgebraStage n G V from y.1 V)) =
-      (show ModNCompletedGroupAlgebraStage n G U from x.1 U) -
-        (show ModNCompletedGroupAlgebraStage n G U from y.1 U)
+        ((show ModNCompletedGroupAlgebraStage n G V from x.val V) -
+          (show ModNCompletedGroupAlgebraStage n G V from y.val V)) =
+      (show ModNCompletedGroupAlgebraStage n G U from x.val U) -
+        (show ModNCompletedGroupAlgebraStage n G U from y.val U)
     rw [map_sub]
-    exact congrArg₂ HSub.hSub (x.2 U V hUV) (y.2 U V hUV)⟩
+    exact congrArg₂ HSub.hSub (x.property U V hUV) (y.property U V hUV)⟩
 
 /--
 The completed group algebra carries coefficient-ring scalar multiplication by applying the
 scalar action at every finite quotient stage.
 -/
 instance instSMulNatModNCompletedGroupAlgebra : SMul ℕ (ModNCompletedGroupAlgebra n G) where
-  smul m x := ⟨fun U => m • (show ModNCompletedGroupAlgebraStage n G U from x.1 U), by
+  smul m x := ⟨fun U => m • (show ModNCompletedGroupAlgebraStage n G U from x.val U), by
     intro U V hUV
     change modNCompletedGroupAlgebraTransition n G hUV
-        (m • (show ModNCompletedGroupAlgebraStage n G V from x.1 V)) =
-      m • (show ModNCompletedGroupAlgebraStage n G U from x.1 U)
+        (m • (show ModNCompletedGroupAlgebraStage n G V from x.val V)) =
+      m • (show ModNCompletedGroupAlgebraStage n G U from x.val U)
     rw [map_nsmul]
-    exact congrArg (m • ·) (x.2 U V hUV)⟩
+    exact congrArg (m • ·) (x.property U V hUV)⟩
 
 /--
 The completed group algebra carries coefficient-ring scalar multiplication by applying the
 scalar action at every finite quotient stage.
 -/
 instance instSMulIntModNCompletedGroupAlgebra : SMul ℤ (ModNCompletedGroupAlgebra n G) where
-  smul m x := ⟨fun U => m • (show ModNCompletedGroupAlgebraStage n G U from x.1 U), by
+  smul m x := ⟨fun U => m • (show ModNCompletedGroupAlgebraStage n G U from x.val U), by
     intro U V hUV
     change modNCompletedGroupAlgebraTransition n G hUV
-        (m • (show ModNCompletedGroupAlgebraStage n G V from x.1 V)) =
-      m • (show ModNCompletedGroupAlgebraStage n G U from x.1 U)
+        (m • (show ModNCompletedGroupAlgebraStage n G V from x.val V)) =
+      m • (show ModNCompletedGroupAlgebraStage n G U from x.val U)
     rw [map_zsmul]
-    exact congrArg (m • ·) (x.2 U V hUV)⟩
+    exact congrArg (m • ·) (x.property U V hUV)⟩
 
 /-- Each finite mod-\(n\) group-algebra stage carries its standard additive commutative group. -/
 @[reducible]
@@ -300,9 +300,9 @@ theorem modNCompletedGroupAlgebraProjection_add (U :
     modNCompletedGroupAlgebraProjection n G U (x + y) =
       modNCompletedGroupAlgebraProjection n G U x +
         modNCompletedGroupAlgebraProjection n G U y := by
-  change (show ModNCompletedGroupAlgebraStage n G U from (x + y).1 U) =
-    (show ModNCompletedGroupAlgebraStage n G U from x.1 U) +
-      (show ModNCompletedGroupAlgebraStage n G U from y.1 U)
+  change (show ModNCompletedGroupAlgebraStage n G U from (x + y).val U) =
+    (show ModNCompletedGroupAlgebraStage n G U from x.val U) +
+      (show ModNCompletedGroupAlgebraStage n G U from y.val U)
   rfl
 
 omit [Fact (0 < n)] in
@@ -313,8 +313,8 @@ theorem modNCompletedGroupAlgebraProjection_neg (U :
     (x : ModNCompletedGroupAlgebra n G) :
     modNCompletedGroupAlgebraProjection n G U (-x) =
       -modNCompletedGroupAlgebraProjection n G U x := by
-  change (show ModNCompletedGroupAlgebraStage n G U from (-x).1 U) =
-    -(show ModNCompletedGroupAlgebraStage n G U from x.1 U)
+  change (show ModNCompletedGroupAlgebraStage n G U from (-x).val U) =
+    -(show ModNCompletedGroupAlgebraStage n G U from x.val U)
   rfl
 
 omit [Fact (0 < n)] in
@@ -326,9 +326,9 @@ theorem modNCompletedGroupAlgebraProjection_sub (U :
     modNCompletedGroupAlgebraProjection n G U (x - y) =
       modNCompletedGroupAlgebraProjection n G U x -
         modNCompletedGroupAlgebraProjection n G U y := by
-  change (show ModNCompletedGroupAlgebraStage n G U from (x - y).1 U) =
-    (show ModNCompletedGroupAlgebraStage n G U from x.1 U) -
-      (show ModNCompletedGroupAlgebraStage n G U from y.1 U)
+  change (show ModNCompletedGroupAlgebraStage n G U from (x - y).val U) =
+    (show ModNCompletedGroupAlgebraStage n G U from x.val U) -
+      (show ModNCompletedGroupAlgebraStage n G U from y.val U)
   rfl
 
 omit [Fact (0 < n)] in

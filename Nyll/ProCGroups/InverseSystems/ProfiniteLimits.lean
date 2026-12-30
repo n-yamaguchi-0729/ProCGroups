@@ -119,7 +119,7 @@ theorem inverseLimitProjectionKer_fundamentalSystemAtOne
   refine ⟨?_, ?_⟩
   · intro i
     refine ⟨openNormalSubgroup_isOpen (G := S.inverseLimit) (inverseLimitProjectionKer S i), ?_⟩
-    change ((1 : S.inverseLimit).1 i) = 1
+    change ((1 : S.inverseLimit).val i) = 1
     rfl
   · intro W hW h1W
     exact exists_inverseLimitProjectionKer_sub_open_nhds_of_one S hdir hW h1W

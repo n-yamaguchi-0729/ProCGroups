@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -38,7 +38,7 @@ theorem exists_openNormalSubgroup_disjoint_finite_ker
   refine ⟨U, disjoint_iff_inf_le.mpr ?_⟩
   intro x hx
   let z : D := ⟨x, hx.2⟩
-  have hz : z ∈ (OpenNormalSubgroup.comap D.toSubgroup.subtype continuous_subtype_val U :
+  have hz : z ∈ (OpenNormalSubgroup.comap D.toSubgroup.subtype continuous_subtypeVal U :
       Subgroup D) := hx.1
   have hz' : z ∈ (⊥ : Subgroup D) := hU hz
   exact Subgroup.mem_bot.mpr (congrArg Subtype.val (Subgroup.mem_bot.mp hz'))
@@ -55,7 +55,8 @@ theorem exists_matchedOpenNormalCoverSections
       Disjoint (U : Subgroup P) p.toMonoidHom.ker ∧
       Disjoint (V : Subgroup Q) q.toMonoidHom.ker := by
   obtain ⟨U, hu⟩ := exists_openNormalSubgroup_disjoint_finite_ker p
-  let V := OpenNormalSubgroup.map (e : P →ₜ* Q) e.toHomeomorph.isOpenMap e.surjective U
+  let V := OpenNormalSubgroup.map (ContinuousMonoidHom.ofClass e)
+    e.toHomeomorph.isOpenMap e.surjective U
   let D := OpenNormalSubgroup.map p
     (ProCGroups.ContinuousMonoidHom.isOpenMap_of_surjective_compact_t2 p hp) hp U
   have hcomp : q.toMonoidHom.comp e.toMonoidHom = p.toMonoidHom := MonoidHom.ext he
@@ -77,7 +78,7 @@ variable (p : P →ₜ* Γ) (U : OpenNormalSubgroup P)
 
 /-- The geometric subgroup of an open arithmetic section. -/
 def geometricCoverOpenNormal : OpenNormalSubgroup p.toMonoidHom.ker :=
-  OpenNormalSubgroup.comap p.toMonoidHom.ker.subtype continuous_subtype_val U
+  OpenNormalSubgroup.comap p.toMonoidHom.ker.subtype continuous_subtypeVal U
 
 /-- The open arithmetic subgroup for an intermediate geometric cover. -/
 def intermediateCoverOpenSubgroup (H : Subgroup p.toMonoidHom.ker) : OpenSubgroup P where
@@ -124,7 +125,8 @@ both its arithmetic section and its geometric subgroup. -/
 theorem intermediateCover_subgroup_map_equiv
     (e : P ≃ₜ* Q) (H : Subgroup p.toMonoidHom.ker) :
     (intermediateCoverOpenSubgroup p U H : Subgroup P).map e.toMonoidHom =
-      (OpenNormalSubgroup.map (e : P →ₜ* Q) e.toHomeomorph.isOpenMap e.surjective U :
+      (OpenNormalSubgroup.map (ContinuousMonoidHom.ofClass e)
+        e.toHomeomorph.isOpenMap e.surjective U :
           Subgroup Q) ⊔
         (H.map (MonoidHom.subgroupMap e.toMonoidHom p.toMonoidHom.ker)).map
           ((p.toMonoidHom.ker.map e.toMonoidHom).subtype) := by

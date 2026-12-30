@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -33,7 +33,7 @@ variable {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 
 /-- The restricted mixed kernel is closed in every subgroup. -/
 theorem coverKernel_isClosed (H : Subgroup G) : IsClosed (coverKernel sigma H : Set H) :=
-  (kernel_isClosed sigma).preimage continuous_subtype_val
+  (kernel_isClosed sigma).preimage continuous_subtypeVal
 
 instance coverQuotient_t2Space (H : Subgroup G) : T2Space (CoverQuotient sigma H) := by
   have : IsClosed (coverKernel sigma H : Set H) := coverKernel_isClosed sigma H

@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -32,7 +32,7 @@ variable {σ R : Type*} [CommRing R]
 theorem constantCoeff_pderiv_eq_coeff_single (f : MvPowerSeries σ R) (j : σ) :
     constantCoeff (pderiv j f) = coeff (Finsupp.single j 1) f := by
   rw [← coeff_zero_eq_constantCoeff_apply, coeff_pderiv]
-  simp only [zero_add, Finsupp.zero_apply, Nat.cast_zero, mul_one]
+  simp only [zero_add, zero_apply, Nat.cast_zero, mul_one]
 
 /-- The linear coefficient of a product only uses the two constant and linear coefficients. -/
 theorem coeff_single_mul (f g : MvPowerSeries σ R) (j : σ) :

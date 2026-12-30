@@ -41,10 +41,10 @@ theorem sigmaFaithful_openNormal_action {G : Type u}
   let e : G ≃ₜ* (H : Subgroup G) :=
     { toMulEquiv := Subgroup.topEquiv.symm
       continuous_toFun := continuous_id.subtype_mk (fun _ => Subgroup.mem_top _)
-      continuous_invFun := continuous_subtype_val }
+      continuous_invFun := continuous_subtypeVal }
   let Nmap : OpenNormalSubgroup (H : Subgroup G) :=
     ProCGroups.ProC.OpenNormalSubgroup.map
-      (ContinuousMonoidHom.toContinuousMonoidHom e) e.toHomeomorph.isOpenMap e.surjective N
+      (ContinuousMonoidHom.ofClass e) e.toHomeomorph.isOpenMap e.surjective N
   exact (residualAbelianizationQuotientConjugation_injective_map_iff
     (FiniteGroupClass.sigmaGroup_fullFormation sigma) e (N : Subgroup G) N.isClosed).mp (hG H Nmap)
 

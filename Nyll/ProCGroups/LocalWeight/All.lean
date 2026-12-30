@@ -12,6 +12,19 @@ public import Nyll.ProCGroups.LocalWeight.GeneratingSetsConvergingToOne
 public import Nyll.ProCGroups.LocalWeight.LocalWeightTheorems
 public import Nyll.ProCGroups.LocalWeight.MetrizabilityAndQuotients
 public import Nyll.ProCGroups.LocalWeight.SubgroupChains
+public import Nyll.ProCGroups.LocalWeight.ChiefSeries
+public import Nyll.ProCGroups.LocalWeight.ChiefSeriesWeight
+public import Nyll.ProCGroups.LocalWeight.ChiefSteps
+public import Nyll.ProCGroups.LocalWeight.ConvergentGeneratorRank
+public import Nyll.ProCGroups.LocalWeight.CosetWeight
+public import Nyll.ProCGroups.LocalWeight.ExtensionWeight
+public import Nyll.ProCGroups.LocalWeight.NormalSeriesRecursion
+public import Nyll.ProCGroups.LocalWeight.OpenNormalWeight
+public import Nyll.ProCGroups.LocalWeight.RankAndEmbeddings
+public import Nyll.ProCGroups.LocalWeight.RepeatedOrdinalIndices
+public import Nyll.ProCGroups.LocalWeight.SeparatingFamilies
+public import Nyll.ProCGroups.LocalWeight.SeriesCriterion
+public import Nyll.ProCGroups.LocalWeight.TransfiniteWeight
 
 /-!
 # Local weight

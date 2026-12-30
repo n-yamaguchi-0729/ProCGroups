@@ -209,11 +209,11 @@ theorem ker_eq_comap_abelianSpecialization_of_primary
     · intro ha
       exact map_proCResidualCore_le_of_continuousMonoidHom
         (FiniteGroupClass.sigmaGroup_fullFormation sigma).hereditary
-        (ContinuousMonoidHom.toContinuousMonoidHom e) ⟨a, ha, rfl⟩
+        (ContinuousMonoidHom.ofClass e) ⟨a, ha, rfl⟩
     · intro ha
       have ha' := map_proCResidualCore_le_of_continuousMonoidHom
         (FiniteGroupClass.sigmaGroup_fullFormation sigma).hereditary
-        (ContinuousMonoidHom.toContinuousMonoidHom e.symm) ⟨e a, ha, rfl⟩
+        (ContinuousMonoidHom.ofClass e.symm) ⟨e a, ha, rfl⟩
       change e.symm (e a) ∈ proCResidualCore C A at ha'
       rwa [e.symm_apply_apply] at ha'
   rw [ker_eq_inf_primaryKernel_of_primeToResidual p f hf,

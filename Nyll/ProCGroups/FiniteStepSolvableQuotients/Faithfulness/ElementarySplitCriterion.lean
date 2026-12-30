@@ -154,7 +154,7 @@ theorem regular_split_problems_suffice
     { toMonoidHom :=
         (θ.toMonoidHom.comp (H : Subgroup G).subtype).codRestrict N hθH
       continuous_toFun :=
-        (θ.continuous_toFun.comp continuous_subtype_val).subtype_mk hθH }
+        (θ.continuous_toFun.comp continuous_subtypeVal).subtype_mk hθH }
   have hθHsurj : Function.Surjective θH := by
     intro w
     obtain ⟨x, hx⟩ := hθ (w : W)

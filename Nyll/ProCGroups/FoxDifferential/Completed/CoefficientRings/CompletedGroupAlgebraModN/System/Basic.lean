@@ -58,7 +58,7 @@ instance instFiniteModNCompletedGroupAlgebraStage (U :
     Finite (ModNCompletedGroupAlgebraStage n G U) := by
   classical
   let : Finite (_root_.CompletedGroupAlgebra.CompletedGroupAlgebraQuotient G U) :=
-      (OrderDual.ofDual U).2
+      (OrderDual.ofDual U).property
   let : Fintype (_root_.CompletedGroupAlgebra.CompletedGroupAlgebraQuotient G U) :=
       Fintype.ofFinite _
   let : DecidableEq (_root_.CompletedGroupAlgebra.CompletedGroupAlgebraQuotient G U) :=

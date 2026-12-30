@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -52,7 +52,7 @@ def arithmeticProPCoverPreimage : OpenSubgroup P :=
 
 /-- The original arithmetic projection on the original covering subgroup. -/
 def arithmeticProPCoverBase : (arithmeticProPCoverPreimage p π H : Subgroup P) →ₜ* Γ :=
-  π.comp ⟨(arithmeticProPCoverPreimage p π H : Subgroup P).subtype, continuous_subtype_val⟩
+  π.comp ⟨(arithmeticProPCoverPreimage p π H : Subgroup P).subtype, continuous_subtypeVal⟩
 
 /-- The original geometric pro-p quotient restricted to its covering preimage. -/
 def arithmeticProPCoverMap :
@@ -69,19 +69,19 @@ theorem arithmeticProPCoverMap_ker :
   let D := π.toMonoidHom.ker
   let Hpre := arithmeticProPCoverPreimage p π H
   let K := (arithmeticProPCoverBase p π H).toMonoidHom.ker
-  let U : OpenSubgroup D := Hpre.comap D.subtype continuous_subtype_val
+  let U : OpenSubgroup D := Hpre.comap D.subtype continuous_subtypeVal
   let e : (U : Subgroup D) →ₜ* K :=
     { toFun z := ⟨⟨z.val.val, z.property⟩, z.val.property⟩
       map_one' := Subtype.ext (Subtype.ext rfl)
       map_mul' _ _ := Subtype.ext (Subtype.ext rfl)
       continuous_toFun :=
-        ((continuous_subtype_val.comp continuous_subtype_val).subtype_mk
+        ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk
           (fun z => z.property)).subtype_mk (fun z => z.val.property) }
   let i : K →ₜ* D :=
     { toFun z := ⟨z.val.val, z.property⟩
       map_one' := Subtype.ext rfl
       map_mul' _ _ := Subtype.ext rfl
-      continuous_toFun := (continuous_subtype_val.comp continuous_subtype_val).subtype_mk _ }
+      continuous_toFun := (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _ }
   have hRU : proCResidualCore (FiniteGroupClass.pGroup p) D ≤ (U : Subgroup D) := by
     intro d hd
     change arithmeticProPMk p D d.val ∈ H

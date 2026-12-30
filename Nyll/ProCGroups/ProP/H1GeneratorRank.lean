@@ -65,8 +65,8 @@ def quotientH1ToContinuousDual
 def quotientH1OfContinuousDual
     (f : continuousPowerCommutatorDual (p := p) (G := G)) :
     ContinuousH1ZMod (p := p) (G := powerCommutatorQuotient p G) where
-  toAddMonoidHom := f.1.toAddMonoidHom
-  continuous_toFun := f.2
+  toAddMonoidHom := f.val.toAddMonoidHom
+  continuous_toFun := f.property
 
 /-- Quotient degree-one classes are exactly the continuous linear dual. -/
 def quotientH1ContinuousDualLinearEquiv :

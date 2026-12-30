@@ -16,6 +16,8 @@ public import Nyll.ProCGroups.Generation.Procyclic
 public import Nyll.ProCGroups.Generation.ProPFoxChainRule
 public import Nyll.ProCGroups.Generation.ProPFoxScalarMonomial
 public import Nyll.ProCGroups.Generation.ProcyclicProfinitePowers
+public import Nyll.ProCGroups.Generation.BoundedWordLength
+public import Nyll.ProCGroups.Generation.QuotientWordLength
 
 /-!
 # Topological generation

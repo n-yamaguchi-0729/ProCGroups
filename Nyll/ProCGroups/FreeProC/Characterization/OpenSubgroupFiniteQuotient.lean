@@ -45,16 +45,13 @@ theorem exists_finiteQuotient_factor_of_openSubgroup (H : OpenSubgroup G)
   classical
   let W : OpenSubgroup G :=
     { toSubgroup := π.toMonoidHom.ker.map (H : Subgroup G).subtype
-      isOpen' := H.isOpen.isOpenMap_subtype_val _
+      isOpen' := H.isOpen.isOpenMap_subtypeVal _
         (ProC.OpenNormalSubgroup.ker π).isOpen' }
   let V : OpenNormalSubgroup G := ProC.OpenNormalSubgroup.normalCore W
   have hVW : (V : Subgroup G) ≤ (W : Subgroup G) :=
     ProC.OpenNormalSubgroup.normalCore_le W
-  have hVH : (V : Subgroup G) ≤ (H : Subgroup G) := by
-    intro g hg
-    obtain ⟨h, _, hh⟩ := hVW hg
-    rw [← hh]
-    exact h.property
+  have hVH : (V : Subgroup G) ≤ (H : Subgroup G) :=
+    hVW.trans (Subgroup.map_subtype_le π.toMonoidHom.ker)
   have hVker (h : H) (hh : (h : G) ∈ (V : Subgroup G)) : π h = 1 := by
     obtain ⟨k, hk, hkh⟩ := hVW hh
     have heq : k = h := Subtype.ext hkh
@@ -66,7 +63,7 @@ theorem exists_finiteQuotient_factor_of_openSubgroup (H : OpenSubgroup G)
     { toMonoidHom := q.rangeRestrict
       continuous_toFun :=
         ((ProC.OpenNormalSubgroup.quotientProj V).continuous_toFun.comp
-          continuous_subtype_val).subtype_mk (fun h => ⟨h, rfl⟩) }
+          continuous_subtypeVal).subtype_mk (fun h => ⟨h, rfl⟩) }
   have hθ : Function.Surjective θ := MonoidHom.rangeRestrict_surjective q
   have hker : θ.toMonoidHom.ker ≤ π.toMonoidHom.ker := by
     intro h hh

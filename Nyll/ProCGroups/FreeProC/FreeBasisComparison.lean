@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -23,14 +23,8 @@ private theorem generates_range_comp_equiv {A : Type v} {B : Type w} {T : Type u
     [Group T] [TopologicalSpace T] [IsTopologicalGroup T]
     (f : A → T) (h : Generation.TopologicallyGenerates (Set.range f)) (a : B ≃ A) :
     Generation.TopologicallyGenerates (Set.range (f ∘ a)) := by
-  have heq : Set.range (f ∘ a) = Set.range f := by
-    ext x
-    constructor
-    · rintro ⟨b, rfl⟩
-      exact ⟨a b, rfl⟩
-    · rintro ⟨b, rfl⟩
-      exact ⟨a.symm b, congrArg f (a.apply_symm_apply b)⟩
-  exact heq.symm ▸ h
+  rw [a.surjective.range_comp f]
+  exact h
 
 /-- A bijection between two finite free bases lifts to an isomorphism of
 the profinite groups with those bases. -/

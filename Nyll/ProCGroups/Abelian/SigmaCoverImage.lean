@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -37,8 +37,8 @@ variable {A B : Type u} [Group A] [TopologicalSpace A] [IsTopologicalGroup A]
 noncomputable def congr (e : A ≃ₜ* B) :
     AbelianProSigmaQuotient sigma A ≃ₜ* AbelianProSigmaQuotient sigma B :=
   ContinuousMulEquiv.ofHomInv
-    (map sigma (ContinuousMonoidHom.toContinuousMonoidHom e))
-    (map sigma (ContinuousMonoidHom.toContinuousMonoidHom e.symm))
+    (map sigma (ContinuousMonoidHom.ofClass e))
+    (map sigma (ContinuousMonoidHom.ofClass e.symm))
     (by
       intro a
       obtain ⟨x, rfl⟩ := surjective_mk sigma A a
@@ -67,7 +67,7 @@ instance quotient_t2Space : T2Space (Quotient (G := G) sigma) := by
 /-- Restrict the actual mixed quotient projection to a cover subgroup. -/
 noncomputable def coverImageMap (H : Subgroup G) : H →ₜ* Quotient (G := G) sigma :=
   { toMonoidHom := (QuotientGroup.mk' (kernel sigma G)).comp H.subtype
-    continuous_toFun := QuotientGroup.continuous_mk.comp continuous_subtype_val }
+    continuous_toFun := QuotientGroup.continuous_mk.comp continuous_subtypeVal }
 
 /-- The actual image subgroup in the mixed quotient. -/
 def quotientCoverImage (H : Subgroup G) : Subgroup (Quotient (G := G) sigma) :=

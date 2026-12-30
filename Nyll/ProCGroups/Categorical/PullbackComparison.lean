@@ -430,7 +430,7 @@ inverse comparison map.
     (α₁ : G →ₜ* H₁) (α₂ : G →ₜ* H₂)
     (β₁ : H₁ →ₜ* H) (β₂ : H₂ →ₜ* H)
     (hpb : HasProfiniteTestPullbackProperty α₁ α₂ β₁ β₂) :
-    (ContinuousMonoidHom.toContinuousMonoidHom (pullbackContEquivOfIsPullback α₁ α₂ β₁ β₂
+    (ContinuousMonoidHom.ofClass (pullbackContEquivOfIsPullback α₁ α₂ β₁ β₂
         hpb).symm) =
       fromContinuousPullbackOfIsPullback α₁ α₂ β₁ β₂ hpb := by
   rfl
@@ -443,7 +443,7 @@ omit [IsTopologicalGroup H] [CompactSpace H] [TotallyDisconnectedSpace H] in
     (β₁ : H₁ →ₜ* H) (β₂ : H₂ →ₜ* H)
     (hpb : HasProfiniteTestPullbackProperty α₁ α₂ β₁ β₂) :
     (TopologicalFiberProduct.fst β₁ β₂).comp
-        (ContinuousMonoidHom.toContinuousMonoidHom (pullbackContEquivOfIsPullback α₁ α₂ β₁ β₂
+        (ContinuousMonoidHom.ofClass (pullbackContEquivOfIsPullback α₁ α₂ β₁ β₂
             hpb)) =
       α₁ := by
   rfl
@@ -455,7 +455,7 @@ omit [IsTopologicalGroup H] [CompactSpace H] [TotallyDisconnectedSpace H] in
     (β₁ : H₁ →ₜ* H) (β₂ : H₂ →ₜ* H)
     (hpb : HasProfiniteTestPullbackProperty α₁ α₂ β₁ β₂) :
     (TopologicalFiberProduct.snd β₁ β₂).comp
-        (ContinuousMonoidHom.toContinuousMonoidHom (pullbackContEquivOfIsPullback α₁ α₂ β₁ β₂
+        (ContinuousMonoidHom.ofClass (pullbackContEquivOfIsPullback α₁ α₂ β₁ β₂
             hpb)) =
       α₂ := by
   rfl
@@ -471,12 +471,12 @@ omit [IsTopologicalGroup H] [CompactSpace H] [TotallyDisconnectedSpace H] in
       TopologicalFiberProduct.fst β₁ β₂ x := by
   have hfst :
       α₁.comp
-          (ContinuousMonoidHom.toContinuousMonoidHom (pullbackContEquivOfIsPullback α₁ α₂ β₁ β₂
+          (ContinuousMonoidHom.ofClass (pullbackContEquivOfIsPullback α₁ α₂ β₁ β₂
               hpb).symm) =
         TopologicalFiberProduct.fst β₁ β₂ := by
     calc
       α₁.comp
-          (ContinuousMonoidHom.toContinuousMonoidHom (pullbackContEquivOfIsPullback α₁ α₂ β₁ β₂
+          (ContinuousMonoidHom.ofClass (pullbackContEquivOfIsPullback α₁ α₂ β₁ β₂
               hpb).symm) =
         α₁.comp (fromContinuousPullbackOfIsPullback α₁ α₂ β₁ β₂ hpb) := by
           rw [pullbackContEquivOfIsPullback_symm_toContinuousMonoidHom]
@@ -496,12 +496,12 @@ omit [IsTopologicalGroup H] [CompactSpace H] [TotallyDisconnectedSpace H] in
       TopologicalFiberProduct.snd β₁ β₂ x := by
   have hsnd :
       α₂.comp
-          (ContinuousMonoidHom.toContinuousMonoidHom (pullbackContEquivOfIsPullback α₁ α₂ β₁ β₂
+          (ContinuousMonoidHom.ofClass (pullbackContEquivOfIsPullback α₁ α₂ β₁ β₂
               hpb).symm) =
         TopologicalFiberProduct.snd β₁ β₂ := by
     calc
       α₂.comp
-          (ContinuousMonoidHom.toContinuousMonoidHom (pullbackContEquivOfIsPullback α₁ α₂ β₁ β₂
+          (ContinuousMonoidHom.ofClass (pullbackContEquivOfIsPullback α₁ α₂ β₁ β₂
               hpb).symm) =
         α₂.comp (fromContinuousPullbackOfIsPullback α₁ α₂ β₁ β₂ hpb) := by
           rw [pullbackContEquivOfIsPullback_symm_toContinuousMonoidHom]

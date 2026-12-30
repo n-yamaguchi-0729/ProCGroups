@@ -53,7 +53,7 @@ theorem arithmeticKernel_le_comap_of_comm :
         (h x.val).trans ((congrArg b x.property).trans b.map_one)⟩
       map_one' := Subtype.ext f.map_one
       map_mul' x y := Subtype.ext (f.map_mul x.val y.val)
-      continuous_toFun := (f.continuous_toFun.comp continuous_subtype_val).subtype_mk _ }
+      continuous_toFun := (f.continuous_toFun.comp continuous_subtypeVal).subtype_mk _ }
   rintro x ⟨d, hd, rfl⟩
   exact ⟨geometric d, map_kernel_le sigma geometric ⟨d, hd, rfl⟩, rfl⟩
 
@@ -130,13 +130,13 @@ theorem arithmeticKernel_map_equiv :
     { toFun x := ⟨e x.val, (hmem x.val).mpr x.property⟩
       map_one' := Subtype.ext e.map_one
       map_mul' x y := Subtype.ext (e.map_mul x.val y.val)
-      continuous_toFun := (e.continuous_toFun.comp continuous_subtype_val).subtype_mk _ }
+      continuous_toFun := (e.continuous_toFun.comp continuous_subtypeVal).subtype_mk _ }
   let g : E →ₜ* D :=
     { toFun y := ⟨e.symm y.val, (hmem (e.symm y.val)).mp
         ((e.apply_symm_apply y.val).symm ▸ y.property)⟩
       map_one' := Subtype.ext e.symm.map_one
       map_mul' x y := Subtype.ext (e.symm.map_mul x.val y.val)
-      continuous_toFun := (e.symm.continuous_toFun.comp continuous_subtype_val).subtype_mk _ }
+      continuous_toFun := (e.symm.continuous_toFun.comp continuous_subtypeVal).subtype_mk _ }
   ext y
   constructor
   · rintro ⟨x, ⟨d, hd, rfl⟩, rfl⟩

@@ -1,0 +1,47 @@
+/-
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
+-/
+
+module
+
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.ActionRepresentations
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.AlgebraAction
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.CharacterEmbedding
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.CoinducedExactness
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.CoinducedFixedPoints
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.CoinducedFunctions
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.CoinducedFunctor
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.CoinducedInjective
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.CoinductionAdjunction
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.CommutingActions
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.EnoughGroupInjectives
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.EquivariantMaps
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.ExtendedOrbits
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.FiniteModuleLimit
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.FiniteRepresentations
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.InjectiveRetraction
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.IntegerAlgebra
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.IntegerContinuity
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.IntegerExtensions
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.IntegerLinearity
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.IntegerScalars
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.IntegerUniqueness
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.IntegralExtensions
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.IntegralMorphisms
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.ModuleMorphisms
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.OpenStabilizers
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.OrbitContinuity
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.OrbitEmbedding
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.OrbitIdentities
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.Restriction
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.RestrictionEquivalence
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.StableFiniteSubgroups
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.StableGeneration
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.UniformAction
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.UniqueAction
+
+/-!
+# Actions and modules over completed group algebras
+-/

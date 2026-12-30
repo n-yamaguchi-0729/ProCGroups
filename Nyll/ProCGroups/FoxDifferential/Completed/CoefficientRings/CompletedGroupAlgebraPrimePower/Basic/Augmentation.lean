@@ -49,24 +49,24 @@ def modNCompletedGroupAlgebraCoeffMap (hnm : n ∣ m) :
     ModNCompletedGroupAlgebra m G → ModNCompletedGroupAlgebra n G := by
   intro x
   refine ⟨fun U =>
-      modNCompletedGroupAlgebraStageCoeffMap (n := n) (m := m) (G := G) U hnm (x.1 U), ?_⟩
+      modNCompletedGroupAlgebraStageCoeffMap (n := n) (m := m) (G := G) U hnm (x.val U), ?_⟩
   intro U V hUV
   calc
     modNCompletedGroupAlgebraTransition n G hUV
-        (modNCompletedGroupAlgebraStageCoeffMap (n := n) (m := m) (G := G) V hnm (x.1 V))
+        (modNCompletedGroupAlgebraStageCoeffMap (n := n) (m := m) (G := G) V hnm (x.val V))
       =
     modNCompletedGroupAlgebraStageCoeffMap (n := n) (m := m) (G := G) U hnm
-      (modNCompletedGroupAlgebraTransition m G hUV (x.1 V)) := by
+      (modNCompletedGroupAlgebraTransition m G hUV (x.val V)) := by
         symm
         exact congrFun
           (congrArg DFunLike.coe
             (modNCompletedGroupAlgebraStageCoeffMap_compatible
-              (n := n) (m := m) (G := G) hUV hnm)) (x.1 V)
+              (n := n) (m := m) (G := G) hUV hnm)) (x.val V)
     _ =
-      modNCompletedGroupAlgebraStageCoeffMap (n := n) (m := m) (G := G) U hnm (x.1 U) := by
+      modNCompletedGroupAlgebraStageCoeffMap (n := n) (m := m) (G := G) U hnm (x.val U) := by
         exact congrArg
           (modNCompletedGroupAlgebraStageCoeffMap (n := n) (m := m) (G := G) U hnm)
-          (x.2 U V hUV)
+          (x.property U V hUV)
 
 omit [Fact (0 < n)] [Fact (0 < m)] in
 /-- The mod-\(n\) completed group-algebra projection commutes with the coefficient map. -/
@@ -245,11 +245,11 @@ def modNCompletedGroupAlgebraAugmentationKernelCoeffMap
     ModNCompletedGroupAlgebraAugmentationKernel m G →
       ModNCompletedGroupAlgebraAugmentationKernel n G := by
   intro x
-  refine ⟨modNCompletedGroupAlgebraCoeffMap (n := n) (m := m) (G := G) hnm x.1, ?_⟩
+  refine ⟨modNCompletedGroupAlgebraCoeffMap (n := n) (m := m) (G := G) hnm x.val, ?_⟩
   rw [mem_modNCompletedGroupAlgebraAugmentationKernel_iff,
     modNCompletedGroupAlgebraAugmentation_coeffMap]
   simpa [map_zero, modNCompletedCoeffMap] using
-    congrArg (modNCompletedCoeffMap (n := n) (m := m) hnm) x.2
+    congrArg (modNCompletedCoeffMap (n := n) (m := m) hnm) x.property
 
 /-- The standard divisibility relation between prime powers with the same base. -/
 theorem primePow_dvd_primePow

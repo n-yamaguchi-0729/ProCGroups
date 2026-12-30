@@ -1,0 +1,66 @@
+/-
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
+-/
+
+module
+
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.AdditiveLift
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.Associativity
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.BalancedDual
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.Carrier
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.CharacterExactness
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.CoefficientExtension
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.Curry
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.DiscreteAdjunction
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.DiscreteLift
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.DualOfBimoduleTensor
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.DualTransport
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.Duality
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.EventualImage
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.FiniteTest
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.HomSourceAction
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.HomTargetAction
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.LeftUnit
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.LinearAdjunction
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.LinearAssociativity
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.LinearLift
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.LinearMap
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.LinearSum
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.LinearityLocus
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.Map
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.MapAdditivity
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.MiddleLinear
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.NaturalAdjunction
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.NaturalAssociativity
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.NaturalDuality
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.NaturalSum
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.NestedPairings
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.PairingAction
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.PairingContinuity
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.PairingTorsion
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.ProjectiveFlat
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.Pure
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.PureGeneration
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.RightExact
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.RightUnit
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.SecondAction
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.SecondLinearMap
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.SumLeft
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.SumRight
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.TransposePairing
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.UniversalProperty
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.UniversalUniqueness
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.ComparisonInjective
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.ComparisonSurjective
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.LimitEquivalence
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.LimitLinearity
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.StageFactor
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.StagePairings
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.TensorComparison
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.TensorSystem
+
+/-!
+# Completed tensor products of profinite modules
+-/

@@ -122,16 +122,16 @@ instance instAddPrimePowerCompletedCoeffInClass
     (C : ProCGroups.FiniteGroupClass.{u}) :
     Add (PrimePowerCompletedCoeffInClass ℓ G C) where
   add x y := ⟨fun i =>
-      (show ZMod (ℓ ^ i.1) from x.1 i) + (show ZMod (ℓ ^ i.1) from y.1 i), by
+      (show ZMod (ℓ ^ i.1) from x.val i) + (show ZMod (ℓ ^ i.1) from y.val i), by
     dsimp [PrimePowerCompletedCoeffCompatibleInClass]
     intro i j hij
     change modNCompletedCoeffMap
         (n := ℓ ^ i.1) (m := ℓ ^ j.1)
         (primePow_dvd_primePow (ℓ := ℓ) hij.1)
-        ((show ZMod (ℓ ^ j.1) from x.1 j) + (show ZMod (ℓ ^ j.1) from y.1 j)) =
-      (show ZMod (ℓ ^ i.1) from x.1 i) + (show ZMod (ℓ ^ i.1) from y.1 i)
+        ((show ZMod (ℓ ^ j.1) from x.val j) + (show ZMod (ℓ ^ j.1) from y.val j)) =
+      (show ZMod (ℓ ^ i.1) from x.val i) + (show ZMod (ℓ ^ i.1) from y.val i)
     rw [map_add]
-    exact congrArg₂ HAdd.hAdd (x.2 i j hij) (y.2 i j hij)⟩
+    exact congrArg₂ HAdd.hAdd (x.property i j hij) (y.property i j hij)⟩
 
 /--
 Negation on the class-indexed prime-power completed coefficient ring is defined coordinatewise
@@ -140,16 +140,16 @@ through finite-stage coefficient negations.
 instance instNegPrimePowerCompletedCoeffInClass
     (C : ProCGroups.FiniteGroupClass.{u}) :
     Neg (PrimePowerCompletedCoeffInClass ℓ G C) where
-  neg x := ⟨fun i => -(show ZMod (ℓ ^ i.1) from x.1 i), by
+  neg x := ⟨fun i => -(show ZMod (ℓ ^ i.1) from x.val i), by
     dsimp [PrimePowerCompletedCoeffCompatibleInClass]
     intro i j hij
     change modNCompletedCoeffMap
         (n := ℓ ^ i.1) (m := ℓ ^ j.1)
         (primePow_dvd_primePow (ℓ := ℓ) hij.1)
-        (-(show ZMod (ℓ ^ j.1) from x.1 j)) =
-      -(show ZMod (ℓ ^ i.1) from x.1 i)
+        (-(show ZMod (ℓ ^ j.1) from x.val j)) =
+      -(show ZMod (ℓ ^ i.1) from x.val i)
     rw [map_neg]
-    exact congrArg Neg.neg (x.2 i j hij)⟩
+    exact congrArg Neg.neg (x.property i j hij)⟩
 
 /--
 Subtraction in the class-indexed prime-power completed coefficient ring is defined
@@ -159,16 +159,16 @@ instance instSubPrimePowerCompletedCoeffInClass
     (C : ProCGroups.FiniteGroupClass.{u}) :
     Sub (PrimePowerCompletedCoeffInClass ℓ G C) where
   sub x y := ⟨fun i =>
-      (show ZMod (ℓ ^ i.1) from x.1 i) - (show ZMod (ℓ ^ i.1) from y.1 i), by
+      (show ZMod (ℓ ^ i.1) from x.val i) - (show ZMod (ℓ ^ i.1) from y.val i), by
     dsimp [PrimePowerCompletedCoeffCompatibleInClass]
     intro i j hij
     change modNCompletedCoeffMap
         (n := ℓ ^ i.1) (m := ℓ ^ j.1)
         (primePow_dvd_primePow (ℓ := ℓ) hij.1)
-        ((show ZMod (ℓ ^ j.1) from x.1 j) - (show ZMod (ℓ ^ j.1) from y.1 j)) =
-      (show ZMod (ℓ ^ i.1) from x.1 i) - (show ZMod (ℓ ^ i.1) from y.1 i)
+        ((show ZMod (ℓ ^ j.1) from x.val j) - (show ZMod (ℓ ^ j.1) from y.val j)) =
+      (show ZMod (ℓ ^ i.1) from x.val i) - (show ZMod (ℓ ^ i.1) from y.val i)
     rw [map_sub]
-    exact congrArg₂ HSub.hSub (x.2 i j hij) (y.2 i j hij)⟩
+    exact congrArg₂ HSub.hSub (x.property i j hij) (y.property i j hij)⟩
 
 omit [Fact (0 < ℓ)] [IsTopologicalGroup G] in
 /-- The finite-stage projection sends \(0\) to \(0\). -/
@@ -221,29 +221,29 @@ def primePowerCompletedGroupAlgebraAugmentationInClass
       PrimePowerCompletedCoeffInClass ℓ G C := by
   intro x
   refine ⟨fun i => ?_, ?_⟩
-  · exact modNCompletedGroupAlgebraStageAugmentationInClass (ℓ ^ i.1) G C i.2 (x.1 i)
+  · exact modNCompletedGroupAlgebraStageAugmentationInClass (ℓ ^ i.1) G C i.2 (x.val i)
   · dsimp [PrimePowerCompletedCoeffCompatibleInClass]
     intro i j hij
     calc
       modNCompletedCoeffMap
           (n := ℓ ^ i.1) (m := ℓ ^ j.1)
           (primePow_dvd_primePow (ℓ := ℓ) hij.1)
-          (modNCompletedGroupAlgebraStageAugmentationInClass (ℓ ^ j.1) G C j.2 (x.1 j))
+          (modNCompletedGroupAlgebraStageAugmentationInClass (ℓ ^ j.1) G C j.2 (x.val j))
         =
       modNCompletedGroupAlgebraStageAugmentationInClass (ℓ ^ i.1) G C i.2
         (primePowerCompletedGroupAlgebraTransitionInClass
-          (ℓ := ℓ) (G := G) C hij (x.1 j)) := by
+          (ℓ := ℓ) (G := G) C hij (x.val j)) := by
           symm
           exact congrFun
             (congrArg DFunLike.coe
               (primePowerCompletedGroupAlgebraStageAugmentationInClass_comp_transition
-                (ℓ := ℓ) (G := G) C hij)) (x.1 j)
+                (ℓ := ℓ) (G := G) C hij)) (x.val j)
       _ =
-      modNCompletedGroupAlgebraStageAugmentationInClass (ℓ ^ i.1) G C i.2 (x.1 i) := by
+      modNCompletedGroupAlgebraStageAugmentationInClass (ℓ ^ i.1) G C i.2 (x.val i) := by
           have hx :
               primePowerCompletedGroupAlgebraTransitionInClass (ℓ := ℓ) (G := G) C hij
-                  (x.1 j) = x.1 i :=
-            x.2 i j hij
+                  (x.val j) = x.val i :=
+            x.property i j hij
           exact congrArg
             (modNCompletedGroupAlgebraStageAugmentationInClass (ℓ ^ i.1) G C i.2) hx
 
@@ -273,14 +273,14 @@ theorem primePowerCompletedGroupAlgebraAugmentationInClass_surjective
   intro x
   refine ⟨⟨fun i => ?_, ?_⟩, ?_⟩
   · exact MonoidAlgebra.single
-      (1 : CompletedGroupAlgebraQuotientInClass G C i.2) (x.1 i)
+      (1 : CompletedGroupAlgebraQuotientInClass G C i.2) (x.val i)
   · intro i j hij
     change
       primePowerCompletedGroupAlgebraTransitionInClass (ℓ := ℓ) (G := G) C hij
           (MonoidAlgebra.single
-            (1 : CompletedGroupAlgebraQuotientInClass G C j.2) (x.1 j)) =
+            (1 : CompletedGroupAlgebraQuotientInClass G C j.2) (x.val j)) =
         MonoidAlgebra.single
-          (1 : CompletedGroupAlgebraQuotientInClass G C i.2) (x.1 i)
+          (1 : CompletedGroupAlgebraQuotientInClass G C i.2) (x.val i)
     rw [primePowerCompletedGroupAlgebraTransitionInClass_single]
     have hmapone :
         (OpenNormalSubgroupInClass.map
@@ -294,8 +294,8 @@ theorem primePowerCompletedGroupAlgebraAugmentationInClass_surjective
     have hxcoeff :
         modNCompletedCoeffMap
           (n := ℓ ^ i.1) (m := ℓ ^ j.1)
-          (primePow_dvd_primePow (ℓ := ℓ) hij.1) (x.1 j) = x.1 i := by
-      simpa [primePowerCompletedCoeffSystemInClass] using x.2 i j hij
+          (primePow_dvd_primePow (ℓ := ℓ) hij.1) (x.val j) = x.val i := by
+      simpa [primePowerCompletedCoeffSystemInClass] using x.property i j hij
     exact congrArg
       (fun a : ModNCompletedCoeff (ℓ ^ i.1) =>
         MonoidAlgebra.single
@@ -306,8 +306,8 @@ theorem primePowerCompletedGroupAlgebraAugmentationInClass_surjective
     change
       modNCompletedGroupAlgebraStageAugmentationInClass (ℓ ^ i.1) G C i.2
           (MonoidAlgebra.single
-            (1 : CompletedGroupAlgebraQuotientInClass G C i.2) (x.1 i)) =
-        x.1 i
+            (1 : CompletedGroupAlgebraQuotientInClass G C i.2) (x.val i)) =
+        x.val i
     simp only [modNCompletedGroupAlgebraStageAugmentationInClass_single]
 
 

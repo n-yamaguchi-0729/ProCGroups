@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -101,6 +101,8 @@ theorem exists_minimal_generatingFamily_containing_of_not_mem_powerCommutator
       _ = 0 := by rw [hr, smul_zero]
   let I : Type u := hs.extend (Set.subset_univ {v})
   let b : Module.Basis I (ZMod p) (Additive Q) := Module.Basis.extend hs
+  have hI : Finite I :=
+    Finite.of_injective (fun i : I => (i.val : Additive Q)) Subtype.val_injective
   let bfun : I → Additive Q := fun i => i.val
   let i₀ : I := ⟨v, Module.Basis.subset_extend hs (Set.mem_singleton v)⟩
   let μ₀ : I → G := fun i =>
@@ -131,9 +133,9 @@ theorem exists_minimal_generatingFamily_containing_of_not_mem_powerCommutator
     have hbcard : Module.finrank (ZMod p) (Additive Q) = Nat.card I :=
       Module.finrank_eq_nat_card_basis b
     rw [topologicalGeneratorRank_eq_powerCommutatorQuotient_finrank hG hfg]
-    exact (Nat.cast_card (α := I)).symm.trans
+    exact (@Nat.cast_card I hI).symm.trans
       (congrArg (fun n : ℕ => (n : Cardinal)) hbcard.symm)
-  refine ⟨I, inferInstance, μ, hcard, hgen, i₀, ?_⟩
+  refine ⟨I, hI, μ, hcard, hgen, i₀, ?_⟩
   exact Function.update_self i₀ x μ₀
 
 /-- In the actual free pro-p source, every element outside the Frattini subgroup is an

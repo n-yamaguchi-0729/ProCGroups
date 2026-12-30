@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -61,7 +61,7 @@ theorem zcCompletedGroupAlgebra_subring_eq_top
     | @single_add q a z hq hz ih =>
       obtain ⟨w, hw⟩ := ih
       obtain ⟨g, hgq⟩ := QuotientGroup.mk'_surjective
-        (((OrderDual.ofDual i.2).1 : OpenNormalSubgroup H) : Subgroup H) q
+        (((OrderDual.ofDual i.2).val : OpenNormalSubgroup H) : Subgroup H) q
       obtain ⟨t, ht⟩ := ZMod.intCast_surjective a
       have hsingle : zcCompletedGroupAlgebraProjection 𝓒 H i
           ((t : A) * zcGroupLike 𝓒 H g) = MonoidAlgebra.single q a := by

@@ -129,10 +129,10 @@ theorem zcUniversalDifferential_kernel_le_closedCommutator_of_crossedDifferentia
     (ψ : G →ₜ* H)
     (D : ScalarCrossedHom (zcCompletedGroupAlgebraScalar C ψ.toMonoidHom) A)
     (hkerD :
-      ∀ n : ProfiniteKernelSubgroup ψ, D n.1 = 0 →
+      ∀ n : ProfiniteKernelSubgroup ψ, D n.val = 0 →
         n ∈ Subgroup.closedCommutator (ProfiniteKernelSubgroup ψ)) :
     ∀ n : ProfiniteKernelSubgroup ψ,
-      zcUniversalDifferential C ψ.toMonoidHom n.1 = 0 →
+      zcUniversalDifferential C ψ.toMonoidHom n.val = 0 →
         n ∈ Subgroup.closedCommutator (ProfiniteKernelSubgroup ψ) := by
   intro n hn
   exact hkerD n
@@ -163,15 +163,15 @@ def zcCrossedDifferentialKernelHom
     (ψ : G →ₜ* H)
     (D : ScalarCrossedHom (zcCompletedGroupAlgebraScalar C ψ.toMonoidHom) A) :
     ProfiniteKernelSubgroup ψ →* Multiplicative A where
-  toFun n := Multiplicative.ofAdd (D n.1)
+  toFun n := Multiplicative.ofAdd (D n.val)
   map_one' := by
     rw [Submonoid.coe_one]
     exact congrArg Multiplicative.ofAdd (ScalarCrossedHom.map_one D)
   map_mul' n m := by
     apply Multiplicative.ext
-    change D ((n * m : ProfiniteKernelSubgroup ψ) : G) = D n.1 + D m.1
-    rw [Submonoid.coe_mul, ScalarCrossedHom.map_mul D n.1 m.1]
-    have hn : ψ n.1 = 1 := n.2
+    change D ((n * m : ProfiniteKernelSubgroup ψ) : G) = D n.val + D m.val
+    rw [Submonoid.coe_mul, ScalarCrossedHom.map_mul D n.val m.val]
+    have hn : ψ n.val = 1 := n.property
     simp only [ContinuousMonoidHom.coe_toMonoidHom, zcCompletedGroupAlgebraScalar_apply,
         MonoidHom.coe_ofClass, hn,
   map_one, one_smul]
@@ -186,8 +186,8 @@ theorem continuous_zcCrossedDifferentialKernelHom
     (D : ScalarCrossedHom (zcCompletedGroupAlgebraScalar C ψ.toMonoidHom) A)
     (hcont : Continuous D) :
     Continuous (zcCrossedDifferentialKernelHom (C := C) ψ D) := by
-  change Continuous fun n : ProfiniteKernelSubgroup ψ => Multiplicative.ofAdd (D n.1)
-  exact continuous_ofAdd.comp (hcont.comp continuous_subtype_val)
+  change Continuous fun n : ProfiniteKernelSubgroup ψ => Multiplicative.ofAdd (D n.val)
+  exact continuous_ofAdd.comp (hcont.comp continuous_subtypeVal)
 
 /--
 A continuous crossed differential on G descends along the completed kernel abelianization of its
@@ -225,7 +225,7 @@ theorem zcCrossedDifferentialProfiniteKernelAbelianizationAddMonoidHom_mk
     zcCrossedDifferentialProfiniteKernelAbelianizationAddMonoidHom
       (C := C) ψ D hcont
         (Additive.ofMul (QuotientGroup.mk' (Subgroup.closedCommutator _) n)) =
-      D n.1 := by
+      D n.val := by
   have h :=
     ProCGroups.Abelian.TopologicalAbelianization.lift_apply_mk
       ({ toMonoidHom := zcCrossedDifferentialKernelHom (C := C) ψ D
@@ -245,7 +245,7 @@ theorem zcCrossedDifferential_eq_zero_of_mem_closedCommutator
     (D : ScalarCrossedHom (zcCompletedGroupAlgebraScalar C ψ.toMonoidHom) A)
     (hcont : Continuous D) {n : ProfiniteKernelSubgroup ψ}
     (hn : n ∈ Subgroup.closedCommutator (ProfiniteKernelSubgroup ψ)) :
-    D n.1 = 0 := by
+    D n.val = 0 := by
   let F :=
     zcCrossedDifferentialProfiniteKernelAbelianizationAddMonoidHom
       (C := C) ψ D hcont
@@ -269,7 +269,7 @@ theorem zcCrossedDiffProfiniteKernelAbelianizationAddMonoidHom_inj_of_kernel_le_
     (D : ScalarCrossedHom (zcCompletedGroupAlgebraScalar C ψ.toMonoidHom) A)
     (hcont : Continuous D)
     (hker :
-      ∀ n : ProfiniteKernelSubgroup ψ, D n.1 = 0 →
+      ∀ n : ProfiniteKernelSubgroup ψ, D n.val = 0 →
         n ∈ Subgroup.closedCommutator (ProfiniteKernelSubgroup ψ)) :
     Function.Injective
       (zcCrossedDifferentialProfiniteKernelAbelianizationAddMonoidHom
@@ -313,7 +313,7 @@ theorem zcCrossedDifferentialProfiniteKernelAbelianizationAddMonoidHom_injective
     Function.Injective
         (zcCrossedDifferentialProfiniteKernelAbelianizationAddMonoidHom
           (C := C) ψ D hcont) ↔
-      ∀ n : ProfiniteKernelSubgroup ψ, D n.1 = 0 →
+      ∀ n : ProfiniteKernelSubgroup ψ, D n.val = 0 →
         n ∈ Subgroup.closedCommutator (ProfiniteKernelSubgroup ψ) := by
   constructor
   · intro hinj n hn
@@ -436,7 +436,7 @@ theorem exact_zcCrossedDiffKernelAddMonoidHom_freeProCZCCompletedFoxBoundary_of_
     rw [hboundary (((Additive.toMul n : ψ.ker) : G))]
     exact zcCompletedGroupAlgebraBoundary_eq_zero_of_mem_ker
       (C := C) (ψ := ψ) (g := ((Additive.toMul n : ψ.ker) : G))
-      (Additive.toMul n).2
+      (Additive.toMul n).property
 
 omit [DecidableEq X] [TopologicalSpace G]
   [IsTopologicalGroup G] in

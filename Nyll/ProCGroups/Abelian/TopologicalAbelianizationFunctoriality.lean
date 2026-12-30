@@ -117,14 +117,14 @@ representatives.
     (x : ↥((⊤ : OpenSubgroup G) : Subgroup G)) :
     topologicalAbelianizationTopMulEquiv
         (G := G) (TopologicalAbelianization.mk ↥((⊤ : OpenSubgroup G) : Subgroup G) x) =
-      TopologicalAbelianization.mk G x.1 := by
+      TopologicalAbelianization.mk G x.val := by
   calc
     topologicalAbelianizationTopMulEquiv
           (G := G) (TopologicalAbelianization.mk ↥((⊤ : OpenSubgroup G) : Subgroup G) x) =
         TopologicalAbelianization.mk G ((OpenSubgroup.topContinuousMulEquiv G) x) :=
       TopologicalAbelianization.congr_apply_mk
         (OpenSubgroup.topContinuousMulEquiv G) x
-    _ = TopologicalAbelianization.mk G x.1 := rfl
+    _ = TopologicalAbelianization.mk G x.val := rfl
 
 /-- The quotient G/N acts on the topological abelianization of N by conjugation. -/
 noncomputable def quotientConjugationTopologicalAbelianizationMap
@@ -336,7 +336,7 @@ noncomputable def topologicalAbelianizationMapOfOpenNormalSubgroupLe
     { toMonoidHom := Subgroup.inclusion hUV
       continuous_toFun := by
         apply Continuous.subtype_mk
-        exact continuous_subtype_val }
+        exact continuous_subtypeVal }
 
 /--
 The induced map on topological abelianizations sends a representative class to the class of its
@@ -348,7 +348,7 @@ image.
     (x : ↥(U : Subgroup Q)) :
     topologicalAbelianizationMapOfOpenNormalSubgroupLe (Q := Q) hUV
       (TopologicalAbelianization.mk ↥(U : Subgroup Q) x) =
-        TopologicalAbelianization.mk ↥(V : Subgroup Q) ⟨x.1, hUV x.2⟩ :=
+        TopologicalAbelianization.mk ↥(V : Subgroup Q) ⟨x.val, hUV x.property⟩ :=
   rfl
 
 /-- Under an inclusion U \(\leq\) V, the image from U maps into the image from V. -/
@@ -367,7 +367,7 @@ theorem subgroupImageInTopologicalAbelianization_map_le_of_openNormalSubgroup_le
   rw [← hax]
   exact (mem_subgroupImageInTopologicalAbelianization_iff
     (Q := Q) (S := S) (U := V) (y := _)).2
-    ⟨⟨a.1, hUV a.2⟩, haS, rfl⟩
+    ⟨⟨a.val, hUV a.property⟩, haS, rfl⟩
 
 /-- Comap form of subgroupImageInTopologicalAbelianization_map_le_of_openNormalSubgroup_le. -/
 theorem subgroupImageInTopologicalAbelianization_le_comap_of_openNormalSubgroup_le

@@ -63,7 +63,7 @@ theorem elementary_split_regular_quotient_and_faithfulness
               (z : abelianModPower (N : Subgroup (H : Subgroup G)) q) (x : Q),
               (Multiplicative.toAdd
                   (f (abelianModPowerMap q
-                    (ContinuousMonoidHom.toContinuousMonoidHom
+                    (ContinuousMonoidHom.ofClass
                       (Subgroup.conjNormalContinuousMulEquiv
                         (N : Subgroup (H : Subgroup G)) h)) z))) x =
                 (Multiplicative.toAdd (f z))
@@ -121,7 +121,7 @@ theorem elementary_split_regular_quotient_and_faithfulness
         (θ.val.toMonoidHom.comp (N : Subgroup (H : Subgroup G)).subtype).codRestrict
           K₀ hθN
       continuous_toFun :=
-        (θ.val.continuous_toFun.comp continuous_subtype_val).subtype_mk hθN }
+        (θ.val.continuous_toFun.comp continuous_subtypeVal).subtype_mk hθN }
   have hη₀surj : Function.Surjective η₀ := by
     intro k
     obtain ⟨h, hh⟩ := θ.property.1 (k : W)
@@ -185,8 +185,8 @@ theorem elementary_split_regular_quotient_and_faithfulness
       Multiplicative (Q → ZMod q) := abelianModPowerLift q η hpow
   refine ⟨f, abelianModPowerLift_surjective q η hpow hηsurj, ?_⟩
   intro h z x
-  refine Quotient.inductionOn' z (fun a => ?_)
-  refine Quotient.inductionOn' a (fun n => ?_)
+  refine Quotient.inductionOn z (fun a => ?_)
+  refine Quotient.inductionOn a (fun n => ?_)
   change (Multiplicative.toAdd (η ((MulAut.conjNormal h) n))) x =
     (Multiplicative.toAdd (η n)) ((π h)⁻¹ * x)
   exact hηconj h n x

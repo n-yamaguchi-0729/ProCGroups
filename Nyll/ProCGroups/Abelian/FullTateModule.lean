@@ -161,7 +161,7 @@ instance : TotallyDisconnectedSpace (FullTateModule M) :=
 
 /-- Projection to every discrete torsion level is continuous. -/
 theorem continuous_projection (n : ℕ+) : Continuous (projection M n) :=
-  (continuous_apply n).comp continuous_subtype_val
+  (continuous_apply n).comp continuous_subtypeVal
 
 /-- Compatibility cuts out a closed subspace of the discrete-level product. -/
 theorem isClosed_compatibleTorsionFamilies :

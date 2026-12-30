@@ -413,12 +413,7 @@ def reindex (φ : ConvergingGeneratingMap X G) (e : Y ≃ X) :
     exact (φ.convergesToOneAlongOpenSubgroups U).image e.symm |>.subset hsubset
   generates := by
     have hrange : Set.range (fun y : Y => φ (e y)) = Set.range (φ : X → G) := by
-      ext z
-      constructor
-      · rintro ⟨y, rfl⟩
-        exact ⟨e y, rfl⟩
-      · rintro ⟨x, rfl⟩
-        exact ⟨e.symm x, by simp only [Equiv.apply_symm_apply]⟩
+      exact EquivLike.range_comp (φ : X → G) e
     simpa [hrange] using φ.generates
 
 /-- The range of a convergent generating map generates the group and converges to one along open
@@ -712,12 +707,7 @@ theorem finite_generatingFamily_is_basis
     exact FamilyConvergesToOneAlongOpenSubgroups.of_finite_domain (G := F) ψ
   have hψgen : Generation.TopologicallyGenerates (G := F) (Set.range ψ) := by
     have hrange : Set.range ψ = Set.range μ := by
-      ext z
-      constructor
-      · rintro ⟨x, rfl⟩
-        exact ⟨eXY x, rfl⟩
-      · rintro ⟨y, rfl⟩
-        exact ⟨eXY.symm y, by simp only [Equiv.apply_symm_apply, ψ]⟩
+      exact EquivLike.range_comp μ eXY
     simpa [hrange] using hgen
   rcases hι.existsUnique_lift hι.hasOpenNormalBasisInClass ψ hψconv hψgen with ⟨σ, hσ, hσuniq⟩
   have hrangeμ : Set.range μ ⊆ (σ.range : Set F) := by
@@ -768,12 +758,7 @@ theorem finite_generatingFamily_is_basis
       exact FamilyConvergesToOneAlongOpenSubgroups.of_finite_domain (G := G) φX
     have hφXgen : Generation.TopologicallyGenerates (G := G) (Set.range φX) := by
       have hrange : Set.range φX = Set.range φ := by
-        ext z
-        constructor
-        · rintro ⟨x, rfl⟩
-          exact ⟨eXY x, rfl⟩
-        · rintro ⟨y, rfl⟩
-          exact ⟨eXY.symm y, by simp only [Equiv.apply_symm_apply, φX]⟩
+        exact EquivLike.range_comp φ eXY
       simpa [hrange] using hgenφ
     rcases hι.existsUnique_lift hG φX hφXconv hφXgen with ⟨fX, hfX, hfXuniq⟩
     let fY : F →* G := fX.comp e.symm.toMonoidHom
@@ -958,8 +943,8 @@ theorem finite_of_topologicallyFinitelyGenerated_epimorphicallyFreeProCGroupOnCo
       have hsub : (s : Set F) ⊆ Set.range φ := by
         intro z hz
         let a : ↥s := ⟨z, hz⟩
-        refine ⟨(e.symm a).1, ?_⟩
-        have hp : (e.symm a).1 ∈ p := (e.symm a).2
+        refine ⟨(e.symm a).val, ?_⟩
+        have hp : (e.symm a).val ∈ p := (e.symm a).property
         simp only [hp, ↓reduceDIte, Subtype.coe_eta, Equiv.apply_symm_apply, φ, a]
       exact Generation.topologicallyGenerates_mono (G := F) hgen hsub
     rcases hι.existsUnique_lift hι.hasOpenNormalBasisInClass φ hφconv hφgen with ⟨σ, hσ, _⟩
@@ -1170,7 +1155,7 @@ theorem existsUnique_lift_of_convergesToOneAlongOpenSubgroups_of_finiteGroupClas
   let : CompactSpace ↥(K : Subgroup G) := by
     exact
       (show IsClosed (((K : Subgroup G) : Set G)) from
-          K.2).isClosedEmbedding_subtypeVal.compactSpace
+          K.isClosed').isClosedEmbedding_subtypeVal.compactSpace
   let φK : X → ↥(K : Subgroup G) := Generation.closedSubgroupGeneratedMap (G := G) φ
   have hφKconv : FamilyConvergesToOneAlongOpenSubgroups (G := ↥(K : Subgroup G)) φK := by
     intro U
@@ -1201,7 +1186,7 @@ theorem existsUnique_lift_of_convergesToOneAlongOpenSubgroups_of_finiteGroupClas
   let incl : ↥(K : Subgroup G) →* G := (K : Subgroup G).subtype
   let f : F →* G := incl.comp fK
   refine ⟨f, ⟨?_, ?_⟩, ?_⟩
-  · exact continuous_subtype_val.comp hfK.1
+  · exact continuous_subtypeVal.comp hfK.1
   · intro x
     exact congrArg Subtype.val (hfK.2 x)
   · intro g hg
@@ -1242,7 +1227,7 @@ theorem existsUnique_lift_of_convergesToOneAlongOpenSubgroups_of_finiteGroupClas
           apply Subtype.ext
           simp only [map_mul, MulMemClass.mk_mul_mk]}
     have hgKcont : Continuous gK := by
-      exact Continuous.subtype_mk hg.1 (fun y => (gK y).2)
+      exact Continuous.subtype_mk hg.1 (fun y => (gK y).property)
     have hgKfac : ∀ x, gK (ι x) = φK x := by
       intro x
       apply Subtype.ext
@@ -1536,7 +1521,7 @@ noncomputable def collapseToFinsetInclusion
     (S : Finset X) :
     ↥((hι.collapseToFinset S : F →* F).range) →ₜ* F :=
   { toMonoidHom := ((hι.collapseToFinset S : F →* F).range).subtype
-    continuous_toFun := continuous_subtype_val }
+    continuous_toFun := continuous_subtypeVal }
 
 /-- The range of the finite-support retraction, viewed as the finite-basis retract. -/
 abbrev FinsetSupportRetract
@@ -1554,8 +1539,8 @@ noncomputable def finsetSupportBasis
     (S : Finset X) :
     S → hι.FinsetSupportRetract S := by
   intro x
-  refine ⟨ι x.1, ?_⟩
-  exact ⟨ι x.1, hι.collapseToFinset_apply_mem x.2⟩
+  refine ⟨ι x.val, ?_⟩
+  exact ⟨ι x.val, hι.collapseToFinset_apply_mem x.property⟩
 
 /-- The range of the finite-support retraction is closed. -/
 theorem isClosed_range_collapseToFinset
@@ -1630,10 +1615,10 @@ theorem isFreeProCGroupOnConvergingSet_finsetSupportBasis
       have hBsub : Set.range B ⊆ Img := by
         intro y hy
         rcases hy with ⟨x, rfl⟩
-        refine ⟨ι x.1, ⟨x.1, rfl⟩, ?_⟩
+        refine ⟨ι x.val, ⟨x.val, rfl⟩, ?_⟩
         apply Subtype.ext
-        change (hι.collapseToFinset S (ι x.1) : F) = ι x.1
-        exact hι.collapseToFinset_apply_mem x.2
+        change (hι.collapseToFinset S (ι x.val) : F) = ι x.val
+        exact hι.collapseToFinset_apply_mem x.property
       have hImgSub : Img ⊆ ((Subgroup.closure (Set.range B) : Subgroup R) : Set R) := by
         intro y hy
         rcases hy with ⟨x, ⟨j, rfl⟩, rfl⟩
@@ -1673,7 +1658,7 @@ theorem isFreeProCGroupOnConvergingSet_finsetSupportBasis
       have hsub : Set.range φ ⊆ Set.range φext := by
         intro y hy
         rcases hy with ⟨x, rfl⟩
-        exact ⟨x.1, by simp only [x.2, ↓reduceDIte, Subtype.coe_eta, φext]⟩
+        exact ⟨x.val, by simp only [x.property, ↓reduceDIte, Subtype.coe_eta, φext]⟩
       exact Generation.topologicallyGenerates_mono (G := G) hgen hsub
     let Φ : F →ₜ* G := hι.liftHom hG φext hφext hφextgen
     have hΦspec : ∀ x, Φ (ι x) = φext x := by
@@ -1684,9 +1669,9 @@ theorem isFreeProCGroupOnConvergingSet_finsetSupportBasis
         continuous_toFun := Φ.continuous.comp rIncl.continuous }
     have hΦbar : ∀ x : S, Φbar (B x) = φ x := by
       intro x
-      change Φ (ι x.1) = φ x
+      change Φ (ι x.val) = φ x
       simpa [φext, B, Φbar, rIncl, collapseToFinsetInclusion, finsetSupportBasis] using
-        hΦspec x.1
+        hΦspec x.val
     refine ⟨Φbar.toMonoidHom, ⟨Φbar.continuous, hΦbar⟩, ?_⟩
     intro ψ hψ
     let ψc : R →ₜ* G :=
@@ -1795,11 +1780,11 @@ indexed by the smaller support. -/
         (C := C) X F ι)
     {S T : Finset X} (hST : S ⊆ T) (x : S) :
     hι.finsetSupportTransition (S := S) (T := T)
-        (hι.finsetSupportBasis T ⟨x.1, hST x.2⟩) =
+        (hι.finsetSupportBasis T ⟨x.val, hST x.property⟩) =
       hι.finsetSupportBasis S x := by
   apply Subtype.ext
-  change hι.collapseToFinset S (ι x.1) = ι x.1
-  exact hι.collapseToFinset_apply_mem x.2
+  change hι.collapseToFinset S (ι x.val) = ι x.val
+  exact hι.collapseToFinset_apply_mem x.property
 
 /-- Compatibility of the ambient projection `F → R_T` with the transition
 `R_T → R_S`. -/
@@ -1859,6 +1844,51 @@ structure EpimorphicallyFreeProCGroupOnConvergingSetData
   isEpimorphicallyFree :
     IsEpimorphicallyFreeProCGroupOnConvergingSet (C := C) basis carrier inclusion
 
+private theorem injective_of_surjective_generatingTuple_index
+    {C : ProCGroups.FiniteGroupClass.{u}}
+    {X F : Type u} [Finite X] [Group F] [TopologicalSpace F] [IsTopologicalGroup F]
+    [CompactSpace F] [T2Space F] [TotallyDisconnectedSpace F] {ι : X → F}
+    (hι : IsEpimorphicallyFreeProCGroupOnConvergingSet (C := C) X F ι)
+    (hιinj : Function.Injective ι)
+    (hfg : _root_.ProCGroups.FiniteGeneration.TopologicallyFinitelyGenerated F)
+    {d : ℕ} (φ : Fin d → F)
+    (hφgen : Generation.TopologicallyGenerates (G := F) (Set.range φ))
+    (q : X → Fin d) (hqsurj : Function.Surjective q) :
+    Function.Injective q := by
+  let ψ : X → F := fun b => φ (q b)
+  have hψconv : FamilyConvergesToOneAlongOpenSubgroups (G := F) ψ := by
+    exact FamilyConvergesToOneAlongOpenSubgroups.of_finite_domain (G := F) ψ
+  have hψrange : Set.range ψ = Set.range φ := hqsurj.range_comp φ
+  have hψgen : Generation.TopologicallyGenerates (G := F) (Set.range ψ) := by
+    simpa [hψrange] using hφgen
+  rcases hι.existsUnique_lift
+    hι.hasOpenNormalBasisInClass ψ hψconv hψgen with
+    ⟨σ, hσ, _⟩
+  have hσsub : Set.range ψ ⊆ (σ.range : Set F) := by
+    rintro z ⟨b, rfl⟩
+    exact ⟨ι b, hσ.2 b⟩
+  have hσsurj : Function.Surjective σ :=
+    surjective_hom_of_rangeContainsGeneratingSet hψgen hσ.1 hσsub
+  let σc : ContinuousMonoidHom F F :=
+    { toMonoidHom := σ
+      continuous_toFun := hσ.1 }
+  rcases
+      (surjContinuousEndomorphismsAreAutomorphisms_of_topologicallyFinitelyGenerated
+        (G := F) hfg σc hσsurj) with
+    ⟨eσ, heσ⟩
+  have hσinj : Function.Injective σ := by
+    intro a b hab
+    exact eσ.injective ((heσ a).trans (hab.trans (heσ b).symm))
+  intro b₁ b₂ hb
+  apply hιinj
+  apply hσinj
+  calc
+    σ (ι b₁) = ψ b₁ := hσ.2 b₁
+    _ = φ (q b₁) := rfl
+    _ = φ (q b₂) := by simp only [hb]
+    _ = ψ b₂ := rfl
+    _ = σ (ι b₂) := (hσ.2 b₂).symm
+
 /--
 The cardinality of a finite converging-set basis is the topological rank of the free pro-\(C\)
 group, provided the finite class has a nontrivial cyclic quotient witness.
@@ -1875,16 +1905,7 @@ theorem basisCard_eq_topologicalRank_of_finiteBasis
     Cardinal.mk Fdata.basis = Generation.topologicalRank Fdata.carrier := by
   classical
   let : Fintype Fdata.basis := Fintype.ofFinite Fdata.basis
-  rcases exists_nontrivial_topologicallyCyclic_proC_of_finiteGroupClass C hquot hcyc with
-    ⟨A, _instGroupA, _instTopA, _instTopGroupA, _instCompactA, _instT2A, _instTDA,
-      hA, a, ha1, hgena⟩
-  have hnontrivial :
-      ∃ (A : Type u) (_ : Group A) (_ : TopologicalSpace A) (_ : IsTopologicalGroup A)
-        (_ : CompactSpace A) (_ : T2Space A) (_ : TotallyDisconnectedSpace A),
-        ProCGroups.ProC.HasOpenNormalBasisInClass C A ∧
-          ∃ a : A, a ≠ 1 ∧ Generation.TopologicallyGenerates (G := A) ({a} : Set A) :=
-    ⟨A, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
-      hA, a, ha1, hgena⟩
+  have hnontrivial := exists_nontrivial_topologicallyCyclic_proC_of_finiteGroupClass C hquot hcyc
   have hιinj : Function.Injective Fdata.inclusion :=
     epimorphicallyFreeProCGroupOnConvergingSet_injective
       Fdata.isEpimorphicallyFree hnontrivial
@@ -1952,92 +1973,8 @@ theorem basisCard_eq_topologicalRank_of_finiteBasis
       exact Function.Embedding.nonempty_of_card_le (α := Fin d) (β := Fdata.basis) hdleNat'
     have hConst : Nonempty (Fdata.basis → Fin d) := ⟨fun _ => i0⟩
     rcases (Function.exists_surjective_iff).2 ⟨hConst, hEmb⟩ with ⟨q, hqsurj⟩
-    let ψ : Fdata.basis → Fdata.carrier := fun b => φ (q b)
-    have hψconv : FamilyConvergesToOneAlongOpenSubgroups (G := Fdata.carrier) ψ := by
-      exact FamilyConvergesToOneAlongOpenSubgroups.of_finite_domain (G := Fdata.carrier) ψ
-    have hψrange : Set.range ψ = Set.range φ := by
-      ext x
-      constructor
-      · rintro ⟨b, rfl⟩
-        exact ⟨q b, rfl⟩
-      · rintro ⟨i, rfl⟩
-        rcases hqsurj i with ⟨b, rfl⟩
-        exact ⟨b, rfl⟩
-    have hψgen : Generation.TopologicallyGenerates (G := Fdata.carrier) (Set.range ψ) := by
-      simpa [hψrange] using hφgen
-    rcases Fdata.isEpimorphicallyFree.existsUnique_lift
-      Fdata.isEpimorphicallyFree.hasOpenNormalBasisInClass ψ hψconv hψgen with
-      ⟨σ, hσ, _⟩
-    have hσsub : Set.range φ ⊆ (σ.range : Set Fdata.carrier) := by
-      rintro z ⟨i, rfl⟩
-      rcases hqsurj i with ⟨b, hb⟩
-      refine ⟨Fdata.inclusion b, ?_⟩
-      simpa [ψ, hb] using hσ.2 b
-    have hσsurj : Function.Surjective σ := by
-      have hσgen :
-          Generation.TopologicallyGenerates (G := Fdata.carrier)
-            ((σ.range : Set Fdata.carrier)) :=
-        Generation.topologicallyGenerates_mono (G := Fdata.carrier) hφgen hσsub
-      have hσclosed : IsClosed ((σ.range : Set Fdata.carrier)) := by
-        simpa using (isCompact_range hσ.1).isClosed
-      have hσclosure_le : (σ.range : Subgroup Fdata.carrier).topologicalClosure ≤ σ.range :=
-        Subgroup.topologicalClosure_minimal _ le_rfl hσclosed
-      have hσclosure_top : (σ.range : Subgroup Fdata.carrier).topologicalClosure = ⊤ := by
-        have htop :
-            (Subgroup.closure (σ.range : Set Fdata.carrier)).topologicalClosure =
-              (⊤ : Subgroup Fdata.carrier) := by
-          simpa [Generation.TopologicallyGenerates] using hσgen
-        have hclosure_eq :
-            (σ.range : Subgroup Fdata.carrier) =
-              Subgroup.closure (σ.range : Set Fdata.carrier) := by
-          simpa using (Subgroup.closure_eq (σ.range)).symm
-        rw [hclosure_eq]
-        exact htop
-      have hσrange_top : σ.range = ⊤ := by
-        apply top_unique
-        intro z hz
-        have hz' :
-            z ∈
-              ((σ.range : Subgroup Fdata.carrier).topologicalClosure :
-                Set Fdata.carrier) := by
-          rw [hσclosure_top]
-          simp only [Subgroup.coe_top, mem_univ]
-        exact hσclosure_le hz'
-      intro z
-      have hz : z ∈ (σ.range : Set Fdata.carrier) := by
-        simp only [hσrange_top, Subgroup.coe_top, mem_univ]
-      simpa using hz
-    let σc : ContinuousMonoidHom Fdata.carrier Fdata.carrier :=
-      { toMonoidHom := σ
-        continuous_toFun := hσ.1 }
-    rcases
-        (surjContinuousEndomorphismsAreAutomorphisms_of_topologicallyFinitelyGenerated
-          (G := Fdata.carrier) hfg σc hσsurj) with
-      ⟨eσ, heσ⟩
-    have hσinj : Function.Injective σ := by
-      intro a b hab
-      have h' : eσ a = eσ b := by
-        calc
-          eσ a = σ a := by
-            have h := heσ a
-            change eσ a = σ a at h
-            exact h
-          _ = σ b := hab
-          _ = eσ b := by
-            have h := (heσ b).symm
-            change σ b = eσ b at h
-            exact h
-      exact eσ.injective h'
-    have hqinj : Function.Injective q := by
-      intro b₁ b₂ hb
-      apply hιinj
-      apply hσinj
-      calc
-        σ (Fdata.inclusion b₁) = ψ b₁ := hσ.2 b₁
-        _ = φ (q b₁) := rfl
-        _ = φ (q b₂) := by simp only [hb]
-        _ = ψ b₂ := rfl
-        _ = σ (Fdata.inclusion b₂) := (hσ.2 b₂).symm
+    have hqinj := injective_of_surjective_generatingTuple_index
+      Fdata.isEpimorphicallyFree hιinj hfg φ hφgen q hqsurj
     have hcardEq : Fintype.card Fdata.basis = d := by
       have hcardLe : Fintype.card Fdata.basis ≤ d := by
         simpa using Fintype.card_le_of_injective q hqinj
@@ -2100,7 +2037,7 @@ theorem freeOnFinitePointedDiscreteSpace_has_convergingSetBasis
       · intro hz
         rcases hz with hz | hz
         · rcases hz with ⟨x, rfl⟩
-          exact ⟨x, by simp only [ne_eq, x.2, ↓reduceDIte, Subtype.coe_eta, φhat]⟩
+          exact ⟨x, by simp only [ne_eq, x.property, ↓reduceDIte, Subtype.coe_eta, φhat]⟩
         · exact ⟨x0, by simpa [φhat] using hz.symm⟩
     have hφhatgen :
         Generation.TopologicallyGenerates (G := G) (Set.range φhat) := by
@@ -2111,7 +2048,7 @@ theorem freeOnFinitePointedDiscreteSpace_has_convergingSetBasis
     rcases hι.existsUnique_lift hG φhat hφhat hφhat0 hφhatgen with ⟨f, hf, huniq⟩
     refine ⟨f, ⟨hf.1, ?_⟩, ?_⟩
     · intro x
-      simpa [μ, φhat, x.2] using hf.2 (x : X)
+      simpa [μ, φhat, x.property] using hf.2 (x : X)
     · intro g hg
       apply huniq g
       refine ⟨hg.1, ?_⟩

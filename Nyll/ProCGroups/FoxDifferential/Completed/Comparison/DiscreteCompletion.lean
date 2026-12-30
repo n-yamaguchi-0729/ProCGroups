@@ -186,8 +186,9 @@ theorem exists_eq_nsmul_of_foxAlgebraicStageGroupRingReduction_eq_zero
           (fun y : foxAlgebraicStageTargetGroupAlgebra (X := X) N n =>
             y.coeff q) hx
       simpa using hcoeff)
-  let coeff : Q → ℤ := fun q =>
-    if x.coeff q = 0 then 0 else Classical.choose (hdvd q)
+  obtain ⟨divided, hdivided⟩ := Classical.axiomOfChoice (fun q : Q =>
+    show ∃ a : ℤ, x.coeff q = (n : ℤ) * a from hdvd q)
+  let coeff : Q → ℤ := fun q => if x.coeff q = 0 then 0 else divided q
   have hcoeff_support : ∀ q : Q, coeff q ≠ 0 → q ∈ x.coeff.support := by
     intro q hq
     rw [Finsupp.mem_support_iff]
@@ -204,8 +205,7 @@ theorem exists_eq_nsmul_of_foxAlgebraicStageGroupRingReduction_eq_zero
   change x.coeff q = n • coeff q
   by_cases hxq : x.coeff q = 0
   · simp only [hxq, ↓reduceIte, nsmul_zero, coeff]
-  · have hchoose := Classical.choose_spec (hdvd q)
-    simpa [coeff, hxq, nsmul_eq_mul] using hchoose
+  · simpa only [coeff, ite_eq_right hxq, nsmul_eq_mul] using hdivided q
 
 /--
 The finite-stage derivative vector is the image of the ordinary relative Fox derivative under

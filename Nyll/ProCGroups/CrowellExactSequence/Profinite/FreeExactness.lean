@@ -121,7 +121,7 @@ theorem freeProC_profKerAbBoundaryAddZCSep_inj_of_continuousMagnus
       (H := H) (C := C) hC sourceData hbasis psi hpsi htarget n
   have hcoord_zero :
       freeProCCompletedFoxDerivativeVectorViaClosedGeneratedProCInteger
-          (H := H) (C := C) sourceData hbasis psi htarget n.1 = 0 := by
+          (H := H) (C := C) sourceData hbasis psi htarget n.val = 0 := by
     have happly :=
       congrArg
         (freeProCChosenULift_sepCoordinateMap
@@ -129,7 +129,7 @@ theorem freeProC_profKerAbBoundaryAddZCSep_inj_of_continuousMagnus
     rw [freeProCChosenULift_sepCoordinateMap_universal] at happly
     calc
       freeProCCompletedFoxDerivativeVectorViaClosedGeneratedProCInteger
-          (H := H) (C := C) sourceData hbasis psi htarget n.1 =
+          (H := H) (C := C) sourceData hbasis psi htarget n.val =
           freeProCChosenULift_sepCoordinateMap
             (H := H) (C := C) (hC := hC) sourceData hbasis psi hpsi 0 := by
         simpa [freeProCCompletedFoxDerivativeVectorViaClosedGeneratedProCInteger,

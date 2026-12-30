@@ -46,14 +46,15 @@ def finiteQuotientLimitMap : A →ₜ* (ProfiniteGrp.limit P.diagram : Type u) w
 
 /-- Lift a compatible family of finite quotient coordinates to the profinite group. -/
 def liftFiniteQuotients : A →ₜ* P :=
-  ((ProfiniteGrp.continuousMulEquivLimittoFiniteQuotientFunctor P).symm :
-    (ProfiniteGrp.limit P.diagram : Type u) →ₜ* P).comp (finiteQuotientLimitMap P f hf)
+  (ContinuousMonoidHom.ofClass
+    (ProfiniteGrp.continuousMulEquivLimittoFiniteQuotientFunctor P).symm).comp
+      (finiteQuotientLimitMap P f hf)
 
 /-- Projection of the lift recovers each of its prescribed finite coordinates. -/
 theorem liftFiniteQuotients_projection (N : OpenNormalSubgroup P) (a : A) :
     (QuotientGroup.mk (liftFiniteQuotients P f hf a) : P ⧸ N.toSubgroup) = f N a := by
   let e := ProfiniteGrp.continuousMulEquivLimittoFiniteQuotientFunctor P
-  exact congrArg (fun z : ProfiniteGrp.limit P.diagram => z.1 N)
+  exact congrArg (fun z : ProfiniteGrp.limit P.diagram => z.val N)
     (e.apply_symm_apply (finiteQuotientLimitMap P f hf a))
 
 /-- The lift is trivial precisely when all finite coordinates are trivial. -/
@@ -79,18 +80,18 @@ theorem finiteQuotientLimitMap_denseRange (hsurj : ∀ N, Function.Surjective (f
   rintro U ⟨s, hsO, hsv⟩ ⟨⟨spc, hspc⟩, hx⟩
   rw [← hsv] at hx
   obtain ⟨J, fJ, hJ1, hJ2⟩ := (isOpen_pi_iff.mp hsO) _ hx
-  let M := iInf (fun j : J => j.1.toSubgroup)
-  have hM : M.Normal := Subgroup.normal_iInf_normal fun j => j.1.isNormal'
+  let M := iInf (fun j : J => j.val.toSubgroup)
+  have hM : M.Normal := Subgroup.normal_iInf_normal fun j => j.val.isNormal'
   have hMOpen : IsOpen (M : Set P) := by
     rw [Subgroup.coe_iInf]
-    exact isOpen_iInter_of_finite fun j => j.1.isOpen'
+    exact isOpen_iInter_of_finite fun j => j.val.isOpen'
   let m : OpenNormalSubgroup P := { M with isOpen' := hMOpen }
   obtain ⟨a, ha⟩ := hsurj m (spc m)
   refine ⟨finiteQuotientLimitMap P f hf a, ?_, a, rfl⟩
   rw [← hsv]
   apply hJ2
   intro N hN
-  let i : m ⟶ N := (iInf_le (fun j : J => j.1.toSubgroup) ⟨N, hN⟩).hom
+  let i : m ⟶ N := (iInf_le (fun j : J => j.val.toSubgroup) ⟨N, hN⟩).hom
   rw [← (finiteQuotientLimitMap P f hf a).property i]
   change P.diagram.map i (f m a) ∈ _
   rw [ha]

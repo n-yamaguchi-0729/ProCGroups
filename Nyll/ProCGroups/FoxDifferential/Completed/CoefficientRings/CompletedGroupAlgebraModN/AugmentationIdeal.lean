@@ -113,17 +113,17 @@ def modNCompletedGroupAlgebraStageAugmentationIdealTransition
     {U V : _root_.CompletedGroupAlgebra.CompletedGroupAlgebraIndex G} (hUV : U ≤ V) :
     modNCompletedGroupAlgebraStageAugmentationIdeal n G V →
       modNCompletedGroupAlgebraStageAugmentationIdeal n G U :=
-  fun x => ⟨modNCompletedGroupAlgebraTransition n G hUV x.1, by
+  fun x => ⟨modNCompletedGroupAlgebraTransition n G hUV x.val, by
     rw [mem_modNCompletedGroupAlgebraStageAugmentationIdeal_iff]
     have hcomp := congrFun
       (congrArg DFunLike.coe
         (modNCompletedGroupAlgebraStageAugmentation_compatible
           (n := n) (G := G) (U := U) (V := V) hUV))
-      x.1
+      x.val
     rw [RingHom.comp_apply] at hcomp
     exact hcomp.trans
       ((mem_modNCompletedGroupAlgebraStageAugmentationIdeal_iff
-        (n := n) (G := G) (U := V) (x := x.1)).1 x.2)⟩
+        (n := n) (G := G) (U := V) (x := x.val)).1 x.property)⟩
 
 omit [Fact (0 < n)] in
 /--
@@ -137,7 +137,7 @@ theorem modNCompletedGroupAlgebraStageAugmentationIdealTransition_val
     ((modNCompletedGroupAlgebraStageAugmentationIdealTransition
         (n := n) (G := G) hUV x : modNCompletedGroupAlgebraStageAugmentationIdeal n G U) :
       ModNCompletedGroupAlgebraStage n G U) =
-      modNCompletedGroupAlgebraTransition n G hUV x.1 := rfl
+      modNCompletedGroupAlgebraTransition n G hUV x.val := rfl
 
 /-- The inverse system of residue-coefficient finite-stage augmentation ideals. -/
 def modNCompletedGroupAlgebraAugmentationIdealSystem :
@@ -158,7 +158,7 @@ def modNCompletedGroupAlgebraAugmentationIdealSystem :
     apply Subtype.ext
     exact congrFun
       (congrArg DFunLike.coe (modNCompletedGroupAlgebraTransition_id (n := n) (G := G) U))
-      x.1
+      x.val
   map_comp := by
     intro U V W hUV hVW
     funext x
@@ -166,7 +166,7 @@ def modNCompletedGroupAlgebraAugmentationIdealSystem :
     exact congrFun
       (congrArg DFunLike.coe
         (modNCompletedGroupAlgebraTransition_comp (n := n) (G := G) hUV hVW))
-      x.1
+      x.val
 
 /-- The inverse-limit object of the residue-coefficient finite-stage augmentation ideals. -/
 abbrev ModNCompletedGroupAlgebraAugmentationIdeal :=
@@ -187,14 +187,14 @@ def toModNCompletedGroupAlgebraAugmentationIdeal :
     ModNCompletedGroupAlgebraAugmentationKernel n G →
       ModNCompletedGroupAlgebraAugmentationIdeal n G := by
   intro x
-  refine ⟨fun U => ⟨modNCompletedGroupAlgebraProjection n G U x.1, ?_⟩, ?_⟩
+  refine ⟨fun U => ⟨modNCompletedGroupAlgebraProjection n G U x.val, ?_⟩, ?_⟩
   · exact (mem_modNCompletedGroupAlgebraProjection_stageAugmentationIdeal_iff
-      (n := n) (G := G) (U := U) (x := x.1)).2
+      (n := n) (G := G) (U := U) (x := x.val)).2
       ((mem_modNCompletedGroupAlgebraAugmentationKernel_iff
-        (n := n) (G := G) (x := x.1)).1 x.2)
+        (n := n) (G := G) (x := x.val)).1 x.property)
   · intro U V hUV
     apply Subtype.ext
-    exact (modNCompletedGroupAlgebraSystem n G).projection_compatible x.1 U V hUV
+    exact (modNCompletedGroupAlgebraSystem n G).projection_compatible x.val U V hUV
 
 omit [Fact (0 < n)] in
 /--
@@ -208,7 +208,7 @@ theorem modNCompletedGroupAlgebraAugmentationIdealProjection_to
     ((modNCompletedGroupAlgebraAugmentationIdealProjection (n := n) (G := G) U
         (toModNCompletedGroupAlgebraAugmentationIdeal (n := n) (G := G) x)) :
       ModNCompletedGroupAlgebraStage n G U) =
-      modNCompletedGroupAlgebraProjection n G U x.1 := rfl
+      modNCompletedGroupAlgebraProjection n G U x.val := rfl
 
 /--
 A compatible family of finite-stage augmentation-ideal elements determines a residue-coefficient
@@ -218,19 +218,19 @@ def ofModNCompletedGroupAlgebraAugmentationIdeal :
     ModNCompletedGroupAlgebraAugmentationIdeal n G →
       ModNCompletedGroupAlgebraAugmentationKernel n G := by
   intro x
-  let y : ModNCompletedGroupAlgebra n G := ⟨fun U => (x.1 U).1, by
+  let y : ModNCompletedGroupAlgebra n G := ⟨fun U => (x.val U).val, by
     intro U V hUV
-    exact congrArg Subtype.val (x.2 U V hUV)⟩
+    exact congrArg Subtype.val (x.property U V hUV)⟩
   refine ⟨y, ?_⟩
   have hterm :
       modNCompletedGroupAlgebraProjection n G
           (_root_.CompletedGroupAlgebra.terminalCompletedGroupAlgebraIndex G) y ∈
         modNCompletedGroupAlgebraStageAugmentationIdeal n G
           (_root_.CompletedGroupAlgebra.terminalCompletedGroupAlgebraIndex G) := by
-    change (x.1 (_root_.CompletedGroupAlgebra.terminalCompletedGroupAlgebraIndex G)).1 ∈
+    change (x.val (_root_.CompletedGroupAlgebra.terminalCompletedGroupAlgebraIndex G)).val ∈
       modNCompletedGroupAlgebraStageAugmentationIdeal n G
         (_root_.CompletedGroupAlgebra.terminalCompletedGroupAlgebraIndex G)
-    exact (x.1 (_root_.CompletedGroupAlgebra.terminalCompletedGroupAlgebraIndex G)).2
+    exact (x.val (_root_.CompletedGroupAlgebra.terminalCompletedGroupAlgebraIndex G)).property
   exact (mem_modNCompletedGroupAlgebraAugmentationKernel_iff (n := n) (G := G) (x := y)).2
     ((mem_modNCompletedGroupAlgebraProjection_stageAugmentationIdeal_iff
       (n := n) (G := G) (U := _root_.CompletedGroupAlgebra.terminalCompletedGroupAlgebraIndex G)
@@ -246,7 +246,7 @@ theorem modNCompletedGroupAlgebraProjection_ofAugmentationIdeal
     (x : ModNCompletedGroupAlgebraAugmentationIdeal n G) (U :
         _root_.CompletedGroupAlgebra.CompletedGroupAlgebraIndex G) :
     modNCompletedGroupAlgebraProjection n G U
-        (ofModNCompletedGroupAlgebraAugmentationIdeal (n := n) (G := G) x).1 =
+        (ofModNCompletedGroupAlgebraAugmentationIdeal (n := n) (G := G) x).val =
       ((modNCompletedGroupAlgebraAugmentationIdealProjection (n := n) (G := G) U x) :
         ModNCompletedGroupAlgebraStage n G U) := rfl
 

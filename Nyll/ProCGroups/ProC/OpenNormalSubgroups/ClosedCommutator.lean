@@ -133,8 +133,8 @@ open-normal quotient whose quotient lies in \(C\).
 theorem mem_closedCommutator_of_forall_openNormalSubgroupInClass_quotient
     (hForm : FiniteGroupClass.Formation C) (hG : HasOpenNormalBasisInClass C G) {x : G}
     (hx : ∀ U : OpenNormalSubgroupInClass C G,
-      QuotientGroup.mk' (U.1 : Subgroup G) x ∈
-        Subgroup.closedCommutator (G ⧸ (U.1 : Subgroup G))) :
+      QuotientGroup.mk' (U.val : Subgroup G) x ∈
+        Subgroup.closedCommutator (G ⧸ (U.val : Subgroup G))) :
     x ∈ Subgroup.closedCommutator G := by
   let S : InverseSystems.InverseSystem (I := OrderDual (OpenNormalSubgroupInClass C G)) :=
     openNormalSubgroupInClassSystem C G
@@ -146,11 +146,11 @@ theorem mem_closedCommutator_of_forall_openNormalSubgroupInClass_quotient
     instIsGroupSystemOpenNormalSubgroupInClassSystem (C := C) (G := G)
   have : ∀ U : OrderDual (OpenNormalSubgroupInClass C G), Finite (S.X U) := fun U => by
     dsimp [S, openNormalSubgroupInClassSystem]
-    exact C.finite (OrderDual.ofDual U).2
+    exact C.finite (OrderDual.ofDual U).property
   have : ∀ U : OrderDual (OpenNormalSubgroupInClass C G), DiscreteTopology (S.X U) := fun U => by
     dsimp [S, openNormalSubgroupInClassSystem]
     exact QuotientGroup.discreteTopology
-      (openNormalSubgroup_isOpen (G := G) ((OrderDual.ofDual U).1 : OpenNormalSubgroup G))
+      (openNormalSubgroup_isOpen (G := G) ((OrderDual.ofDual U).val : OpenNormalSubgroup G))
   have hlim : e x ∈ Subgroup.closedCommutator S.inverseLimit := by
     rw [ProCGroups.Abelian.mem_closedCommutator_inverseLimit_iff
       (S := S) (directed_openNormalSubgroupInClass (C := C) (G := G) hForm)]
@@ -188,8 +188,8 @@ theorem mem_closedCommutator_iff_forall_openNormalSubgroupInClass_quotient
     (hForm : FiniteGroupClass.Formation C) (hG : HasOpenNormalBasisInClass C G) {x : G} :
     x ∈ Subgroup.closedCommutator G ↔
       ∀ U : OpenNormalSubgroupInClass C G,
-        QuotientGroup.mk' (U.1 : Subgroup G) x ∈
-          Subgroup.closedCommutator (G ⧸ (U.1 : Subgroup G)) := by
+        QuotientGroup.mk' (U.val : Subgroup G) x ∈
+          Subgroup.closedCommutator (G ⧸ (U.val : Subgroup G)) := by
   constructor
   · intro hx U
     exact Subgroup.closedCommutator_map_le (OpenNormalSubgroupInClass.quotientProj (C := C) U)
@@ -203,8 +203,8 @@ to the ordinary commutator subgroup in every finite open-normal quotient in \(C\
 theorem mem_closedCommutator_of_forall_openNormalSubgroupInClass_quotient_commutator
     (hForm : FiniteGroupClass.Formation C) (hG : HasOpenNormalBasisInClass C G) {x : G}
     (hx : ∀ U : OpenNormalSubgroupInClass C G,
-      QuotientGroup.mk' (U.1 : Subgroup G) x ∈
-        commutator (G ⧸ (U.1 : Subgroup G))) :
+      QuotientGroup.mk' (U.val : Subgroup G) x ∈
+        commutator (G ⧸ (U.val : Subgroup G))) :
     x ∈ Subgroup.closedCommutator G :=
   mem_closedCommutator_of_forall_openNormalSubgroupInClass_quotient hForm hG
     (by
@@ -220,36 +220,36 @@ theorem mem_closedCommutator_of_forall_exists_openNormalSubgroupInClass_le_quoti
     (hForm : FiniteGroupClass.Formation C) (hG : HasOpenNormalBasisInClass C G) {x : G}
     (hx : ∀ U : OpenNormalSubgroupInClass C G,
       ∃ V : OpenNormalSubgroupInClass C G,
-        (V.1 : Subgroup G) ≤ (U.1 : Subgroup G) ∧
-          QuotientGroup.mk' (V.1 : Subgroup G) x ∈
-            commutator (G ⧸ (V.1 : Subgroup G))) :
+        (V.val : Subgroup G) ≤ (U.val : Subgroup G) ∧
+          QuotientGroup.mk' (V.val : Subgroup G) x ∈
+            commutator (G ⧸ (V.val : Subgroup G))) :
     x ∈ Subgroup.closedCommutator G := by
   refine
     mem_closedCommutator_of_forall_openNormalSubgroupInClass_quotient_commutator
       hForm hG ?_
   intro U
   rcases hx U with ⟨V, hVU, hxV⟩
-  let qVU : G ⧸ (V.1 : Subgroup G) →* G ⧸ (U.1 : Subgroup G) :=
-    QuotientGroup.map (V.1 : Subgroup G) (U.1 : Subgroup G)
+  let qVU : G ⧸ (V.val : Subgroup G) →* G ⧸ (U.val : Subgroup G) :=
+    QuotientGroup.map (V.val : Subgroup G) (U.val : Subgroup G)
       (MonoidHom.id G) (by
         intro g hg
         exact hVU hg)
   have hq :
-      qVU (QuotientGroup.mk' (V.1 : Subgroup G) x) =
-        QuotientGroup.mk' (U.1 : Subgroup G) x := by
-    exact QuotientGroup.map_mk' (N := (V.1 : Subgroup G)) (U.1 : Subgroup G)
+      qVU (QuotientGroup.mk' (V.val : Subgroup G) x) =
+        QuotientGroup.mk' (U.val : Subgroup G) x := by
+    exact QuotientGroup.map_mk' (N := (V.val : Subgroup G)) (U.val : Subgroup G)
       (MonoidHom.id G) (by
         intro g hg
         exact hVU hg) x
   have hcomm_map :
-      (commutator (G ⧸ (V.1 : Subgroup G))).map qVU ≤
-        commutator (G ⧸ (U.1 : Subgroup G)) := by
+      (commutator (G ⧸ (V.val : Subgroup G))).map qVU ≤
+        commutator (G ⧸ (U.val : Subgroup G)) := by
     rw [_root_.map_commutator_eq]
     exact Subgroup.commutator_mono (by intro y hy; trivial) (by intro y hy; trivial)
   have hxU :
-      qVU (QuotientGroup.mk' (V.1 : Subgroup G) x) ∈
-        commutator (G ⧸ (U.1 : Subgroup G)) :=
-    hcomm_map ⟨QuotientGroup.mk' (V.1 : Subgroup G) x, hxV, rfl⟩
+      qVU (QuotientGroup.mk' (V.val : Subgroup G) x) ∈
+        commutator (G ⧸ (U.val : Subgroup G)) :=
+    hcomm_map ⟨QuotientGroup.mk' (V.val : Subgroup G) x, hxV, rfl⟩
   rw [hq] at hxU
   exact hxU
 
@@ -261,8 +261,8 @@ theorem mem_closedCommutator_iff_forall_openNormalSubgroupInClass_quotient_commu
     (hForm : FiniteGroupClass.Formation C) (hG : HasOpenNormalBasisInClass C G) {x : G} :
     x ∈ Subgroup.closedCommutator G ↔
       ∀ U : OpenNormalSubgroupInClass C G,
-        QuotientGroup.mk' (U.1 : Subgroup G) x ∈
-          commutator (G ⧸ (U.1 : Subgroup G)) := by
+        QuotientGroup.mk' (U.val : Subgroup G) x ∈
+          commutator (G ⧸ (U.val : Subgroup G)) := by
   rw [mem_closedCommutator_iff_forall_openNormalSubgroupInClass_quotient hForm hG]
   constructor
   · intro hx U

@@ -83,7 +83,7 @@ theorem gcd_mul_dvd_pow_depth
           _ = (A + 1) * B.factorization p := by
                   rw [Nat.add_mul, one_mul, add_comm]
           _ = M.factorization p := by
-                  simp only [Nat.factorization_pow, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul, M]
+                  simp only [Nat.factorization_pow, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, M]
       have hgcd_fac :
           (Nat.gcd (d * A) (K * M)).factorization p =
             min ((d * A).factorization p) ((K * M).factorization p) := by
@@ -308,7 +308,7 @@ theorem finite_of_finite_normalSubgroup_and_quotient
     Finite E := by
   classical
   let s : E ⧸ N → E := Quotient.out
-  let f : N × (E ⧸ N) → E := fun z => z.1.1 * s z.2
+  let f : N × (E ⧸ N) → E := fun z => z.1.val * s z.2
   have hsurj : Function.Surjective f := by
     intro e
     let q : E ⧸ N := QuotientGroup.mk' N e
@@ -592,10 +592,10 @@ theorem abelianExponent_subgroupClosed (n : ℕ) : SubgroupClosed (abelianExpone
   refine ⟨Finite.of_injective ((↑) : H → G) Subtype.coe_injective, ?_, ?_⟩
   · intro a b
     ext
-    exact hcomm a.1 b.1
+    exact hcomm a.val b.val
   · intro g
     ext
-    exact hexp g.1
+    exact hexp g.val
 
 /-- Quotients of finite abelian groups of bounded exponent again have bounded exponent. -/
 theorem abelianExponent_quotientClosed (n : ℕ) : QuotientClosed (abelianExponent n) := by
@@ -604,7 +604,7 @@ theorem abelianExponent_quotientClosed (n : ℕ) : QuotientClosed (abelianExpone
   have habelian : abelian (G ⧸ N) := abelian_quotientClosed N ⟨hfin, hcomm⟩
   refine ⟨habelian.1, habelian.2, ?_⟩
   intro g
-  refine Quotient.inductionOn' g ?_
+  refine Quotient.inductionOn g ?_
   intro x
   change QuotientGroup.mk' N (x ^ n) = 1
   rw [hexp x]

@@ -51,10 +51,10 @@ theorem IsSigmaAbFaithful.normal_proP_eq_bot
     let e : G ≃ₜ* (H : Subgroup G) :=
       { toMulEquiv := Subgroup.topEquiv.symm
         continuous_toFun := continuous_id.subtype_mk (fun _ => Subgroup.mem_top _)
-        continuous_invFun := continuous_subtype_val }
+        continuous_invFun := continuous_subtypeVal }
     let Nmap : OpenNormalSubgroup (H : Subgroup G) :=
       ProCGroups.ProC.OpenNormalSubgroup.map
-        (ContinuousMonoidHom.toContinuousMonoidHom e)
+        (ContinuousMonoidHom.ofClass e)
         e.toHomeomorph.isOpenMap e.surjective N
     exact (residualAbelianizationQuotientConjugation_injective_map_iff
       hC e (N : Subgroup G) N.isClosed).mp (hG H Nmap)
@@ -74,7 +74,7 @@ theorem IsSigmaAbFaithful.normal_proP_eq_bot
     proCResidualCoreQuotient_hasOpenNormalBasisInClass hC.melnikovFormation.formation
   let Q : Subgroup P := (N : Subgroup G).comap P.subtype
   have hQclosed : IsClosed (Q : Set P) :=
-    N.isClosed.preimage continuous_subtype_val
+    N.isClosed.preimage continuous_subtypeVal
   have hQ : HasOpenNormalBasisInClass (FiniteGroupClass.pGroup p) Q :=
     HasOpenNormalBasisInClass.of_isClosed_subgroup
       (FiniteGroupClass.pGroup p).isomClosed
@@ -84,7 +84,7 @@ theorem IsSigmaAbFaithful.normal_proP_eq_bot
       map_one' := rfl
       map_mul' := fun _ _ => rfl
       continuous_toFun :=
-        (continuous_subtype_val.comp continuous_subtype_val).subtype_mk
+        (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk
           (fun z : Q => z.property) }
   let π : (N : Subgroup G) →ₜ* (N : Subgroup G) ⧸ R :=
     { toMonoidHom := QuotientGroup.mk' R
@@ -105,9 +105,9 @@ theorem IsSigmaAbFaithful.normal_proP_eq_bot
     hC (N : Subgroup G) N.isClosed).mp (hfaith N) g hgn
   apply MulEquiv.ext
   intro a
-  refine Quotient.inductionOn' a ?_
+  refine Quotient.inductionOn a ?_
   intro z
-  refine Quotient.inductionOn' z ?_
+  refine Quotient.inductionOn z ?_
   intro n
   change TopologicalAbelianization.congr
       (residualQuotientConjugationContinuousMulEquiv hC (N : Subgroup G) N.isClosed g)

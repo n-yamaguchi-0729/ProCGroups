@@ -390,11 +390,7 @@ theorem allFinite_freeProCZCCompletedFoxDerivativeVector_comp
   have hfh : f = h := hι.hom_ext htargetY hf_continuous hh_continuous hfg
   have hleft := congrArg (fun q : F →* ZCCompletedFoxSemidirect
       ProCGroups.FiniteGroupClass.allFinite Y H => (q g).left) hfh
-  convert hleft using 1
-  all_goals
-    simp [f, h, beta, gamma, L, DY, DX, ρY, ρX, φX,
-      allFinite_freeProCZCCompletedFoxJacobianLinearMap]
-  rfl
+  exact hleft
 
 /-- Completed pro-\(C\) Fox chain rule in component form. -/
 theorem allFinite_freeProCZCCompletedFoxDerivativeVector_comp_apply

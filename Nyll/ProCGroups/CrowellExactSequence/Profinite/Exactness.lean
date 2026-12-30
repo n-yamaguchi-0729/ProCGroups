@@ -68,7 +68,7 @@ theorem presentedSepToZC_profiniteKernelAbelianizationBoundaryAddSep
   rw [profiniteKernelAbelianizationBoundaryAddProCIntegerSep_of,
     presentedSeparatedDifferentialToCompletedGroupAlgebraProCInteger_d]
   exact zcCompletedGroupAlgebraBoundary_eq_zero_of_mem_ker
-    (C := C) (H := H) psi.toMonoidHom n.2
+    (C := C) (H := H) psi.toMonoidHom n.property
 
 /--
 Exactness of the separated additive boundary is equivalent to integrability of all separated
@@ -87,7 +87,7 @@ theorem exact_boundaryAddZC_sep_iff_delta_cycles_integrate
         presentedSeparatedDifferentialToCompletedGroupAlgebraProCInteger
             (G := G) (H := H) C hC psi a = 0 →
           ∃ n : ProfiniteKernelSubgroup psi,
-            zcSeparatedUniversalDifferential C psi.toMonoidHom n.1 = a := by
+            zcSeparatedUniversalDifferential C psi.toMonoidHom n.val = a := by
   let dN :=
     profiniteKernelAbelianizationBoundaryAddProCIntegerSep
       (G := G) (H := H) C psi
@@ -102,12 +102,12 @@ theorem exact_boundaryAddZC_sep_iff_delta_cycles_integrate
       (fun q : ProfiniteKernelAbelianization psi =>
         dN (Additive.ofMul q) = a →
           ∃ n : ProfiniteKernelSubgroup psi,
-            zcSeparatedUniversalDifferential C psi.toMonoidHom n.1 = a) (Additive.toMul x)
+            zcSeparatedUniversalDifferential C psi.toMonoidHom n.val = a) (Additive.toMul x)
     refine QuotientGroup.induction_on (Additive.toMul x) ?_
     intro n hn
     refine ⟨n, ?_⟩
     calc
-      zcSeparatedUniversalDifferential C psi.toMonoidHom n.1 =
+      zcSeparatedUniversalDifferential C psi.toMonoidHom n.val =
           dN
             (Additive.ofMul
               (QuotientGroup.mk'
@@ -129,7 +129,7 @@ theorem exact_boundaryAddZC_sep_iff_delta_cycles_integrate
               (QuotientGroup.mk'
                 (Subgroup.topologicalClosure
                   (commutator (ProfiniteKernelSubgroup psi))) n)) =
-            zcSeparatedUniversalDifferential C psi.toMonoidHom n.1 :=
+            zcSeparatedUniversalDifferential C psi.toMonoidHom n.val :=
           profiniteKernelAbelianizationBoundaryAddProCIntegerSep_of
             (G := G) (H := H) C psi n
         _ = a := hn
@@ -157,8 +157,8 @@ theorem exact_boundaryAddZC_sep_of_coord_cycle_lift
     (Dcoords : G → ZCFreeFoxCoordinates C (X := X) (H := H))
     (hDcoords_kernel :
       ∀ n : ProfiniteKernelSubgroup psi,
-        Dcoords n.1 =
-          coords (zcSeparatedUniversalDifferential C psi.toMonoidHom n.1))
+        Dcoords n.val =
+          coords (zcSeparatedUniversalDifferential C psi.toMonoidHom n.val))
     (hcycle_lift :
       ∀ v : ZCFreeFoxCoordinates C (X := X) (H := H),
         blanchfieldLyndonFiniteFamilyMap
@@ -166,7 +166,7 @@ theorem exact_boundaryAddZC_sep_of_coord_cycle_lift
             (fun i : X =>
               presentedCompletedDifferentialBoundaryProCInteger
                 (G := G) (H := H) C psi (family i)) v = 0 →
-          ∃ n : ProfiniteKernelSubgroup psi, Dcoords n.1 = v) :
+          ∃ n : ProfiniteKernelSubgroup psi, Dcoords n.val = v) :
     Function.Exact
       (profiniteKernelAbelianizationBoundaryAddProCIntegerSep
         (G := G) (H := H) C psi)
@@ -212,9 +212,9 @@ theorem exact_boundaryAddZC_sep_of_coord_cycle_lift
           (dN (Additive.ofMul
             (QuotientGroup.mk'
               (Subgroup.topologicalClosure (commutator (ProfiniteKernelSubgroup psi))) n))) =
-          coords (zcSeparatedUniversalDifferential C psi.toMonoidHom n.1) := by
+          coords (zcSeparatedUniversalDifferential C psi.toMonoidHom n.val) := by
             rw [profiniteKernelAbelianizationBoundaryAddProCIntegerSep_of]
-      _ = Dcoords n.1 := (hDcoords_kernel n).symm
+      _ = Dcoords n.val := (hDcoords_kernel n).symm
       _ = coords a := hncoords
   · rintro ⟨x, hx⟩
     rw [← hx]
@@ -271,7 +271,7 @@ theorem completedBoundaryKillsTopCommZC_of_closedGen_leftGraph
       continuous_freeProCZCCompletedFoxDerivativeVectorViaClosedGenerated
         (C := C) X H hfree (fun i : X => psi (family i)) htarget hφconv
   · intro n
-    exact hleft_graph_eq n.1
+    exact hleft_graph_eq n.val
 
 end
 

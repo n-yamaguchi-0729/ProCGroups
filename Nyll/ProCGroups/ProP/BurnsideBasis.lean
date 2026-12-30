@@ -78,7 +78,7 @@ theorem topologicallyGenerates_of_union_frattini_finite
   have hsup : Subgroup.closure S ⊔ frattini Q = ⊤ := by
     simpa [Subgroup.closure_union] using hclosure
   have htop : Subgroup.closure S = ⊤ := frattini_nongenerating hsup
-  simp [TopologicallyGenerates, htop]
+  simp only [TopologicallyGenerates, htop, Subgroup.topologicalClosure_eq_self_of_discrete]
 
 /-- The pro-`p` Burnside basis criterion: topological generation is detected by the
 power--commutator quotient. -/

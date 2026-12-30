@@ -56,8 +56,7 @@ theorem exists_primePower_character_finite
   refine ⟨n, hnpos, ec.toMonoidHom.comp ψ, ?_⟩
   intro hχ
   apply hi
-  apply ec.injective
-  exact hχ.trans (map_one ec).symm
+  exact (_root_.map_eq_one_iff ec ec.injective).mp hχ
 
 /-- Continuous cyclic p-power characters separate a Hausdorff abelian pro-p group. -/
 theorem exists_primePower_character_proP
@@ -68,14 +67,14 @@ theorem exists_primePower_character_proP
     {x : A} (hx : x ≠ 1) :
     ∃ n : ℕ, 0 < n ∧ ∃ χ : A →ₜ* Multiplicative (ZMod (p ^ n)), χ x ≠ 1 := by
   obtain ⟨U, hU⟩ := hA.exists_openNormalSubgroupInClass_not_mem hx
-  have : Finite (A ⧸ (U.1 : Subgroup A)) := U.2.1
-  have hq : QuotientGroup.mk' (U.1 : Subgroup A) x ≠ 1 := by
+  have : Finite (A ⧸ (U.val : Subgroup A)) := U.property.1
+  have hq : QuotientGroup.mk' (U.val : Subgroup A) x ≠ 1 := by
     intro heq
-    exact hU ((QuotientGroup.eq_one_iff (N := (U.1 : Subgroup A)) x).mp heq)
-  obtain ⟨n, hn, χ, hχ⟩ := exists_primePower_character_finite U.2.2 hq
-  let χcont : (A ⧸ (U.1 : Subgroup A)) →ₜ* Multiplicative (ZMod (p ^ n)) :=
+    exact hU ((QuotientGroup.eq_one_iff (N := (U.val : Subgroup A)) x).mp heq)
+  obtain ⟨n, hn, χ, hχ⟩ := exists_primePower_character_finite U.property.2 hq
+  let χcont : (A ⧸ (U.val : Subgroup A)) →ₜ* Multiplicative (ZMod (p ^ n)) :=
     ⟨χ, continuous_of_discreteTopology⟩
-  refine ⟨n, hn, χcont.comp (ProC.OpenNormalSubgroup.quotientProj U.1), ?_⟩
+  refine ⟨n, hn, χcont.comp (ProC.OpenNormalSubgroup.quotientProj U.val), ?_⟩
   exact hχ
 
 end ProCGroups.Abelian

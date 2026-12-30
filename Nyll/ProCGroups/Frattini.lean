@@ -126,7 +126,7 @@ theorem frattiniWithin_le (H : Subgroup G) :
     frattiniWithin (G := G) H ≤ H := by
   intro x hx
   rcases hx with ⟨y, hy, rfl⟩
-  exact y.2
+  exact y.property
 
 /-- The image of `x : H` belongs to `frattiniWithin H` exactly when `x` belongs to the abstract
 Frattini subgroup of `H`. -/

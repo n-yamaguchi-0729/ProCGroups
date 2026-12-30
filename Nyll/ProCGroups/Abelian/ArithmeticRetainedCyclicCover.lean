@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -62,7 +62,7 @@ theorem cyclicCharacter_firstKernel_le :
       (arithmeticMetabelianCoverPreimage π (cyclicCharacterKernel χ) : Subgroup P) := by
   let D := π.toMonoidHom.ker
   let f : D →ₜ* C := χ.comp ((arithmeticMetabelianMk D).comp
-    ⟨D.subtype, continuous_subtype_val⟩)
+    ⟨D.subtype, continuous_subtypeVal⟩)
   rintro x ⟨d, hd, rfl⟩
   change f d = 1
   calc
@@ -108,12 +108,12 @@ def cyclicCharacterKernelEquiv :
     { toFun x := ⟨e x.val, hforward x⟩
       map_one' := Subtype.ext e.map_one
       map_mul' x y := Subtype.ext (e.map_mul x.val y.val)
-      continuous_toFun := (e.continuous.comp continuous_subtype_val).subtype_mk hforward }
+      continuous_toFun := (e.continuous.comp continuous_subtypeVal).subtype_mk hforward }
   let g : (cyclicCharacterKernel ψ : Subgroup H) →ₜ* (cyclicCharacterKernel χ : Subgroup G) :=
     { toFun y := ⟨e.symm y.val, hback y⟩
       map_one' := Subtype.ext e.symm.map_one
       map_mul' x y := Subtype.ext (e.symm.map_mul x.val y.val)
-      continuous_toFun := (e.symm.continuous.comp continuous_subtype_val).subtype_mk hback }
+      continuous_toFun := (e.symm.continuous.comp continuous_subtypeVal).subtype_mk hback }
   exact ContinuousMulEquiv.ofHomInv f g
     (fun x => Subtype.ext (e.symm_apply_apply x.val))
     (fun y => Subtype.ext (e.apply_symm_apply y.val))
@@ -138,7 +138,7 @@ variable {G H C E Γ : Type*}
 
 /-- The original base projection restricted to a character cover. -/
 def cyclicCharacterCoverBase : (cyclicCharacterKernel χ : Subgroup G) →ₜ* Γ :=
-  πG.comp ⟨(cyclicCharacterKernel χ : Subgroup G).subtype, continuous_subtype_val⟩
+  πG.comp ⟨(cyclicCharacterKernel χ : Subgroup G).subtype, continuous_subtypeVal⟩
 
 /-- The given marked arithmetic isomorphism induces the first geometric
 arithmetic isomorphism of its corresponding actual cyclic covers. -/
@@ -149,7 +149,7 @@ def cyclicCharacterCoverFirstEquiv :
   exact arithmeticFirstCongr (cyclicCharacterCoverBase πG χ).toMonoidHom.ker
     (cyclicCharacterCoverBase πH ψ).toMonoidHom.ker f
       (retainedArithmetic_map_kernel (cyclicCharacterCoverBase πG χ)
-        (cyclicCharacterCoverBase πH ψ) (ContinuousMonoidHom.toContinuousMonoidHom f)
+        (cyclicCharacterCoverBase πH ψ) (ContinuousMonoidHom.ofClass f)
           f.surjective (fun x => hbase x.val))
 
 omit [CompactSpace H] in

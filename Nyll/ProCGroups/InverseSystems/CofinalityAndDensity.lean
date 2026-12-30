@@ -50,7 +50,7 @@ theorem exists_projection_preimage_subset [Nonempty I]
   rcases hUx with ⟨W, hW, hWU⟩
   rw [mem_nhds_iff] at hW
   rcases hW with ⟨W', hW'W, hW'open, hxW'⟩
-  rcases (isOpen_pi_iff.mp hW'open) x.1 hxW' with ⟨s, Us, hUs, hsW'⟩
+  rcases (isOpen_pi_iff.mp hW'open) x.val hxW' with ⟨s, Us, hUs, hsW'⟩
   by_cases hs : s.Nonempty
   · rcases exists_upperBound_finset (I := I) hdir s hs with ⟨j, hj⟩
     let V : Set (S.X j) := ⋂ i ∈ s, if hi : i ∈ s then S.map (hj i hi) ⁻¹' Us i else univ
@@ -93,7 +93,7 @@ theorem exists_projection_preimage_subset [Nonempty I]
     apply hW'W
     apply hsW'
     have hs' : s = ∅ := Finset.not_nonempty_iff_eq_empty.mp hs
-    have : y.1 ∈ ((↑s : Set I).pi Us) := by
+    have : y.val ∈ ((↑s : Set I).pi Us) := by
       simp only [hs', Finset.coe_empty, empty_pi, mem_univ]
     exact this
 
@@ -129,7 +129,7 @@ def reindex {K : Type w} [Preorder K] (σ : K → I) (hσ : Monotone σ) :
 
 /-- The inverse system obtained by restricting the index preorder to a subset. -/
 def restrict (J : Set I) : InverseSystem (I := J) :=
-  S.reindex (fun j : J => j.1) (fun {_ _} hij => hij)
+  S.reindex (fun j : J => j.val) (fun {_ _} hij => hij)
 
 /-- The inverse limit is unchanged after reindexing along a monotone cofinal map. -/
 noncomputable def homeomorph_reindex_cofinal {K : Type w} [Preorder K]
@@ -236,20 +236,20 @@ the original projection to \(\sigma k\).
 
 /-- The cofinal reindexing homeomorphism is characterized by its projections. -/
 noncomputable def homeomorph_restrict_cofinal (J : Set I)
-    (hdirJ : Directed (· ≤ ·) (id : J → J)) (hcofinal : ∀ i, ∃ j : J, i ≤ j.1) :
+    (hdirJ : Directed (· ≤ ·) (id : J → J)) (hcofinal : ∀ i, ∃ j : J, i ≤ j.val) :
     S.inverseLimit ≃ₜ (S.restrict J).inverseLimit :=
-  S.homeomorph_reindex_cofinal (fun j : J => j.1) (fun {_ _} hij => hij) hdirJ hcofinal
+  S.homeomorph_reindex_cofinal (fun j : J => j.val) (fun {_ _} hij => hij) hdirJ hcofinal
 
 /--
 For a cofinal restriction, projecting to \(j\) after the restriction homeomorphism is the same
 as the original projection to the underlying index of \(j\).
 -/
 @[simp 900] theorem π_comp_homeomorph_restrict_cofinal (J : Set I)
-    (hdirJ : Directed (· ≤ ·) (id : J → J)) (hcofinal : ∀ i, ∃ j : J, i ≤ j.1) (j : J) :
+    (hdirJ : Directed (· ≤ ·) (id : J → J)) (hcofinal : ∀ i, ∃ j : J, i ≤ j.val) (j : J) :
     (S.restrict J).projection j ∘ S.homeomorph_restrict_cofinal J hdirJ hcofinal = S.projection
-        j.1 := by
+        j.val := by
   exact
-    (S.π_comp_homeomorph_reindex_cofinal (σ := fun j : J => j.1)
+    (S.π_comp_homeomorph_reindex_cofinal (σ := fun j : J => j.val)
       (hσ := fun {_ _} hij => hij) hdirJ hcofinal j)
 
 /--
@@ -263,9 +263,9 @@ theorem surjective_π [∀ i, CompactSpace (S.X i)] [∀ i, T2Space (S.X i)]
   let J : Set I := Set.Ici j
   have hdirJ : Directed (· ≤ ·) (id : J → J) := by
     intro a b
-    rcases hdir a.1 b.1 with ⟨k, hak, hbk⟩
-    refine ⟨⟨k, a.2.trans hak⟩, hak, hbk⟩
-  have hcofinal : ∀ i, ∃ k : J, i ≤ k.1 := by
+    rcases hdir a.val b.val with ⟨k, hak, hbk⟩
+    refine ⟨⟨k, a.property.trans hak⟩, hak, hbk⟩
+  have hcofinal : ∀ i, ∃ k : J, i ≤ k.val := by
     intro i
     rcases hdir i j with ⟨k, hik, hjk⟩
     exact ⟨⟨k, hjk⟩, hik⟩
@@ -273,22 +273,24 @@ theorem surjective_π [∀ i, CompactSpace (S.X i)] [∀ i, T2Space (S.X i)]
   let j0 : J := ⟨j, le_rfl⟩
   intro xj
   let T : InverseSystem (I := J) := {
-    X := fun k => {x : S.X k.1 // S.map k.2 x = xj}
+    X := fun k => {x : S.X k.val // S.map k.property x = xj}
     topologicalSpace := fun _ => inferInstance
     map := fun {a b} hab x =>
-      ⟨S.map hab x.1, by
-        have hproof : a.2.trans hab = b.2 := Subsingleton.elim _ _
+      ⟨S.map hab x.val, by
+        have hproof : a.property.trans hab = b.property := Subsingleton.elim _ _
         calc
-          S.map a.2 (S.map hab x.1) = S.map (a.2.trans hab) x.1 := by rw [S.map_comp_apply a.2 hab]
-          _ = S.map b.2 x.1 := by rw [hproof]
-          _ = xj := x.2⟩
+          S.map a.property (S.map hab x.val) = S.map (a.property.trans hab) x.val := by
+            rw [S.map_comp_apply a.property hab]
+          _ = S.map b.property x.val := by rw [hproof]
+          _ = xj := x.property⟩
     continuous_map := fun {a b} hab =>
-      Continuous.subtype_mk ((S.continuous_map hab).comp continuous_subtype_val) fun x => by
-        have hproof : a.2.trans hab = b.2 := Subsingleton.elim _ _
+      Continuous.subtype_mk ((S.continuous_map hab).comp continuous_induced_dom) fun x => by
+        have hproof : a.property.trans hab = b.property := Subsingleton.elim _ _
         calc
-          S.map a.2 (S.map hab x.1) = S.map (a.2.trans hab) x.1 := by rw [S.map_comp_apply a.2 hab]
-          _ = S.map b.2 x.1 := by rw [hproof]
-          _ = xj := x.2
+          S.map a.property (S.map hab x.val) = S.map (a.property.trans hab) x.val := by
+            rw [S.map_comp_apply a.property hab]
+          _ = S.map b.property x.val := by rw [hproof]
+          _ = xj := x.property
     map_id := fun a => by
       funext x
       apply Subtype.ext
@@ -298,24 +300,24 @@ theorem surjective_π [∀ i, CompactSpace (S.X i)] [∀ i, T2Space (S.X i)]
       apply Subtype.ext
       simp only [Function.comp_apply, S.map_comp_apply hab hbc]}
   let : ∀ k, Nonempty (T.X k) := fun k => by
-    rcases hsurj k.2 xj with ⟨x, hx⟩
+    rcases hsurj k.property xj with ⟨x, hx⟩
     exact ⟨⟨x, hx⟩⟩
   let : ∀ k, T2Space (T.X k) := fun _ => inferInstance
   let : ∀ k, CompactSpace (T.X k) := fun k => by
-    let hs : IsClosed {x : S.X k.1 | S.map k.2 x = xj} :=
-      isClosed_eq (S.continuous_map k.2) continuous_const
-    change CompactSpace {x : S.X k.1 // S.map k.2 x = xj}
+    let hs : IsClosed {x : S.X k.val | S.map k.property x = xj} :=
+      isClosed_eq (S.continuous_map k.property) continuous_const
+    change CompactSpace {x : S.X k.val // S.map k.property x = xj}
     exact hs.isClosedEmbedding_subtypeVal.compactSpace
   rcases InverseSystem.nonempty_inverseLimit (S := T) hdirJ with ⟨y⟩
-  let xlimJ : (S.restrict J).inverseLimit := ⟨fun k => (y.1 k).1, by
+  let xlimJ : (S.restrict J).inverseLimit := ⟨fun k => (y.val k).val, by
     intro a b hab
-    exact congrArg Subtype.val (y.2 a b hab)⟩
+    exact congrArg Subtype.val (y.property a b hab)⟩
   have hj0 : (S.restrict J).projection j0 xlimJ = xj := by
-    change (y.1 j0).1 = xj
-    have hprop := (y.1 j0).2
-    have hproof : j0.2 = (le_rfl : j ≤ j) := Subsingleton.elim _ _
+    change (y.val j0).val = xj
+    have hprop := (y.val j0).property
+    have hproof : j0.property = (le_rfl : j ≤ j) := Subsingleton.elim _ _
     rw [hproof] at hprop
-    exact (S.map_id_apply j (y.1 j0).1).symm.trans hprop
+    exact (S.map_id_apply j (y.val j0).val).symm.trans hprop
   have hstep : S.projection j (e.symm xlimJ) = (S.restrict J).projection j0 xlimJ := by
     have he :=
       congrFun (S.π_comp_homeomorph_restrict_cofinal J hdirJ hcofinal j0)

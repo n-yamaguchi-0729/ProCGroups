@@ -93,7 +93,7 @@ def primePowerCompletedCoeffToGroupAlgebra :
     rw [primePowerCompletedGroupAlgebraTransition_algebraMap]
     exact congrArg
       (algebraMap (ZMod (ℓ ^ i.1)) (PrimePowerCompletedGroupAlgebraStage ℓ G i))
-      (a.2 i j hij)⟩
+      (a.property i j hij)⟩
   map_one' := by
     apply (primePowerCompletedGroupAlgebraSystem ℓ G).ext
     intro i
@@ -250,27 +250,27 @@ instance instSMulPrimePowerCompletedCoeffPrimePowerCompletedGroupAlgebra :
       (PrimePowerCompletedGroupAlgebra ℓ G) where
   smul a x := ⟨fun i =>
       (primePowerCompletedCoeffProjection (ℓ := ℓ) (G := G) i a) •
-        (show PrimePowerCompletedGroupAlgebraStage ℓ G i from x.1 i), by
+        (show PrimePowerCompletedGroupAlgebraStage ℓ G i from x.val i), by
     intro i j hij
     calc
       primePowerCompletedGroupAlgebraTransition (ℓ := ℓ) (G := G) hij
           ((primePowerCompletedCoeffProjection (ℓ := ℓ) (G := G) j a) •
-            (show PrimePowerCompletedGroupAlgebraStage ℓ G j from x.1 j)) =
+            (show PrimePowerCompletedGroupAlgebraStage ℓ G j from x.val j)) =
       (modNCompletedCoeffMap
           (n := ℓ ^ i.1) (m := ℓ ^ j.1)
           (primePow_dvd_primePow (ℓ := ℓ) hij.1)
           (primePowerCompletedCoeffProjection (ℓ := ℓ) (G := G) j a)) •
         primePowerCompletedGroupAlgebraTransition (ℓ := ℓ) (G := G) hij
-          (show PrimePowerCompletedGroupAlgebraStage ℓ G j from x.1 j) := by
+          (show PrimePowerCompletedGroupAlgebraStage ℓ G j from x.val j) := by
             simpa using
               primePowerCompletedGroupAlgebraTransition_smul
                 (ℓ := ℓ) (G := G) hij
                 (primePowerCompletedCoeffProjection (ℓ := ℓ) (G := G) j a)
-                (show PrimePowerCompletedGroupAlgebraStage ℓ G j from x.1 j)
+                (show PrimePowerCompletedGroupAlgebraStage ℓ G j from x.val j)
       _ =
       (primePowerCompletedCoeffProjection (ℓ := ℓ) (G := G) i a) •
-        (show PrimePowerCompletedGroupAlgebraStage ℓ G i from x.1 i) := by
-            exact congrArg₂ HSMul.hSMul (a.2 i j hij) (x.2 i j hij)⟩
+        (show PrimePowerCompletedGroupAlgebraStage ℓ G i from x.val i) := by
+            exact congrArg₂ HSMul.hSMul (a.property i j hij) (x.property i j hij)⟩
 
 omit [Fact (0 < ℓ)] in
 /-- The inclusion of the prime-power completed group algebra preserves scalar multiplication. -/
@@ -288,9 +288,9 @@ theorem coe_smul_primePowerCompletedGroupAlgebra
           (primePowerCompletedGroupAlgebraSystem ℓ G).X i) := by
   funext i
   change (primePowerCompletedCoeffProjection (ℓ := ℓ) (G := G) i a) •
-      (show PrimePowerCompletedGroupAlgebraStage ℓ G i from x.1 i) =
+      (show PrimePowerCompletedGroupAlgebraStage ℓ G i from x.val i) =
     (primePowerCompletedCoeffProjection (ℓ := ℓ) (G := G) i a) •
-      (show PrimePowerCompletedGroupAlgebraStage ℓ G i from x.1 i)
+      (show PrimePowerCompletedGroupAlgebraStage ℓ G i from x.val i)
   rfl
 
 omit [Fact (0 < ℓ)] in

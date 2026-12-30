@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -52,7 +52,7 @@ variable {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 /-- The original smaller subgroup as an open normal subgroup of the
 original larger subgroup. -/
 def openNormalInclusion : OpenNormalSubgroup M.toSubgroup :=
-  OpenNormalSubgroup.comap M.toSubgroup.subtype continuous_subtype_val N
+  OpenNormalSubgroup.comap M.toSubgroup.subtype continuous_subtypeVal N
 
 /-- The original smaller subgroup and its literal subgroup inside the
 larger one have exactly the same original group representatives. -/
@@ -63,8 +63,8 @@ def openNormalInclusionEquiv : N.toSubgroup ≃ₜ* (openNormalInclusion N M).to
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl
       map_mul' := fun _ _ => rfl }
-  continuous_toFun := (continuous_subtype_val.subtype_mk _).subtype_mk _
-  continuous_invFun := (continuous_subtype_val.comp continuous_subtype_val).subtype_mk _
+  continuous_toFun := (continuous_subtypeVal.subtype_mk _).subtype_mk _
+  continuous_invFun := (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _
 
 variable [CompactSpace G]
 
@@ -72,7 +72,7 @@ variable [CompactSpace G]
 one, with target its original full topological abelianization. -/
 def openNormalInclusionTransfer :
     TopologicalAbelianization M.toSubgroup →ₜ* TopologicalAbelianization N.toSubgroup :=
-  (ContinuousMonoidHom.toContinuousMonoidHom
+  (ContinuousMonoidHom.ofClass
     (TopologicalAbelianization.congr (openNormalInclusionEquiv N M hNM)).symm).comp
       (openNormalTransferTopologicalAbelianization (openNormalInclusion N M))
 
@@ -95,8 +95,8 @@ actual original nested subgroups, with their literal inclusion square. -/
 theorem openNormalInclusionTransfer_equiv (a : TopologicalAbelianization M.toSubgroup) :
     TopologicalAbelianization.congr eN (openNormalInclusionTransfer N M hNM a) =
       openNormalInclusionTransfer N' M' hNM' (TopologicalAbelianization.congr eM a) := by
-  let f := ContinuousMonoidHom.toContinuousMonoidHom eM
-  let g := ContinuousMonoidHom.toContinuousMonoidHom eN
+  let f := ContinuousMonoidHom.ofClass eM
+  let g := ContinuousMonoidHom.ofClass eN
   have hker : f.toMonoidHom.ker ≤ (openNormalInclusion N M).toSubgroup := by
     intro x hx
     have hxone : x = 1 := eM.injective (hx.trans eM.map_one.symm)

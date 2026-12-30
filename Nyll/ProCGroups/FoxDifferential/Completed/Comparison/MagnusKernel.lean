@@ -328,14 +328,14 @@ theorem mem_commutator_ker_of_finiteFoxStageDerivativeVector_eq_zero_finite
     simpa [M0] using hderM0
   have hpow0 : ∀ k : β0.ker, k ^ n = 1 := by
     intro k
-    have hkβ : β (eQ.symm k.1) = 1 := by
-      have hk0 : β0 k.1 = 1 := by
-        exact k.2
-      have hk : eH (β (eQ.symm k.1)) = 1 := by
+    have hkβ : β (eQ.symm k.val) = 1 := by
+      have hk0 : β0 k.val = 1 := by
+        exact k.property
+      have hk : eH (β (eQ.symm k.val)) = 1 := by
         simpa [β0] using hk0
       exact eH.injective (by simpa using hk)
-    have hkpow := hpow ⟨eQ.symm k.1, hkβ⟩
-    have hkpow' : (eQ.symm k.1) ^ n = 1 :=
+    have hkpow := hpow ⟨eQ.symm k.val, hkβ⟩
+    have hkpow' : (eQ.symm k.val) ^ n = 1 :=
       congrArg Subtype.val hkpow
     have := congrArg eQ hkpow'
     apply Subtype.ext
@@ -350,11 +350,11 @@ theorem mem_commutator_ker_of_finiteFoxStageDerivativeVector_eq_zero_finite
         (X := Fin m) α0 β0 n hn hpow0 hwker0 hder0
   let κ : β0.ker →* β.ker :=
     { toFun := fun k =>
-        ⟨eQ.symm k.1, by
-          change β (eQ.symm k.1) = 1
-          have hk0 : β0 k.1 = 1 := by
-            exact k.2
-          have hk : eH (β (eQ.symm k.1)) = 1 := by
+        ⟨eQ.symm k.val, by
+          change β (eQ.symm k.val) = 1
+          have hk0 : β0 k.val = 1 := by
+            exact k.property
+          have hk : eH (β (eQ.symm k.val)) = 1 := by
             simpa [β0] using hk0
           exact eH.injective (by simpa using hk)⟩
       map_one' := by
@@ -390,7 +390,7 @@ theorem mem_commutator_ker_of_relFreeFoxDeriv_eq_zero_of_surj_factor
     {Q : Type} [Group Q]
     (α : FreeGroup X →* Q) (hα : Function.Surjective α)
     (β : Q →* H) (hβ : Function.Surjective β)
-    (q : β.ker) (w : FreeGroup X) (hw : α w = q.1)
+    (q : β.ker) (w : FreeGroup X) (hw : α w = q.val)
     (hn :
       FoxDifferential.FoxCalculus.relativeFreeGroupFoxDerivative
         (H := H) X (β.comp α) w = 0) :
@@ -404,16 +404,16 @@ theorem mem_commutator_ker_of_relFreeFoxDeriv_eq_zero_of_surj_factor
   have hwker : w ∈ ψ.ker := by
     change β (α w) = 1
     rw [hw]
-    exact q.2
+    exact q.property
   let n : ψ.ker := ⟨w, hwker⟩
   have hncomm : n ∈ commutator ψ.ker :=
     mem_commutator_ker_of_relFreeFoxDeriv_eq_zero_of_surj
       (X := X) (H := H) ψ hψ n (by simpa [ψ, n] using hn)
   let κ : ψ.ker →* β.ker := {
-    toFun := fun n => ⟨α n.1, by
-      change β (α n.1) = 1
-      change ψ n.1 = 1
-      exact n.2⟩
+    toFun := fun n => ⟨α n.val, by
+      change β (α n.val) = 1
+      change ψ n.val = 1
+      exact n.property⟩
     map_one' := by
       apply Subtype.ext
       simp only [OneMemClass.coe_one, map_one]
@@ -444,7 +444,7 @@ theorem mem_commutator_ker_of_zcUniversalDifferential_eq_zero_allFinite
     (hn :
       FoxDifferential.zcUniversalDifferential
         (ProCGroups.FiniteGroupClass.allFinite : ProCGroups.FiniteGroupClass)
-        (QuotientGroup.mk' N) n.1 = 0) :
+        (QuotientGroup.mk' N) n.val = 0) :
     n ∈ commutator (QuotientGroup.mk' N).ker := by
   exact
     mem_commutator_ker_of_relFreeFoxDeriv_eq_zero_of_surj
@@ -454,7 +454,7 @@ theorem mem_commutator_ker_of_zcUniversalDifferential_eq_zero_allFinite
       (QuotientGroup.mk'_surjective N)
       n
       (FoxDifferential.relFreeFoxDeriv_eq_zero_of_zcUnivDiff_eq_zero_allFinite
-        (X := X) N n.1 hn)
+        (X := X) N n.val hn)
 
 /--
 Over the all-finite coefficient class, vanishing of the completed universal differential for
@@ -467,13 +467,13 @@ theorem mem_commutator_ker_of_zcUniversalDifferential_eq_zero_allFinite_of_surje
     (hn :
       FoxDifferential.zcUniversalDifferential
         (ProCGroups.FiniteGroupClass.allFinite : ProCGroups.FiniteGroupClass)
-        ψ n.1 = 0) :
+        ψ n.val = 0) :
     n ∈ commutator ψ.ker := by
   exact
     mem_commutator_ker_of_relFreeFoxDeriv_eq_zero_of_surj
       (X := X) (H := H) ψ hψ n
       (FoxDifferential.relFreeFoxDeriv_eq_zero_of_zcUnivDiff_eq_zero_allFinite_of_surj
-        (X := X) ψ hψ n.1 hn)
+        (X := X) ψ hψ n.val hn)
 
 /--
 All-finite discrete Magnus descent through a surjective finite source quotient, with the
@@ -485,7 +485,7 @@ theorem mem_commutator_ker_of_zcFreeFoxDerivVec_eq_zero_allFinite_of_surj_factor
     [TopologicalSpace H] [IsTopologicalGroup H] [DiscreteTopology H] [Finite H]
     (α : FreeGroup X →* Q) (hα : Function.Surjective α)
     (β : Q →* H) (hβ : Function.Surjective β)
-    (q : β.ker) (w : FreeGroup X) (hw : α w = q.1)
+    (q : β.ker) (w : FreeGroup X) (hw : α w = q.val)
     (hn :
       FoxDifferential.zcFreeGroupFoxDerivativeVector
         (ProCGroups.FiniteGroupClass.allFinite : ProCGroups.FiniteGroupClass)
@@ -515,7 +515,7 @@ theorem mem_commutator_ker_of_zcUnivDiff_eq_zero_allFinite_of_surj_factor
     [TopologicalSpace H] [IsTopologicalGroup H] [DiscreteTopology H] [Finite H]
     (α : FreeGroup X →* Q) (hα : Function.Surjective α)
     (β : Q →* H) (hβ : Function.Surjective β)
-    (q : β.ker) (w : FreeGroup X) (hw : α w = q.1)
+    (q : β.ker) (w : FreeGroup X) (hw : α w = q.val)
     (hn :
       FoxDifferential.zcUniversalDifferential
         (ProCGroups.FiniteGroupClass.allFinite : ProCGroups.FiniteGroupClass)
@@ -546,7 +546,7 @@ theorem mem_commutator_ker_of_zcUniversalDifferential_eq_zero_pGroup
     (hn :
       FoxDifferential.zcUniversalDifferential
         (ProCGroups.FiniteGroupClass.pGroup p : ProCGroups.FiniteGroupClass)
-        (QuotientGroup.mk' N) n.1 = 0) :
+        (QuotientGroup.mk' N) n.val = 0) :
     n ∈ commutator (QuotientGroup.mk' N).ker := by
   exact
     mem_commutator_ker_of_relFreeFoxDeriv_eq_zero_of_surj
@@ -556,7 +556,7 @@ theorem mem_commutator_ker_of_zcUniversalDifferential_eq_zero_pGroup
       (QuotientGroup.mk'_surjective N)
       n
       (relativeFreeGroupFoxDerivative_eq_zero_of_zcUniversalDifferential_eq_zero_pGroup
-        (X := X) (N := N) (p := p) (hCtarget := hCtarget) (w := n.1) hn)
+        (X := X) (N := N) (p := p) (hCtarget := hCtarget) (w := n.val) hn)
 
 /--
 Over the finite \(p\)-group coefficient class, vanishing of the completed universal
@@ -572,14 +572,14 @@ theorem mem_commutator_ker_of_zcUniversalDifferential_eq_zero_pGroup_of_surjecti
     (hn :
       FoxDifferential.zcUniversalDifferential
         (ProCGroups.FiniteGroupClass.pGroup p : ProCGroups.FiniteGroupClass)
-        ψ n.1 = 0) :
+        ψ n.val = 0) :
     n ∈ commutator ψ.ker := by
   exact
     mem_commutator_ker_of_relFreeFoxDeriv_eq_zero_of_surj
       (X := X) (H := H) ψ hψ n
       (FoxDifferential.relFreeFoxDeriv_eq_zero_of_zcUnivDiff_eq_zero_pGroup_of_surj
         (X := X) (H := H) (p := p) (hCtarget := hCtarget)
-        (ψ := ψ) (hψ := hψ) (w := n.1) hn)
+        (ψ := ψ) (hψ := hψ) (w := n.val) hn)
 
 /--
 Finite-p discrete Magnus descent through a surjective finite source quotient, with the
@@ -593,7 +593,7 @@ theorem mem_commutator_ker_of_zcFreeFoxDerivVec_eq_zero_pGroup_of_surj_factor
     (hCtarget : ProCGroups.FiniteGroupClass.pGroup p H)
     (α : FreeGroup X →* Q) (hα : Function.Surjective α)
     (β : Q →* H) (hβ : Function.Surjective β)
-    (q : β.ker) (w : FreeGroup X) (hw : α w = q.1)
+    (q : β.ker) (w : FreeGroup X) (hw : α w = q.val)
     (hn :
       FoxDifferential.zcFreeGroupFoxDerivativeVector
         (ProCGroups.FiniteGroupClass.pGroup p : ProCGroups.FiniteGroupClass)
@@ -620,7 +620,7 @@ theorem mem_commutator_ker_of_zcUnivDiff_eq_zero_pGroup_of_surj_factor
     (hCtarget : ProCGroups.FiniteGroupClass.pGroup p H)
     (α : FreeGroup X →* Q) (hα : Function.Surjective α)
     (β : Q →* H) (hβ : Function.Surjective β)
-    (q : β.ker) (w : FreeGroup X) (hw : α w = q.1)
+    (q : β.ker) (w : FreeGroup X) (hw : α w = q.val)
     (hn :
       FoxDifferential.zcUniversalDifferential
         (ProCGroups.FiniteGroupClass.pGroup p : ProCGroups.FiniteGroupClass)

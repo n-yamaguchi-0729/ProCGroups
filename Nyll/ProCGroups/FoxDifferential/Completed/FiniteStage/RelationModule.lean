@@ -53,16 +53,16 @@ omit [DecidableEq X] in
 theorem foxAlgebraicStageRelationGroup_target_eq_one
     (q : foxAlgebraicStageRelationGroup (X := X) N n) :
     foxCommutatorPowerQuotientMapToNormalQuotient
-      (F := FreeGroup X) N n q.1 = 1 :=
-  q.2
+      (F := FreeGroup X) N n q.val = 1 :=
+  q.property
 
 omit [DecidableEq X] in
 /-- Every finite-stage relation group element has quotient coefficient equal to \(1\). -/
 @[simp]
 theorem foxAlgebraicStageQuotientCoefficient_relation_eq_one
     (q : foxAlgebraicStageRelationGroup (X := X) N n) :
-    foxAlgebraicStageQuotientCoefficient (X := X) N n q.1 = 1 :=
-  foxAlgebraicStageQuotientCoefficient_eq_one_of_kernel (X := X) N n q.2
+    foxAlgebraicStageQuotientCoefficient (X := X) N n q.val = 1 :=
+  foxAlgebraicStageQuotientCoefficient_eq_one_of_kernel (X := X) N n q.property
 
 /--
 The finite-stage relation boundary, written additively: \(N/[N,N]N^n \to
@@ -72,7 +72,7 @@ def foxAlgebraicStageRelationBoundaryAddMonoidHom :
     Additive (foxAlgebraicStageRelationGroup (X := X) N n) →+
       foxAlgebraicStageCoordinateVector (X := X) N n where
   toFun q := foxAlgebraicStageQuotientDerivativeVector (X := X) N n
-    (Additive.toMul q).1
+    (Additive.toMul q).val
   map_zero' := by
     change foxAlgebraicStageQuotientDerivativeVector (X := X) N n 1 = 0
     exact ScalarCrossedHom.map_one
@@ -80,9 +80,9 @@ def foxAlgebraicStageRelationBoundaryAddMonoidHom :
   map_add' := by
     intro q r
     change foxAlgebraicStageQuotientDerivativeVector (X := X) N n
-        ((Additive.toMul q).1 * (Additive.toMul r).1) =
-      foxAlgebraicStageQuotientDerivativeVector (X := X) N n (Additive.toMul q).1 +
-        foxAlgebraicStageQuotientDerivativeVector (X := X) N n (Additive.toMul r).1
+        ((Additive.toMul q).val * (Additive.toMul r).val) =
+      foxAlgebraicStageQuotientDerivativeVector (X := X) N n (Additive.toMul q).val +
+        foxAlgebraicStageQuotientDerivativeVector (X := X) N n (Additive.toMul r).val
     rw [ScalarCrossedHom.map_mul
       (foxAlgebraicStageQuotientDerivativeVector (X := X) N n),
       foxAlgebraicStageQuotientCoefficient_relation_eq_one]
@@ -96,7 +96,7 @@ defining boundary formula.
 theorem foxAlgebraicStageRelationBoundaryAddMonoidHom_of
     (q : foxAlgebraicStageRelationGroup (X := X) N n) :
     foxAlgebraicStageRelationBoundaryAddMonoidHom (X := X) N n (Additive.ofMul q) =
-      foxAlgebraicStageQuotientDerivativeVector (X := X) N n q.1 :=
+      foxAlgebraicStageQuotientDerivativeVector (X := X) N n q.val :=
   rfl
 
 /-- The relation-boundary image, as an additive subgroup of the finite coordinate module. -/
@@ -134,10 +134,10 @@ theorem mem_foxAlgebraicStageRelationBoundaryRange_iff
     simpa [qrel] using hv
   · rintro ⟨q, hq⟩
     let qrel : foxAlgebraicStageRelationGroup (X := X) N n := Additive.toMul q
-    refine ⟨qrel.1, qrel.2, ?_⟩
+    refine ⟨qrel.val, qrel.property, ?_⟩
     change
       foxAlgebraicStageQuotientDerivativeVector (X := X) N n
-          (Additive.toMul q).1 = v at hq
+          (Additive.toMul q).val = v at hq
     exact hq
 
 /-- The finite-stage relation boundary lands in finite Fox boundary cycles. -/
@@ -147,10 +147,10 @@ theorem foxAlgebraicStageFoxBoundary_relationBoundary_eq_zero
       (foxAlgebraicStageRelationBoundaryAddMonoidHom (X := X) N n q) = 0 := by
   change
     foxAlgebraicStageFoxBoundary (X := X) N n
-      (foxAlgebraicStageQuotientDerivativeVector (X := X) N n (Additive.toMul q).1) = 0
+      (foxAlgebraicStageQuotientDerivativeVector (X := X) N n (Additive.toMul q).val) = 0
   rw [foxAlgebraicStageFoxBoundary_quotientDerivativeVector]
   rw [foxAlgebraicStageQuotientCoefficient_eq_one_of_kernel
-    (X := X) N n (Additive.toMul q).2]
+    (X := X) N n (Additive.toMul q).property]
   simp only [sub_self]
 
 /-- The relation-boundary range is contained in \(\ker \partial\). -/

@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -49,7 +49,7 @@ def metabelianAbelianLinearAction (f : ContinuousAut M) : (I → ℤ_[p]) →ₗ
   let C := padicProductLinearEquiv p hA c
   let g := metabelianInducedAbelianEquiv (toContinuousMulEquiv f)
   C.toLinearMap.comp
-    ((continuousHom_padicLinearMap p hA hA (ContinuousMonoidHom.toContinuousMonoidHom g)).comp
+    ((continuousHom_padicLinearMap p hA hA (ContinuousMonoidHom.ofClass g)).comp
       C.symm.toLinearMap)
 
 omit [Fintype I] [DecidableEq I] in

@@ -166,7 +166,7 @@ theorem lift_proCResidualCoreQuotient_unique
   apply ContinuousMonoidHom.toMonoidHom_injective
   apply MonoidHom.ext
   intro q
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro x
   calc
     ψ (QuotientGroup.mk' (proCResidualCore C G) x) = φ x := hψ x

@@ -52,30 +52,18 @@ theorem topologicalProfiniteCompletionMap_denseRange :
         (S : Set (openFiniteQuotientProduct G)) ⊆
           (S.topologicalClosure : Set (openFiniteQuotientProduct G)))).2 <| by
       simp only [Subgroup.topologicalClosure_coe, Std.le_refl]
-  have hrange :
-      Set.range (topologicalProfiniteCompletionMap G) = Set.range incl := by
-    ext x
-    constructor
-    · rintro ⟨g, rfl⟩
-      exact ⟨(openFiniteQuotientProductMapMonoidHom G).rangeRestrict g, rfl⟩
-    · rintro ⟨y, rfl⟩
-      rcases y.2 with ⟨g, hg⟩
-      refine ⟨g, ?_⟩
-      apply Subtype.ext
-      change (openFiniteQuotientProductMapMonoidHom G) g = y
-      exact hg
-  intro x
-  rw [hrange]
-  exact hincl x
+  change Dense (Set.range (incl ∘ (openFiniteQuotientProductMapMonoidHom G).rangeRestrict))
+  rw [(openFiniteQuotientProductMapMonoidHom G).rangeRestrict_surjective.range_comp incl]
+  exact hincl
 
 /-- Projection of the completion to one of its defining finite quotients. -/
 def topologicalProfiniteCompletionProjection
     (H : OpenFiniteIndexNormalSubgroup G) :
     TopologicalProfiniteCompletion G →ₜ* openFiniteQuotient G H where
-  toFun x := x.1 H
+  toFun x := x.val H
   map_one' := rfl
   map_mul' _ _ := rfl
-  continuous_toFun := (continuous_apply H).comp continuous_subtype_val
+  continuous_toFun := (continuous_apply H).comp continuous_subtypeVal
 
 /-- Projecting the canonical completion image of `g` gives its quotient class. -/
 @[simp]
@@ -291,7 +279,7 @@ to the completion of `G` by its open finite quotients. -/
 noncomputable def topologicalProfiniteCompletionLift
     (P : ProfiniteGrp.{v}) (f : G →ₜ* P) :
     TopologicalProfiniteCompletion G →ₜ* P :=
-  (ContinuousMonoidHom.toContinuousMonoidHom
+  (ContinuousMonoidHom.ofClass
     (ProfiniteGrp.continuousMulEquivLimittoFiniteQuotientFunctor P).symm).comp
     (topologicalProfiniteCompletionToFiniteQuotientLimit P f)
 

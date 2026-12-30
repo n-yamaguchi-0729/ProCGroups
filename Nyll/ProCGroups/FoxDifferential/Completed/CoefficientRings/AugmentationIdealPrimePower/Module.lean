@@ -169,14 +169,14 @@ instance instSMulPrimePowerCompletedCoeffPrimePowerCompletedGroupAlgebraAugmenta
   smul a x := ⟨fun i =>
       (primePowerCompletedCoeffProjection (ℓ := ℓ) (G := G) i a) •
         (show primePowerCompletedGroupAlgebraStageAugmentationIdeal
-          (ℓ := ℓ) (G := G) i from x.1 i), by
+          (ℓ := ℓ) (G := G) i from x.val i), by
     intro i j hij
     calc
       primePowerCompletedGroupAlgebraStageAugmentationIdealTransition
           (ℓ := ℓ) (G := G) hij
           ((primePowerCompletedCoeffProjection (ℓ := ℓ) (G := G) j a) •
             (show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) j
-              from x.1 j)) =
+              from x.val j)) =
       (modNCompletedCoeffMap
           (n := ℓ ^ i.1) (m := ℓ ^ j.1)
           (primePow_dvd_primePow (ℓ := ℓ) hij.1)
@@ -184,18 +184,18 @@ instance instSMulPrimePowerCompletedCoeffPrimePowerCompletedGroupAlgebraAugmenta
         primePowerCompletedGroupAlgebraStageAugmentationIdealTransition
           (ℓ := ℓ) (G := G) hij
           (show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) j
-            from x.1 j) := by
+            from x.val j) := by
             exact
               primePowerCompletedGroupAlgebraStageAugmentationIdealTransition_smul
                 (ℓ := ℓ) (G := G) hij
                 (primePowerCompletedCoeffProjection (ℓ := ℓ) (G := G) j a)
                 (show primePowerCompletedGroupAlgebraStageAugmentationIdeal
-                  (ℓ := ℓ) (G := G) j from x.1 j)
+                  (ℓ := ℓ) (G := G) j from x.val j)
       _ =
       (primePowerCompletedCoeffProjection (ℓ := ℓ) (G := G) i a) •
         (show primePowerCompletedGroupAlgebraStageAugmentationIdeal
-          (ℓ := ℓ) (G := G) i from x.1 i) := by
-            exact congrArg₂ HSMul.hSMul (a.2 i j hij) (x.2 i j hij)⟩
+          (ℓ := ℓ) (G := G) i from x.val i) := by
+            exact congrArg₂ HSMul.hSMul (a.property i j hij) (x.property i j hij)⟩
 
 omit [Fact (0 < ℓ)] in
 /-- The inclusion of the completed augmentation ideal preserves scalar multiplication. -/
@@ -213,9 +213,10 @@ theorem coe_smul_primePowerCompletedGroupAlgebraAugmentationIdeal
           (primePowerCompletedGroupAlgebraAugmentationIdealSystem ℓ G).X i) := by
   funext i
   change (primePowerCompletedCoeffProjection (ℓ := ℓ) (G := G) i a) •
-      (show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) i from x.1 i) =
+      (show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ)
+        (G := G) i from x.val i) =
     (primePowerCompletedCoeffProjection (ℓ := ℓ) (G := G) i a) •
-      (show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) i from x.1 i)
+      (show primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) i from x.val i)
   rfl
 
 /-- The prime-power completed augmentation ideal is a module over the completed coefficient ring. -/

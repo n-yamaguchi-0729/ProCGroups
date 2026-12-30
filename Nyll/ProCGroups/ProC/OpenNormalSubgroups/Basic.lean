@@ -94,26 +94,27 @@ noncomputable def quotientMapContinuousMulEquiv
     {H : Type u} [Group H] [TopologicalSpace H]
     (e : G ≃ₜ* H) (U : OpenNormalSubgroup G) :
     G ⧸ (U : Subgroup G) ≃*
-      H ⧸ ((map (ContinuousMonoidHom.toContinuousMonoidHom e)
+      H ⧸ ((map (ContinuousMonoidHom.ofClass e)
         (Homeomorph.isOpenMap e.toHomeomorph) e.surjective U : OpenNormalSubgroup H) :
           Subgroup H) := by
   let V : OpenNormalSubgroup H :=
-    map (ContinuousMonoidHom.toContinuousMonoidHom e)
+    map (ContinuousMonoidHom.ofClass e)
       (Homeomorph.isOpenMap e.toHomeomorph) e.surjective U
   have hforward :
       (U : Subgroup G) ≤ (V : Subgroup H).comap e.toMulEquiv.toMonoidHom := by
     intro x hx
-    change e x ∈ (U : Subgroup G).map (ContinuousMonoidHom.toContinuousMonoidHom e).toMonoidHom
+    change e x ∈ (U : Subgroup G).map (ContinuousMonoidHom.ofClass e).toMonoidHom
     exact ⟨x, hx, rfl⟩
   have hbackward :
       (V : Subgroup H) ≤ (U : Subgroup G).comap e.symm.toMulEquiv.toMonoidHom := by
     intro y hy
     change e.symm y ∈ (U : Subgroup G)
-    change y ∈ (U : Subgroup G).map (ContinuousMonoidHom.toContinuousMonoidHom e).toMonoidHom at hy
+    change y ∈ (U : Subgroup G).map (ContinuousMonoidHom.ofClass e).toMonoidHom at hy
     rcases hy with ⟨x, hx, hxy⟩
     have : e.symm y = x := by
       apply e.injective
-      simpa using hxy.symm
+      rw [e.apply_symm_apply]
+      exact hxy.symm
     rw [this]
     exact hx
   let forward : G ⧸ (U : Subgroup G) →* H ⧸ (V : Subgroup H) :=

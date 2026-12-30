@@ -191,7 +191,7 @@ theorem exists_finiteConvergingSetBasis_openSubgroup_of_minimalGeneratorPower
   let : DiscreteTopology (Set.range κ) :=
     DiscreteTopology.of_finite_of_isClosed_singleton fun _ => isClosed_singleton
   let B : Type u := {y : Set.range κ // y ≠ x0}
-  let μ : B → ↥(H : Subgroup F) := fun y => y.1.1
+  let μ : B → ↥(H : Subgroup F) := fun y => y.val.val
   have hμfree :
       IsEpimorphicallyFreeProCGroupOnConvergingSet
         (C := C) B ↥(H : Subgroup F) μ := by
@@ -274,7 +274,7 @@ theorem exists_basis_openSubgroup_of_extensionClosed_finiteRank_of_minimalGenera
               Subgroup F))) :
             Cardinal) := hExactCard
       _ < Cardinal.aleph0 := Cardinal.natCast_lt_aleph0
-  let : Finite Fexact.basis := Cardinal.lt_aleph0_iff_finite.mp hFexactLt
+  let : Finite Fexact.basis := Cardinal.mk_lt_aleph0_iff.mp hFexactLt
   have hExactBasis :
       Cardinal.mk Fexact.basis = Generation.topologicalRank Fexact.carrier :=
     basisCard_eq_topologicalRank_of_finiteBasis C hQuot hcyc Fexact

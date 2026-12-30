@@ -315,7 +315,7 @@ theorem exists_rightSchreierTransversal_of_partial {X : Type u} [DecidableEq X]
     simpa [QuotientGroup.rightRel_apply] using hrel
   · intro t' hmem
     apply Subtype.ext
-    apply hTpartial.2.2 t'.2 htT
+    apply hTpartial.2.2 t'.property htT
     calc
       (Quotient.mk'' (t' : FreeGroup X) :
           Quotient (QuotientGroup.rightRel L)) =
@@ -395,7 +395,7 @@ theorem isRightPartialSchreierTransversal_generatorPowers_of_minimalPower
     rcases hu with ⟨m, hm, rfl⟩
     have hm' : m ≤ (i : ℕ) := by
       simpa [FreeGroup.toWord_of_pow, List.length_replicate] using hm
-    refine ⟨⟨m, lt_of_le_of_lt hm' i.2⟩, ?_⟩
+    refine ⟨⟨m, lt_of_le_of_lt hm' i.isLt⟩, ?_⟩
     rw [FreeGroup.toWord_of_pow, List.take_replicate, min_eq_left hm',
       ← FreeGroup.toWord_of_pow, FreeGroup.mk_toWord]
   · intro a b ha hb hEq
@@ -408,12 +408,12 @@ theorem isRightPartialSchreierTransversal_generatorPowers_of_minimalPower
           generatorPower_sub_mem_of_rightQuotient_eq (X := X) (L := L) x
             (Nat.le_of_lt hijlt) hEq
         exact hmin ((j : ℕ) - i) (Nat.sub_pos_of_lt hijlt)
-          (lt_of_le_of_lt (Nat.sub_le _ _) j.2) hmem
+          (lt_of_le_of_lt (Nat.sub_le _ _) j.isLt) hmem
       · have hmem : (FreeGroup.of x) ^ ((i : ℕ) - j) ∈ L :=
           generatorPower_sub_mem_of_rightQuotient_eq (X := X) (L := L) x
             (Nat.le_of_lt hjilt) hEq.symm
         exact hmin ((i : ℕ) - j) (Nat.sub_pos_of_lt hjilt)
-          (lt_of_le_of_lt (Nat.sub_le _ _) i.2) hmem
+          (lt_of_le_of_lt (Nat.sub_le _ _) i.isLt) hmem
     have hij' : i = j := Fin.ext hij
     subst hij'
     rfl

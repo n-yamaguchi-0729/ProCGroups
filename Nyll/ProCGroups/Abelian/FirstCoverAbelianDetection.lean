@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -71,10 +71,10 @@ theorem arithmeticPreimageFirstMap_abelian_eq_of_originalCover_eq
       arithmeticPreimageCoverAbelianEquivOfFirst π π' f hf U) :
     TopologicalAbelianization.map
         (arithmeticPreimageMap (arithmeticFirstProjection π) (arithmeticFirstProjection π') H
-          (ContinuousMonoidHom.toContinuousMonoidHom e) he) =
+          (ContinuousMonoidHom.ofClass e) he) =
       TopologicalAbelianization.map
         (arithmeticPreimageMap (arithmeticFirstProjection π) (arithmeticFirstProjection π') H
-          (ContinuousMonoidHom.toContinuousMonoidHom f) hf) := by
+          (ContinuousMonoidHom.ofClass f) hf) := by
   let ρ := arithmeticFirstProjection π
   let ρ' := arithmeticFirstProjection π'
   have hψmem (y : (arithmeticPreimageFirstCover π' U).toSubgroup) :
@@ -87,7 +87,7 @@ theorem arithmeticPreimageFirstMap_abelian_eq_of_originalCover_eq
     { toFun := fun y => ⟨y.val, hψmem y⟩
       map_one' := rfl
       map_mul' := fun _ _ => rfl
-      continuous_toFun := continuous_subtype_val.subtype_mk hψmem }
+      continuous_toFun := continuous_subtypeVal.subtype_mk hψmem }
   have hcongr := arithmeticPreimageFirstCoverAbelian_eq_of_originalCover_eq
     π π' e f he hf U hab
   apply TopologicalAbelianization.hom_ext (G := H.toSubgroup.comap ρ.toMonoidHom)
@@ -101,9 +101,9 @@ theorem arithmeticPreimageFirstMap_abelian_eq_of_originalCover_eq
     (DFunLike.congr_fun hcongr
       (TopologicalAbelianization.mk (arithmeticPreimageFirstCover π U).toSubgroup aU))
   change TopologicalAbelianization.mk (H.toSubgroup.comap ρ'.toMonoidHom)
-      (arithmeticPreimageMap ρ ρ' H (ContinuousMonoidHom.toContinuousMonoidHom e) he a) =
+      (arithmeticPreimageMap ρ ρ' H (ContinuousMonoidHom.ofClass e) he a) =
     TopologicalAbelianization.mk (H.toSubgroup.comap ρ'.toMonoidHom)
-      (arithmeticPreimageMap ρ ρ' H (ContinuousMonoidHom.toContinuousMonoidHom f) hf a) at h
+      (arithmeticPreimageMap ρ ρ' H (ContinuousMonoidHom.ofClass f) hf a) at h
   exact h
 
 end ProCGroups.Abelian

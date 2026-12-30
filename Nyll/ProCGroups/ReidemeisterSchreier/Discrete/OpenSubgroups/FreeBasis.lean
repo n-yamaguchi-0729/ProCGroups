@@ -42,7 +42,7 @@ noncomputable def FreeGroupBasis.actionGroupoidGeneratorTotalEquiv
         ((@Quiver.Total.left (IsFreeGroupoid.Generators (CategoryTheory.ActionCategory G A))
             actionGroupoidOwner.quiverGenerators e).back,
           (@Quiver.Total.hom (IsFreeGroupoid.Generators (CategoryTheory.ActionCategory G A))
-            actionGroupoidOwner.quiverGenerators e).1)
+            actionGroupoidOwner.quiverGenerators e).val)
       invFun := fun ai =>
         @Quiver.Total.mk (IsFreeGroupoid.Generators (CategoryTheory.ActionCategory G A))
           actionGroupoidOwner.quiverGenerators
@@ -114,25 +114,25 @@ noncomputable def schreierComplementEdgesEquivNontrivialPairs
     FreeGroupBasis.actionGroupoidGeneratorTotalEquiv (FreeGroup.inverseBasis X)
   refine
     { toFun := fun i =>
-        ⟨eTotal i.1, by
+        ⟨eTotal i.val, by
           intro hgen
           have hgen' :
               schreierGenerator (X := X) hT
-                (((show T from CategoryTheory.ActionCategory.back i.1.left) : T) : FreeGroup X)
-                i.1.hom.1 = 1 := by
+                (((show T from CategoryTheory.ActionCategory.back i.val.left) : T) : FreeGroup X)
+                i.val.hom.val = 1 := by
             simpa [eTotal, FreeGroupBasis.actionGroupoidGeneratorTotalEquiv] using hgen
-          exact i.2 (show i.1 ∈ Quiver.wideSubquiverEquivSetTotal
+          exact i.property (show i.val ∈ Quiver.wideSubquiverEquivSetTotal
               (Quiver.wideSubquiverSymmetrify (schreierPrefixTree (X := X) hT)) from
-            (schreierGenerator_eq_one_iff_mem_prefixTree (X := X) (hT := hT) (e := i.1.hom)).1
+            (schreierGenerator_eq_one_iff_mem_prefixTree (X := X) (hT := hT) (e := i.val.hom)).1
                 hgen')⟩
       invFun := fun p =>
-        let e := eTotal.symm p.1
+        let e := eTotal.symm p.val
         ⟨e, by
           intro he
           have hgen' :
               schreierGenerator (X := X) hT
                 (((show T from CategoryTheory.ActionCategory.back e.left) : T) : FreeGroup X)
-                e.hom.1 = 1 :=
+                e.hom.val = 1 :=
             (schreierGenerator_eq_one_iff_mem_prefixTree (X := X) (hT := hT) (e := e.hom)).2
               (show e.hom ∈ Quiver.wideSubquiverSymmetrify (schreierPrefixTree (X := X) hT)
                   e.left e.right from he)
@@ -140,8 +140,8 @@ noncomputable def schreierComplementEdgesEquivNontrivialPairs
               schreierGenerator (X := X) hT
                 (((eTotal e).1 : T) : FreeGroup X) (eTotal e).2 = 1 := by
             simpa [eTotal, FreeGroupBasis.actionGroupoidGeneratorTotalEquiv] using hgen'
-          rw [eTotal.apply_symm_apply p.1] at hgen''
-          exact p.2 hgen''⟩
+          rw [eTotal.apply_symm_apply p.val] at hgen''
+          exact p.property hgen''⟩
       left_inv := by
         intro i
         apply Subtype.ext
@@ -169,15 +169,15 @@ private noncomputable def nontrivialSchreierPairsEquivSchreierGeneratorSet
     ((Quiver.wideSubquiverEquivSetTotal <|
       Quiver.wideSubquiverSymmetrify (schreierPrefixTree (X := X) hT))ᶜ : Set _)
   let toSch : ↑C → ↥(schreierGeneratorSet (X := X) hT) := fun i =>
-    ⟨schreierGenerator (X := X) hT (((i.1.left.back : T) : FreeGroup X)) i.1.hom.1,
+    ⟨schreierGenerator (X := X) hT (((i.val.left.back : T) : FreeGroup X)) i.val.hom.val,
       by
         refine ⟨
-          ((i.1.left.back : T) : FreeGroup X), (i.1.left.back : T).property,
-          i.1.hom.1, rfl, ?_⟩
+          ((i.val.left.back : T) : FreeGroup X), (i.val.left.back : T).property,
+          i.val.hom.val, rfl, ?_⟩
         intro hgen
-        exact i.2 (show i.1 ∈ Quiver.wideSubquiverEquivSetTotal
+        exact i.property (show i.val ∈ Quiver.wideSubquiverEquivSetTotal
             (Quiver.wideSubquiverSymmetrify (schreierPrefixTree (X := X) hT)) from
-          schreierGenerator_eq_one_implies_mem_prefixTree (X := X) hT i.1.hom hgen)⟩
+          schreierGenerator_eq_one_implies_mem_prefixTree (X := X) hT i.val.hom hgen)⟩
   let b : FreeGroupBasis ↑C L :=
     (ReidemeisterSchreier.Groupoid.endBasis (schreierPrefixTree (X := X) hT)).map
       (schreierRootEndMulEquiv (X := X) hT)
@@ -200,15 +200,15 @@ private noncomputable def nontrivialSchreierPairsEquivSchreierGeneratorSet
       (hTree := by
         intro a b e he
         exact htree e he)
-      (q := IsFreeGroupoid.of i.1.hom)
+      (q := IsFreeGroupoid.of i.val.hom)
     let loop := ReidemeisterSchreier.Groupoid.rootLoopOfHom (schreierPrefixTree (X := X) hT)
-      (IsFreeGroupoid.of i.1.hom)
+      (IsFreeGroupoid.of i.val.hom)
     have hrootEq : (schreierRootEndMulEquiv (X := X) hT loop : L) =
         (schreierLabelFunctor (X := X) hT).map loop.asHom := by
       apply Subtype.ext
-      change loop.asHom.1 = (1 : FreeGroup X) * loop.asHom.1 * (1 : FreeGroup X)⁻¹
+      change loop.asHom.hom = (1 : FreeGroup X) * loop.asHom.hom * (1 : FreeGroup X)⁻¹
       simp only [one_mul, inv_one, mul_one]
-    exact hrootEq.trans <| hloop.trans <| schreierLabelFunctor_map_of (X := X) hT i.1.hom
+    exact hrootEq.trans <| hloop.trans <| schreierLabelFunctor_map_of (X := X) hT i.val.hom
   have hto_inj : Function.Injective toSch := by
     intro i j hij
     apply b.injective
@@ -219,7 +219,7 @@ private noncomputable def nontrivialSchreierPairsEquivSchreierGeneratorSet
     exact (hval i).trans (hz_inv.trans (hval j).symm)
   have hto_surj : Function.Surjective toSch := by
     intro z
-    rcases z.2 with ⟨t, ht, x, hz, hne⟩
+    rcases z.property with ⟨t, ht, x, hz, hne⟩
     let a : CategoryTheory.ActionCategory (FreeGroup X) T :=
       ((⟨t, ht⟩ : T) : CategoryTheory.ActionCategory (FreeGroup X) T)
     let b0 : CategoryTheory.ActionCategory (FreeGroup X) T :=
@@ -238,14 +238,14 @@ private noncomputable def nontrivialSchreierPairsEquivSchreierGeneratorSet
       intro he
       have hgen1_inv :
           (schreierGenerator (X := X) hT
-            ((show T from CategoryTheory.ActionCategory.back a) : FreeGroup X) e.1)⁻¹ = 1 := by
+            ((show T from CategoryTheory.ActionCategory.back a) : FreeGroup X) e.val)⁻¹ = 1 := by
         have htreeLabel :=
           schreierLabelFunctor_map_of_eq_one_of_mem_tree (X := X) hT e he
         rw [schreierLabelFunctor_map_of (X := X) hT e] at htreeLabel
         exact htreeLabel
       have hgen1 :
           schreierGenerator (X := X) hT
-            ((show T from CategoryTheory.ActionCategory.back a) : FreeGroup X) e.1 = 1 :=
+            ((show T from CategoryTheory.ActionCategory.back a) : FreeGroup X) e.val = 1 :=
         inv_eq_one.mp hgen1_inv
       exact hne (by simpa [a, e, hz] using hgen1)
     refine ⟨⟨⟨a, b0, e⟩, he_not⟩, ?_⟩
@@ -305,7 +305,7 @@ private theorem nontrivialSchreierPairsEquivSchreierGeneratorSet_apply
     (p : NontrivialSchreierPair (X := X) hT) :
     ((nontrivialSchreierPairsEquivSchreierGeneratorSet (X := X) hT p :
         ↥(schreierGeneratorSet (X := X) hT)) : L) =
-      schreierGenerator (X := X) hT ((p.1.1 : T) : FreeGroup X) p.1.2 := by
+      schreierGenerator (X := X) hT ((p.val.1 : T) : FreeGroup X) p.val.2 := by
   rfl
 
 /-- The Schreier-generator map is injective on nontrivial Schreier pairs. -/
@@ -374,13 +374,13 @@ theorem natCard_schreierComplementEdges_eq_rankTransform_direct
   let eObjNonRoot :
       {a : CategoryTheory.ActionCategory (FreeGroup X) T // a ≠ root} ≃
         {t : T // t ≠ rootT} := {
-    toFun := fun a => ⟨(CategoryTheory.ActionCategory.objEquiv (FreeGroup X) T).symm a.1, by
+    toFun := fun a => ⟨(CategoryTheory.ActionCategory.objEquiv (FreeGroup X) T).symm a.val, by
       intro h
-      apply a.2
+      apply a.property
       simpa [root] using congrArg (CategoryTheory.ActionCategory.objEquiv (FreeGroup X) T) h⟩
-    invFun := fun t => ⟨CategoryTheory.ActionCategory.objEquiv (FreeGroup X) T t.1, by
+    invFun := fun t => ⟨CategoryTheory.ActionCategory.objEquiv (FreeGroup X) T t.val, by
       intro h
-      apply t.2
+      apply t.property
       simpa [root] using
         congrArg (CategoryTheory.ActionCategory.objEquiv (FreeGroup X) T).symm h⟩
     left_inv := by
@@ -409,8 +409,8 @@ theorem natCard_schreierComplementEdges_eq_rankTransform_direct
     let eRootNonRoot :
         {v : Ttree // v ≠ Quiver.root Ttree} ≃
           {a : CategoryTheory.ActionCategory (FreeGroup X) T // a ≠ root} := {
-      toFun v := ⟨v.1, fun hv => v.2 (hv.trans hroot.symm)⟩
-      invFun a := ⟨a.1, fun ha => a.2 (ha.trans hroot)⟩
+      toFun v := ⟨v.val, fun hv => v.property (hv.trans hroot.symm)⟩
+      invFun a := ⟨a.val, fun ha => a.property (ha.trans hroot)⟩
       left_inv v := by
         apply Subtype.ext
         rfl

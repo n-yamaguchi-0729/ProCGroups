@@ -117,7 +117,7 @@ theorem leftQuotientProjection_hasContinuousSection_of_openSubgroup
   have hVcapHK : ((V : Subgroup G) ⊓ (H : Subgroup G)) ≤ (K : Subgroup G) := by
     intro x hx
     exact hVHK <| show (⟨x, hx.2⟩ : H) ∈
-      (OpenNormalSubgroup.comap ((H : Subgroup G).subtype) continuous_subtype_val V : Subgroup H)
+      (OpenNormalSubgroup.comap ((H : Subgroup G).subtype) continuous_subtypeVal V : Subgroup H)
       by
         change x ∈ (V : Subgroup G)
         exact hx.1
@@ -147,14 +147,14 @@ theorem leftQuotientProjection_hasContinuousSection_of_openSubgroup
   have hBHclosed : IsClosed BH := by
     exact hBHcompact.isClosed
   let πloc : WK → BH := fun x =>
-    ⟨leftQuotientProjection (K : Subgroup G) (H : Subgroup G) hKH x.1, by
+    ⟨leftQuotientProjection (K : Subgroup G) (H : Subgroup G) hKH x.val, by
       rcases x with ⟨x, hx⟩
       rcases hx with ⟨g, hg, rfl⟩
       exact ⟨g, hg, rfl⟩⟩
   have hπloc_continuous : Continuous πloc := by
     exact Continuous.subtype_mk
       ((continuous_leftQuotientProjection
-        (K : Subgroup G) (H : Subgroup G) hKH).comp continuous_subtype_val)
+        (K : Subgroup G) (H : Subgroup G) hKH).comp continuous_subtypeVal)
       (by
         rintro ⟨x, hx⟩
         rcases hx with ⟨g, hg, rfl⟩
@@ -183,10 +183,10 @@ theorem leftQuotientProjection_hasContinuousSection_of_openSubgroup
   let eTop : WK ≃ₜ BH :=
     Continuous.homeoOfEquivCompactToT2
       (f := Equiv.ofBijective πloc hπloc_bij) hπloc_continuous
-  let σB : BH → G ⧸ (K : Subgroup G) := fun y => (eTop.symm y).1
-  have hσB_continuous : Continuous σB := continuous_subtype_val.comp eTop.continuous_invFun
+  let σB : BH → G ⧸ (K : Subgroup G) := fun y => (eTop.symm y).val
+  have hσB_continuous : Continuous σB := continuous_subtypeVal.comp eTop.continuous_invFun
   have hσB_right : ∀ y : BH,
-      leftQuotientProjection (K : Subgroup G) (H : Subgroup G) hKH (σB y) = y.1 := by
+      leftQuotientProjection (K : Subgroup G) (H : Subgroup G) hKH (σB y) = y.val := by
     intro y
     exact congrArg Subtype.val (eTop.right_inv y)
   have hσB_one :
@@ -194,7 +194,7 @@ theorem leftQuotientProjection_hasContinuousSection_of_openSubgroup
         QuotientGroup.mk (s := (K : Subgroup G)) (1 : G) := by
     let y0 : BH :=
       ⟨QuotientGroup.mk (s := (H : Subgroup G)) (1 : G), ⟨1, V.one_mem', rfl⟩⟩
-    have hσB_mem : σB y0 ∈ WK := (eTop.symm y0).2
+    have hσB_mem : σB y0 ∈ WK := (eTop.symm y0).property
     have h1_mem : QuotientGroup.mk (s := (K : Subgroup G)) (1 : G) ∈ WK := ⟨1, V.one_mem', rfl⟩
     have hs : (⟨σB y0, hσB_mem⟩ : WK) =
         ⟨QuotientGroup.mk (s := (K : Subgroup G)) (1 : G), h1_mem⟩ := by
@@ -245,7 +245,7 @@ theorem leftQuotientProjection_hasContinuousSection_of_openSubgroup
   have hz_continuous : Continuous z := by
     exact Continuous.subtype_mk ((continuous_inv.comp hr_continuous).smul continuous_id) (by
       intro y
-      exact (z y).2)
+      exact (z y).property)
   let σ : G ⧸ (H : Subgroup G) → G ⧸ (K : Subgroup G) := fun y =>
     r y • σB (z y)
   have hσ_continuous : Continuous σ := by
@@ -256,7 +256,7 @@ theorem leftQuotientProjection_hasContinuousSection_of_openSubgroup
       leftQuotientProjection (K : Subgroup G) (H : Subgroup G) hKH (σ y)
           = r y • leftQuotientProjection (K : Subgroup G) (H : Subgroup G) hKH (σB (z y)) := by
               simp only [leftQuotientProjection_smul, σ]
-      _ = r y • (z y).1 := by rw [hσB_right]
+      _ = r y • (z y).val := by rw [hσB_right]
       _ = y := by
             change r y • ((r y)⁻¹ • y) = y
             simp only [smul_smul, mul_inv_cancel, one_smul]

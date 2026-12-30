@@ -150,7 +150,8 @@ noncomputable def openNormalTransferTopologicalAbelianizationPre
           exact
             (continuous_quotient_mk' :
               Continuous (TopologicalAbelianization.mk ↥(N : Subgroup G))).comp
-              (Continuous.subtype_mk hbase (fun g => (openNormalTransferTerm (G := G) N q g).2)) }
+              (Continuous.subtype_mk hbase (fun g => (openNormalTransferTerm
+                (G := G) N q g).property)) }
 
 /--
 Open normal subgroups transfer through the topological abelianization by taking the appropriate
@@ -174,13 +175,13 @@ theorem openNormalTransferTopologicalAbelianization_eq_pow_of_fixed
     openNormalTransferTopologicalAbelianization (G := G) N
       (TopologicalAbelianization.map
         { toMonoidHom := (N : Subgroup G).subtype
-          continuous_toFun := continuous_subtype_val } a) =
+          continuous_toFun := continuous_subtypeVal } a) =
       a ^ Nat.card (G ⧸ (N : Subgroup G)) := by
   classical
   let : Fintype (G ⧸ (N : Subgroup G)) := Fintype.ofFinite _
   let ιN : ↥(N : Subgroup G) →ₜ* G :=
     { toMonoidHom := (N : Subgroup G).subtype
-      continuous_toFun := continuous_subtype_val }
+      continuous_toFun := continuous_subtypeVal }
   obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective
     (Subgroup.closedCommutator (N : Subgroup G)) a
   have hmap :

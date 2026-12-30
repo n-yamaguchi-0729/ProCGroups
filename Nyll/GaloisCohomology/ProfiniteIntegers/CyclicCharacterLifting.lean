@@ -35,15 +35,15 @@ theorem exists_cyclic_character_lift_of_power_injective
   have hbij : Function.Bijective powRange :=
     ⟨fun x y h => hm (congrArg Subtype.val h), by
       intro x
-      obtain ⟨a, ha⟩ := x.2
+      obtain ⟨a, ha⟩ := x.property
       exact ⟨a, Subtype.ext ha⟩⟩
   let e : A ≃ₜ* P := ContinuousMulEquiv.ofBijectiveCompactToT2 powRange
     (pow.continuous.subtype_mk _) hbij
   let χP : P →ₜ* Multiplicative (ZMod N) :=
     { toMonoidHom := χ.toMonoidHom.comp e.symm.toMulEquiv.toMonoidHom
       continuous_toFun := χ.continuous.comp e.symm.continuous_toFun }
-  let : DivisibleBy (Additive (Multiplicative UnitAddCircle)) ℤ := by
-    change DivisibleBy UnitAddCircle ℤ
+  let : IsDivisibleBy (Additive (Multiplicative UnitAddCircle)) ℤ := by
+    change IsDivisibleBy UnitAddCircle ℤ
     infer_instance
   obtain ⟨η, hη⟩ := ProCGroups.exists_continuous_character_extension_divisible
     P hP χP (ZMod.toAddCircle (N := N)).toMultiplicative

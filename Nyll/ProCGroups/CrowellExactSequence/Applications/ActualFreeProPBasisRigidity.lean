@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -55,13 +55,9 @@ local notation "hM" => metabelian_hasPGroupOpenNormalBasis P p hμ.hasOpenNormal
 local notation "hA" => abelianization_hasPGroupOpenNormalBasis P p hμ.hasOpenNormalBasisInClass
 local notation "S" => actualFreeProPBasisData hμ
 
-local instance : TotallyDisconnectedSpace 𝓜 :=
-  ProCGroups.totallyDisconnectedSpace_quotient_closedNormal
-    (topDerivedTop P 2) (inferInstance : IsClosed (topDerivedTop P 2 : Set P))
+attribute [local instance] CrowellExactSequence.totallyDisconnectedSpace_maxSolvQuot
 
-local instance : TotallyDisconnectedSpace (TopologicalAbelianization P) :=
-  ProCGroups.totallyDisconnectedSpace_quotient_closedNormal
-    (Subgroup.closedCommutator P) (Subgroup.isClosed_closedCommutator P)
+attribute [local instance] CrowellExactSequence.totallyDisconnectedSpace_topologicalAbelianization
 
 /-- The packaged Fox abelian projection is exactly the original quotient projection. -/
 theorem actualFreeProPBasis_abelianProjection :

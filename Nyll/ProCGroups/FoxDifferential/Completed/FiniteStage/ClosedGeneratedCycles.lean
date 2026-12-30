@@ -84,7 +84,7 @@ theorem freeProCZCBifilteredAllFiniteQuotientStageCoeffMap_additive_basis
     fun j =>
       QuotientGroup.discreteTopology
         (ProCGroups.openNormalSubgroup_isOpen (G := H)
-          ((OrderDual.ofDual j.2).1 : OpenNormalSubgroup H))
+          ((OrderDual.ofDual j.2).val : OpenNormalSubgroup H))
   have hqmap_inj :
       Function.Injective
         (freeProCFiniteQuotientStageQMapFamily
@@ -182,7 +182,7 @@ theorem freeProCZCFoxBoundaryCycles_subset_closedGenTarget_of_zcBiAllStages_coef
     fun j =>
       QuotientGroup.discreteTopology
         (ProCGroups.openNormalSubgroup_isOpen (G := H)
-          ((OrderDual.ofDual j.2).1 : OpenNormalSubgroup H))
+          ((OrderDual.ofDual j.2).val : OpenNormalSubgroup H))
   let J := ZCCompletedGroupAlgebraIndex C H
   let Nstage : J → Subgroup (FreeGroup X) :=
     freeProCFiniteQuotientStageKernelFamily
@@ -250,7 +250,7 @@ theorem freeProCZCFoxBoundaryCycles_subset_closedGenTarget_of_zcBiAllStages_coef
       ∀ j : J, ∀ x : X,
         qmap j (QuotientGroup.mk (φ x)) =
           QuotientGroup.mk' (Nstage j) (FreeGroup.of x) := by
-    simp [J, Nstage, zcIndex, qmap]
+    exact freeProCFiniteQuotientStageQMapFamily_generator (C := C) φ zcIndex hφgen
   have hcoeff_basis :
       HasAdditiveIdentityQuotientKernelNeighbourhoodBasis
         (A := ZCCompletedGroupAlgebra C H)

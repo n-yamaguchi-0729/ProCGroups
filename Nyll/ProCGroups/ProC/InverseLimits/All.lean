@@ -10,6 +10,8 @@ public import Nyll.ProCGroups.ProC.InverseLimits.FiniteQuotients
 public import Nyll.ProCGroups.ProC.InverseLimits.ContinuousExtensions
 public import Nyll.ProCGroups.ProC.InverseLimits.Limits
 public import Nyll.ProCGroups.ProC.InverseLimits.Predicates
+public import Nyll.ProCGroups.ProC.InverseLimits.Characterizations
+public import Nyll.ProCGroups.ProC.InverseLimits.Presentations
 
 /-!
 # Inverse-limit constructions for pro-\(C\) groups

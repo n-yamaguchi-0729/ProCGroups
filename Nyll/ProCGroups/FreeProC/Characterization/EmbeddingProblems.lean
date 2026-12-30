@@ -70,8 +70,8 @@ theorem properSolution_subsingleton_of_injective
   apply ContinuousMonoidHom.ext
   intro g
   apply hα
-  exact (congrArg (fun f : G →ₜ* P.B => f g) ψ₁.2.2).trans
-    (congrArg (fun f : G →ₜ* P.B => f g) ψ₂.2.2).symm
+  exact (congrArg (fun f : G →ₜ* P.B => f g) ψ₁.property.2).trans
+    (congrArg (fun f : G →ₜ* P.B => f g) ψ₂.property.2).symm
 
 /--
 An embedding problem has at least \(\kappa\) different solutions if there is a family of

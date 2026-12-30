@@ -15,6 +15,8 @@ public import Nyll.ProCGroups.ProC.OpenNormalSubgroups.FilteredFamilies
 public import Nyll.ProCGroups.ProC.OpenNormalSubgroups.LimitPresentation
 public import Nyll.ProCGroups.ProC.OpenNormalSubgroups.ProCGroup
 public import Nyll.ProCGroups.ProC.OpenNormalSubgroups.Separation
+public import Nyll.ProCGroups.ProC.OpenNormalSubgroups.CoreTransversals
+public import Nyll.ProCGroups.ProC.OpenNormalSubgroups.QuotientBasisLimits
 
 /-!
 # Open normal subgroups of pro-\(C\) groups

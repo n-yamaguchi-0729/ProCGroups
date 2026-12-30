@@ -196,7 +196,7 @@ theorem continuous_freeProCZCCompletedFoxSemidirectLiftViaClosedGenerated
     (freeProCZCCompletedFoxSemidirectLiftToClosedGenerated
       (C := C) hι φ htarget hφconv g :
         ZCCompletedFoxSemidirect C X H))
-  exact continuous_subtype_val.comp
+  exact continuous_subtypeVal.comp
     (freeProCZCCompletedFoxSemidirectLiftHomToClosedGenerated
       (C := C) hι φ htarget hφconv).continuous_toFun
 

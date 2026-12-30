@@ -58,14 +58,14 @@ def foxAlgebraicStagePrimePowerSourceLimitToFamily
     (N : Subgroup (FreeGroup X)) :
     FoxAlgebraicStagePrimePowerSourceLimit (ℓ := ℓ) (X := X) N →
       ((a : ℕ) → foxAlgebraicStagePrimePowerSourceGroupAlgebra (ℓ := ℓ) (X := X) N a) :=
-  fun z a => z.1 a
+  fun z a => z.val a
 
 /-- Forget a target inverse-limit element to its compatible family of target stages. -/
 def foxAlgebraicStagePrimePowerTargetLimitToFamily
     (N : Subgroup (FreeGroup X)) [N.Normal] :
     FoxAlgebraicStagePrimePowerTargetLimit (ℓ := ℓ) (X := X) N →
       ((a : ℕ) → foxAlgebraicStagePrimePowerTargetGroupAlgebra (ℓ := ℓ) (X := X) N a) :=
-  fun z a => z.1 a
+  fun z a => z.val a
 
 omit [DecidableEq X] in
 /-- The family map out of the source inverse limit is injective. -/

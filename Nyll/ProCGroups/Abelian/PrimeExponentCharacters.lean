@@ -65,8 +65,7 @@ theorem exists_prime_character_finite
   refine ⟨ec.toMonoidHom.comp ψ, ?_⟩
   intro hχ
   apply hi
-  apply ec.injective
-  exact hχ.trans (map_one ec).symm
+  exact (_root_.map_eq_one_iff ec ec.injective).mp hχ
 
 /-- Prime cyclic characters separate a profinite commutative group
 of prime exponent. -/

@@ -56,15 +56,15 @@ finite-stage coefficient additions.
 -/
 instance instAddPrimePowerCompletedCoeff : Add (PrimePowerCompletedCoeff ℓ G) where
   add x y := ⟨fun i =>
-      (show ZMod (ℓ ^ i.1) from x.1 i) + (show ZMod (ℓ ^ i.1) from y.1 i), by
+      (show ZMod (ℓ ^ i.1) from x.val i) + (show ZMod (ℓ ^ i.1) from y.val i), by
     intro i j hij
     change modNCompletedCoeffMap
         (n := ℓ ^ i.1) (m := ℓ ^ j.1)
         (primePow_dvd_primePow (ℓ := ℓ) hij.1)
-        ((show ZMod (ℓ ^ j.1) from x.1 j) + (show ZMod (ℓ ^ j.1) from y.1 j)) =
-      (show ZMod (ℓ ^ i.1) from x.1 i) + (show ZMod (ℓ ^ i.1) from y.1 i)
+        ((show ZMod (ℓ ^ j.1) from x.val j) + (show ZMod (ℓ ^ j.1) from y.val j)) =
+      (show ZMod (ℓ ^ i.1) from x.val i) + (show ZMod (ℓ ^ i.1) from y.val i)
     rw [map_add]
-    exact congrArg₂ HAdd.hAdd (x.2 i j hij) (y.2 i j hij)⟩
+    exact congrArg₂ HAdd.hAdd (x.property i j hij) (y.property i j hij)⟩
 
 /--
 Coordinatewise zero and addition on the prime-power completed coefficient ring satisfy the left
@@ -77,30 +77,30 @@ instance instAddZeroClassPrimePowerCompletedCoeff :
   zero_add x := by
     apply Subtype.ext
     funext i
-    change (0 : ZMod (ℓ ^ i.1)) + (show ZMod (ℓ ^ i.1) from x.1 i) =
-      (show ZMod (ℓ ^ i.1) from x.1 i)
-    exact zero_add (show ZMod (ℓ ^ i.1) from x.1 i)
+    change (0 : ZMod (ℓ ^ i.1)) + (show ZMod (ℓ ^ i.1) from x.val i) =
+      (show ZMod (ℓ ^ i.1) from x.val i)
+    exact zero_add (show ZMod (ℓ ^ i.1) from x.val i)
   add_zero x := by
     apply Subtype.ext
     funext i
-    change (show ZMod (ℓ ^ i.1) from x.1 i) + (0 : ZMod (ℓ ^ i.1)) =
-      (show ZMod (ℓ ^ i.1) from x.1 i)
-    exact add_zero (show ZMod (ℓ ^ i.1) from x.1 i)
+    change (show ZMod (ℓ ^ i.1) from x.val i) + (0 : ZMod (ℓ ^ i.1)) =
+      (show ZMod (ℓ ^ i.1) from x.val i)
+    exact add_zero (show ZMod (ℓ ^ i.1) from x.val i)
 
 /--
 Negation on the prime-power completed coefficient ring is defined coordinatewise through
 finite-stage coefficient negations.
 -/
 instance instNegPrimePowerCompletedCoeff : Neg (PrimePowerCompletedCoeff ℓ G) where
-  neg x := ⟨fun i => -(show ZMod (ℓ ^ i.1) from x.1 i), by
+  neg x := ⟨fun i => -(show ZMod (ℓ ^ i.1) from x.val i), by
     intro i j hij
     change modNCompletedCoeffMap
         (n := ℓ ^ i.1) (m := ℓ ^ j.1)
         (primePow_dvd_primePow (ℓ := ℓ) hij.1)
-        (-(show ZMod (ℓ ^ j.1) from x.1 j)) =
-      -(show ZMod (ℓ ^ i.1) from x.1 i)
+        (-(show ZMod (ℓ ^ j.1) from x.val j)) =
+      -(show ZMod (ℓ ^ i.1) from x.val i)
     rw [map_neg]
-    exact congrArg Neg.neg (x.2 i j hij)⟩
+    exact congrArg Neg.neg (x.property i j hij)⟩
 
 /--
 Subtraction in the prime-power completed coefficient ring is defined coordinatewise through
@@ -108,45 +108,45 @@ finite-stage coefficient-ring subtractions.
 -/
 instance instSubPrimePowerCompletedCoeff : Sub (PrimePowerCompletedCoeff ℓ G) where
   sub x y := ⟨fun i =>
-      (show ZMod (ℓ ^ i.1) from x.1 i) - (show ZMod (ℓ ^ i.1) from y.1 i), by
+      (show ZMod (ℓ ^ i.1) from x.val i) - (show ZMod (ℓ ^ i.1) from y.val i), by
     intro i j hij
     change modNCompletedCoeffMap
         (n := ℓ ^ i.1) (m := ℓ ^ j.1)
         (primePow_dvd_primePow (ℓ := ℓ) hij.1)
-        ((show ZMod (ℓ ^ j.1) from x.1 j) - (show ZMod (ℓ ^ j.1) from y.1 j)) =
-      (show ZMod (ℓ ^ i.1) from x.1 i) - (show ZMod (ℓ ^ i.1) from y.1 i)
+        ((show ZMod (ℓ ^ j.1) from x.val j) - (show ZMod (ℓ ^ j.1) from y.val j)) =
+      (show ZMod (ℓ ^ i.1) from x.val i) - (show ZMod (ℓ ^ i.1) from y.val i)
     rw [map_sub]
-    exact congrArg₂ HSub.hSub (x.2 i j hij) (y.2 i j hij)⟩
+    exact congrArg₂ HSub.hSub (x.property i j hij) (y.property i j hij)⟩
 
 /--
 The prime-power completed coefficient ring carries natural-number scalar multiplication
 coordinatewise at every finite coefficient stage.
 -/
 instance instSMulNatPrimePowerCompletedCoeff : SMul ℕ (PrimePowerCompletedCoeff ℓ G) where
-  smul m x := ⟨fun i => m • (show ZMod (ℓ ^ i.1) from x.1 i), by
+  smul m x := ⟨fun i => m • (show ZMod (ℓ ^ i.1) from x.val i), by
     intro i j hij
     change modNCompletedCoeffMap
         (n := ℓ ^ i.1) (m := ℓ ^ j.1)
         (primePow_dvd_primePow (ℓ := ℓ) hij.1)
-        (m • (show ZMod (ℓ ^ j.1) from x.1 j)) =
-      m • (show ZMod (ℓ ^ i.1) from x.1 i)
+        (m • (show ZMod (ℓ ^ j.1) from x.val j)) =
+      m • (show ZMod (ℓ ^ i.1) from x.val i)
     rw [map_nsmul]
-    exact congrArg (m • ·) (x.2 i j hij)⟩
+    exact congrArg (m • ·) (x.property i j hij)⟩
 
 /--
 The prime-power completed coefficient ring carries integer scalar multiplication coordinatewise
 at every finite coefficient stage.
 -/
 instance instSMulIntPrimePowerCompletedCoeff : SMul ℤ (PrimePowerCompletedCoeff ℓ G) where
-  smul m x := ⟨fun i => m • (show ZMod (ℓ ^ i.1) from x.1 i), by
+  smul m x := ⟨fun i => m • (show ZMod (ℓ ^ i.1) from x.val i), by
     intro i j hij
     change modNCompletedCoeffMap
         (n := ℓ ^ i.1) (m := ℓ ^ j.1)
         (primePow_dvd_primePow (ℓ := ℓ) hij.1)
-        (m • (show ZMod (ℓ ^ j.1) from x.1 j)) =
-      m • (show ZMod (ℓ ^ i.1) from x.1 i)
+        (m • (show ZMod (ℓ ^ j.1) from x.val j)) =
+      m • (show ZMod (ℓ ^ i.1) from x.val i)
     rw [map_zsmul]
-    exact congrArg (m • ·) (x.2 i j hij)⟩
+    exact congrArg (m • ·) (x.property i j hij)⟩
 
 /-- Each coefficient stage \(\mathbb{Z}/\ell^i\mathbb{Z}\) carries its standard additive group. -/
 @[reducible] def instAddCommGroupPrimePowerCompletedCoeffStage

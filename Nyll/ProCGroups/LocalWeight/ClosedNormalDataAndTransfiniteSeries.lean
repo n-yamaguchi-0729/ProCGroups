@@ -99,7 +99,7 @@ structure TransfiniteClosedNormalSeries
   /-- At a nonzero limit stage, the series is the intersection of all preceding stages. -/
   limit_eq_iInf' : ∀ ⦃lam : Ordinal⦄, lam ≤ μ → IsSuccLimit lam →
     (series lam).toSubgroup =
-      iInf (fun ν : {ν : Ordinal // ν < lam} => (series ν.1).toSubgroup)
+      iInf (fun ν : {ν : Ordinal // ν < lam} => (series ν.val).toSubgroup)
 
 end TransfiniteSeries
 
@@ -130,9 +130,9 @@ theorem closed_normal_subgroup_eq_inter_openNormal_of_finite_index
     constructor
     · intro hx
       simpa [MonoidHom.mem_ker, ψ] using
-        (QuotientGroup.eq_one_iff (N := K) x.1).2 hx
+        (QuotientGroup.eq_one_iff (N := K) x.val).2 hx
     · intro hx
-      exact (QuotientGroup.eq_one_iff (N := K) x.1).1
+      exact (QuotientGroup.eq_one_iff (N := K) x.val).1
         (by simpa [MonoidHom.mem_ker, ψ] using hx)
   let e₁ : H ⧸ (K.subgroupOf H) ≃* H ⧸ ψ.ker :=
     QuotientGroup.quotientMulEquivOfEq hKerEq
@@ -182,17 +182,17 @@ theorem localWeight_le_of_openNormal_family
   classical
   let f : ι → Set G := fun i => (((W i : Subgroup G) : Set G))
   let chooseIdx : { V : Set G // V ∈ Set.range f } → ι :=
-    fun V => Classical.choose V.2
-  have hchoose : ∀ V : { V : Set G // V ∈ Set.range f }, f (chooseIdx V) = V.1 := by
+    fun V => Classical.choose V.property
+  have hchoose : ∀ V : { V : Set G // V ∈ Set.range f }, f (chooseIdx V) = V.val := by
     intro V
-    exact Classical.choose_spec V.2
+    exact Classical.choose_spec V.property
   have hchoose_inj : Function.Injective chooseIdx := by
     intro V₁ V₂ hEq
     apply Subtype.ext
     calc
-      V₁.1 = f (chooseIdx V₁) := (hchoose V₁).symm
+      V₁.val = f (chooseIdx V₁) := (hchoose V₁).symm
       _ = f (chooseIdx V₂) := by simp only [hEq]
-      _ = V₂.1 := hchoose V₂
+      _ = V₂.val := hchoose V₂
   change localWeightAt (X := G) (1 : G) ≤ κ
   calc
     localWeightAt (X := G) (1 : G) ≤ familyCardinal (X := G) (Set.range f) :=
@@ -202,25 +202,24 @@ theorem localWeight_le_of_openNormal_family
       exact Cardinal.mk_le_of_injective (f := chooseIdx) hchoose_inj
     _ ≤ κ := hWcard
 
-/-- 6.5(d). Weight splitting formula over a closed normal subgroup. -/
-theorem localWeight_split_over_closedNormalSubgroup
+private theorem localWeight_subgroup_quotient_le
     (G : Type u) [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G]
-    (H : ClosedNormalSubgroupData G)
-    (hInf : Infinite ↥H.toSubgroup ∨ Infinite (G ⧸ H.toSubgroup)) :
-    localWeight G =
-      localWeight ↥H.toSubgroup + quotientLocalWeight (G := G) H.toSubgroup := by
+    (H : ClosedNormalSubgroupData G) {ιG : Type u} (WG : ιG → OpenNormalSubgroup G)
+    (hWGbasis : IsNeighborhoodBasisAt (X := G) (1 : G)
+      (Set.range fun i : ιG => (((WG i : Subgroup G) : Set G))))
+    (hWGcard : Cardinal.mk ιG ≤ localWeight G) :
+    localWeight ↥H.toSubgroup ≤ localWeight G ∧
+      quotientLocalWeight (G := G) H.toSubgroup ≤ localWeight G := by
   classical
   let : CompactSpace ↥H.toSubgroup := by
     simpa using H.isClosed.isClosedEmbedding_subtypeVal.compactSpace
   let : IsClosed (H.toSubgroup : Set G) := H.isClosed
   let : TotallyDisconnectedSpace (G ⧸ H.toSubgroup) :=
     ProCGroups.totallyDisconnectedSpace_quotient_closedNormal H.toSubgroup H.isClosed
-  rcases exists_openNormalNeighborhoodBasisAtOne_cardinal_le_localWeight
-      (G := G) with ⟨ιG, WG, hWGbasis, hWGcard⟩
   have hHle : localWeight ↥H.toSubgroup ≤ localWeight G := by
     let WH : ιG → OpenNormalSubgroup ↥H.toSubgroup := fun i =>
-      OpenNormalSubgroup.comap H.toSubgroup.subtype continuous_subtype_val (WG i)
+      OpenNormalSubgroup.comap H.toSubgroup.subtype continuous_subtypeVal (WG i)
     have hWHbasis :
         IsNeighborhoodBasisAt (X := ↥H.toSubgroup) (1 : ↥H.toSubgroup)
           (Set.range fun i : ιG => (((WH i : Subgroup ↥H.toSubgroup) : Set ↥H.toSubgroup))) := by
@@ -230,7 +229,7 @@ theorem localWeight_split_over_closedNormalSubgroup
         constructor
         · change IsOpen (((↑) : H.toSubgroup → G) ⁻¹' (((WG i : Subgroup G) : Set G)))
           simpa using
-            (openNormalSubgroup_isOpen (G := G) (WG i)).preimage continuous_subtype_val
+            (openNormalSubgroup_isOpen (G := G) (WG i)).preimage continuous_subtypeVal
         · exact (WH i).one_mem'
       · intro U hUopen hUone
         rcases isOpen_induced_iff.mp hUopen with ⟨O, hOopen, hOeq⟩
@@ -271,28 +270,32 @@ theorem localWeight_split_over_closedNormalSubgroup
         refine ⟨q '' (((WG i : Subgroup G) : Set G)), ⟨i, rfl⟩, ?_⟩
         rintro _ ⟨g, hg, rfl⟩
         exact hVsub hg
-    let chooseIdx : { U : Set (G ⧸ H.toSubgroup) // U ∈ BQ } → ιG :=
-      fun U => Classical.choose U.2
-    have hchoose :
-        ∀ U : { U : Set (G ⧸ H.toSubgroup) // U ∈ BQ },
-          q '' (((WG (chooseIdx U) : Subgroup G) : Set G)) = U.1 := by
-      intro U
-      exact Classical.choose_spec U.2
-    have hchoose_inj : Function.Injective chooseIdx := by
-      intro U₁ U₂ hEq
-      apply Subtype.ext
-      calc
-        U₁.1 = q '' (((WG (chooseIdx U₁) : Subgroup G) : Set G)) := (hchoose U₁).symm
-        _ = q '' (((WG (chooseIdx U₂) : Subgroup G) : Set G)) := by simp only [hEq,
-            OpenSubgroup.coe_toSubgroup]
-        _ = U₂.1 := hchoose U₂
     have hBQcard : familyCardinal (X := G ⧸ H.toSubgroup) BQ ≤ Cardinal.mk ιG := by
       unfold familyCardinal
-      exact Cardinal.mk_le_of_injective (f := chooseIdx) hchoose_inj
+      exact Cardinal.mk_range_le
     simpa [localWeight, quotientLocalWeight] using
       (localWeightAt_le_familyCardinal_of_basis
         (X := G ⧸ H.toSubgroup) (x := (1 : G ⧸ H.toSubgroup)) hBQbasis).trans
         (hBQcard.trans hWGcard)
+  exact ⟨hHle, hQle⟩
+
+/-- 6.5(d). Weight splitting formula over a closed normal subgroup. -/
+theorem localWeight_split_over_closedNormalSubgroup
+    (G : Type u) [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+    [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G]
+    (H : ClosedNormalSubgroupData G)
+    (hInf : Infinite ↥H.toSubgroup ∨ Infinite (G ⧸ H.toSubgroup)) :
+    localWeight G =
+      localWeight ↥H.toSubgroup + quotientLocalWeight (G := G) H.toSubgroup := by
+  classical
+  let : CompactSpace ↥H.toSubgroup := by
+    simpa using H.isClosed.isClosedEmbedding_subtypeVal.compactSpace
+  let : IsClosed (H.toSubgroup : Set G) := H.isClosed
+  let : TotallyDisconnectedSpace (G ⧸ H.toSubgroup) :=
+    ProCGroups.totallyDisconnectedSpace_quotient_closedNormal H.toSubgroup H.isClosed
+  rcases exists_openNormalNeighborhoodBasisAtOne_cardinal_le_localWeight
+      (G := G) with ⟨ιG, WG, hWGbasis, hWGcard⟩
+  obtain ⟨hHle, hQle⟩ := localWeight_subgroup_quotient_le G H WG hWGbasis hWGcard
   rcases exists_openNormalNeighborhoodBasisAtOne_cardinal_le_localWeight
       (G := ↥H.toSubgroup) with ⟨ιH, KH, hKHbasis, hKHcard⟩
   rcases exists_openNormalNeighborhoodBasisAtOne_cardinal_le_localWeight
@@ -355,7 +358,7 @@ theorem localWeight_split_over_closedNormalSubgroup
       rcases hNrange with ⟨n, rfl⟩
       have hHNopen :
           IsOpen (((↑) : H.toSubgroup → G) ⁻¹' (((WG n : Subgroup G) : Set G))) := by
-        simpa using (openNormalSubgroup_isOpen (G := G) (WG n)).preimage continuous_subtype_val
+        simpa using (openNormalSubgroup_isOpen (G := G) (WG n)).preimage continuous_subtypeVal
       have hHNone :
           (1 : H.toSubgroup) ∈
             ((↑) : H.toSubgroup → G) ⁻¹' (((WG n : Subgroup G) : Set G)) := by
@@ -402,26 +405,9 @@ theorem localWeight_split_over_closedNormalSubgroup
         rw [hxeq]
         exact (WG n).mul_mem hyN hyxN
       exact hNsubU hxN
-  let chooseIdx : { U : Set G // U ∈ B } → ιH × ιQ :=
-    fun U => Classical.choose U.2
-  have hchoose :
-      ∀ U : { U : Set G // U ∈ B },
-        VH (chooseIdx U).1 ∩ (((PH (chooseIdx U).2 : Subgroup G) : Set G)) = U.1 := by
-    intro U
-    exact Classical.choose_spec U.2
-  have hchoose_inj : Function.Injective chooseIdx := by
-    intro U₁ U₂ hEq
-    apply Subtype.ext
-    calc
-      U₁.1 = VH (chooseIdx U₁).1 ∩ (((PH (chooseIdx U₁).2 : Subgroup G) : Set G)) :=
-        (hchoose U₁).symm
-      _ = VH (chooseIdx U₂).1 ∩ (((PH (chooseIdx U₂).2 : Subgroup G) : Set G)) := by
-        simp only [hEq, OpenSubgroup.coe_toSubgroup]
-      _ = U₂.1 := hchoose U₂
-  have hBcard :
-      familyCardinal (X := G) B ≤ Cardinal.mk (ιH × ιQ) := by
+  have hBcard : familyCardinal (X := G) B ≤ Cardinal.mk (ιH × ιQ) := by
     unfold familyCardinal
-    exact Cardinal.mk_le_of_injective (f := chooseIdx) hchoose_inj
+    exact Cardinal.mk_range_le
   have hProdLe :
       Cardinal.mk (ιH × ιQ) ≤
         localWeight ↥H.toSubgroup + quotientLocalWeight (G := G) H.toSubgroup := by
@@ -542,22 +528,13 @@ theorem build_transfiniteClosedNormalSeries_of_localWeight_le
     exact Cardinal.lift_mk_le'.mp hWcardLift
   let e : ι ↪ Set.Iio μ := Classical.choice hEmb
   let σ : Set.Iio μ → ι := Function.invFun e
-  have hσ : ∀ i : ι, σ (e i) = i := by
-    intro i
-    exact Function.leftInverse_invFun e.injective i
+  have hσ : Function.Surjective σ := Function.invFun_surjective e.injective
   let Wμ : Set.Iio μ → OpenNormalSubgroup G := fun a => W (σ a)
-  have hWμC : ∀ a : Set.Iio μ, C (G ⧸ (Wμ a : Subgroup G)) := by
-    intro a
-    exact hWC (σ a)
+  have hWμC : ∀ a : Set.Iio μ, C (G ⧸ (Wμ a : Subgroup G)) := fun a => hWC (σ a)
   let B : Set (Set G) := Set.range fun i : ι => (((W i : Subgroup G) : Set G))
   let Bμ : Set (Set G) := Set.range fun a : Set.Iio μ => (((Wμ a : Subgroup G) : Set G))
-  have hBμeq : Bμ = B := by
-    ext U
-    constructor
-    · rintro ⟨a, rfl⟩
-      exact ⟨σ a, rfl⟩
-    · rintro ⟨i, rfl⟩
-      exact ⟨e i, by simp only [hσ i, OpenSubgroup.coe_toSubgroup, Wμ]⟩
+  have hBμeq : Bμ = B :=
+    hσ.range_comp (fun i : ι => (((W i : Subgroup G) : Set G)))
   have hWμbasis : IsNeighborhoodBasisAt (X := G) (1 : G) Bμ := by
     simpa [Bμ, B, hBμeq] using hWbasis
   have hWμbot : iInf (fun a : Set.Iio μ => (Wμ a : Subgroup G)) = (⊥ : Subgroup G) := by
@@ -565,14 +542,14 @@ theorem build_transfiniteClosedNormalSeries_of_localWeight_le
       iInf_eq_bot_of_openNormalNeighborhoodBasisAtOne (G := G) Wμ hWμbasis
   let seriesSub : Ordinal → Subgroup G := fun lam =>
     if hlam : lam ≤ μ then
-      iInf (fun a : Set.Iio lam => (Wμ ⟨a.1, lt_of_lt_of_le a.2 hlam⟩ : Subgroup G))
+      iInf (fun a : Set.Iio lam => (Wμ ⟨a.val, lt_of_lt_of_le a.property hlam⟩ : Subgroup G))
     else ⊥
   have hseriesClosed : ∀ lam : Ordinal, IsClosed (seriesSub lam : Set G) := by
     intro lam
     by_cases hlam : lam ≤ μ
     · simpa [seriesSub, hlam] using
         isClosed_iInter (fun a : Set.Iio lam =>
-          openNormalSubgroup_isClosed (G := G) (Wμ ⟨a.1, lt_of_lt_of_le a.2 hlam⟩))
+          openNormalSubgroup_isClosed (G := G) (Wμ ⟨a.val, lt_of_lt_of_le a.property hlam⟩))
     · dsimp [seriesSub]
       rw [dite_eq_right hlam]
       simp only [Subgroup.coe_bot, finite_singleton, Finite.isClosed]
@@ -582,10 +559,11 @@ theorem build_transfiniteClosedNormalSeries_of_localWeight_le
     · simpa [seriesSub, hlam] using
         (show
           (iInf (fun a : Set.Iio lam =>
-            (Wμ ⟨a.1, lt_of_lt_of_le a.2 hlam⟩ : Subgroup G))).Normal from
+            (Wμ ⟨a.val, lt_of_lt_of_le a.property hlam⟩ : Subgroup G))).Normal from
           Subgroup.normal_iInf_normal fun a : Set.Iio lam =>
-            (show (Wμ ⟨a.1, lt_of_lt_of_le a.2 hlam⟩ : Subgroup G).Normal from inferInstance))
-    · simp [seriesSub, hlam]
+            (show (Wμ ⟨a.val, lt_of_lt_of_le a.property hlam⟩ : Subgroup G).Normal from
+              inferInstance))
+    · simp only [hlam, ↓reduceDIte, Subgroup.normal_bot, seriesSub]
   let seriesData : Ordinal → ClosedNormalSubgroupData G := fun lam =>
     { toSubgroup := seriesSub lam
       isClosed' := hseriesClosed lam
@@ -605,12 +583,12 @@ theorem build_transfiniteClosedNormalSeries_of_localWeight_le
   · intro lam ν hlam hν x hx
     have hlamμ : lam ≤ μ := hlam.trans hν
     have hxall :
-        ∀ a : Set.Iio ν, x ∈ (Wμ ⟨a.1, lt_of_lt_of_le a.2 hν⟩ : Subgroup G) := by
+        ∀ a : Set.Iio ν, x ∈ (Wμ ⟨a.val, lt_of_lt_of_le a.property hν⟩ : Subgroup G) := by
       simpa [seriesData, seriesSub, hν, Subgroup.mem_iInf] using hx
     have hrestrict :
-        ∀ a : Set.Iio lam, x ∈ (Wμ ⟨a.1, lt_of_lt_of_le a.2 hlamμ⟩ : Subgroup G) := by
+        ∀ a : Set.Iio lam, x ∈ (Wμ ⟨a.val, lt_of_lt_of_le a.property hlamμ⟩ : Subgroup G) := by
       intro a
-      exact hxall ⟨a.1, lt_of_lt_of_le a.2 hlam⟩
+      exact hxall ⟨a.val, lt_of_lt_of_le a.property hlam⟩
     simpa [seriesData, seriesSub, hlamμ, Subgroup.mem_iInf] using hrestrict
   · intro lam hlam
     let H : ClosedNormalSubgroupData G := seriesData lam
@@ -626,7 +604,7 @@ theorem build_transfiniteClosedNormalSeries_of_localWeight_le
       ext y
       constructor
       · rintro ⟨x, rfl⟩
-        exact ⟨x, x.2, rfl⟩
+        exact ⟨x, x.property, rfl⟩
       · rintro ⟨x, hx, rfl⟩
         exact ⟨⟨x, hx⟩, rfl⟩
     let : L.Normal := by
@@ -634,46 +612,47 @@ theorem build_transfiniteClosedNormalSeries_of_localWeight_le
       exact Subgroup.Normal.map H.normal' (QuotientGroup.mk' (U : Subgroup G))
         (QuotientGroup.mk'_surjective (U : Subgroup G))
     have hKmem :
-        ∀ {x : H.toSubgroup}, x.1 ∈ K.toSubgroup ↔ x.1 ∈ (U : Subgroup G) := by
+        ∀ {x : H.toSubgroup}, x.val ∈ K.toSubgroup ↔ x.val ∈ (U : Subgroup G) := by
       intro x
       constructor
       · intro hxK
         have hxall :
             ∀ a : Set.Iio (succ lam),
-              x.1 ∈ (Wμ ⟨a.1, lt_of_lt_of_le a.2 hsuccle⟩ : Subgroup G) := by
-          change x.1 ∈ seriesSub (succ lam) at hxK
+              x.val ∈ (Wμ ⟨a.val, lt_of_lt_of_le a.property hsuccle⟩ : Subgroup G) := by
+          change x.val ∈ seriesSub (succ lam) at hxK
           simp only [seriesSub, dite_eq_left hsuccle, Subgroup.mem_iInf] at hxK
           exact hxK
         simpa [U] using hxall ⟨lam, show lam ∈ Set.Iio (succ lam) from lt_succ lam⟩
       · intro hxU
-        have hxH : x.1 ∈ H.toSubgroup := x.2
+        have hxH : x.val ∈ H.toSubgroup := x.property
         have hxHall :
             ∀ a : Set.Iio lam,
-              x.1 ∈ (Wμ ⟨a.1, lt_of_lt_of_le a.2 hlamle⟩ : Subgroup G) := by
+              x.val ∈ (Wμ ⟨a.val, lt_of_lt_of_le a.property hlamle⟩ : Subgroup G) := by
           simpa [H, seriesData, seriesSub, hlamle, Subgroup.mem_iInf] using hxH
         have hxKall :
             ∀ a : Set.Iio (succ lam),
-              x.1 ∈ (Wμ ⟨a.1, lt_of_lt_of_le a.2 hsuccle⟩ : Subgroup G) := by
+              x.val ∈ (Wμ ⟨a.val, lt_of_lt_of_le a.property hsuccle⟩ : Subgroup G) := by
             intro a
-            rcases eq_or_lt_of_le (lt_succ_iff.mp (show a.1 < succ lam from a.2)) with haEq | ha
+            rcases eq_or_lt_of_le (lt_succ_iff.mp
+              (show a.val < succ lam from a.property)) with haEq | ha
             · simpa [U, haEq] using hxU
-            · exact hxHall ⟨a.1, show a.1 ∈ Set.Iio lam from ha⟩
-        change x.1 ∈ seriesSub (succ lam)
+            · exact hxHall ⟨a.val, show a.val ∈ Set.Iio lam from ha⟩
+        change x.val ∈ seriesSub (succ lam)
         simp only [seriesSub, dite_eq_left hsuccle, Subgroup.mem_iInf]
         exact hxKall
     have hKerEq : K.toSubgroup.subgroupOf H.toSubgroup = φ.ker := by
       ext x
       constructor
       · intro hx
-        have hxU : x.1 ∈ (U : Subgroup G) := by
+        have hxU : x.val ∈ (U : Subgroup G) := by
           exact hKmem.1 (by simpa [Subgroup.mem_subgroupOf] using hx)
         simpa [MonoidHom.mem_ker, φ] using
-          (QuotientGroup.eq_one_iff (N := (U : Subgroup G)) x.1).2 hxU
+          (QuotientGroup.eq_one_iff (N := (U : Subgroup G)) x.val).2 hxU
       · intro hx
-        have hxU : x.1 ∈ (U : Subgroup G) := by
-          exact (QuotientGroup.eq_one_iff (N := (U : Subgroup G)) x.1).1
+        have hxU : x.val ∈ (U : Subgroup G) := by
+          exact (QuotientGroup.eq_one_iff (N := (U : Subgroup G)) x.val).1
             (by simpa [MonoidHom.mem_ker, φ] using hx)
-        have hxK : x.1 ∈ K.toSubgroup := hKmem.2 hxU
+        have hxK : x.val ∈ K.toSubgroup := hKmem.2 hxU
         simpa [Subgroup.mem_subgroupOf] using hxK
     have hL : C L := hNorm L (hWμC ⟨lam, hlam⟩)
     have hStep : C (H.toSubgroup ⧸ K.toSubgroup.subgroupOf H.toSubgroup) := by
@@ -689,34 +668,34 @@ theorem build_transfiniteClosedNormalSeries_of_localWeight_le
     constructor
     · intro hx
       have hxall :
-          ∀ a : Set.Iio lam, x ∈ (Wμ ⟨a.1, lt_of_lt_of_le a.2 hlam⟩ : Subgroup G) := by
+          ∀ a : Set.Iio lam, x ∈ (Wμ ⟨a.val, lt_of_lt_of_le a.property hlam⟩ : Subgroup G) := by
         simpa [seriesData, seriesSub, hlam, Subgroup.mem_iInf] using hx
-      have hxseries : ∀ ν : Set.Iio lam, x ∈ (seriesData ν.1).toSubgroup := by
+      have hxseries : ∀ ν : Set.Iio lam, x ∈ (seriesData ν.val).toSubgroup := by
         intro ν
-        have hνμ : ν.1 ≤ μ := ν.2.le.trans hlam
+        have hνμ : ν.val ≤ μ := ν.property.le.trans hlam
         have hrestrict :
-            ∀ a : Set.Iio ν.1,
-              x ∈ (Wμ ⟨a.1, lt_of_lt_of_le a.2 hνμ⟩ : Subgroup G) := by
+            ∀ a : Set.Iio ν.val,
+              x ∈ (Wμ ⟨a.val, lt_of_lt_of_le a.property hνμ⟩ : Subgroup G) := by
           intro a
-          exact hxall ⟨a.1, show a.1 < lam from lt_of_lt_of_le a.2 ν.2.le⟩
+          exact hxall ⟨a.val, show a.val < lam from lt_of_lt_of_le a.property ν.property.le⟩
         simpa [seriesData, seriesSub, hνμ, Subgroup.mem_iInf] using hrestrict
       simpa [Subgroup.mem_iInf] using hxseries
     · intro hx
-      have hxseries : ∀ ν : Set.Iio lam, x ∈ (seriesData ν.1).toSubgroup := by
+      have hxseries : ∀ ν : Set.Iio lam, x ∈ (seriesData ν.val).toSubgroup := by
         simpa [Subgroup.mem_iInf] using hx
       have hxall :
-          ∀ a : Set.Iio lam, x ∈ (Wμ ⟨a.1, lt_of_lt_of_le a.2 hlam⟩ : Subgroup G) := by
+          ∀ a : Set.Iio lam, x ∈ (Wμ ⟨a.val, lt_of_lt_of_le a.property hlam⟩ : Subgroup G) := by
         intro a
-        have hs : succ a.1 < lam := hLimit.succ_lt a.2
-        have hsμ : succ a.1 ≤ μ := hs.le.trans hlam
-        have hxin : x ∈ (seriesData (succ a.1)).toSubgroup := hxseries ⟨succ a.1, hs⟩
+        have hs : succ a.val < lam := hLimit.succ_lt a.property
+        have hsμ : succ a.val ≤ μ := hs.le.trans hlam
+        have hxin : x ∈ (seriesData (succ a.val)).toSubgroup := hxseries ⟨succ a.val, hs⟩
         have hxsucc :
-            ∀ b : Set.Iio (succ a.1),
-              x ∈ (Wμ ⟨b.1, lt_of_lt_of_le b.2 hsμ⟩ : Subgroup G) := by
-          change x ∈ seriesSub (succ a.1) at hxin
+            ∀ b : Set.Iio (succ a.val),
+              x ∈ (Wμ ⟨b.val, lt_of_lt_of_le b.property hsμ⟩ : Subgroup G) := by
+          change x ∈ seriesSub (succ a.val) at hxin
           simp only [seriesSub, dite_eq_left hsμ, Subgroup.mem_iInf] at hxin
           exact hxin
-        simpa using hxsucc ⟨a.1, show a.1 ∈ Set.Iio (succ a.1) from lt_succ a.1⟩
+        simpa using hxsucc ⟨a.val, show a.val ∈ Set.Iio (succ a.val) from lt_succ a.val⟩
       simpa [seriesData, seriesSub, hlam, Subgroup.mem_iInf] using hxall
 
 end ProCGroups.LocalWeight

@@ -49,7 +49,7 @@ downstream files activate it once per section. -/
     Module (ZMod p) (ContinuousH1ZMod (p := p) (G := G)) :=
   AddCommGroup.zmodModule fun f => by
     ext g
-    rw [ContinuousAddMonoidHom.nsmul_apply]
+    rw [smul_apply]
     change p • f g = 0
     rw [nsmul_eq_mul, ZMod.natCast_self, zero_mul]
 

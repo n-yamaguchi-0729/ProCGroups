@@ -1,7 +1,7 @@
 module
 
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -68,8 +68,8 @@ theorem isMulTorsionFree_abelianProSigmaQuotient (sigma : Set ℕ)
     (TopologicalAbelianization.congr e).symm.isMulTorsionFree
   let : IsMulTorsionFree (AbelianProSigmaQuotient sigma (D : Subgroup G)) :=
     isMulTorsionFree_abelianProSigmaQuotient_closedSubgroup sigma D hD
-  let f := AbelianProSigmaQuotient.map sigma (e.symm : G →ₜ* (D : Subgroup G))
-  let g := AbelianProSigmaQuotient.map sigma (e : (D : Subgroup G) →ₜ* G)
+  let f := AbelianProSigmaQuotient.map sigma (ContinuousMonoidHom.ofClass e.symm)
+  let g := AbelianProSigmaQuotient.map sigma (ContinuousMonoidHom.ofClass e)
   have hfg : Function.LeftInverse g f := by
     intro a
     obtain ⟨x, rfl⟩ := AbelianProSigmaQuotient.surjective_mk sigma G a

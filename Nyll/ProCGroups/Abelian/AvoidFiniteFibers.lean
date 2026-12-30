@@ -27,8 +27,8 @@ private theorem card_filter_eq_le_card_ker {A B : Type*} [Group A] [Fintype A] [
   by_cases hs : s.Nonempty
   · obtain ⟨x, hx⟩ := hs
     have hx' : f x = b := (Finset.mem_filter.mp hx).2
-    let e : {a // a ∈ s} → f.ker := fun a => ⟨a.1 / x, by
-      have ha : f a.1 = b := (Finset.mem_filter.mp a.2).2
+    let e : {a // a ∈ s} → f.ker := fun a => ⟨a.val / x, by
+      have ha : f a.val = b := (Finset.mem_filter.mp a.property).2
       rw [MonoidHom.mem_ker, map_div, ha, hx', div_self']⟩
     have he : Function.Injective e := by
       intro a c h

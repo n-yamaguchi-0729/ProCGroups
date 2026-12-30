@@ -56,11 +56,11 @@ theorem quotient_openNormalSubgroup
 theorem quotient_openNormalSubgroupInClass
     (hquot : FiniteGroupClass.QuotientClosed C)
     (U : OpenNormalSubgroupInClass C G) :
-    HasOpenNormalBasisInClass C (G ⧸ (U.1 : Subgroup G)) :=
+    HasOpenNormalBasisInClass C (G ⧸ (U.val : Subgroup G)) :=
   by
-    let : Finite (G ⧸ (U.1 : Subgroup G)) := C.finite U.2
+    let : Finite (G ⧸ (U.val : Subgroup G)) := C.finite U.property
     exact HasOpenNormalBasisInClass.of_finite_discrete (C := C)
-      (G := G ⧸ (U.1 : Subgroup G)) hquot U.2
+      (G := G ⧸ (U.val : Subgroup G)) hquot U.property
 
 -- Product permanence for pro-`C` groups reduces an open normal subgroup of a product to a finite
 -- product of open normal subgroups, then uses formation closure for the resulting finite quotient.
@@ -80,29 +80,24 @@ theorem pi {α : Type u} {β : α → Type u}
     exact U.toOpenSubgroup.isOpen'.mem_nhds U.one_mem'
   rcases mem_nhds_iff.mp hUnhds with ⟨W, hWU, hWopen, h1W⟩
   rcases (isOpen_pi_iff.mp hWopen) (1 : G) h1W with ⟨J, WJ, hJ1, hJ2⟩
-  let V : ∀ j : J, OpenNormalSubgroup (β j) := fun j =>
-    Classical.choose <|
-      hβ j (WJ j) (hJ1 j j.property).1 (hJ1 j j.property).2
-  have hVsub : ∀ j : J, ((V j : Subgroup (β j)) : Set (β j)) ⊆ WJ j := fun j =>
-    (Classical.choose_spec <|
-      hβ j (WJ j) (hJ1 j j.property).1 (hJ1 j j.property).2).1
-  have hVquot : ∀ j : J, C (β j ⧸ (V j : Subgroup (β j))) := fun j =>
-    (Classical.choose_spec <|
-      hβ j (WJ j) (hJ1 j j.property).1 (hJ1 j j.property).2).2
+  obtain ⟨V, hV⟩ := Classical.axiomOfChoice (fun j : J =>
+    hβ j (WJ j) (hJ1 j j.property).1 (hJ1 j j.property).2)
+  have hVsub (j : J) : ((V j : Subgroup (β j)) : Set (β j)) ⊆ WJ j := (hV j).1
+  have hVquot (j : J) : C (β j ⧸ (V j : Subgroup (β j))) := (hV j).2
   let M : Subgroup G :=
     iInf fun j : J =>
       ((OpenNormalSubgroup.comap
-        ({ toFun := fun g : G => g j.1
+        ({ toFun := fun g : G => g j.val
            map_one' := rfl
-           map_mul' := by intro x y; rfl } : G →* β j.1)
-        (continuous_apply j.1) (V j) : OpenNormalSubgroup G) : Subgroup G)
+           map_mul' := by intro x y; rfl } : G →* β j.val)
+        (continuous_apply j.val) (V j) : OpenNormalSubgroup G) : Subgroup G)
   let : M.Normal := by
     exact Subgroup.normal_iInf_normal fun j : J =>
       (OpenNormalSubgroup.comap
-        ({ toFun := fun g : G => g j.1
+        ({ toFun := fun g : G => g j.val
            map_one' := rfl
-           map_mul' := by intro x y; rfl } : G →* β j.1)
-        (continuous_apply j.1) (V j)).isNormal'
+           map_mul' := by intro x y; rfl } : G →* β j.val)
+        (continuous_apply j.val) (V j)).isNormal'
   have hMU : M ≤ (U : Subgroup G) := by
     intro x hx
     apply hWU
@@ -125,10 +120,10 @@ theorem pi {α : Type u} {β : α → Type u}
     have hψsurj : ∀ j : J, Function.Surjective fun x : φ.range => ψ x j := by
       intro j y
       rcases QuotientGroup.mk'_surjective (V j : Subgroup (β j)) y with ⟨xj, rfl⟩
-      let g : G := Function.update 1 j.1 xj
+      let g : G := Function.update 1 j.val xj
       refine ⟨⟨φ g, ⟨g, rfl⟩⟩, ?_⟩
       change
-        QuotientGroup.mk' (V j : Subgroup (β j)) (g j.1) =
+        QuotientGroup.mk' (V j : Subgroup (β j)) (g j.val) =
           QuotientGroup.mk' (V j : Subgroup (β j)) xj
       simp only [g, Function.update_self]
     exact hForm.finiteSubdirectProductClosed ψ hψinj hψsurj hVquot
@@ -136,30 +131,30 @@ theorem pi {α : Type u} {β : α → Type u}
     ext x
     constructor
     · intro hx
-      have hxM : ∀ j : J, x j.1 ∈ (V j : Subgroup (β j)) := by
+      have hxM : ∀ j : J, x j.val ∈ (V j : Subgroup (β j)) := by
         have hxall := hx
         simp only [M, Subgroup.mem_iInf] at hxall
         intro j
         have hxj := hxall j
-        change x j.1 ∈ (V j : Subgroup (β j)) at hxj
+        change x j.val ∈ (V j : Subgroup (β j)) at hxj
         exact hxj
-      change (fun j : J => QuotientGroup.mk' (V j : Subgroup (β j)) (x j.1)) = 1
+      change (fun j : J => QuotientGroup.mk' (V j : Subgroup (β j)) (x j.val)) = 1
       funext j
-      exact (QuotientGroup.eq_one_iff (N := (V j : Subgroup (β j))) (x j.1)).2 (hxM j)
+      exact (QuotientGroup.eq_one_iff (N := (V j : Subgroup (β j))) (x j.val)).2 (hxM j)
     · intro hx
       have hx' := (MonoidHom.mem_ker.mp hx)
       have hxker :
-          (fun j : J => QuotientGroup.mk' (V j : Subgroup (β j)) (x j.1)) = 1 := by
+          (fun j : J => QuotientGroup.mk' (V j : Subgroup (β j)) (x j.val)) = 1 := by
         change
-          (fun j : J => QuotientGroup.mk' (V j : Subgroup (β j)) (x j.1)) = 1 at hx'
+          (fun j : J => QuotientGroup.mk' (V j : Subgroup (β j)) (x j.val)) = 1 at hx'
         exact hx'
-      have hxM : ∀ j : J, x j.1 ∈ (V j : Subgroup (β j)) := by
+      have hxM : ∀ j : J, x j.val ∈ (V j : Subgroup (β j)) := by
         intro j
-        exact (QuotientGroup.eq_one_iff (N := (V j : Subgroup (β j))) (x j.1)).1
+        exact (QuotientGroup.eq_one_iff (N := (V j : Subgroup (β j))) (x j.val)).1
           (congrArg (fun f : (j : J) → β j ⧸ (V j : Subgroup (β j)) => f j) hxker)
       simp only [M, Subgroup.mem_iInf]
       intro j
-      change x j.1 ∈ (V j : Subgroup (β j))
+      change x j.val ∈ (V j : Subgroup (β j))
       exact hxM j
   have hQuotM : C (G ⧸ M) := by
     let e1 : G ⧸ M ≃* G ⧸ φ.ker :=

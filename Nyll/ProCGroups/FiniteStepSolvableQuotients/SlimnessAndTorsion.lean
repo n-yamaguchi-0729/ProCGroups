@@ -164,12 +164,12 @@ theorem exists_openSubgroup_nontrivial_topologicalAbelianizationImage
   have : CompactSpace ↥(T : Subgroup G) := by
     exact
       (show IsClosed (((T : Subgroup G) : Set G)) from
-          T.2).isClosedEmbedding_subtypeVal.compactSpace
+          T.isClosed').isClosedEmbedding_subtypeVal.compactSpace
   let C : Subgroup ↥(T : Subgroup G) :=
     Subgroup.closedCommutator (T : Subgroup G)
   let : C.Normal := by dsimp [C]; infer_instance
   have hCclosed : IsClosed (C : Set ↥(T : Subgroup G)) := by
-    simp [C]
+    simp only [Subgroup.topologicalClosure_coe, isClosed_closure, C]
   let : CompactSpace A := by
     simpa [A, C] using
       (inferInstance : CompactSpace (↥(T : Subgroup G) ⧸ C))
@@ -208,13 +208,14 @@ theorem exists_openSubgroup_nontrivial_topologicalAbelianizationImage
       (show (V : Subgroup G) ≤ Hsub from le_sup_right)
   let H : OpenSubgroup G := ⟨Hsub, hHOpen⟩
   let ι : ↥(T : Subgroup G) →* ↥(H : Subgroup G) :=
-    { toFun := fun y => ⟨y.1, (show (T : Subgroup G) ≤ (H : Subgroup G) from le_sup_left) y.2⟩
+    { toFun := fun y => ⟨y.val,
+      (show (T : Subgroup G) ≤ (H : Subgroup G) from le_sup_left) y.property⟩
       map_one' := by ext; simp only [OneMemClass.coe_one, H, Hsub]
       map_mul' := by intro y z; ext; rfl }
   let qT : ↥(T : Subgroup G) →* A ⧸ (Uab : Subgroup A) :=
     qA.comp (TopologicalAbelianization.mk ↥(T : Subgroup G))
   let VT : OpenNormalSubgroup ↥(T : Subgroup G) :=
-    OpenNormalSubgroup.comap ((T : Subgroup G).subtype) continuous_subtype_val V
+    OpenNormalSubgroup.comap ((T : Subgroup G).subtype) continuous_subtypeVal V
   have hVTker : (VT : Subgroup ↥(T : Subgroup G)) ≤ qT.ker := by
     exact
       (show (VT : Subgroup ↥(T : Subgroup G)) ≤ (N0 : Subgroup ↥(T : Subgroup G)) from hVT).trans
@@ -222,7 +223,7 @@ theorem exists_openSubgroup_nontrivial_topologicalAbelianizationImage
   let L : Subgroup (G ⧸ (V : Subgroup G)) :=
     Subgroup.map (QuotientGroup.mk' (V : Subgroup G)) (T : Subgroup G)
   let ψ : ↥(T : Subgroup G) →* L :=
-    { toFun := fun y => ⟨QuotientGroup.mk' (V : Subgroup G) y.1, ⟨y.1, y.2, rfl⟩⟩
+    { toFun := fun y => ⟨QuotientGroup.mk' (V : Subgroup G) y.val, ⟨y.val, y.property, rfl⟩⟩
       map_one' := by ext; rfl
       map_mul' := by intro y z; ext; rfl }
   have hψSurj : Function.Surjective ψ := by
@@ -235,9 +236,9 @@ theorem exists_openSubgroup_nontrivial_topologicalAbelianizationImage
     constructor
     · intro hy
       apply Subtype.ext
-      exact (QuotientGroup.eq_one_iff (N := (V : Subgroup G)) y.1).2 hy
+      exact (QuotientGroup.eq_one_iff (N := (V : Subgroup G)) y.val).2 hy
     · intro hy
-      exact (QuotientGroup.eq_one_iff (N := (V : Subgroup G)) y.1).1 <| congrArg Subtype.val hy
+      exact (QuotientGroup.eq_one_iff (N := (V : Subgroup G)) y.val).1 <| congrArg Subtype.val hy
   let qTquot : ↥(T : Subgroup G) ⧸ ψ.ker →* A ⧸ (Uab : Subgroup A) :=
     QuotientGroup.lift ψ.ker qT (by simpa [hψKer] using hVTker)
   let qL : L →* A ⧸ (Uab : Subgroup A) :=
@@ -248,10 +249,10 @@ theorem exists_openSubgroup_nontrivial_topologicalAbelianizationImage
         exact continuous_of_discreteTopology }
   let qHaux : ↥(H : Subgroup G) →* L :=
     { toFun := fun y =>
-        ⟨QuotientGroup.mk' (V : Subgroup G) y.1, by
+        ⟨QuotientGroup.mk' (V : Subgroup G) y.val, by
           rcases
               (Subgroup.mem_sup_of_normal_right
-                (s := (T : Subgroup G)) (t := (V : Subgroup G)) (x := y.1)).1 y.2 with
+                (s := (T : Subgroup G)) (t := (V : Subgroup G)) (x := y.val)).1 y.property with
             ⟨t, htT, v, hvV, htv⟩
           refine ⟨t, htT, ?_⟩
           have hv1 : QuotientGroup.mk' (V : Subgroup G) v = 1 := by
@@ -263,7 +264,7 @@ theorem exists_openSubgroup_nontrivial_topologicalAbelianizationImage
             _ = QuotientGroup.mk' (V : Subgroup G) t *
                   QuotientGroup.mk' (V : Subgroup G) v := by rw [hv1]
             _ = QuotientGroup.mk' (V : Subgroup G) (t * v) := by rw [map_mul]
-            _ = QuotientGroup.mk' (V : Subgroup G) y.1 := by rw [htv]⟩
+            _ = QuotientGroup.mk' (V : Subgroup G) y.val := by rw [htv]⟩
       map_one' := by ext; rfl
       map_mul' := by intro y z; ext; rfl }
   let qH : ↥(H : Subgroup G) →ₜ* A ⧸ (Uab : Subgroup A) :=
@@ -274,9 +275,9 @@ theorem exists_openSubgroup_nontrivial_topologicalAbelianizationImage
             (by
               change Continuous
                 (fun y : ↥(H : Subgroup G) =>
-                  QuotientGroup.mk' (V : Subgroup G) y.1)
-              exact QuotientGroup.continuous_mk.comp continuous_subtype_val)
-            (fun y => (qHaux y).2)
+                  QuotientGroup.mk' (V : Subgroup G) y.val)
+              exact QuotientGroup.continuous_mk.comp continuous_subtypeVal)
+            (fun y => (qHaux y).property)
         exact qLcont.continuous_toFun.comp hqHaux }
   have hqH_on_T : ∀ y : ↥(T : Subgroup G), qH (ι y) = qT y := by
     intro y
@@ -288,21 +289,16 @@ theorem exists_openSubgroup_nontrivial_topologicalAbelianizationImage
     have hmk :
         (QuotientGroup.quotientKerEquivOfSurjective ψ hψSurj).symm (ψ y) =
           QuotientGroup.mk' ψ.ker y := by
-      rw [QuotientGroup.quotientKerEquivOfSurjective,
-        QuotientGroup.quotientKerEquivOfRightInverse_symm_apply]
-      apply QuotientGroup.eq.2
-      change ψ ((Exists.choose (Function.Surjective.hasRightInverse hψSurj) (ψ y))⁻¹ * y) = 1
-      simp only [map_mul, map_inv, Exists.choose_spec (Function.Surjective.hasRightInverse
-          hψSurj) (ψ y),
-  inv_mul_cancel]
+      apply ((QuotientGroup.quotientKerEquivOfSurjective ψ hψSurj).symm_apply_eq).mpr
+      rfl
     simp only [MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_comp, MonoidHom.coe_ofClass,
         Function.comp_apply, hmk,
   QuotientGroup.mk'_apply, QuotientGroup.lift_mk, qL, qTquot]
   let ιcont : ↥(T : Subgroup G) →ₜ* ↥(H : Subgroup G) :=
     { toMonoidHom := ι
       continuous_toFun := by
-        exact Continuous.subtype_mk continuous_subtype_val
-          (fun y => (show (T : Subgroup G) ≤ (H : Subgroup G) from le_sup_left) y.2) }
+        exact Continuous.subtype_mk continuous_subtypeVal
+          (fun y => (show (T : Subgroup G) ≤ (H : Subgroup G) from le_sup_left) y.property) }
   have hclosedBot :
       IsClosed (((⊥ : Subgroup (A ⧸ (Uab : Subgroup A))) : Set (A ⧸ (Uab : Subgroup A)))) := by
     change IsClosed ({(1 : A ⧸ (Uab : Subgroup A))} : Set (A ⧸ (Uab : Subgroup A)))
@@ -396,27 +392,27 @@ theorem isAbTorsionFree_closedSubgroup
   let eEq : ↥(N0 : Subgroup T) ≃ₜ*
       ↥(((N' : Subgroup G).subgroupOf (T : Subgroup G))) :=
     { toMulEquiv :=
-        { toFun := fun x => ⟨x.1, by
+        { toFun := fun x => ⟨x.val, by
             exact
               (ProCGroups.ProC.closedSubgroupOfOpenSubgroup_subgroupOf_eq
-                (G := G) T N0).symm ▸ x.2⟩
-          invFun := fun x => ⟨x.1, by
+                (G := G) T N0).symm ▸ x.property⟩
+          invFun := fun x => ⟨x.val, by
             exact
               (ProCGroups.ProC.closedSubgroupOfOpenSubgroup_subgroupOf_eq
-                (G := G) T N0) ▸ x.2⟩
+                (G := G) T N0) ▸ x.property⟩
           left_inv := by intro x; ext; rfl
           right_inv := by intro x; ext; rfl
           map_mul' := by intro x y; rfl }
       continuous_toFun := by
-        exact Continuous.subtype_mk continuous_subtype_val
+        exact Continuous.subtype_mk continuous_subtypeVal
           (fun x =>
             (ProCGroups.ProC.closedSubgroupOfOpenSubgroup_subgroupOf_eq
-              (G := G) T N0).symm ▸ x.2)
+              (G := G) T N0).symm ▸ x.property)
       continuous_invFun := by
-        exact Continuous.subtype_mk continuous_subtype_val
+        exact Continuous.subtype_mk continuous_subtypeVal
           (fun x =>
             (ProCGroups.ProC.closedSubgroupOfOpenSubgroup_subgroupOf_eq
-              (G := G) T N0) ▸ x.2) }
+              (G := G) T N0) ▸ x.property) }
   let eN : ↥(N0 : Subgroup T) ≃ₜ* ↥(N' : Subgroup G) :=
     eEq.trans (Subgroup.subgroupOfContinuousMulEquivOfLe hle)
   let eAb :
@@ -438,8 +434,7 @@ theorem isTorsionFreeGroup_of_isAbTorsionFree_of_closedCommSubgroup
     IsTorsionFreeGroup ↥K := by
   have hKab : IsAbTorsionFree ↥K := isAbTorsionFree_closedSubgroup (G := G) hG hKClosed
   let T : ClosedSubgroup G := ⟨K, hKClosed⟩
-  have : CompactSpace ↥K := by
-    exact hKClosed.isClosedEmbedding_subtypeVal.compactSpace
+  have : CompactSpace ↥K := hKClosed.isClosedEmbedding_subtypeVal.compactSpace
   let : IsMulTorsionFree ↥K :=
     isMulTorsionFree_of_isAbTorsionFree_isMulCommutative (G := ↥K) hKab
   exact isTorsionFreeGroup_of_isMulTorsionFree (G := ↥K)
@@ -516,7 +511,7 @@ theorem isTorsionFreeGroup_maxSolvQuot_of_isAbTorsionFree
                 ext x
                 constructor
                 · rintro ⟨y, -, rfl⟩
-                  exact y.2
+                  exact y.property
                 · intro hx
                   exact ⟨⟨x, hx⟩, by simp only [Subgroup.coe_top, Set.mem_univ], rfl⟩
               calc
@@ -539,7 +534,7 @@ theorem isTorsionFreeGroup_maxSolvQuot_of_isAbTorsionFree
             exact e.symm.isMulTorsionFree
           have hmapTF' : IsMulTorsionFree ↥(Subgroup.map (QuotientGroup.mk' D2) D1) := by
             let φ : D1 →* Subgroup.map (QuotientGroup.mk' D2) D1 :=
-              { toFun := fun x => ⟨QuotientGroup.mk' D2 x, ⟨x, x.2, rfl⟩⟩
+              { toFun := fun x => ⟨QuotientGroup.mk' D2 x, ⟨x, x.property, rfl⟩⟩
                 map_one' := by ext; rfl
                 map_mul' := by intro x y; ext; rfl }
             have hφSurj : Function.Surjective φ := by
@@ -568,8 +563,8 @@ theorem isTorsionFreeGroup_maxSolvQuot_of_isAbTorsionFree
                 (QuotientGroup.ker_map (N := D2) (M := D1) (f := MonoidHom.id G) (by
                   exact hD2_le_D1))
             let eKer : π.ker ≃* Subgroup.map (QuotientGroup.mk' D2) D1 :=
-              { toFun := fun x => ⟨x.1, by simpa [hker] using x.2⟩
-                invFun := fun x => ⟨x.1, by rw [hker]; exact x.2⟩
+              { toFun := fun x => ⟨x.val, by simpa [hker] using x.property⟩
+                invFun := fun x => ⟨x.val, by rw [hker]; exact x.property⟩
                 left_inv := by intro x; ext; rfl
                 right_inv := by intro x; ext; rfl
                 map_mul' := by intro x y; ext; rfl }
@@ -644,8 +639,8 @@ theorem isSlim_iff_openSubgroups_center_eq_bot
     have hacenter : (⟨a, haV⟩ : V) ∈ Subgroup.center ↥V := by
       rw [Subgroup.mem_center_iff]
       intro x
-      have hxcent : x.1 ∈ Subgroup.centralizer ({a} : Set G) := hVle x.2
-      have hxeq : x.1 * a = a * x.1 := by
+      have hxcent : x.val ∈ Subgroup.centralizer ({a} : Set G) := hVle x.property
+      have hxeq : x.val * a = a * x.val := by
         exact (Subgroup.mem_centralizer_iff.mp hxcent a (by simp only [Set.mem_singleton_iff])).symm
       ext
       exact hxeq
@@ -804,7 +799,7 @@ theorem centralizer_openSubgroup_le_of_torsionFree_and_inj_action_on_openNormalS
       (Q := Q) (K := K) hKClosed hKNormal hTF hFaithful (S := (H : Subgroup Q)) ?_
   intro U hKU
   let SU : OpenSubgroup ↥(U : Subgroup Q) :=
-    OpenSubgroup.comap ((U : Subgroup Q).subtype) continuous_subtype_val H
+    OpenSubgroup.comap ((U : Subgroup Q).subtype) continuous_subtypeVal H
   let A : Type u := TopologicalAbelianization ↥(U : Subgroup Q)
   let B : Subgroup A :=
     subgroupImageInTopologicalAbelianization (Q := Q) (S := (H : Subgroup Q)) U
@@ -885,7 +880,7 @@ noncomputable def topologicalAbelianizationInclusion
   TopologicalAbelianization.map
     { toMonoidHom := Subgroup.inclusion hST
       continuous_toFun := by
-        exact Continuous.subtype_mk continuous_subtype_val (fun x => hST x.2) }
+        exact Continuous.subtype_mk continuous_subtypeVal (fun x => hST x.property) }
 
 /--
 If the ambient inclusion into topological abelianization is trivial on a fixed point, then the
@@ -902,7 +897,7 @@ theorem fixedPoint_eq_one_of_openNormal_torsionFreeAb
     (ha :
       TopologicalAbelianization.map
         { toMonoidHom := (N : Subgroup G).subtype
-          continuous_toFun := continuous_subtype_val } a = 1) :
+          continuous_toFun := continuous_subtypeVal } a = 1) :
     a = 1 := by
   classical
   let : Fintype (G ⧸ (N : Subgroup G)) := Fintype.ofFinite _
@@ -912,7 +907,7 @@ theorem fixedPoint_eq_one_of_openNormal_torsionFreeAb
       openNormalTransferTopologicalAbelianization (G := G) N
         (TopologicalAbelianization.map
           { toMonoidHom := (N : Subgroup G).subtype
-            continuous_toFun := continuous_subtype_val } a) =
+            continuous_toFun := continuous_subtypeVal } a) =
         a ^ Nat.card (G ⧸ (N : Subgroup G)) := by
     simpa [Nat.card_eq_fintype_card] using hpow
   have hpow1 : a ^ Nat.card (G ⧸ (N : Subgroup G)) = 1 := by
@@ -921,7 +916,7 @@ theorem fixedPoint_eq_one_of_openNormal_torsionFreeAb
           openNormalTransferTopologicalAbelianization (G := G) N
             (TopologicalAbelianization.map
               { toMonoidHom := (N : Subgroup G).subtype
-                continuous_toFun := continuous_subtype_val } a) := by
+                continuous_toFun := continuous_subtypeVal } a) := by
               rw [hpow']
       _ = openNormalTransferTopologicalAbelianization (G := G) N 1 := by
             rw [ha]
@@ -951,8 +946,7 @@ theorem exists_openNormalSubgroup_nontrivial_topologicalAbelianizationInclusion
       topologicalAbelianizationInclusion hKH a ≠ 1 := by
   classical
   let T : ClosedSubgroup G := ⟨K, hKClosed⟩
-  have : CompactSpace ↥K := by
-    exact hKClosed.isClosedEmbedding_subtypeVal.compactSpace
+  have : CompactSpace ↥K := hKClosed.isClosedEmbedding_subtypeVal.compactSpace
   obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective
     (Subgroup.closedCommutator K) a
   let A := TopologicalAbelianization ↥K
@@ -960,14 +954,11 @@ theorem exists_openNormalSubgroup_nontrivial_topologicalAbelianizationInclusion
   let C : Subgroup ↥K := Subgroup.closedCommutator K
   let : C.Normal := by dsimp [C]; infer_instance
   have hCclosed : IsClosed (C : Set ↥K) := by
-    simp [C]
-  let : CompactSpace A := by
-    simpa [A, C] using (inferInstance : CompactSpace (↥K ⧸ C))
-  let : T2Space A := by
-    simpa [A, C] using (inferInstance : T2Space (↥K ⧸ C))
-  let : TotallyDisconnectedSpace A := by
-    simpa [A, C] using
-      (ProCGroups.totallyDisconnectedSpace_quotient_closedNormal C hCclosed)
+    simp only [Subgroup.topologicalClosure_coe, isClosed_closure, C]
+  let : CompactSpace A := inferInstanceAs (CompactSpace (↥K ⧸ C))
+  let : T2Space A := inferInstanceAs (T2Space (↥K ⧸ C))
+  let : TotallyDisconnectedSpace A :=
+    ProCGroups.totallyDisconnectedSpace_quotient_closedNormal C hCclosed
   obtain ⟨Uab, hxUab⟩ :=
     ProCGroups.ProC.exists_openNormalSubgroup_not_mem (G := A) hxne
   let qA : A →* A ⧸ (Uab : Subgroup A) := QuotientGroup.mk' (Uab : Subgroup A)
@@ -1002,13 +993,13 @@ theorem exists_openNormalSubgroup_nontrivial_topologicalAbelianizationInclusion
   let qT : ↥K →* A ⧸ (Uab : Subgroup A) :=
     qA.comp (TopologicalAbelianization.mk ↥K)
   let VK : OpenNormalSubgroup ↥K :=
-    OpenNormalSubgroup.comap (K.subtype) continuous_subtype_val V
+    OpenNormalSubgroup.comap (K.subtype) continuous_subtypeVal V
   have hVKker : (VK : Subgroup ↥K) ≤ qT.ker := by
     exact (show (VK : Subgroup ↥K) ≤ (N0 : Subgroup ↥K) from hVK).trans hN0ker
   let L : Subgroup (G ⧸ (V : Subgroup G)) :=
     Subgroup.map (QuotientGroup.mk' (V : Subgroup G)) K
   let ψ : ↥K →* L :=
-    { toFun := fun y => ⟨QuotientGroup.mk' (V : Subgroup G) y.1, ⟨y.1, y.2, rfl⟩⟩
+    { toFun := fun y => ⟨QuotientGroup.mk' (V : Subgroup G) y.val, ⟨y.val, y.property, rfl⟩⟩
       map_one' := by ext; rfl
       map_mul' := by intro y z; ext; rfl }
   have hψsurj : Function.Surjective ψ := by
@@ -1024,9 +1015,9 @@ theorem exists_openNormalSubgroup_nontrivial_topologicalAbelianizationInclusion
     · intro hy
       change ψ y = 1
       apply Subtype.ext
-      exact (QuotientGroup.eq_one_iff (N := (V : Subgroup G)) y.1).2 hy
+      exact (QuotientGroup.eq_one_iff (N := (V : Subgroup G)) y.val).2 hy
     · intro hy
-      exact (QuotientGroup.eq_one_iff (N := (V : Subgroup G)) y.1).1 <| congrArg Subtype.val hy
+      exact (QuotientGroup.eq_one_iff (N := (V : Subgroup G)) y.val).1 <| congrArg Subtype.val hy
   let qTquot : ↥K ⧸ ψ.ker →* A ⧸ (Uab : Subgroup A) :=
     QuotientGroup.lift ψ.ker qT (by simpa [hψker] using hVKker)
   let qL : L →* A ⧸ (Uab : Subgroup A) :=
@@ -1037,12 +1028,12 @@ theorem exists_openNormalSubgroup_nontrivial_topologicalAbelianizationInclusion
       continuous_toFun := continuous_of_discreteTopology }
   let qHaux : ↥(H : Subgroup G) →* L :=
     { toFun := fun y =>
-        ⟨QuotientGroup.mk' (V : Subgroup G) y.1, by
-          have hyHsub : y.1 ∈ Hsub := y.2
-          have hydecomp : ∃ t ∈ K, ∃ v ∈ (V : Subgroup G), t * v = y.1 := by
+        ⟨QuotientGroup.mk' (V : Subgroup G) y.val, by
+          have hyHsub : y.val ∈ Hsub := y.property
+          have hydecomp : ∃ t ∈ K, ∃ v ∈ (V : Subgroup G), t * v = y.val := by
             exact (Subgroup.mem_sup_of_normal_right
-              (s := K) (t := (V : Subgroup G)) (x := y.1)).1 hyHsub
-          change QuotientGroup.mk' (V : Subgroup G) y.1 ∈
+              (s := K) (t := (V : Subgroup G)) (x := y.val)).1 hyHsub
+          change QuotientGroup.mk' (V : Subgroup G) y.val ∈
             Subgroup.map (QuotientGroup.mk' (V : Subgroup G)) K
           rcases hydecomp with ⟨t, htK, v, hvV, htv⟩
           have hv1 : QuotientGroup.mk' (V : Subgroup G) v = 1 := by
@@ -1056,7 +1047,7 @@ theorem exists_openNormalSubgroup_nontrivial_topologicalAbelianizationInclusion
                 QuotientGroup.mk' (V : Subgroup G) t *
                   QuotientGroup.mk' (V : Subgroup G) v := by rw [hv1]
             _ = QuotientGroup.mk' (V : Subgroup G) (t * v) := by rw [map_mul]
-            _ = QuotientGroup.mk' (V : Subgroup G) y.1 := by rw [htv]⟩
+            _ = QuotientGroup.mk' (V : Subgroup G) y.val := by rw [htv]⟩
       map_one' := by ext; rfl
       map_mul' := by intro y z; ext; rfl }
   let qH : ↥(H : Subgroup G) →ₜ* A ⧸ (Uab : Subgroup A) :=
@@ -1067,9 +1058,9 @@ theorem exists_openNormalSubgroup_nontrivial_topologicalAbelianizationInclusion
             (by
               change Continuous
                 (fun y : ↥(H : Subgroup G) =>
-                  QuotientGroup.mk' (V : Subgroup G) y.1)
-              exact QuotientGroup.continuous_mk.comp continuous_subtype_val)
-            (fun y => (qHaux y).2)
+                  QuotientGroup.mk' (V : Subgroup G) y.val)
+              exact QuotientGroup.continuous_mk.comp continuous_subtypeVal)
+            (fun y => (qHaux y).property)
         exact qLcont.continuous_toFun.comp hqHaux }
   have hqH_on_K : ∀ y : ↥K, qH (ι y) = qT y := by
     intro y
@@ -1198,24 +1189,24 @@ theorem noFixedPoints_of_torsionFree_on_openNormalSupergroups
   have haH :
       TopologicalAbelianization.map
         { toMonoidHom := (H : Subgroup G).subtype
-          continuous_toFun := continuous_subtype_val }
+          continuous_toFun := continuous_subtypeVal }
         (topologicalAbelianizationInclusion hKH a) = 1 := by
     obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective
       (Subgroup.closedCommutator K) a
-    have hx1 : TopologicalAbelianization.mk G x.1 = 1 := by
+    have hx1 : TopologicalAbelianization.mk G x.val = 1 := by
       exact
         (QuotientGroup.eq_one_iff
-          (N := Subgroup.closedCommutator G) x.1).2
-          (topDerivedTop_one_eq_closedCommutator G ▸ hK x.2)
+          (N := Subgroup.closedCommutator G) x.val).2
+          (topDerivedTop_one_eq_closedCommutator G ▸ hK x.property)
     change
       TopologicalAbelianization.map
         { toMonoidHom := (H : Subgroup G).subtype
-          continuous_toFun := continuous_subtype_val }
+          continuous_toFun := continuous_subtypeVal }
         (topologicalAbelianizationInclusion hKH (TopologicalAbelianization.mk ↥K x)) = 1
     rw [topologicalAbelianizationInclusion,
       TopologicalAbelianization.map_apply_mk,
       TopologicalAbelianization.map_apply_mk]
-    change TopologicalAbelianization.mk G x.1 = 1
+    change TopologicalAbelianization.mk G x.val = 1
     exact hx1
   have hHtf : IsMulTorsionFree (TopologicalAbelianization ↥(H : Subgroup G)) := hTF H hKH
   exact hHne <|

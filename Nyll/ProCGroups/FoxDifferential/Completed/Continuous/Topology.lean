@@ -142,7 +142,7 @@ instance instT2SpaceZCCompletedGroupAlgebra :
 theorem continuous_zcCompletedGroupAlgebraProjection
     (i : ZCCompletedGroupAlgebraIndex C G) :
     Continuous (zcCompletedGroupAlgebraProjection C G i) :=
-  (continuous_apply i).comp continuous_subtype_val
+  (continuous_apply i).comp continuous_subtypeVal
 
 /--
 A finite stage projection from \(\mathbb{Z}_C\llbracket G\rrbracket\), regarded as a ring
@@ -181,8 +181,8 @@ instance instContinuousAddZCCompletedGroupAlgebra :
         (continuous_of_discreteTopology :
           Continuous (fun q : ZCCompletedGroupAlgebraStage C G i ×
               ZCCompletedGroupAlgebraStage C G i => q.1 + q.2)).comp
-            (((continuous_apply i).comp (continuous_subtype_val.comp continuous_fst)).prodMk
-              ((continuous_apply i).comp (continuous_subtype_val.comp continuous_snd)))
+            (((continuous_apply i).comp (continuous_subtypeVal.comp continuous_fst)).prodMk
+              ((continuous_apply i).comp (continuous_subtypeVal.comp continuous_snd)))
     convert
       (Continuous.subtype_mk (p := ZCCompletedGroupAlgebraCompatible C G) hval
         (fun p => (p.1 + p.2 : ZCCompletedGroupAlgebra C G).property)) using 1
@@ -198,7 +198,7 @@ instance instContinuousNegZCCompletedGroupAlgebra :
       exact continuous_pi fun i =>
         (continuous_of_discreteTopology :
           Continuous (fun y : ZCCompletedGroupAlgebraStage C G i => -y)).comp
-          ((continuous_apply i).comp continuous_subtype_val)
+          ((continuous_apply i).comp continuous_subtypeVal)
     convert
       (Continuous.subtype_mk (p := ZCCompletedGroupAlgebraCompatible C G) hval
         (fun x => (-x : ZCCompletedGroupAlgebra C G).property)) using 1
@@ -221,8 +221,8 @@ instance instContinuousMulZCCompletedGroupAlgebra :
         (continuous_of_discreteTopology :
           Continuous (fun q : ZCCompletedGroupAlgebraStage C G i ×
               ZCCompletedGroupAlgebraStage C G i => q.1 * q.2)).comp
-            (((continuous_apply i).comp (continuous_subtype_val.comp continuous_fst)).prodMk
-              ((continuous_apply i).comp (continuous_subtype_val.comp continuous_snd)))
+            (((continuous_apply i).comp (continuous_subtypeVal.comp continuous_fst)).prodMk
+              ((continuous_apply i).comp (continuous_subtypeVal.comp continuous_snd)))
     convert
       (Continuous.subtype_mk (p := ZCCompletedGroupAlgebraCompatible C G) hval
         (fun p => (p.1 * p.2 : ZCCompletedGroupAlgebra C G).property)) using 1
@@ -254,13 +254,13 @@ theorem continuous_zcGroupLike : Continuous (zcGroupLike C G) := by
     let : DiscreteTopology (CompletedGroupAlgebraQuotientInClass G C i.2) :=
       QuotientGroup.discreteTopology
         (ProCGroups.openNormalSubgroup_isOpen (G := G)
-          ((OrderDual.ofDual i.2).1 : OpenNormalSubgroup G))
+          ((OrderDual.ofDual i.2).val : OpenNormalSubgroup G))
     exact (continuous_of_discreteTopology :
         Continuous (fun q : CompletedGroupAlgebraQuotientInClass G C i.2 =>
           MonoidAlgebra.of (ModNCompletedCoeff i.1.modulus)
             (CompletedGroupAlgebraQuotientInClass G C i.2) q)).comp
       (continuous_quotient_mk' : Continuous (fun g : G =>
-        QuotientGroup.mk' (((OrderDual.ofDual i.2).1 : OpenNormalSubgroup G) : Subgroup G) g))
+        QuotientGroup.mk' (((OrderDual.ofDual i.2).val : OpenNormalSubgroup G) : Subgroup G) g))
   simpa [Subtype.eta] using
     (Continuous.subtype_mk (p := ZCCompletedGroupAlgebraCompatible C G) hval
       (fun g => (zcGroupLike C G g : ZCCompletedGroupAlgebra C G).property))
@@ -283,7 +283,7 @@ theorem continuous_zcCompletedGroupAlgebraAugmentation
     exact
       (continuous_of_discreteTopology :
         Continuous (modNCompletedGroupAlgebraStageAugmentationInClass i.modulus G C U)).comp
-        ((continuous_apply (i, U)).comp continuous_subtype_val)
+        ((continuous_apply (i, U)).comp continuous_subtypeVal)
   simpa [zcCompletedGroupAlgebraAugmentation, Subtype.eta] using
     (Continuous.subtype_mk (p := ProCIntegerCompatible C) hval
       (fun x => (zcCompletedGroupAlgebraAugmentation C G x).property))
@@ -561,7 +561,7 @@ theorem finiteGroupClass_multiplicative_modNCompletedGroupAlgebraStageInClass_me
   classical
   let : Fact (0 < i.modulus) := ⟨i.positive⟩
   let Q := CompletedGroupAlgebraQuotientInClass H C U
-  let : Finite Q := ProCGroups.FiniteGroupClass.finite (C := C) (OrderDual.ofDual U).2
+  let : Finite Q := ProCGroups.FiniteGroupClass.finite (C := C) (OrderDual.ofDual U).property
   let : Fintype Q := Fintype.ofFinite Q
   let e :
       Multiplicative (ModNCompletedGroupAlgebraStageInClass i.modulus H C U) ≃*
@@ -727,7 +727,7 @@ def zcCompletedGroupAlgebraMultiplicativeLimitEquiv :
                 (zcCompletedGroupAlgebraProjection C H i x.toAdd), by
             intro i j hij
             apply Multiplicative.ext
-            exact x.toAdd.2 i j hij⟩ :
+            exact x.toAdd.property i j hij⟩ :
             S.inverseLimit)
         left_inv := by
           intro x
@@ -758,11 +758,11 @@ def zcCompletedGroupAlgebraMultiplicativeLimitEquiv :
           ∀ i : ZCCompletedGroupAlgebraIndex C H, S.X i) := by
       exact continuous_pi fun i =>
         continuous_ofAdd.comp
-          ((continuous_apply i).comp (continuous_subtype_val.comp continuous_toAdd))
+          ((continuous_apply i).comp (continuous_subtypeVal.comp continuous_toAdd))
     exact Continuous.subtype_mk hambient (fun x => by
       intro i j hij
       apply Multiplicative.ext
-      exact x.toAdd.2 i j hij)
+      exact x.toAdd.property i j hij)
 
 omit [IsTopologicalGroup H] in
 /-- The two-parameter completed group-algebra index is directed when \(C\) is a formation. -/
@@ -909,7 +909,7 @@ def zcCompletedFoxSemidirectRightKernelEquivCoordinates :
         Subgroup (ZCCompletedFoxSemidirect C X H)) ≃ₜ*
       Multiplicative (ZCFreeFoxCoordinates C (X := X) (H := H)) where
   toMulEquiv :=
-    { toFun := fun a => Multiplicative.ofAdd a.1.left
+    { toFun := fun a => Multiplicative.ofAdd a.val.left
       invFun := fun v =>
         ⟨{ left := v.toAdd, right := 1 }, by
           simp only [ZCCompletedFoxSemidirect.rightMonoidHom, MonoidHom.mem_ker,
@@ -919,22 +919,22 @@ def zcCompletedFoxSemidirectRightKernelEquivCoordinates :
         apply Subtype.ext
         apply ZCCompletedFoxSemidirect.ext
         · rfl
-        · change (1 : H) = a.1.right
-          exact a.2.symm
+        · change (1 : H) = a.val.right
+          exact a.property.symm
       right_inv := by
         intro v
         rfl
       map_mul' := by
         intro a b
         apply Multiplicative.ext
-        have ha : a.1.right = 1 := by
-          exact a.2
+        have ha : a.val.right = 1 := by
+          exact a.property
         simp only [Subgroup.coe_mul, ZCCompletedFoxSemidirect.mul_left, ha, map_one, one_smul,
             ofAdd_add, toAdd_mul,
   toAdd_ofAdd]}
   continuous_toFun := by
     exact continuous_ofAdd.comp
-      ((continuous_zcCompletedFoxSemidirect_left C X H).comp continuous_subtype_val)
+      ((continuous_zcCompletedFoxSemidirect_left C X H).comp continuous_subtypeVal)
   continuous_invFun := by
     refine Continuous.subtype_mk ?_ (fun v => by
       simp only [ZCCompletedFoxSemidirect.rightMonoidHom, MonoidHom.mem_ker, MonoidHom.coe_mk,
@@ -981,7 +981,7 @@ theorem hasOpenNormalBasisInClass_zcCompletedFoxSemidirect_of_hasOpenNormalBasis
       simpa [K] using ProCGroups.ContinuousMonoidHom.quotientKerContinuousMulEquivRange f
     let eRangeH : f.toMonoidHom.range ≃ₜ* H :=
       { toMulEquiv :=
-          { toFun := fun x => x.1
+          { toFun := fun x => x.val
             invFun := fun h => ⟨h, hf_surj h⟩
             left_inv := by
               intro x
@@ -992,7 +992,7 @@ theorem hasOpenNormalBasisInClass_zcCompletedFoxSemidirect_of_hasOpenNormalBasis
             map_mul' := by
               intro x y
               rfl }
-        continuous_toFun := continuous_subtype_val
+        continuous_toFun := continuous_subtypeVal
         continuous_invFun := Continuous.subtype_mk continuous_id (fun h => hf_surj h) }
     exact ProCGroups.ProC.HasOpenNormalBasisInClass.ofContinuousMulEquiv (C := C) hH
       (eRangeH.symm.trans eQuotRange.symm)

@@ -69,10 +69,10 @@ theorem freeProCFiniteQuotientStageHom_of
     FreeGroup.lift
         (fun y : X =>
           QuotientGroup.mk'
-            (((OrderDual.ofDual U).1 : OpenNormalSubgroup H) : Subgroup H) (φ y))
+            (((OrderDual.ofDual U).val : OpenNormalSubgroup H) : Subgroup H) (φ y))
         (FreeGroup.of x) =
       QuotientGroup.mk'
-        (((OrderDual.ofDual U).1 : OpenNormalSubgroup H) : Subgroup H) (φ x)
+        (((OrderDual.ofDual U).val : OpenNormalSubgroup H) : Subgroup H) (φ x)
   exact FreeGroup.lift_apply_of
 
 /-- The free quotient-stage map is the quotient projection after the original free-group map. -/
@@ -85,19 +85,19 @@ theorem freeProCFiniteQuotientStageHom_eq_comp
     FreeGroup.lift
         (fun y : X =>
           QuotientGroup.mk'
-            (((OrderDual.ofDual U).1 : OpenNormalSubgroup H) : Subgroup H) (φ y))
+            (((OrderDual.ofDual U).val : OpenNormalSubgroup H) : Subgroup H) (φ y))
         (FreeGroup.of x) =
       QuotientGroup.mk'
-        (((OrderDual.ofDual U).1 : OpenNormalSubgroup H) : Subgroup H)
+        (((OrderDual.ofDual U).val : OpenNormalSubgroup H) : Subgroup H)
         (FreeGroup.lift φ (FreeGroup.of x))
   exact
     (FreeGroup.lift_apply_of
       (f := fun y : X =>
         QuotientGroup.mk'
-          (((OrderDual.ofDual U).1 : OpenNormalSubgroup H) : Subgroup H) (φ y))).trans
+          (((OrderDual.ofDual U).val : OpenNormalSubgroup H) : Subgroup H) (φ y))).trans
       (congrArg
         (QuotientGroup.mk'
-          (((OrderDual.ofDual U).1 : OpenNormalSubgroup H) : Subgroup H))
+          (((OrderDual.ofDual U).val : OpenNormalSubgroup H) : Subgroup H))
         (FreeGroup.lift_apply_of (f := φ)).symm)
 
 /-- Compatibility of finite quotient-stage maps under quotient refinement. -/
@@ -166,7 +166,7 @@ theorem freeProCFiniteQuotientStageHom_surjective_of_topologicallyGenerates
       continuous_toFun := by
         change Continuous
           (QuotientGroup.mk'
-            (((OrderDual.ofDual U).1 : OpenNormalSubgroup H) : Subgroup H))
+            (((OrderDual.ofDual U).val : OpenNormalSubgroup H) : Subgroup H))
         exact continuous_quotient_mk' }
   have hπsurj : Function.Surjective π :=
     openNormalSubgroupInClassProj_surjective (C := C) (G := H) U
@@ -504,7 +504,7 @@ def freeProCZCBifilteredAllFiniteQuotientStageCoeffMap
     fun j =>
       QuotientGroup.discreteTopology
         (ProCGroups.openNormalSubgroup_isOpen (G := H)
-          ((OrderDual.ofDual j.2).1 : OpenNormalSubgroup H))
+          ((OrderDual.ofDual j.2).val : OpenNormalSubgroup H))
   exact
     freeProCZCBifilteredFiniteQuotientStageCoeffMap
       (C := C) (X := X) (H := H) φ (fun j => j.1.modulus)

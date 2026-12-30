@@ -136,7 +136,7 @@ theorem foxAlgebraicStageSourceBoundaryPrimitiveSubmodule_coe [Fintype X] :
 def foxAlgebraicStageRelationAugmentationPrimitiveVector
     (q : foxAlgebraicStageRelationGroup (X := X) N n) :
     foxAlgebraicStageSourceCoordinateVector (X := X) N n :=
-  foxAlgebraicStageSourceDerivativeVector (X := X) N n q.1
+  foxAlgebraicStageSourceDerivativeVector (X := X) N n q.val
 
 /-- The source boundary of the primitive vector for q is the augmentation generator \(q-1\). -/
 theorem foxAlgebraicStageSourceFoxBoundary_relationAugmentationPrimitiveVector
@@ -202,7 +202,7 @@ def foxAlgebraicStageRelationAugmentationRightBasisPrimitiveVector
     (q : foxAlgebraicStageRelationGroup (X := X) N n)
     (s : FreeGroup X ⧸ foxCommutatorPowerSubgroup (F := FreeGroup X) N n) :
     foxAlgebraicStageSourceCoordinateVector (X := X) N n :=
-  foxAlgebraicStageSourceDerivativeVector (X := X) N n (q.1 * s) -
+  foxAlgebraicStageSourceDerivativeVector (X := X) N n (q.val * s) -
     foxAlgebraicStageSourceDerivativeVector (X := X) N n s
 
 /-- The source boundary of \(D_{\mathrm{src}}(q s) - D_{\mathrm{src}}(s)\) is \((q - 1)s\). -/

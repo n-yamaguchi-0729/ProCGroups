@@ -80,7 +80,7 @@ def CompatibleMaps {Y : Type w} (ψ : ∀ i, Y → S.X i) : Prop :=
 abbrev inverseLimit : Type _ := {x : ∀ i, S.X i // S.Compatible x}
 
 /-- The canonical projection from the inverse limit to the \(i\)-th component. -/
-def projection (i : I) : S.inverseLimit → S.X i := fun x => x.1 i
+def projection (i : I) : S.inverseLimit → S.X i := fun x => x.val i
 
 /--
 Linearity data for an inverse system and its concrete inverse-limit cone. This companion
@@ -116,12 +116,12 @@ end IsLinearSystem
 
 /-- Applying a projection to an inverse-limit element returns its corresponding stage coordinate. -/
 @[simp] theorem projection_apply (i : I) (x : S.inverseLimit) :
-    S.projection i x = x.1 i := rfl
+    S.projection i x = x.val i := rfl
 
 /-- Projections from the inverse limit are compatible with the transition maps. -/
 theorem projection_compatible (x : S.inverseLimit) (i j : I) (hij : i ≤ j) :
     S.map hij (S.projection j x) = S.projection i x := by
-  exact x.2 i j hij
+  exact x.property i j hij
 
 /-- The canonical projections form a compatible family of maps. -/
 theorem projection_compatibleMaps : S.CompatibleMaps S.projection := by
@@ -131,7 +131,7 @@ theorem projection_compatibleMaps : S.CompatibleMaps S.projection := by
 
 /-- Each canonical projection from an inverse limit is continuous. -/
 theorem continuous_projection (i : I) : Continuous (S.projection i) :=
-  (continuous_apply i).comp continuous_subtype_val
+  (continuous_apply i).comp continuous_induced_dom
 
 /-- Two inverse-limit points are equal when all their projections are equal. -/
 @[ext] theorem ext {x y : S.inverseLimit}
@@ -476,22 +476,22 @@ instance instGroupInverseLimit : Group S.inverseLimit where
   mul_assoc x y z := by
     apply S.ext
     intro i
-    change ((x.1 i * y.1 i) * z.1 i) = (x.1 i * (y.1 i * z.1 i))
+    change ((x.val i * y.val i) * z.val i) = (x.val i * (y.val i * z.val i))
     simp only [mul_assoc]
   one_mul x := by
     apply S.ext
     intro i
-    change 1 * x.1 i = x.1 i
+    change 1 * x.val i = x.val i
     simp only [one_mul]
   mul_one x := by
     apply S.ext
     intro i
-    change x.1 i * 1 = x.1 i
+    change x.val i * 1 = x.val i
     simp only [mul_one]
   inv_mul_cancel x := by
     apply S.ext
     intro i
-    change (x.1 i)⁻¹ * x.1 i = 1
+    change (x.val i)⁻¹ * x.val i = 1
     simp only [inv_mul_cancel]
 
 /-- The object is a topological group with the induced group operations and topology. -/

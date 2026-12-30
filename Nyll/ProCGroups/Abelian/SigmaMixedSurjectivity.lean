@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -45,7 +45,7 @@ theorem surjective_comp_of_abelian_and_firstStage
     { toFun z := ⟨q (z : T), TopologicalAbelianization.mk_eq_one_iff.mp z.property⟩
       map_one' := Subtype.ext (map_one q)
       map_mul' z w := Subtype.ext (map_mul q (z : T) (w : T))
-      continuous_toFun := (q.continuous_toFun.comp continuous_subtype_val).subtype_mk _ }
+      continuous_toFun := (q.continuous_toFun.comp continuous_subtypeVal).subtype_mk _ }
   have hd : Function.Surjective d := by
     intro z
     obtain ⟨t, ht⟩ := hq (z : Q)

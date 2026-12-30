@@ -21,6 +21,16 @@ public import Nyll.ProCGroups.InverseSystems.StagewiseIso
 public import Nyll.ProCGroups.InverseSystems.Utilities
 public import Nyll.ProCGroups.InverseSystems.GroupSystemRestriction
 public import Nyll.ProCGroups.InverseSystems.CofinalGroups
+public import Nyll.ProCGroups.InverseSystems.CofilteredExactness
+public import Nyll.ProCGroups.InverseSystems.CofilteredFibers
+public import Nyll.ProCGroups.InverseSystems.DiscreteFactorization
+public import Nyll.ProCGroups.InverseSystems.FiniteDiscretePresentation
+public import Nyll.ProCGroups.InverseSystems.GroupLimitComparison
+public import Nyll.ProCGroups.InverseSystems.GroupUniversalProperty
+public import Nyll.ProCGroups.InverseSystems.LimitComparison
+public import Nyll.ProCGroups.InverseSystems.ProfiniteGroupLimits
+public import Nyll.ProCGroups.InverseSystems.ProjectionRangeGroups
+public import Nyll.ProCGroups.InverseSystems.SeparatingQuotientLimits
 
 
 /-!

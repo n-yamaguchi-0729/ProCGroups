@@ -263,7 +263,7 @@ theorem embedding_limMap {T : InverseSystem (I := I)} (Θ : S.Morphism T)
       exact S.π_limMap_apply Θ i x
     rw [heq]
     exact hpi.comp hsubS
-  exact Topology.IsEmbedding.of_comp (S.continuous_limMap Θ) continuous_subtype_val hcomp
+  exact Topology.IsEmbedding.of_comp (S.continuous_limMap Θ) continuous_induced_dom hcomp
 
 /--
 If all components of a morphism of inverse systems are surjective, then the induced map on
@@ -278,20 +278,20 @@ theorem surjective_limMap {T : InverseSystem (I := I)} [∀ i, CompactSpace (S.X
     X := fun i => {x : S.X i // Θ.map i x = T.projection i xlim}
     topologicalSpace := fun _ => inferInstance
     map := fun {i j} hij x =>
-      ⟨S.map hij x.1, by
+      ⟨S.map hij x.val, by
         calc
-          Θ.map i (S.map hij x.1) = T.map hij (Θ.map j x.1) := by
+          Θ.map i (S.map hij x.val) = T.map hij (Θ.map j x.val) := by
             symm
-            exact Θ.comm_apply hij x.1
-          _ = T.map hij (T.projection j xlim) := by rw [x.2]
+            exact Θ.comm_apply hij x.val
+          _ = T.map hij (T.projection j xlim) := by rw [x.property]
           _ = T.projection i xlim := T.projection_compatible xlim i j hij⟩
     continuous_map := fun {i j} hij =>
-      Continuous.subtype_mk ((S.continuous_map hij).comp continuous_subtype_val) fun x => by
+      Continuous.subtype_mk ((S.continuous_map hij).comp continuous_induced_dom) fun x => by
         calc
-          Θ.map i (S.map hij x.1) = T.map hij (Θ.map j x.1) := by
+          Θ.map i (S.map hij x.val) = T.map hij (Θ.map j x.val) := by
             symm
-            exact Θ.comm_apply hij x.1
-          _ = T.map hij (T.projection j xlim) := by rw [x.2]
+            exact Θ.comm_apply hij x.val
+          _ = T.map hij (T.projection j xlim) := by rw [x.property]
           _ = T.projection i xlim := T.projection_compatible xlim i j hij
     map_id := fun i => by
       funext x
@@ -311,18 +311,18 @@ theorem surjective_limMap {T : InverseSystem (I := I)} [∀ i, CompactSpace (S.X
       isClosed_eq (Θ.continuous_map i) continuous_const
     exact hs.isClosedEmbedding_subtypeVal.compactSpace
   rcases InverseSystem.nonempty_inverseLimit (S := F) hdir with ⟨y⟩
-  refine ⟨⟨fun i => (y.1 i).1, ?_⟩, ?_⟩
+  refine ⟨⟨fun i => (y.val i).val, ?_⟩, ?_⟩
   · intro i j hij
-    exact congrArg Subtype.val (y.2 i j hij)
+    exact congrArg Subtype.val (y.property i j hij)
   · apply T.ext
     intro i
     calc
       T.projection i
-          (S.limMap Θ ⟨fun i => (y.1 i).1, by
+          (S.limMap Θ ⟨fun i => (y.val i).val, by
             intro j k hjk
-            exact congrArg Subtype.val (y.2 j k hjk)⟩) =
-          Θ.map i (y.1 i).1 := S.π_limMap_apply Θ i _
-      _ = T.projection i xlim := (y.1 i).2
+            exact congrArg Subtype.val (y.property j k hjk)⟩) =
+          Θ.map i (y.val i).val := S.π_limMap_apply Θ i _
+      _ = T.projection i xlim := (y.val i).property
 
 /-- Compatible surjections from a compact space induce a surjection onto the inverse limit. -/
 theorem surjective_inverseLimitLift {X : Type w} [TopologicalSpace X] [CompactSpace X]

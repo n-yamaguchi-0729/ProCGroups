@@ -149,7 +149,7 @@ theorem exact_groupAlgebraAugmentationIdeal_subtype
   · intro hx
     exact ⟨⟨x, hx⟩, rfl⟩
   · rintro ⟨y, rfl⟩
-    exact y.2
+    exact y.property
 
 /--
 At the level of underlying functions, the subtype inclusion of the abstract augmentation ideal,
@@ -196,7 +196,7 @@ theorem exact_groupAlgebraAugmentationIdealSubmoduleSubtypeLinearMap
   · intro hx
     exact ⟨⟨x, hx⟩, rfl⟩
   · rintro ⟨y, rfl⟩
-    exact y.2
+    exact y.property
 
 /--
 The \(R\)-linear inclusion of the abstract augmentation-ideal submodule, followed by the linear
@@ -386,7 +386,7 @@ theorem finiteGroupAlgebra_algebraMap_continuous
         (fun _ : R => 0) from by
           funext r
           simp only [MonoidAlgebra.coeff_single, Finsupp.single_apply,
-            ite_eq_right (Ne.symm hg)]]
+            ite_eq_right hg]]
     exact continuous_const
 
 /-- The augmentation map is continuous on each finite-stage group algebra. -/

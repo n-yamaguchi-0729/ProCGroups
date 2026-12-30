@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -71,7 +71,7 @@ theorem kernel_eq_of_cofinalPreimageAbelianizations
         { toFun := fun x => ⟨q x.val, hmem x⟩
           map_one' := Subtype.ext q.map_one
           map_mul' := fun x y => Subtype.ext (q.map_mul x.val y.val) }
-      continuous_toFun := (q.continuous.comp continuous_subtype_val).subtype_mk hmem }
+      continuous_toFun := (q.continuous.comp continuous_subtypeVal).subtype_mk hmem }
   have h := congrArg (TopologicalAbelianization.lift r) (hab i)
   rw [TopologicalAbelianization.lift_apply_mk,
     TopologicalAbelianization.lift_apply_mk] at h

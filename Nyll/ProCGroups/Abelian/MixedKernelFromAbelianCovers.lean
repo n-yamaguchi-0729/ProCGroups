@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -79,7 +79,7 @@ theorem ker_le_mixedKernel_of_abelian_cover_comparisons
         apply TopologicalAbelianization.mk_eq_one_iff.mp
         have hg : r (f g) = 1 := g.property
         exact (DFunLike.congr_fun hr g.val).symm.trans hg)
-      continuous_toFun := (q.continuous.comp continuous_subtype_val).subtype_mk _ }
+      continuous_toFun := (q.continuous.comp continuous_subtypeVal).subtype_mk _ }
   let x' : B := ⟨x, by change r (f x) = 1; rw [hx₁, map_one]⟩
   have hx' := hCover V hV x' hx₁
   have hxQ : s x' = 1 := by

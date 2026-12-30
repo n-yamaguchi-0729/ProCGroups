@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -43,11 +43,11 @@ theorem arithmeticFirstKernel_subgroupOf_map
   · rintro ⟨h, ⟨d, hd, rfl⟩, rfl⟩
     refine ⟨e d, ?_, rfl⟩
     exact Subgroup.closedCommutator_map_le
-      (ContinuousMonoidHom.toContinuousMonoidHom e) ⟨d, hd, rfl⟩
+      (ContinuousMonoidHom.ofClass e) ⟨d, hd, rfl⟩
   · rintro ⟨d, hd, rfl⟩
     refine ⟨(e.symm d).val, ⟨e.symm d, ?_, rfl⟩, rfl⟩
     exact Subgroup.closedCommutator_map_le
-      (ContinuousMonoidHom.toContinuousMonoidHom e.symm) ⟨d, hd, rfl⟩
+      (ContinuousMonoidHom.ofClass e.symm) ⟨d, hd, rfl⟩
 
 namespace MixedAbelianProSigma
 
@@ -61,10 +61,10 @@ theorem kernel_map_equiv
     [CompactSpace G] [CompactSpace H] (e : G ≃ₜ* H) :
     (kernel sigma G).map e.toMulEquiv.toMonoidHom = kernel sigma H := by
   apply le_antisymm
-  · exact map_kernel_le sigma (ContinuousMonoidHom.toContinuousMonoidHom e)
+  · exact map_kernel_le sigma (ContinuousMonoidHom.ofClass e)
   · intro h hh
     refine ⟨e.symm h, ?_, e.apply_symm_apply h⟩
-    exact map_kernel_le sigma (ContinuousMonoidHom.toContinuousMonoidHom e.symm)
+    exact map_kernel_le sigma (ContinuousMonoidHom.ofClass e.symm)
       ⟨h, hh, rfl⟩
 
 /-- Restriction of the arithmetic group does not change the original embedded
@@ -79,11 +79,11 @@ theorem arithmeticKernel_subgroupOf_map
   constructor
   · rintro ⟨h, ⟨d, hd, rfl⟩, rfl⟩
     refine ⟨e d, ?_, rfl⟩
-    exact map_kernel_le sigma (ContinuousMonoidHom.toContinuousMonoidHom e)
+    exact map_kernel_le sigma (ContinuousMonoidHom.ofClass e)
       ⟨d, hd, rfl⟩
   · rintro ⟨d, hd, rfl⟩
     refine ⟨(e.symm d).val, ⟨e.symm d, ?_, rfl⟩, rfl⟩
-    exact map_kernel_le sigma (ContinuousMonoidHom.toContinuousMonoidHom e.symm)
+    exact map_kernel_le sigma (ContinuousMonoidHom.ofClass e.symm)
       ⟨d, hd, rfl⟩
 
 end MixedAbelianProSigma
@@ -107,10 +107,10 @@ def restrictedArithmetic : arithmeticPreimage π G →ₜ* G where
   toFun x := ⟨π x.val, x.property⟩
   map_one' := Subtype.ext π.map_one
   map_mul' x y := Subtype.ext (π.map_mul x.val y.val)
-  continuous_toFun := (π.continuous_toFun.comp continuous_subtype_val).subtype_mk _
+  continuous_toFun := (π.continuous_toFun.comp continuous_subtypeVal).subtype_mk _
 
 /-- The same restricted projection with the specified actual constant labels. -/
 def reparametrizedArithmetic (e : G ≃ₜ* Γ') : arithmeticPreimage π G →ₜ* Γ' :=
-  (ContinuousMonoidHom.toContinuousMonoidHom e).comp (restrictedArithmetic π G)
+  (ContinuousMonoidHom.ofClass e).comp (restrictedArithmetic π G)
 
 end AnabelianGeometry.FiniteField.ArithmeticSection

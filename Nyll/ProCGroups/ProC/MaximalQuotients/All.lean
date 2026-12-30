@@ -33,6 +33,10 @@ public import Nyll.ProCGroups.ProC.MaximalQuotients.CofinalCyclicStabilizers
 public import Nyll.ProCGroups.ProC.MaximalQuotients.ResidualAbelianKernelIntersection
 public import Nyll.ProCGroups.ProC.MaximalQuotients.ResidualAllPrimes
 public import Nyll.ProCGroups.ProC.MaximalQuotients.SigmaFixedPrimeCharacters
+public import Nyll.ProCGroups.ProC.MaximalQuotients.ArithmeticProCCore
+public import Nyll.ProCGroups.ProC.MaximalQuotients.ArithmeticProCMaximality
+public import Nyll.ProCGroups.ProC.MaximalQuotients.ArithmeticProCQuotient
+public import Nyll.ProCGroups.ProC.MaximalQuotients.NilpotentCharacters.All
 
 /-!
 # Maximal pro-\(C\) quotients

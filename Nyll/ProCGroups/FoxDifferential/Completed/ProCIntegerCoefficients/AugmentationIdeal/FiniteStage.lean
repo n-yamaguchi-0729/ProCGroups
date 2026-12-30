@@ -129,19 +129,19 @@ def zcCompletedGroupAlgebraStageAugmentationIdealTransition
     zcCompletedGroupAlgebraStageAugmentationIdeal C H j →
       zcCompletedGroupAlgebraStageAugmentationIdeal C H i := by
   intro x
-  refine ⟨zcCompletedGroupAlgebraTransition C H hij x.1, ?_⟩
+  refine ⟨zcCompletedGroupAlgebraTransition C H hij x.val, ?_⟩
   rw [mem_zcCompletedGroupAlgebraStageAugmentationIdeal_iff]
   let : Fact (0 < i.1.modulus) := ⟨i.1.positive⟩
   let : Fact (0 < j.1.modulus) := ⟨j.1.positive⟩
   have hx0 :
-      modNCompletedGroupAlgebraStageAugmentationInClass j.1.modulus H C j.2 x.1 = 0 :=
+      modNCompletedGroupAlgebraStageAugmentationInClass j.1.modulus H C j.2 x.val = 0 :=
     (mem_zcCompletedGroupAlgebraStageAugmentationIdeal_iff
-      (C := C) (H := H) (i := j) (x := x.1)).1 x.2
+      (C := C) (H := H) (i := j) (x := x.val)).1 x.property
   change modNCompletedGroupAlgebraStageAugmentationInClass i.1.modulus H C i.2
-      (zcCompletedGroupAlgebraTransition C H hij x.1) = 0
+      (zcCompletedGroupAlgebraTransition C H hij x.val) = 0
   rw [zcCompletedGroupAlgebraTransition, RingHom.comp_apply]
   let transitionImage : ModNCompletedGroupAlgebraStageInClass j.1.modulus H C i.2 :=
-    (modNCompletedGroupAlgebraTransitionInClass (n := j.1.modulus) (G := H) C hij.2 x.1)
+    (modNCompletedGroupAlgebraTransitionInClass (n := j.1.modulus) (G := H) C hij.2 x.val)
   calc
     modNCompletedGroupAlgebraStageAugmentationInClass i.1.modulus H C i.2
         ((modNCompletedGroupAlgebraStageCoeffMapInClass
@@ -158,11 +158,11 @@ def zcCompletedGroupAlgebraStageAugmentationIdealTransition
           transitionImage
     _ =
       modNCompletedCoeffMap (n := i.1.modulus) (m := j.1.modulus) hij.1
-        (modNCompletedGroupAlgebraStageAugmentationInClass j.1.modulus H C j.2 x.1) := by
+        (modNCompletedGroupAlgebraStageAugmentationInClass j.1.modulus H C j.2 x.val) := by
         have hquot := congrFun
           (congrArg DFunLike.coe
             (modNCompletedGroupAlgebraStageAugmentationInClass_compatible
-              (n := j.1.modulus) (G := H) C hij.2)) x.1
+              (n := j.1.modulus) (G := H) C hij.2)) x.val
         rw [RingHom.comp_apply] at hquot
         rw [hquot]
     _ = 0 := by
@@ -180,7 +180,7 @@ theorem zcCompletedGroupAlgebraStageAugmentationIdealTransition_val
     ((zcCompletedGroupAlgebraStageAugmentationIdealTransition
         (C := C) (H := H) hij x :
       ZCCompletedGroupAlgebraStage C H i)) =
-      zcCompletedGroupAlgebraTransition C H hij x.1 :=
+      zcCompletedGroupAlgebraTransition C H hij x.val :=
   rfl
 
 /--
@@ -205,14 +205,14 @@ def zcCompletedGroupAlgebraAugmentationIdealStageSystem :
     apply Subtype.ext
     exact congrFun
       (congrArg DFunLike.coe
-        (zcCompletedGroupAlgebraTransition_id C H i)) x.1
+        (zcCompletedGroupAlgebraTransition_id C H i)) x.val
   map_comp := by
     intro i j k hij hjk
     funext x
     apply Subtype.ext
     exact congrFun
       (congrArg DFunLike.coe
-        (zcCompletedGroupAlgebraTransition_comp C H hij hjk)) x.1
+        (zcCompletedGroupAlgebraTransition_comp C H hij hjk)) x.val
 
 /-- Compatible inverse-limit families of finite-stage augmentation-ideal elements. -/
 abbrev ZCCompletedGroupAlgebraAugmentationIdealStageFamily : Type u :=
@@ -226,12 +226,12 @@ def zcCompletedGroupAlgebraAugmentationIdealProjection
     ZCCompletedGroupAlgebraAugmentationIdeal C H →
       zcCompletedGroupAlgebraStageAugmentationIdeal C H i := by
   intro x
-  refine ⟨zcCompletedGroupAlgebraProjection C H i x.1, ?_⟩
+  refine ⟨zcCompletedGroupAlgebraProjection C H i x.val, ?_⟩
   rw [mem_zcCompletedGroupAlgebraStageAugmentationIdeal_iff]
-  rw [← proCIntegerProj_zcCompletedGroupAlgebraAugmentation_eq_stage C H i x.1]
+  rw [← proCIntegerProj_zcCompletedGroupAlgebraAugmentation_eq_stage C H i x.val]
   have hx0 := congrArg (proCIntegerProj (C := C) i.1)
     ((mem_zcCompletedGroupAlgebraAugmentationIdeal_iff
-      (C := C) (H := H) (x := x.1)).1 x.2)
+      (C := C) (H := H) (x := x.val)).1 x.property)
   simpa using hx0
 
 /--
@@ -244,7 +244,7 @@ theorem zcCompletedGroupAlgebraAugmentationIdealProjection_val
     (x : ZCCompletedGroupAlgebraAugmentationIdeal C H) :
     ((zcCompletedGroupAlgebraAugmentationIdealProjection C H i x :
       ZCCompletedGroupAlgebraStage C H i)) =
-      zcCompletedGroupAlgebraProjection C H i x.1 :=
+      zcCompletedGroupAlgebraProjection C H i x.val :=
   rfl
 
 /-- Finite-stage projections of a completed augmentation-ideal point are compatible. -/
@@ -255,7 +255,7 @@ theorem zcCompletedGroupAlgebraAugmentationIdealProjection_transition
         (zcCompletedGroupAlgebraAugmentationIdealProjection C H j x) =
       zcCompletedGroupAlgebraAugmentationIdealProjection C H i x := by
   apply Subtype.ext
-  exact x.1.2 i j hij
+  exact x.val.property i j hij
 
 /-- A completed augmentation-ideal point determines its compatible finite-stage family. -/
 def zcCompletedGroupAlgebraAugmentationIdealToStageFamily :
@@ -274,7 +274,7 @@ augmentation-ideal projection at `i`.
 theorem zcCompletedGroupAlgebraAugmentationIdealToStageFamily_apply
     (x : ZCCompletedGroupAlgebraAugmentationIdeal C H)
     (i : ZCCompletedGroupAlgebraIndex C H) :
-    (zcCompletedGroupAlgebraAugmentationIdealToStageFamily C H x).1 i =
+    (zcCompletedGroupAlgebraAugmentationIdealToStageFamily C H x).val i =
       zcCompletedGroupAlgebraAugmentationIdealProjection C H i x :=
   rfl
 
@@ -287,9 +287,9 @@ def zcCompletedGroupAlgebraAugmentationIdealOfStageFamily :
       ZCCompletedGroupAlgebraAugmentationIdeal C H := by
   intro x
   let y : ZCCompletedGroupAlgebra C H :=
-    ⟨fun i => (x.1 i).1, by
+    ⟨fun i => (x.val i).val, by
       intro i j hij
-      exact congrArg Subtype.val (x.2 i j hij)⟩
+      exact congrArg Subtype.val (x.property i j hij)⟩
   refine ⟨y, ?_⟩
   rw [mem_zcCompletedGroupAlgebraAugmentationIdeal_iff]
   ext i
@@ -297,9 +297,9 @@ def zcCompletedGroupAlgebraAugmentationIdealOfStageFamily :
   let : Fact (0 < i.modulus) := ⟨i.positive⟩
   change
     modNCompletedGroupAlgebraStageAugmentationInClass i.modulus H C T
-        ((x.1 (i, T)).1) = 0
+        ((x.val (i, T)).val) = 0
   exact (mem_zcCompletedGroupAlgebraStageAugmentationIdeal_iff
-    (C := C) (H := H) (i := (i, T)) (x := (x.1 (i, T)).1)).1 (x.1 (i, T)).2
+    (C := C) (H := H) (i := (i, T)) (x := (x.val (i, T)).val)).1 (x.val (i, T)).property
 
 /--
 The augmentation-ideal projection of a stage-family element is the corresponding finite-stage
@@ -311,7 +311,7 @@ theorem zcCompletedGroupAlgebraAugmentationIdealProjection_ofStageFamily
     (i : ZCCompletedGroupAlgebraIndex C H) :
     zcCompletedGroupAlgebraAugmentationIdealProjection C H i
         (zcCompletedGroupAlgebraAugmentationIdealOfStageFamily C H x) =
-      x.1 i := by
+      x.val i := by
   apply Subtype.ext
   rfl
 

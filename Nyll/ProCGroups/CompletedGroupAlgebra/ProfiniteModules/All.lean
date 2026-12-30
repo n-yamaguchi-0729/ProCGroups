@@ -8,11 +8,57 @@ module
 
 public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Basic.All
 public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.FiniteGroupAlgebra.All
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.CompactModuleQuotient
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.CompactModuleSeparation
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.CompactOpenHom
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.CompactOpenHomTopology
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.CompactRingPresentation
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.CompatibleHomLimits
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.CompatibleHomSystem
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.CompatibleHomTransport
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.CompatibleModuleLimits
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.CompatibleScalarSystems
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.DirectLimitTransport
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.DiscreteAnnihilators
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.DiscreteSubmodules
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.FiniteModuleStageLift
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.FiniteRingPresentation
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Free.All
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.GroupActions.All
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.HomComposition
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.HomDirectLimit
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.HomDirectLimitKernel
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.HomDirectLimitRange
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.HomDirectSystem
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.HomFiniteExhaustion
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.HomFinitePresentation
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.HomGluing
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.HomInverseLimit
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.HomInverseSystem
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.HomRestrictionLimit
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.HomRestrictionSystem
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.HomScalarRestriction
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.LinearFiniteStageFactorization
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.ModuleBidual
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.ModuleDirectLimit
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.ModuleDual
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.ModuleDualExactness
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.ModuleDualHom
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.ModuleDualMaps
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.OpenIdealLimit
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.OpenSubmoduleLimit
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.OpenTwoSidedIdeals
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Projective.All
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.SubmoduleQuotientLimit
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.Tensor.All
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.AbstractTensor.All
+public import Nyll.ProCGroups.CompletedGroupAlgebra.ProfiniteModules.SubgroupRestriction.All
 
 /-!
 # Profinite modules over completed group algebras
 
 This aggregate exports bundled profinite rings and modules, their finite quotient and generating
 set theory, and the topology, augmentation, functoriality, and unit actions of finite group
-algebras.
+algebras. It also covers free and projective modules, discrete injectives, continuous
+group actions, and completed tensor products.
 -/

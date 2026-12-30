@@ -1,8 +1,7 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi. All rights reserved.
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
-https://github.com/n-yamaguchi-0729
 -/
 
 module
@@ -78,7 +77,7 @@ theorem bijective_character_pullback_of_finite (f : G →ₜ* H)
     obtain ⟨ψ, hψ⟩ := (hf A).surjective χA
     let i : A →ₜ* Circle :=
       { toMonoidHom := A.subtype
-        continuous_toFun := continuous_subtype_val }
+        continuous_toFun := continuous_subtypeVal }
     refine ⟨i.comp ψ, ?_⟩
     apply PontryaginDual.ext
     intro g

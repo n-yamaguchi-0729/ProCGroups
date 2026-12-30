@@ -66,7 +66,7 @@ private theorem exists_prime_quotient_trivial_residual_action_of_not_injective
       isOpen' := (isOpen_discrete (S : Set Q)).preimage π.continuous_toFun }
   let J : OpenSubgroup G :=
     { toSubgroup := (P : Subgroup ↥(H : Subgroup G)).map (H : Subgroup G).subtype
-      isOpen' := H.isOpen.isOpenMap_subtype_val _ P.isOpen }
+      isOpen' := H.isOpen.isOpenMap_subtypeVal _ P.isOpen }
   have : CompactSpace (J : Subgroup G) :=
     J.isClosed.isClosedEmbedding_subtypeVal.compactSpace
   have hJH : (J : Subgroup G) ≤ (H : Subgroup G) := by
@@ -78,7 +78,7 @@ private theorem exists_prime_quotient_trivial_residual_action_of_not_injective
       map_one' := rfl
       map_mul' := fun g k => rfl
       continuous_toFun :=
-        Continuous.subtype_mk continuous_subtype_val (fun g => hJH g.property) }
+        Continuous.subtype_mk continuous_subtypeVal (fun g => hJH g.property) }
   have hjP : ∀ g : ↥(J : Subgroup G), j g ∈ (P : Subgroup ↥(H : Subgroup G)) := by
     intro g
     obtain ⟨h, hh, hhg⟩ := g.property
@@ -134,10 +134,10 @@ private theorem exists_prime_quotient_trivial_residual_action_of_not_injective
           right_inv := fun n => Subtype.ext (Subtype.ext rfl)
           map_mul' := fun m k => Subtype.ext (map_mul j m.val k.val) }
       continuous_toFun :=
-        Continuous.subtype_mk (j.continuous_toFun.comp continuous_subtype_val) hMtoN
+        Continuous.subtype_mk (j.continuous_toFun.comp continuous_subtypeVal) hMtoN
       continuous_invFun :=
         Continuous.subtype_mk
-          (Continuous.subtype_mk (continuous_subtype_val.comp continuous_subtype_val)
+          (Continuous.subtype_mk (continuous_subtypeVal.comp continuous_subtypeVal)
             (fun n => ⟨n.val, hNtoP n, rfl⟩)) hliftN }
   have : CompactSpace (N : Subgroup (H : Subgroup G)) :=
     N.isClosed.isClosedEmbedding_subtypeVal.compactSpace
@@ -153,7 +153,7 @@ private theorem exists_prime_quotient_trivial_residual_action_of_not_injective
   refine ⟨J, M, hMcard.symm ▸ hSprime, ?_⟩
   apply MonoidHom.ext
   intro a
-  refine Quotient.inductionOn' a (fun g => ?_)
+  refine Quotient.inductionOn a (fun g => ?_)
   change (TopologicalAbelianization.congr
     (residualQuotientConjugationContinuousMulEquiv hC
       (M : Subgroup (J : Subgroup G)) M.isClosed g)).toMulEquiv = 1
@@ -170,8 +170,8 @@ private theorem exists_prime_quotient_trivial_residual_action_of_not_injective
         (N : Subgroup (H : Subgroup G)) N.isClosed (j g)) (t b) = t b :=
     DFunLike.congr_fun htriv (t b)
   refine Eq.trans ?_ hfixed
-  refine Quotient.inductionOn' b (fun z => ?_)
-  refine Quotient.inductionOn' z (fun m => ?_)
+  refine Quotient.inductionOn b (fun z => ?_)
+  refine Quotient.inductionOn z (fun m => ?_)
   apply congrArg (fun n : ↥(N : Subgroup (H : Subgroup G)) =>
     TopologicalAbelianization.mk
       (↥(N : Subgroup (H : Subgroup G)) ⧸

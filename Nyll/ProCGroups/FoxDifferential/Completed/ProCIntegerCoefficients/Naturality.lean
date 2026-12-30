@@ -160,7 +160,7 @@ def zcCompletedGroupAlgebraMapStageRelationAugmentationGenerator
   MonoidAlgebra.of (ModNCompletedCoeff i.1.modulus)
     (CompletedGroupAlgebraQuotientInClass H C
       (completedGroupAlgebraComapIndexInClass
-        (G := H) (H := K) C hC φ i.2)) q.1 - 1
+        (G := H) (H := K) C hC φ i.2)) q.val - 1
 
 /-- The finite-stage relation augmentation ideal for a target map. -/
 def zcCompletedGroupAlgebraMapStageRelationAugmentationIdeal
@@ -186,17 +186,17 @@ theorem zcCompletedGroupAlgebraMapStageRelationAugmentationGenerator_mem_kernelI
       (MonoidAlgebra.of (ModNCompletedCoeff i.1.modulus)
           (CompletedGroupAlgebraQuotientInClass H C
             (completedGroupAlgebraComapIndexInClass
-              (G := H) (H := K) C hC φ i.2)) q.1 - 1) = 0
+              (G := H) (H := K) C hC φ i.2)) q.val - 1) = 0
   rw [map_sub, map_one, zcCompletedGroupAlgebraMapStage_of]
   have hq :
       completedGroupAlgebraComapQuotientMapInClass
-          (G := H) (H := K) C hC φ i.2 q.1 = 1 := by
+          (G := H) (H := K) C hC φ i.2 q.val = 1 := by
     exact MonoidHom.mem_ker.mp
       (show (q : CompletedGroupAlgebraQuotientInClass H C
         (completedGroupAlgebraComapIndexInClass
           (G := H) (H := K) C hC φ i.2)) ∈
           (completedGroupAlgebraComapQuotientMapInClass
-            (G := H) (H := K) C hC φ i.2).ker from q.2)
+            (G := H) (H := K) C hC φ i.2).ker from q.property)
   rw [hq]
   simp only [MonoidAlgebra.of_apply, MonoidAlgebra.one_def, sub_self]
 
@@ -543,7 +543,7 @@ def zcCompletedGroupAlgebraMap (φ : H →ₜ* K) :
           (j.1, completedGroupAlgebraComapIndexInClass (G := H) (H := K) C hC φ j.2) :=
       ⟨hij.1, completedGroupAlgebraComapIndexInClass_mono
         (G := H) (H := K) C hC φ hij.2⟩
-    have hx := x.2
+    have hx := x.property
       (i.1, completedGroupAlgebraComapIndexInClass (G := H) (H := K) C hC φ i.2)
       (j.1, completedGroupAlgebraComapIndexInClass (G := H) (H := K) C hC φ j.2)
       hsource
@@ -775,14 +775,14 @@ theorem zcCompletedGroupAlgebraMap_id :
     cases i
     simp only [completedGroupAlgebraComapIndexInClass_id]
   cases hfull
-  change zcCompletedGroupAlgebraMapStage C hC (ContinuousMonoidHom.id H) i (x.1 i) =
-    x.1 i
+  change zcCompletedGroupAlgebraMapStage C hC (ContinuousMonoidHom.id H) i (x.val i) =
+    x.val i
   refine MonoidAlgebra.induction_on
     (motive := fun y => zcCompletedGroupAlgebraMapStage C hC (ContinuousMonoidHom.id H) i y = y)
-    (x.1 i) ?_ ?_ ?_
+    (x.val i) ?_ ?_ ?_
   · intro q
     rcases QuotientGroup.mk'_surjective
-        ((((OrderDual.ofDual i.2).1 : OpenNormalSubgroup H) : Subgroup H)) q with
+        ((((OrderDual.ofDual i.2).val : OpenNormalSubgroup H) : Subgroup H)) q with
       ⟨g, rfl⟩
     erw [zcCompletedGroupAlgebraMapStage_of]
     rfl

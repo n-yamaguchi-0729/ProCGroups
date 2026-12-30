@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -139,8 +139,8 @@ private theorem hasMatrix_of_basis (e : P ≃ₜ* P)
     (h : ∀ j, profiniteRankTwoVector (c (TopologicalAbelianization.mk P (e (μ j)))) =
       A *ᵥ profiniteRankTwoVector (c (TopologicalAbelianization.mk P (μ j)))) :
     HasProfiniteRankTwoMatrix c e A := by
-  let f := (ContinuousMonoidHom.toContinuousMonoidHom c).comp (TopologicalAbelianization.mkₜ P)
-  let g := f.comp (ContinuousMonoidHom.toContinuousMonoidHom e)
+  let f := (ContinuousMonoidHom.ofClass c).comp (TopologicalAbelianization.mkₜ P)
+  let g := f.comp (ContinuousMonoidHom.ofClass e)
   let k := (rankTwoMatrixAction A).comp f
   have he : g.toMonoidHom = k.toMonoidHom := by
     apply hμ.hom_ext ProC.hasOpenNormalBasisInClass_allFinite g.continuous k.continuous
@@ -175,7 +175,7 @@ private theorem exists_transvectionLift (i j : Fin 2) (hij : i ≠ j) (a : Profi
     (ULift.up i) (ULift.up j) (fun h => hij (congrArg ULift.down h)) a
   refine ⟨e, hasMatrix_of_basis hμ c e _ ?_, ?_⟩
   · intro k
-    let f := (ContinuousMonoidHom.toContinuousMonoidHom c).comp (TopologicalAbelianization.mkₜ P)
+    let f := (ContinuousMonoidHom.ofClass c).comp (TopologicalAbelianization.mkₜ P)
     have hpow : c (TopologicalAbelianization.mk P
         (profinitePowerHom (μ (ULift.up i)) (Multiplicative.ofAdd a))) =
         profinitePowerHom (profiniteBasisVector (ULift.up i)) (Multiplicative.ofAdd a) := by
@@ -217,7 +217,7 @@ private theorem exists_diagonalLift (v : Fin 2 → ProfiniteIntegerˣ) :
   obtain ⟨e, he⟩ := exists_freeProfinite_basisPowerEquiv hμ (fun k => v k.down)
   refine ⟨e, hasMatrix_of_basis hμ c e _ ?_⟩
   intro k
-  let f := (ContinuousMonoidHom.toContinuousMonoidHom c).comp (TopologicalAbelianization.mkₜ P)
+  let f := (ContinuousMonoidHom.ofClass c).comp (TopologicalAbelianization.mkₜ P)
   rw [he]
   change profiniteRankTwoVector
     (f (profinitePowerHom (μ k) (Multiplicative.ofAdd (v k.down : ProfiniteInteger)))) = _
@@ -351,8 +351,8 @@ private theorem hasMetabelianMatrix_of_basis
       A *ᵥ profiniteRankTwoVector (c (metabelianAbelianProjection P (q (μ j))))) :
     HasProfiniteMetabelianRankTwoMatrix c e A := by
   let q := continuousToMaxSolvQuot P 2
-  let f := (ContinuousMonoidHom.toContinuousMonoidHom c).comp (metabelianAbelianProjection P)
-  let g := (f.comp (ContinuousMonoidHom.toContinuousMonoidHom e)).comp q
+  let f := (ContinuousMonoidHom.ofClass c).comp (metabelianAbelianProjection P)
+  let g := (f.comp (ContinuousMonoidHom.ofClass e)).comp q
   let k := ((rankTwoMatrixAction A).comp f).comp q
   have he : g.toMonoidHom = k.toMonoidHom := by
     apply hμ.hom_ext ProC.hasOpenNormalBasisInClass_allFinite g.continuous k.continuous
@@ -412,7 +412,7 @@ private theorem exists_peripheralDeterminantDiagonalLift (a : ProfiniteIntegerˣ
   refine ⟨e, hasMetabelianMatrix_of_basis hμ c e _ ?_, hw⟩
   intro j
   let p := metabelianAbelianProjection P
-  let f := (ContinuousMonoidHom.toContinuousMonoidHom c).comp p
+  let f := (ContinuousMonoidHom.ofClass c).comp p
   have hb (i : Fin 2) : f (q (μ (ULift.up i))) = profiniteBasisVector (ULift.up i) :=
     hc (ULift.up i)
   have hd : p d.val = 1 := by
@@ -485,7 +485,7 @@ theorem exists_freeProfinite_metabelianRankTwoPeripheralMatrixLift
   have hw : e w = profinitePowerHom w (Multiplicative.ofAdd (a : ProfiniteInteger)) := by
     change eB (eD w) = _
     rw [hwD]
-    have h := map_profinitePowerHom (ContinuousMonoidHom.toContinuousMonoidHom eB)
+    have h := map_profinitePowerHom (ContinuousMonoidHom.ofClass eB)
       w (a : ProfiniteInteger)
     change eB (profinitePowerHom w (Multiplicative.ofAdd (a : ProfiniteInteger))) =
       profinitePowerHom (eB w) (Multiplicative.ofAdd (a : ProfiniteInteger)) at h
@@ -510,7 +510,7 @@ private theorem rankTwoAbelianMatrix_spec
     rankTwoAbelianMatrix (μ := μ) c v *ᵥ profiniteRankTwoVector (c x) =
       profiniteRankTwoVector (c (v x)) := by
   let p := TopologicalAbelianization.mkₜ P
-  let f := ContinuousMonoidHom.toContinuousMonoidHom c
+  let f := ContinuousMonoidHom.ofClass c
   let A := rankTwoAbelianMatrix (μ := μ) c v
   let g := (rankTwoMatrixAction A).comp (f.comp p)
   let k := f.comp (v.comp p)
@@ -528,9 +528,9 @@ private theorem rankTwoAbelianMatrix_spec
 include hμ hc in
 private theorem isUnit_det_rankTwoAbelianMatrix
     (v : TopologicalAbelianization P ≃ₜ* TopologicalAbelianization P) :
-    IsUnit (rankTwoAbelianMatrix (μ := μ) c (ContinuousMonoidHom.toContinuousMonoidHom v)).det := by
-  let f := ContinuousMonoidHom.toContinuousMonoidHom v
-  let g := ContinuousMonoidHom.toContinuousMonoidHom v.symm
+    IsUnit (rankTwoAbelianMatrix (μ := μ) c (ContinuousMonoidHom.ofClass v)).det := by
+  let f := ContinuousMonoidHom.ofClass v
+  let g := ContinuousMonoidHom.ofClass v.symm
   let A := rankTwoAbelianMatrix (μ := μ) c f
   let B := rankTwoAbelianMatrix (μ := μ) c g
   have hAB : A * B = 1 := by
@@ -566,7 +566,7 @@ theorem exists_freeProfinite_metabelianPeripheralLift_of_abelianEquiv
     ∃ e : MaxSolvQuot P 2 ≃ₜ* MaxSolvQuot P 2,
       metabelianInducedAbelianEquiv e = v ∧ J.map e.toMulEquiv.toMonoidHom = J := by
   intro q J
-  let f := ContinuousMonoidHom.toContinuousMonoidHom v
+  let f := ContinuousMonoidHom.ofClass v
   let A := rankTwoAbelianMatrix (μ := μ) c f
   obtain ⟨e, hA, hJ⟩ := exists_freeProfinite_metabelianRankTwoPeripheralMatrixLift hμ c hc A
     (isUnit_det_rankTwoAbelianMatrix hμ c hc v)

@@ -52,7 +52,7 @@ theorem exists_openNormal_padicCocycle_lifting_character
       cocycle := by
         intro x y
         have hθ : PadicInt.toZModPow n (θ (x : G) : PadicInt ℓ) = 1 :=
-          congrArg Units.val (hUθn x.2)
+          congrArg Units.val (hUθn x.property)
         rw [hθ, one_mul]
         exact congrArg Multiplicative.toAdd (map_mul η x y) }
   obtain ⟨c, hc⟩ := finiteCocycle_lift_padic_of_fixed_group θ (U : Subgroup G)

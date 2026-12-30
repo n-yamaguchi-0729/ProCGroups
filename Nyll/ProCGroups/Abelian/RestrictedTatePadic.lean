@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -41,8 +41,8 @@ variable (p : ℕ+)
 
 /-- The logarithm of a power index recovers its original positive integer. -/
 theorem primePowerIndex_pow_log (n : Submonoid.powers p) :
-    (p : ℕ) ^ Submonoid.log n = (n.1 : ℕ) := by
-  exact congrArg (fun q : Submonoid.powers p => (q.1 : ℕ))
+    (p : ℕ) ^ Submonoid.log n = (n.val : ℕ) := by
+  exact congrArg (fun q : Submonoid.powers p => (q.val : ℕ))
     (Submonoid.pow_log_eq_self n)
 
 variable [Fact (p : ℕ).Prime]
@@ -54,13 +54,13 @@ theorem primePower_pow_injective : Function.Injective (fun n : ℕ => p ^ n) := 
     (congrArg (fun q : ℕ+ => (q : ℕ)) h)
 
 /-- Reduction to the modulus of the original restricted torsion coordinate. -/
-def primePowerResidue (n : Submonoid.powers p) : ℤ_[(p : ℕ)] →+* ZMod (n.1 : ℕ) :=
+def primePowerResidue (n : Submonoid.powers p) : ℤ_[(p : ℕ)] →+* ZMod (n.val : ℕ) :=
   (ZMod.ringEquivCongr (primePowerIndex_pow_log p n)).toRingHom.comp
     (PadicInt.toZModPow (Submonoid.log n))
 
 /-- The residue acts through the usual finite p-adic approximation. -/
 theorem primePowerResidue_appr (n : Submonoid.powers p) (a : ℤ_[(p : ℕ)]) :
-    primePowerResidue p n a = (a.appr (Submonoid.log n) : ZMod (n.1 : ℕ)) := by
+    primePowerResidue p n a = (a.appr (Submonoid.log n) : ZMod (n.val : ℕ)) := by
   change ZMod.ringEquivCongr (primePowerIndex_pow_log p n)
     (a.appr (Submonoid.log n) : ZMod ((p : ℕ) ^ Submonoid.log n)) = _
   exact map_natCast _ _
@@ -74,23 +74,23 @@ theorem primePowerResidue_pow (n : ℕ) (a : ℤ_[(p : ℕ)]) :
 
 /-- Restrict scalars along the actual p-adic residue at a torsion coordinate. -/
 abbrev torsionLevelPadicModule (n : Submonoid.powers p) :
-    Module ℤ_[(p : ℕ)] (torsionLevel M n.1) :=
-  Module.compHom (torsionLevel M n.1) (primePowerResidue p n)
+    Module ℤ_[(p : ℕ)] (torsionLevel M n.val) :=
+  Module.compHom (torsionLevel M n.val) (primePowerResidue p n)
 
 attribute [local instance] torsionLevelPadicModule
 
 /-- The p-adic scalar action preserves the original point and its integer multiplication. -/
 theorem torsionLevel_padic_smul_coe (n : Submonoid.powers p) (a : ℤ_[(p : ℕ)])
-    (x : torsionLevel M n.1) :
-    ((a • x : torsionLevel M n.1) : M) = a.appr (Submonoid.log n) • (x : M) := by
-  change ((primePowerResidue p n a • x : torsionLevel M n.1) : M) = _
+    (x : torsionLevel M n.val) :
+    ((a • x : torsionLevel M n.val) : M) = a.appr (Submonoid.log n) • (x : M) := by
+  change ((primePowerResidue p n a • x : torsionLevel M n.val) : M) = _
   rw [primePowerResidue_appr, Nat.cast_smul_eq_nsmul]
-  exact map_nsmul (torsionLevel M n.1).subtype (a.appr (Submonoid.log n)) x
+  exact map_nsmul (torsionLevel M n.val).subtype (a.appr (Submonoid.log n)) x
 
 /-- Approximations at a multiple index have the same residue at the smaller index. -/
 theorem primePower_appr_cast_compatible (a : ℤ_[(p : ℕ)]) (n m : Submonoid.powers p) :
-    (a.appr (Submonoid.log (n * m)) : ZMod (n.1 : ℕ)) =
-      (a.appr (Submonoid.log n) : ZMod (n.1 : ℕ)) := by
+    (a.appr (Submonoid.log (n * m)) : ZMod (n.val : ℕ)) =
+      (a.appr (Submonoid.log n) : ZMod (n.val : ℕ)) := by
   have hle : Submonoid.log n ≤ Submonoid.log (n * m) := by
     rw [Submonoid.log_mul (primePower_pow_injective p)]
     exact Nat.le_add_right _ _
@@ -106,29 +106,29 @@ theorem primePower_appr_cast_compatible (a : ℤ_[(p : ℕ)]) (n m : Submonoid.p
 
 /-- Original multiplication transitions commute with the coordinate p-adic actions. -/
 theorem torsionTransition_padic_smul (n m : Submonoid.powers p) (a : ℤ_[(p : ℕ)])
-    (x : torsionLevel M (n * m).1) :
-    torsionTransition M n.1 m.1 (a • x) = a • torsionTransition M n.1 m.1 x := by
+    (x : torsionLevel M (n * m).val) :
+    torsionTransition M n.val m.val (a • x) = a • torsionTransition M n.val m.val x := by
   apply Subtype.ext
-  change (m.1 : ℕ) • ((a • x : torsionLevel M (n * m).1) : M) = _
+  change (m.val : ℕ) • ((a • x : torsionLevel M (n * m).val) : M) = _
   rw [torsionLevel_padic_smul_coe, torsionLevel_padic_smul_coe]
-  change (m.1 : ℕ) • (a.appr (Submonoid.log (n * m)) • (x : M)) =
-    a.appr (Submonoid.log n) • ((m.1 : ℕ) • (x : M))
-  rw [smul_comm (m.1 : ℕ) (a.appr (Submonoid.log (n * m))) (x : M)]
+  change (m.val : ℕ) • (a.appr (Submonoid.log (n * m)) • (x : M)) =
+    a.appr (Submonoid.log n) • ((m.val : ℕ) • (x : M))
+  rw [smul_comm (m.val : ℕ) (a.appr (Submonoid.log (n * m))) (x : M)]
   have h := congrArg
-    (fun c : ZMod (n.1 : ℕ) => c • torsionTransition M n.1 m.1 x)
+    (fun c : ZMod (n.val : ℕ) => c • torsionTransition M n.val m.val x)
     (primePower_appr_cast_compatible p a n m)
-  have hn : a.appr (Submonoid.log (n * m)) • torsionTransition M n.1 m.1 x =
-      a.appr (Submonoid.log n) • torsionTransition M n.1 m.1 x := by
+  have hn : a.appr (Submonoid.log (n * m)) • torsionTransition M n.val m.val x =
+      a.appr (Submonoid.log n) • torsionTransition M n.val m.val x := by
     simpa only [Nat.cast_smul_eq_nsmul] using h
-  exact congrArg (fun y : torsionLevel M n.1 => (y : M)) hn
+  exact congrArg (fun y : torsionLevel M n.val => (y : M)) hn
 
 /-- The original additive subgroup of compatible families is closed under p-adic scalars. -/
 def primePowerCompatibleSubmodule :
-    Submodule ℤ_[(p : ℕ)] (∀ n : Submonoid.powers p, torsionLevel M n.1) where
+    Submodule ℤ_[(p : ℕ)] (∀ n : Submonoid.powers p, torsionLevel M n.val) where
   toAddSubmonoid := (restrictedCompatibleTorsionFamilies M (Submonoid.powers p)).toAddSubmonoid
   smul_mem' := by
     intro a x hx n m
-    change torsionTransition M n.1 m.1 (a • x (n * m)) = a • x n
+    change torsionTransition M n.val m.val (a • x (n * m)) = a • x n
     rw [torsionTransition_padic_smul, hx n m]
 
 /-- The p-adic action on the existing restricted Tate module, with its original additive group. -/
@@ -145,7 +145,7 @@ theorem projection_padic_smul (n : Submonoid.powers p) (a : ℤ_[(p : ℕ)])
 theorem projection_padic_smul_pow (n : ℕ) (a : ℤ_[(p : ℕ)])
     (x : RestrictedTateModule M (Submonoid.powers p)) :
     projection M _ (Submonoid.pow p n) (a • x) =
-      (show ZMod (((Submonoid.pow p n).1 : ℕ)) from
+      (show ZMod (((Submonoid.pow p n).val : ℕ)) from
         PadicInt.toZModPow (p := (p : ℕ)) n a) •
         projection M _ (Submonoid.pow p n) x := by
   rw [projection_padic_smul, primePowerResidue_pow]

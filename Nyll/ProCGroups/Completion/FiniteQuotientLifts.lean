@@ -114,17 +114,17 @@ theorem isProCCompletion_of_finiteQuotientLifts
         DiscreteTopology (S.X U) := fun U => by
       dsimp [S, ProCGroups.ProC.openNormalSubgroupInClassSystem]
       exact QuotientGroup.discreteTopology
-        (openNormalSubgroup_isOpen (G := H) (OrderDual.ofDual U).1)
+        (openNormalSubgroup_isOpen (G := H) (OrderDual.ofDual U).val)
   let :
       ∀ U : OrderDual (ProCGroups.ProC.OpenNormalSubgroupInClass C H),
         Finite (S.X U) := fun U => by
       dsimp [S, ProCGroups.ProC.openNormalSubgroupInClassSystem]
-      exact C.finite (OrderDual.ofDual U).2
+      exact C.finite (OrderDual.ofDual U).property
   have hStageClass :
       ∀ U : OrderDual (ProCGroups.ProC.OpenNormalSubgroupInClass C H),
         C (S.X U) := fun U => by
     dsimp [S, ProCGroups.ProC.openNormalSubgroupInClassSystem]
-    exact (OrderDual.ofDual U).2
+    exact (OrderDual.ofDual U).property
   let q :
       ∀ U : OrderDual (ProCGroups.ProC.OpenNormalSubgroupInClass C H), H →ₜ* S.X U := fun U =>
     { toMonoidHom := ProCGroups.ProC.openNormalSubgroupInClassProj (C := C) (G := H) U
@@ -161,7 +161,7 @@ theorem isProCCompletion_of_finiteQuotientLifts
     exact (Classical.choose_spec (hfinite (hStageClass U) ((q U).comp ψ))).2 φbar hφbar
   have hψcoordCompat : S.CompatibleMaps ψcoordFun := by
     intro U V hUV
-    have hUV' : ((OrderDual.ofDual V).1 : Subgroup H) ≤ (OrderDual.ofDual U).1 := hUV
+    have hUV' : ((OrderDual.ofDual V).val : Subgroup H) ≤ (OrderDual.ofDual U).val := hUV
     let qUV : S.X V →ₜ* S.X U :=
       { toMonoidHom := by
           dsimp [S, ProCGroups.ProC.openNormalSubgroupInClassSystem]

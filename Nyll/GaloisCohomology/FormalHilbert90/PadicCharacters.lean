@@ -55,10 +55,10 @@ def restrictCharacter (D : Subgroup G) (hDθ : D ≤ θ.toMonoidHom.ker)
     change c.toFun (Subgroup.inclusion hDU (d * e)) =
       c.toFun (Subgroup.inclusion hDU d) + c.toFun (Subgroup.inclusion hDU e)
     rw [_root_.map_mul, c.cocycle]
-    rw [show θ ((Subgroup.inclusion hDU d : U) : G) = 1 from hDθ d.2,
+    rw [show θ ((Subgroup.inclusion hDU d : U) : G) = 1 from hDθ d.property,
       Units.val_one, one_mul]
   continuous_toFun := c.continuous_toFun.comp
-    (continuous_subtype_val.subtype_mk fun d => hDU d.2)
+    (continuous_subtypeVal.subtype_mk fun d => hDU d.property)
 
 /-- The p-adic character on the primary abelianization of the orientation kernel. -/
 noncomputable def primaryCharacter [CompactSpace G]
@@ -88,7 +88,7 @@ theorem primaryCharacter_conj [CompactSpace G]
   obtain ⟨d, rfl⟩ := TopologicalAbelianization.surjective_mk D b
   change c.toFun (Subgroup.inclusion hDU ((MulAut.conjNormal (u : G)) d)) = _
   rw [primaryCharacter_mk]
-  exact c.map_conj u (Subgroup.inclusion hDU d) (hDθ d.2)
+  exact c.map_conj u (Subgroup.inclusion hDU d) (hDθ d.property)
 
 end PadicCocycle
 

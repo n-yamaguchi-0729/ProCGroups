@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -100,11 +100,8 @@ theorem kernel_eq_comap_of_ker_le_secondDerived
   let a := TopologicalAbelianization.map d
   have ha_injective : Function.Injective a :=
     (TopologicalAbelianization.injective_map_iff_ker_le_closedCommutator d hd).mpr hdker
-  have ha_surjective : Function.Surjective a := by
-    intro z
-    obtain ⟨y, rfl⟩ := TopologicalAbelianization.surjective_mk D z
-    obtain ⟨x, rfl⟩ := hd y
-    exact ⟨TopologicalAbelianization.mk C x, rfl⟩
+  have ha_surjective : Function.Surjective a :=
+    TopologicalAbelianization.surjective_map_of_surjective d hd
   let e : TopologicalAbelianization C ≃ₜ* TopologicalAbelianization D :=
     ContinuousMulEquiv.ofBijectiveCompactToT2 a.toMonoidHom a.continuous
       ⟨ha_injective, ha_surjective⟩
@@ -115,7 +112,7 @@ theorem kernel_eq_comap_of_ker_le_secondDerived
   have hresidual (z : TopologicalAbelianization C) (hz : e z ∈ R₂) : z ∈ R₁ := by
     have hback := map_proCResidualCore_le_of_continuousMonoidHom
       (FiniteGroupClass.sigmaGroup_fullFormation sigma).hereditary
-      (ContinuousMonoidHom.toContinuousMonoidHom e.symm)
+      (ContinuousMonoidHom.ofClass e.symm)
       ⟨e z, hz, rfl⟩
     exact (e.symm_apply_apply z) ▸ hback
   apply le_antisymm

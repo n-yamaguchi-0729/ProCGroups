@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -89,7 +89,7 @@ private theorem exists_coefficient_of_mem_closure_zpowers
     ∃ z : S, E (Additive.ofMul κ) = c z := by
   let lift : S → M := fun z => ((E.symm (c z)).toMul : p.ker)
   have hLift : Continuous lift :=
-    continuous_subtype_val.comp (continuous_toMul.comp (hE.comp hc))
+    continuous_subtypeVal.comp (continuous_toMul.comp (hE.comp hc))
   have hz : ↑(Subgroup.zpowers (γ : M)) ⊆ Set.range lift := by
     intro x hx
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx

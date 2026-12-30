@@ -79,7 +79,7 @@ variable [Group H] [TopologicalSpace H]
 /-- The inclusion of a subgroup, as a continuous monoid homomorphism for the subtype topology. -/
 abbrev subtype (K : Subgroup G) : K →ₜ* G where
   toMonoidHom := K.subtype
-  continuous_toFun := continuous_subtype_val
+  continuous_toFun := continuous_induced_dom
 
 /--
 The continuous homomorphism induced by a subgroup inclusion evaluates to the underlying subgroup
@@ -119,7 +119,7 @@ theorem isOpenMap_of_surjective_compact_t2
   refine (hq.isOpen_preimage).1 ?_
   have hpre :
       f ⁻¹' (f '' U) =
-        ⋃ k : f.toMonoidHom.ker, (fun x : G => x * k.1) '' U := by
+        ⋃ k : f.toMonoidHom.ker, (fun x : G => x * k.val) '' U := by
     ext z
     constructor
     · intro hz
@@ -133,10 +133,10 @@ theorem isOpenMap_of_surjective_compact_t2
       rcases Set.mem_iUnion.1 hz with ⟨k, hk⟩
       rcases hk with ⟨u, huU, rfl⟩
       exact ⟨u, huU, by
-        change f.toMonoidHom u = f.toMonoidHom (u * k.1)
-        rw [map_mul, show f.toMonoidHom k.1 = 1 from k.2, mul_one]⟩
+        change f.toMonoidHom u = f.toMonoidHom (u * k.val)
+        rw [map_mul, show f.toMonoidHom k.val = 1 from k.property, mul_one]⟩
   rw [hpre]
-  exact isOpen_iUnion fun k => isOpenMap_mul_right k.1 U hU
+  exact isOpen_iUnion fun k => isOpenMap_mul_right k.val U hU
 
 /-- A continuous homomorphism restricts to its range with the induced subtype topology. -/
 def rangeRestrict (f : G →ₜ* H) : G →ₜ* f.toMonoidHom.range where
@@ -182,12 +182,7 @@ theorem isClosed_range [CompactSpace G] [T2Space H] (f : G →ₜ* H) :
   have himage : IsCompact (f '' (Set.univ : Set G)) :=
     isCompact_univ.image f.continuous_toFun
   have hEq : f '' (Set.univ : Set G) = ((f.toMonoidHom.range : Subgroup H) : Set H) := by
-    ext y
-    constructor
-    · rintro ⟨x, _hx, rfl⟩
-      exact ⟨x, rfl⟩
-    · rintro ⟨x, rfl⟩
-      exact ⟨x, trivial, rfl⟩
+    exact Set.image_univ
   exact (hEq ▸ himage).isClosed
 
 end Group

@@ -82,12 +82,7 @@ theorem SetConvergesToZero.subtype_val
     (hS : SetConvergesToZero S) :
     MapConvergesToZero (fun s : S => (s : M)) := by
   have hrange : Set.range (fun s : S => (s : M)) = S := by
-    ext x
-    constructor
-    · rintro ⟨s, rfl⟩
-      exact s.2
-    · intro hx
-      exact ⟨⟨x, hx⟩, rfl⟩
+    exact Subtype.range_val
   have hRangeConv : SetConvergesToZero (Set.range fun s : S => (s : M)) := by
     simpa [hrange] using hS
   exact hRangeConv.mapConvergesToZero_of_injective Subtype.val_injective

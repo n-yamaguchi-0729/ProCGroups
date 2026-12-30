@@ -209,16 +209,16 @@ theorem injective_completedGroupAlgebraToOpenFiniteQuotientLimit
     have hcoord := congrArg
       (fun z : CompletedGroupAlgebraOpenFiniteQuotientLimit R G =>
         completedGroupAlgebraOpenFiniteQuotientLimitProjection R G K z) hxy
-    change completedGroupAlgebraStageCoeffQuotientMap R G Iopen.1 U
+    change completedGroupAlgebraStageCoeffQuotientMap R G Iopen.val U
         (completedGroupAlgebraProjection R G U x) =
-      completedGroupAlgebraStageCoeffQuotientMap R G Iopen.1 U
+      completedGroupAlgebraStageCoeffQuotientMap R G Iopen.val U
         (completedGroupAlgebraProjection R G U y) at hcoord
-    have hdiff : completedGroupAlgebraStageCoeffQuotientMap R G Iopen.1 U
+    have hdiff : completedGroupAlgebraStageCoeffQuotientMap R G Iopen.val U
         (completedGroupAlgebraProjection R G U x -
           completedGroupAlgebraProjection R G U y) = 0 := by
       rw [map_sub, hcoord, sub_self]
     have hq := congrArg
-      (fun z : CompletedGroupAlgebraCoeffQuotientStage R G Iopen.1 U => z.coeff q) hdiff
+      (fun z : CompletedGroupAlgebraCoeffQuotientStage R G Iopen.val U => z.coeff q) hdiff
     simpa [completedGroupAlgebraStageCoeffQuotientMap,
       MonoidAlgebra.coeff_mapRingHom] using hq
   have hsub : (completedGroupAlgebraProjection R G U x).coeff q -
@@ -430,15 +430,14 @@ theorem completedGroupAlgebraNaturalSourceGroupUnitsHom_coe (g : G) :
 theorem completedGroupAlgebraNaturalSourceCoefficientRingHom_toMonoidAlgebra (r : R) :
     (completedGroupAlgebraNaturalSourceCoefficientRingHom (R := R) (G := G) r).toMonoidAlgebra =
       MonoidAlgebra.single 1 r := by
-  simp [completedGroupAlgebraNaturalSourceCoefficientRingHom,
-    MonoidAlgebra.singleOneRingHom]
+  exact completedGroupAlgebraNaturalSourceOf_toMonoidAlgebra R G (MonoidAlgebra.single (1 : G) r)
 
 /-- The wrapped group-like embedding forgets to the usual group-algebra basis element. -/
 @[simp]
 theorem completedGroupAlgebraNaturalSourceGroupMonoidHom_toMonoidAlgebra (g : G) :
     (completedGroupAlgebraNaturalSourceGroupMonoidHom (R := R) (G := G) g).toMonoidAlgebra =
       MonoidAlgebra.of R G g := by
-  simp [completedGroupAlgebraNaturalSourceGroupMonoidHom]
+  exact completedGroupAlgebraNaturalSourceOf_toMonoidAlgebra R G (MonoidAlgebra.of R G g)
 
 /-- Equip the natural-source wrapper with the topology induced by the completed group
 algebra. -/
@@ -613,7 +612,7 @@ theorem groupAlgebraOpenFiniteQuotientKernelTopology_eq_induced_toLimit :
   change TopologicalSpace.induced (groupAlgebraOpenFiniteQuotientProductMap R G) inferInstance =
     TopologicalSpace.induced (toCompletedGroupAlgebraOpenFiniteQuotientLimit R G)
       (TopologicalSpace.induced
-        (fun z : CompletedGroupAlgebraOpenFiniteQuotientLimit R G => z.1) inferInstance)
+        (fun z : CompletedGroupAlgebraOpenFiniteQuotientLimit R G => z.val) inferInstance)
   rw [induced_compose]
   rfl
 

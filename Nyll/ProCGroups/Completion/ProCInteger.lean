@@ -425,7 +425,7 @@ abbrev ProCIntegerLimitCarrier : Type _ :=
 
 /-- The projection from the pro-\(C\) integers to a finite cyclic stage. -/
 def proCIntegerProj (i : ProCIntegerIndex C) : ProCIntegerLimitCarrier C → ProCIntegerStage C i :=
-  fun x => x.1 i
+  fun x => x.val i
 
 /-- Extensionality for pro-\(C\) integers through their finite cyclic projections. -/
 @[ext]
@@ -449,46 +449,46 @@ Addition on the pro-\(C\) integer completion is defined coordinatewise through f
 stages.
 -/
 instance instAddProCInteger : Add (ProCIntegerLimitCarrier C) where
-  add x y := ⟨fun i => x.1 i + y.1 i, by
+  add x y := ⟨fun i => x.val i + y.val i, by
     intro i j hij
     rw [map_add]
-    exact congrArg₂ HAdd.hAdd (x.2 i j hij) (y.2 i j hij)⟩
+    exact congrArg₂ HAdd.hAdd (x.property i j hij) (y.property i j hij)⟩
 
 /--
 Negation on the pro-\(C\) completed integers is defined coordinatewise through finite quotients.
 -/
 instance instNegProCInteger : Neg (ProCIntegerLimitCarrier C) where
-  neg x := ⟨fun i => -x.1 i, by
+  neg x := ⟨fun i => -x.val i, by
     intro i j hij
     rw [map_neg]
-    exact congrArg Neg.neg (x.2 i j hij)⟩
+    exact congrArg Neg.neg (x.property i j hij)⟩
 
 /--
 Subtraction on the completed group algebra is defined coordinatewise through the finite-stage
 group-algebra subtractions.
 -/
 instance instSubProCInteger : Sub (ProCIntegerLimitCarrier C) where
-  sub x y := ⟨fun i => x.1 i - y.1 i, by
+  sub x y := ⟨fun i => x.val i - y.val i, by
     intro i j hij
     rw [map_sub]
-    exact congrArg₂ HSub.hSub (x.2 i j hij) (y.2 i j hij)⟩
+    exact congrArg₂ HSub.hSub (x.property i j hij) (y.property i j hij)⟩
 
 /-- The pro-\(C\) completed integers carry natural-number scalar multiplication coordinatewise. -/
 instance instSMulNatProCInteger : SMul ℕ (ProCIntegerLimitCarrier C) where
-  smul n x := ⟨fun i => n • x.1 i, by
+  smul n x := ⟨fun i => n • x.val i, by
     intro i j hij
     rw [map_nsmul]
-    exact congrArg (n • ·) (x.2 i j hij)⟩
+    exact congrArg (n • ·) (x.property i j hij)⟩
 
 /--
 The completed group algebra carries integer scalar multiplication by applying the scalar action
 at every finite quotient stage.
 -/
 instance instSMulIntProCInteger : SMul ℤ (ProCIntegerLimitCarrier C) where
-  smul n x := ⟨fun i => n • x.1 i, by
+  smul n x := ⟨fun i => n • x.val i, by
     intro i j hij
     rw [map_zsmul]
-    exact congrArg (n • ·) (x.2 i j hij)⟩
+    exact congrArg (n • ·) (x.property i j hij)⟩
 
 /-- The unit pro-\(C\) integer is defined coordinatewise. -/
 instance instOneProCInteger : One (ProCIntegerLimitCarrier C) where
@@ -501,10 +501,10 @@ Multiplication on the pro-\(C\) completed integers is defined coordinatewise thr
 quotients.
 -/
 instance instMulProCInteger : Mul (ProCIntegerLimitCarrier C) where
-  mul x y := ⟨fun i => x.1 i * y.1 i, by
+  mul x y := ⟨fun i => x.val i * y.val i, by
     intro i j hij
     rw [map_mul]
-    exact congrArg₂ HMul.hMul (x.2 i j hij) (y.2 i j hij)⟩
+    exact congrArg₂ HMul.hMul (x.property i j hij) (y.property i j hij)⟩
 
 /--
 Natural number casts in the pro-\(C\) integer completion are computed coordinatewise from
@@ -526,10 +526,10 @@ instance instIntCastProCInteger : IntCast (ProCIntegerLimitCarrier C) where
 
 /-- The profinite or pro-\(C\) group object has powers computed at every finite-stage coordinate. -/
 instance instPowProCInteger : Pow (ProCIntegerLimitCarrier C) ℕ where
-  pow x n := ⟨fun i => x.1 i ^ n, by
+  pow x n := ⟨fun i => x.val i ^ n, by
     intro i j hij
     rw [map_pow]
-    exact congrArg (fun t => t ^ n) (x.2 i j hij)⟩
+    exact congrArg (fun t => t ^ n) (x.property i j hij)⟩
 
 /-- The underlying compatible family of pro-\(C\) integers computes zero coordinatewise. -/
 @[simp]
@@ -618,8 +618,8 @@ instance instCommRingProCInteger : CommRing (ProCIntegerLimitCarrier C) :=
     (coe_mul_proCInteger (C := C))
     (coe_neg_proCInteger (C := C))
     (coe_sub_proCInteger (C := C))
-    (by intro n x; funext i; change (n • x).1 i = n • x.1 i; rfl)
-    (by intro n x; funext i; change (n • x).1 i = n • x.1 i; rfl)
+    (by intro n x; funext i; change (n • x).val i = n • x.val i; rfl)
+    (by intro n x; funext i; change (n • x).val i = n • x.val i; rfl)
     (coe_pow_proCInteger (C := C))
     (coe_natCast_proCInteger (C := C))
     (coe_intCast_proCInteger (C := C))
@@ -642,7 +642,7 @@ theorem proCIntegerProj_add (i : ProCIntegerIndex C) (x y : ProCIntegerLimitCarr
     proCIntegerProj (C := C) i (x + y) =
       proCIntegerProj (C := C) i x + proCIntegerProj (C := C) i y :=
   by
-    change (x + y).1 i = x.1 i + y.1 i
+    change (x + y).val i = x.val i + y.val i
     rfl
 
 /-- Finite projections of pro-\(C\) integers commute with multiplication. -/
@@ -651,7 +651,7 @@ theorem proCIntegerProj_mul (i : ProCIntegerIndex C) (x y : ProCIntegerLimitCarr
     proCIntegerProj (C := C) i (x * y) =
       proCIntegerProj (C := C) i x * proCIntegerProj (C := C) i y :=
   by
-    change (x * y).1 i = x.1 i * y.1 i
+    change (x * y).val i = x.val i * y.val i
     rfl
 
 /-- Finite projections of pro-\(C\) integers commute with negation. -/
@@ -659,7 +659,7 @@ theorem proCIntegerProj_mul (i : ProCIntegerIndex C) (x y : ProCIntegerLimitCarr
 theorem proCIntegerProj_neg (i : ProCIntegerIndex C) (x : ProCIntegerLimitCarrier C) :
     proCIntegerProj (C := C) i (-x) = -proCIntegerProj (C := C) i x :=
   by
-    change (-x).1 i = -x.1 i
+    change (-x).val i = -x.val i
     rfl
 
 /-- Finite projections of pro-\(C\) integers commute with subtraction. -/
@@ -668,7 +668,7 @@ theorem proCIntegerProj_sub (i : ProCIntegerIndex C) (x y : ProCIntegerLimitCarr
     proCIntegerProj (C := C) i (x - y) =
       proCIntegerProj (C := C) i x - proCIntegerProj (C := C) i y :=
   by
-    change (x - y).1 i = x.1 i - y.1 i
+    change (x - y).val i = x.val i - y.val i
     rfl
 
 /-- Finite projections of pro-\(C\) integers commute with natural number casts. -/
@@ -707,14 +707,14 @@ theorem proCIntegerProjRingHom_apply (i : ProCIntegerIndex C) (x : ProCIntegerLi
 /-- Each finite projection from the pro-\(C\) integer ring is continuous. -/
 theorem continuous_proCIntegerProj (i : ProCIntegerIndex C) :
     Continuous (proCIntegerProj (C := C) i) :=
-  (continuous_apply i).comp continuous_subtype_val
+  (continuous_apply i).comp continuous_subtypeVal
 
 /-- Compatibility of the finite projections with reduction maps. -/
 theorem proCIntegerProj_transition {i j : ProCIntegerIndex C} (hij : i ≤ j)
     (x : ProCIntegerLimitCarrier C) :
     proCIntegerTransition (C := C) hij (proCIntegerProj (C := C) j x) =
       proCIntegerProj (C := C) i x :=
-  x.2 i j hij
+  x.property i j hij
 
 /-- A finite cyclic stage belongs to `C` across universes. This is the public stage-membership API;
 it avoids exposing a Type-0 specialization or requiring a separately supplied isomorphism-closure
@@ -931,7 +931,7 @@ instance instT2SpaceProCInteger : T2Space (ProCIntegerLimitCarrier C) := by
 /-- Addition on the pro-\(C\) integer completion is continuous for the inverse-limit topology. -/
 instance instContinuousAddProCInteger : ContinuousAdd (ProCIntegerLimitCarrier C) where
   continuous_add := by
-    refine Continuous.subtype_mk (continuous_pi fun i => ?_) (fun p => (p.1 + p.2).2)
+    refine Continuous.subtype_mk (continuous_pi fun i => ?_) (fun p => (p.1 + p.2).property)
     change Continuous fun p : ProCIntegerLimitCarrier C × ProCIntegerLimitCarrier C =>
       proCIntegerProj (C := C) i p.1 + proCIntegerProj (C := C) i p.2
     exact ((continuous_proCIntegerProj (C := C) i).comp continuous_fst).add
@@ -942,7 +942,7 @@ Multiplication on the pro-\(C\) integer completion is continuous for the inverse
 -/
 instance instContinuousMulProCInteger : ContinuousMul (ProCIntegerLimitCarrier C) where
   continuous_mul := by
-    refine Continuous.subtype_mk (continuous_pi fun i => ?_) (fun p => (p.1 * p.2).2)
+    refine Continuous.subtype_mk (continuous_pi fun i => ?_) (fun p => (p.1 * p.2).property)
     change Continuous fun p : ProCIntegerLimitCarrier C × ProCIntegerLimitCarrier C =>
       proCIntegerProj (C := C) i p.1 * proCIntegerProj (C := C) i p.2
     exact ((continuous_proCIntegerProj (C := C) i).comp continuous_fst).mul
@@ -951,7 +951,7 @@ instance instContinuousMulProCInteger : ContinuousMul (ProCIntegerLimitCarrier C
 /-- Negation on the pro-\(C\) integer completion is continuous for the inverse-limit topology. -/
 instance instContinuousNegProCInteger : ContinuousNeg (ProCIntegerLimitCarrier C) where
   continuous_neg := by
-    refine Continuous.subtype_mk (continuous_pi fun i => ?_) (fun x => (-x).2)
+    refine Continuous.subtype_mk (continuous_pi fun i => ?_) (fun x => (-x).property)
     change Continuous fun x : ProCIntegerLimitCarrier C => -proCIntegerProj (C := C) i x
     exact (continuous_proCIntegerProj (C := C) i).neg
 

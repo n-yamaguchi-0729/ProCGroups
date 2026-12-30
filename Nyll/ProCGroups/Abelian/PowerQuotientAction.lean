@@ -26,13 +26,7 @@ variable {A : Type*} [CommGroup A]
 theorem map_powerRange (n : ℕ) (e : MulAut A) :
     ((powMonoidHom (α := A) n).range).map e.toMonoidHom =
       (powMonoidHom (α := A) n).range := by
-  apply le_antisymm
-  · rintro x ⟨y, ⟨a, rfl⟩, rfl⟩
-    exact ⟨e a, (map_pow e a n).symm⟩
-  · rintro x ⟨a, rfl⟩
-    refine ⟨(e.symm a)^n, ⟨e.symm a, rfl⟩, ?_⟩
-    change e ((e.symm a)^n) = a^n
-    rw [map_pow, MulEquiv.apply_symm_apply]
+  exact MulEquiv.map_range_powMonoidHom e n
 
 /-- The action of automorphisms on the quotient by nth powers. -/
 noncomputable def powerQuotientAction (n : ℕ) :

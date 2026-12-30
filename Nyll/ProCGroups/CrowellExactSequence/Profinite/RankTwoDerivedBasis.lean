@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -51,7 +51,7 @@ private theorem continuous_rankTwoFoxHead : Continuous (seq).head := by
   simp only [profiniteRankTwoFoxHead_mk]
   exact continuous_pi fun i => (continuous_apply (ULift.up i)).comp
     ((continuous_chosenCompletedFoxDifferential allFinite_fullFormation D hr ψ hψ).comp
-      continuous_subtype_val)
+      continuous_subtypeVal)
 
 private theorem continuous_rankTwoRelationLine
     (a b : H) (h₀ : a = ψ (basis i₀)) (h₁ : b = ψ (basis i₁))

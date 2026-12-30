@@ -69,7 +69,7 @@ Crowell/Fox differential of a kernel element vanishes, then that element already
 ordinary commutator subgroup of \(\ker \psi\).
 -/
 theorem mem_commutator_ker_of_d_eq_zero_of_surjective
-    (hψ : Function.Surjective ψ) (n : ψ.ker) (hn : universalDifferential ψ n.1 = 0) :
+    (hψ : Function.Surjective ψ) (n : ψ.ker) (hn : universalDifferential ψ n.val = 0) :
     n ∈ commutator ψ.ker := by
   let := kernelAbelianizationModuleOfSurjective ψ hψ
   have hboundary_zero :

@@ -83,7 +83,7 @@ noncomputable def invariantAbelianQuotientKernel [CompactSpace H]
   toSubgroup := (invariantAbelianQuotientMap N U).toMonoidHom.ker.map
     (N : Subgroup H).subtype
   isOpen' := by
-    exact N.isOpen'.isOpenMap_subtype_val
+    exact N.isOpen'.isOpenMap_subtypeVal
       ((invariantAbelianQuotientMap N U).toMonoidHom.ker : Set (N : Subgroup H))
       (ProC.OpenNormalSubgroup.ker (invariantAbelianQuotientMap N U)).isOpen'
   isNormal' := by
@@ -303,7 +303,7 @@ theorem injective_quotientConjugation_of_selfCentralizing_image
   intro n
   let f : (N : Subgroup H) →ₜ* D :=
     { toMonoidHom := θ.toMonoidHom.comp (N : Subgroup H).subtype
-      continuous_toFun := θ.continuous_toFun.comp continuous_subtype_val }
+      continuous_toFun := θ.continuous_toFun.comp continuous_subtypeVal }
   have hab : TopologicalAbelianization.mk (N : Subgroup H) (MulAut.conjNormal h n) =
       TopologicalAbelianization.mk (N : Subgroup H) n := by
     rw [← quotientConjugationTopologicalAbelianizationMap_mk_apply_mk, hq, MulAut.one_apply]

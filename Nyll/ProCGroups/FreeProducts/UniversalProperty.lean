@@ -382,7 +382,7 @@ left map.
 -/
 @[simp] theorem equiv_left (hF : IsFreeProCProduct (C := C) ι₁ ι₂)
     (hF' : IsFreeProCProduct (C := C) ι₁' ι₂') :
-    ((hF.equiv hF' : F →ₜ* F').comp ι₁) = ι₁' := by
+    ((ContinuousMonoidHom.ofClass (hF.equiv hF')).comp ι₁) = ι₁' := by
   exact hF.compare_left hF'
 
 /--
@@ -391,20 +391,20 @@ right leg.
 -/
 @[simp] theorem equiv_right (hF : IsFreeProCProduct (C := C) ι₁ ι₂)
     (hF' : IsFreeProCProduct (C := C) ι₁' ι₂') :
-    ((hF.equiv hF' : F →ₜ* F').comp ι₂) = ι₂' := by
+    ((ContinuousMonoidHom.ofClass (hF.equiv hF')).comp ι₂) = ι₂' := by
   exact hF.compare_right hF'
 
 /-- Left-leg formula for the inverse canonical free-product equivalence. -/
 theorem equiv_symm_left (hF : IsFreeProCProduct (C := C) ι₁ ι₂)
     (hF' : IsFreeProCProduct (C := C) ι₁' ι₂') :
-    (((hF.equiv hF').symm : F' →ₜ* F).comp ι₁') = ι₁ := by
+    ((ContinuousMonoidHom.ofClass (hF.equiv hF').symm).comp ι₁') = ι₁ := by
   change (hF'.compare hF).comp ι₁' = ι₁
   exact hF'.compare_left hF
 
 /-- Right-leg formula for the inverse canonical free-product equivalence. -/
 theorem equiv_symm_right (hF : IsFreeProCProduct (C := C) ι₁ ι₂)
     (hF' : IsFreeProCProduct (C := C) ι₁' ι₂') :
-    (((hF.equiv hF').symm : F' →ₜ* F).comp ι₂') = ι₂ := by
+    ((ContinuousMonoidHom.ofClass (hF.equiv hF').symm).comp ι₂') = ι₂ := by
   change (hF'.compare hF).comp ι₂' = ι₂
   exact hF'.compare_right hF
 

@@ -98,10 +98,7 @@ theorem finite_subgroup_family_generator_bound
   have hprod : Nat.card (ι × Fin r) = s * r := by
     rw [Nat.card_prod, hcard, Nat.card_fin]
   let e : Fin (s * r) ≃ ι × Fin r := (Finite.equivFinOfCardEq hprod).symm
-  let genSub : (i : ι) → Fin r → subgroups i :=
-    fun i => Classical.choose (hEach i)
-  have hgenSub : ∀ i, Subgroup.closure (Set.range (genSub i)) = ⊤ :=
-    fun i => Classical.choose_spec (hEach i)
+  obtain ⟨genSub, hgenSub⟩ := Classical.axiomOfChoice hEach
   let gen : Fin (s * r) → G := fun a => (genSub (e a).1 (e a).2 : G)
   let S : Set G := Set.range gen
   refine ⟨gen, ?_⟩

@@ -67,8 +67,8 @@ theorem existsUnique_continuousExtension_of_finiteQuotients
       { e with
         continuous_toFun := continuous_of_discreteTopology
         continuous_invFun := continuous_of_discreteTopology }
-    let e₀ : H →ₜ* H₀ := ContinuousMonoidHom.toContinuousMonoidHom e'.symm
-    let e₁ : H₀ →ₜ* H := ContinuousMonoidHom.toContinuousMonoidHom e'
+    let e₀ : H →ₜ* H₀ := ContinuousMonoidHom.ofClass e'.symm
+    let e₁ : H₀ →ₜ* H := ContinuousMonoidHom.ofClass e'
     obtain ⟨f₀, hf₀, huniq⟩ := hfinite hH₀ (e₀.comp q)
     refine ⟨e₁.comp f₀, ?_, ?_⟩
     · intro x
@@ -147,7 +147,7 @@ theorem existsUnique_continuousExtension_of_finiteQuotients
       continuous_toFun := continuous_induced_rng.mpr (continuous_pi fun U =>
         (f U).continuous_toFun) }
   let e := ProfiniteGrp.continuousMulEquivLimittoFiniteQuotientFunctor P
-  let lift : F →ₜ* G := (ContinuousMonoidHom.toContinuousMonoidHom e.symm).comp fL
+  let lift : F →ₜ* G := (ContinuousMonoidHom.ofClass e.symm).comp fL
   have hlift (x : X) : lift (ι x) = φ x := by
     apply e.injective
     change e (e.symm (fL (ι x))) = e (φ x)

@@ -36,13 +36,13 @@ noncomputable def conjNormalContinuousMulEquiv
       apply Continuous.subtype_mk
       change Continuous fun x : N => g * (x : G) * g⁻¹
       exact
-        ((continuous_const : Continuous fun _ : N => g).mul continuous_subtype_val).mul
+        ((continuous_const : Continuous fun _ : N => g).mul continuous_subtypeVal).mul
           (continuous_const : Continuous fun _ : N => g⁻¹)
     continuous_invFun := by
       apply Continuous.subtype_mk
       change Continuous fun x : N => g⁻¹ * (x : G) * (g⁻¹)⁻¹
       exact
-        ((continuous_const : Continuous fun _ : N => g⁻¹).mul continuous_subtype_val).mul
+        ((continuous_const : Continuous fun _ : N => g⁻¹).mul continuous_subtypeVal).mul
           (continuous_const : Continuous fun _ : N => (g⁻¹)⁻¹) }
 
 /-- The conjugation equivalence is evaluated by conjugating representatives. -/

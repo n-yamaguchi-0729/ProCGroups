@@ -158,7 +158,7 @@ theorem exact_completedGroupAlgebraAugmentationIdeal_subtype
   · intro hx
     exact ⟨⟨x, hx⟩, rfl⟩
   · rintro ⟨y, rfl⟩
-    exact y.2
+    exact y.property
 
 /--
 For the completed augmentation data `haug`, the subtype inclusion of its augmentation ideal into

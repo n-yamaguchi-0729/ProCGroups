@@ -32,14 +32,14 @@ def InverseSystem.projectionImageSystem {I : Type u} [Preorder I]
     InverseSystem (I := I) where
   X := fun i => S.projection i '' Y
   topologicalSpace := fun _ => inferInstance
-  map := fun {i j} hij x => ⟨S.map hij x.1, by
-    rcases x.2 with ⟨y, hy, hxy⟩
+  map := fun {i j} hij x => ⟨S.map hij x.val, by
+    rcases x.property with ⟨y, hy, hxy⟩
     refine ⟨y, hy, ?_⟩
     exact (S.projection_compatible y i j hij).symm.trans (congrArg (S.map hij) hxy)⟩
   continuous_map := fun {i j} hij =>
     Continuous.subtype_mk
-      ((S.continuous_map hij).comp continuous_subtype_val) (fun x => by
-        rcases x.2 with ⟨y, hy, hxy⟩
+      ((S.continuous_map hij).comp continuous_induced_dom) (fun x => by
+        rcases x.property with ⟨y, hy, hxy⟩
         refine ⟨y, hy, ?_⟩
         exact (S.projection_compatible y i j hij).symm.trans (congrArg (S.map hij) hxy))
   map_id := fun i => by
@@ -58,7 +58,7 @@ def projectionImageInclusion {I : Type u} [Preorder I]
     (S : InverseSystem (I := I)) (Y : Set S.inverseLimit) :
     (S.projectionImageSystem Y).Morphism S where
   map := fun _ => Subtype.val
-  continuous_map := fun _ => continuous_subtype_val
+  continuous_map := fun _ => continuous_induced_dom
   comm := fun {i j} hij => by
     funext x
     rfl
@@ -69,7 +69,7 @@ The coordinatewise section map from a subset of an inverse limit to its projecti
 def projectionImageSectionMap {I : Type u} [Preorder I]
     (S : InverseSystem (I := I)) (Y : Set S.inverseLimit) (i : I) :
     Y → (S.projectionImageSystem Y).X i :=
-  fun y => ⟨S.projection i y.1, ⟨y.1, y.2, rfl⟩⟩
+  fun y => ⟨S.projection i y.val, ⟨y.val, y.property, rfl⟩⟩
 
 /--
 The section map from the projection-image inverse limit back to the closed subspace is
@@ -78,8 +78,8 @@ continuous.
 theorem continuous_projectionImageSectionMap {I : Type u} [Preorder I]
     (S : InverseSystem (I := I)) (Y : Set S.inverseLimit) (i : I) :
     Continuous (projectionImageSectionMap S Y i) := by
-  exact Continuous.subtype_mk ((S.continuous_projection i).comp continuous_subtype_val)
-    (fun y => ⟨y.1, y.2, rfl⟩)
+  exact Continuous.subtype_mk ((S.continuous_projection i).comp continuous_induced_dom)
+    (fun y => ⟨y.val, y.property, rfl⟩)
 
 /-- The projection-image section maps are compatible with the inverse-system transition maps. -/
 theorem compatible_projectionImageSectionMap {I : Type u} [Preorder I]
@@ -88,17 +88,17 @@ theorem compatible_projectionImageSectionMap {I : Type u} [Preorder I]
   intro i j hij
   funext y
   apply Subtype.ext
-  exact S.projection_compatible y.1 i j hij
+  exact S.projection_compatible y.val i j hij
 
 /-- Each coordinate section map onto a projection image is surjective. -/
 theorem surjective_projectionImageSectionMap {I : Type u} [Preorder I]
     (S : InverseSystem (I := I)) (Y : Set S.inverseLimit) (i : I) :
     Function.Surjective (projectionImageSectionMap S Y i) := by
   intro x
-  rcases x.2 with ⟨y, hy, hxy⟩
+  rcases x.property with ⟨y, hy, hxy⟩
   refine ⟨⟨y, hy⟩, ?_⟩
   apply Subtype.ext
-  change S.projection i y = x.1
+  change S.projection i y = x.val
   exact hxy
 
 /--
@@ -164,10 +164,10 @@ theorem InverseSystem.surjective_projectionImageSystem_map
     {i j : I} (hij : i ≤ j) :
     Function.Surjective ((S.projectionImageSystem Y).map hij) := by
   intro x
-  rcases x.2 with ⟨y, hy, hxy⟩
+  rcases x.property with ⟨y, hy, hxy⟩
   refine ⟨⟨S.projection j y, ⟨y, hy, rfl⟩⟩, ?_⟩
   apply Subtype.ext
-  change S.map hij (S.projection j y) = x.1
+  change S.map hij (S.projection j y) = x.val
   rw [S.projection_compatible y i j hij]
   exact hxy
 
@@ -189,13 +189,13 @@ noncomputable def InverseSystem.homeomorph_projectionImageSystem_of_isClosed
   let e : Y → (S.projectionImageSystem Y).inverseLimit := projectionImageLift S Y
   have he_inj : Function.Injective e := by
     intro y y' hyy
-    have hy : y.1 = y'.1 := by
+    have hy : y.val = y'.val := by
       calc
-        y.1 = (S.projectionImageSystem Y).limMap (projectionImageInclusion S Y) (e y) := by
+        y.val = (S.projectionImageSystem Y).limMap (projectionImageInclusion S Y) (e y) := by
           simpa [Function.comp] using (congrFun (projectionImageLift_comp_subtype S Y) y).symm
         _ = (S.projectionImageSystem Y).limMap (projectionImageInclusion S Y) (e y') := by
           rw [hyy]
-        _ = y'.1 := by
+        _ = y'.val := by
           simpa [Function.comp] using congrFun (projectionImageLift_comp_subtype S Y) y'
     exact Subtype.ext hy
   exact Continuous.homeoOfEquivCompactToT2
@@ -215,15 +215,15 @@ theorem range_limMap_projectionImageInclusion_eq
   · rintro x ⟨z, rfl⟩
     rcases surjective_projectionImageLift S hdir Y hY z with ⟨y, hy⟩
     have hx :
-        (S.projectionImageSystem Y).limMap (projectionImageInclusion S Y) z = y.1 := by
+        (S.projectionImageSystem Y).limMap (projectionImageInclusion S Y) z = y.val := by
       calc
         (S.projectionImageSystem Y).limMap (projectionImageInclusion S Y) z
             = (S.projectionImageSystem Y).limMap
                 (projectionImageInclusion S Y) (projectionImageLift S Y y) := by
                   rw [hy]
-        _ = y.1 := by
+        _ = y.val := by
           simpa [Function.comp] using congrFun (projectionImageLift_comp_subtype S Y) y
-    exact hx ▸ y.2
+    exact hx ▸ y.property
   · intro y hy
     refine ⟨projectionImageLift S Y ⟨y, hy⟩, ?_⟩
     simpa [Function.comp] using congrFun (projectionImageLift_comp_subtype S Y) ⟨y, hy⟩
@@ -261,7 +261,7 @@ theorem InverseSystem.mem_isClosed_iff_forall_projection_mem
       calc
         S.projection i (T.limMap incl z) = incl.map i (T.projection i z) := by
           simpa [Function.comp] using congrFun (T.π_comp_limMap (Θ := incl) i) z
-        _ = (T.projection i z).1 := rfl
+        _ = (T.projection i z).val := rfl
         _ = S.projection i x := by rw [hpi]
     have hxrange : x ∈ Set.range (T.limMap incl) := ⟨z, hz⟩
     rw [range_limMap_projectionImageInclusion_eq S hdir Y hY] at hxrange

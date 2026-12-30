@@ -58,8 +58,8 @@ theorem completedGroupAlgebraOpenFiniteQuotientStage_fintype
     (K : CompletedGroupAlgebraOpenQuotientIndex R G) :
     Nonempty (Fintype (CompletedGroupAlgebraOpenQuotientStage R G K)) := by
   classical
-  let I : Ideal R := (OrderDual.ofDual K.1).1
-  have hIopen : IsOpen (I : Set R) := (OrderDual.ofDual K.1).2
+  let I : Ideal R := (OrderDual.ofDual K.1).val
+  have hIopen : IsOpen (I : Set R) := (OrderDual.ofDual K.1).property
   rcases finite_quotient_of_openIdeal R I hIopen with ⟨hIfin⟩
   let : Fintype (R ⧸ I) := hIfin
   let : Fintype (CompletedGroupAlgebraQuotient G K.2) :=

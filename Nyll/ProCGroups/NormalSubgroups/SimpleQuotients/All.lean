@@ -9,6 +9,11 @@ module
 public import Nyll.ProCGroups.NormalSubgroups.SimpleQuotients.Algebraic
 public import Nyll.ProCGroups.NormalSubgroups.SimpleQuotients.Compactness
 public import Nyll.ProCGroups.NormalSubgroups.SimpleQuotients.FiniteIntersections
+public import Nyll.ProCGroups.NormalSubgroups.SimpleQuotients.Families
+public import Nyll.ProCGroups.NormalSubgroups.SimpleQuotients.IndependentExtension
+public import Nyll.ProCGroups.NormalSubgroups.SimpleQuotients.MaximalFamilies
+public import Nyll.ProCGroups.NormalSubgroups.SimpleQuotients.NonabelianFamilies
+public import Nyll.ProCGroups.NormalSubgroups.SimpleQuotients.QuotientFamilies
 
 /-!
 # Simple quotients

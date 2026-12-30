@@ -33,8 +33,7 @@ local instance : TopologicalSpace (ZMod p) := ⊥
 local instance : DiscreteTopology (ZMod p) := discreteTopology_bot _
 local instance : Module (ZMod p) (ContinuousH1ZMod (p := p) (G := G)) :=
   continuousH1ZModModule
-local instance : (closedPowerCommutator p G).Normal :=
-  closedPowerCommutator_normal p G
+attribute [local instance] closedPowerCommutator_normal
 
 /-- Factor a character through the closed power--commutator quotient. -/
 def characterOnPowerCommutatorQuotient

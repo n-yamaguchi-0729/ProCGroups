@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -86,7 +86,7 @@ theorem finiteSpecializationFactorCriterion_of_firstStageAbelianResidual
           ((hrep x.val).symm.trans x.property)⟩
         map_one' := Subtype.ext (map_one φ)
         map_mul' := fun x y => Subtype.ext (map_mul φ x.val y.val)
-        continuous_toFun := (φ.continuous.comp continuous_subtype_val).subtype_mk _ }
+        continuous_toFun := (φ.continuous.comp continuous_subtypeVal).subtype_mk _ }
     have hm : s.ker ≤ φ.ker := by
       intro x hx
       have hx' : s x = 1 := hx

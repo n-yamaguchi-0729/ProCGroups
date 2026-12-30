@@ -123,7 +123,7 @@ the quotient map.
   apply ContinuousMonoidHom.toMonoidHom_injective
   apply MonoidHom.ext
   intro x
-  exact Quotient.inductionOn' x h
+  exact Quotient.inductionOn x h
 
 /--
 The lift from the topological abelianization is uniquely determined by its composition with the
@@ -243,33 +243,33 @@ noncomputable def congr
     (e : G ≃ₜ* H) :
     TopologicalAbelianization G ≃ₜ* TopologicalAbelianization H := by
   let f : TopologicalAbelianization G →ₜ* TopologicalAbelianization H :=
-    map (ContinuousMonoidHom.toContinuousMonoidHom e)
+    map (ContinuousMonoidHom.ofClass e)
   let g : TopologicalAbelianization H →ₜ* TopologicalAbelianization G :=
-    map (ContinuousMonoidHom.toContinuousMonoidHom e.symm)
+    map (ContinuousMonoidHom.ofClass e.symm)
   exact ContinuousMulEquiv.ofHomInv f g
     (by
       intro x
-      refine Quotient.inductionOn' x ?_
+      refine Quotient.inductionOn x ?_
       intro a
       change
-        map (ContinuousMonoidHom.toContinuousMonoidHom e.symm)
-            (map (ContinuousMonoidHom.toContinuousMonoidHom e)
+        map (ContinuousMonoidHom.ofClass e.symm)
+            (map (ContinuousMonoidHom.ofClass e)
               (mk G a)) =
           mk G a
       rw [map_apply_mk, map_apply_mk]
-      simp only [ContinuousMonoidHom.coe_toMonoidHom, ContinuousMonoidHom.coe_coe,
+      simp only [ContinuousMonoidHom.coe_toMonoidHom, ContinuousMonoidHom.coe_ofClass,
   ContinuousMulEquiv.symm_apply_apply, MonoidHom.coe_ofClass])
     (by
       intro y
-      refine Quotient.inductionOn' y ?_
+      refine Quotient.inductionOn y ?_
       intro b
       change
-        map (ContinuousMonoidHom.toContinuousMonoidHom e)
-            (map (ContinuousMonoidHom.toContinuousMonoidHom e.symm)
+        map (ContinuousMonoidHom.ofClass e)
+            (map (ContinuousMonoidHom.ofClass e.symm)
               (mk H b)) =
           mk H b
       rw [map_apply_mk, map_apply_mk]
-      simp only [ContinuousMonoidHom.coe_toMonoidHom, ContinuousMonoidHom.coe_coe,
+      simp only [ContinuousMonoidHom.coe_toMonoidHom, ContinuousMonoidHom.coe_ofClass,
   ContinuousMulEquiv.apply_symm_apply, MonoidHom.coe_ofClass])
 
 /--
@@ -291,7 +291,7 @@ theorem surjective_map_of_surjective
     (f : G →ₜ* H) (hf : Function.Surjective f) :
     Function.Surjective (map f) := by
   intro y
-  refine Quotient.inductionOn' y ?_
+  refine Quotient.inductionOn y ?_
   intro h
   rcases hf h with ⟨g, rfl⟩
   exact ⟨QuotientGroup.mk' (Subgroup.closedCommutator G) g, rfl⟩

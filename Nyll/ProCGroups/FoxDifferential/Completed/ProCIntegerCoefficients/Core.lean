@@ -242,7 +242,7 @@ abbrev zcCompletedGroupAlgebraProjection
     (H : Type u) [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
     (i : ZCCompletedGroupAlgebraIndex C H) :
     ZCCompletedGroupAlgebra C H → ZCCompletedGroupAlgebraStage C H i :=
-  fun x => x.1 i
+  fun x => x.val i
 
 section Ring
 
@@ -261,50 +261,50 @@ Addition on \(\mathbb{Z}_C\llbracket H\rrbracket\) is defined coordinatewise thr
 finite-stage group-algebra additions.
 -/
 instance instAddZCCompletedGroupAlgebra : Add (ZCCompletedGroupAlgebra C H) where
-  add x y := ⟨fun i => x.1 i + y.1 i, by
+  add x y := ⟨fun i => x.val i + y.val i, by
     intro i j hij
     rw [map_add]
-    exact congrArg₂ HAdd.hAdd (x.2 i j hij) (y.2 i j hij)⟩
+    exact congrArg₂ HAdd.hAdd (x.property i j hij) (y.property i j hij)⟩
 
 /--
 Negation on the \(\mathbb{Z}_C\)-completed group algebra is defined coordinatewise through
 finite-stage group-algebra negations.
 -/
 instance instNegZCCompletedGroupAlgebra : Neg (ZCCompletedGroupAlgebra C H) where
-  neg x := ⟨fun i => -x.1 i, by
+  neg x := ⟨fun i => -x.val i, by
     intro i j hij
     rw [map_neg]
-    exact congrArg Neg.neg (x.2 i j hij)⟩
+    exact congrArg Neg.neg (x.property i j hij)⟩
 
 /--
 Subtraction on the completed group algebra is defined coordinatewise through the finite-stage
 group-algebra subtractions.
 -/
 instance instSubZCCompletedGroupAlgebra : Sub (ZCCompletedGroupAlgebra C H) where
-  sub x y := ⟨fun i => x.1 i - y.1 i, by
+  sub x y := ⟨fun i => x.val i - y.val i, by
     intro i j hij
     rw [map_sub]
-    exact congrArg₂ HSub.hSub (x.2 i j hij) (y.2 i j hij)⟩
+    exact congrArg₂ HSub.hSub (x.property i j hij) (y.property i j hij)⟩
 
 /--
 The completed group algebra carries coefficient-ring scalar multiplication by applying the
 scalar action at every finite quotient stage.
 -/
 instance instSMulNatZCCompletedGroupAlgebra : SMul ℕ (ZCCompletedGroupAlgebra C H) where
-  smul n x := ⟨fun i => n • x.1 i, by
+  smul n x := ⟨fun i => n • x.val i, by
     intro i j hij
     rw [map_nsmul]
-    exact congrArg (n • ·) (x.2 i j hij)⟩
+    exact congrArg (n • ·) (x.property i j hij)⟩
 
 /--
 The completed group algebra carries coefficient-ring scalar multiplication by applying the
 scalar action at every finite quotient stage.
 -/
 instance instSMulIntZCCompletedGroupAlgebra : SMul ℤ (ZCCompletedGroupAlgebra C H) where
-  smul n x := ⟨fun i => n • x.1 i, by
+  smul n x := ⟨fun i => n • x.val i, by
     intro i j hij
     rw [map_zsmul]
-    exact congrArg (n • ·) (x.2 i j hij)⟩
+    exact congrArg (n • ·) (x.property i j hij)⟩
 
 /--
 The zero element of \(\mathbb{Z}_C\llbracket H\rrbracket\) is represented by the compatible
@@ -398,10 +398,10 @@ Multiplication on the completed group algebra is defined coordinatewise through 
 group-algebra products.
 -/
 instance instMulZCCompletedGroupAlgebra : Mul (ZCCompletedGroupAlgebra C H) where
-  mul x y := ⟨fun i => x.1 i * y.1 i, by
+  mul x y := ⟨fun i => x.val i * y.val i, by
     intro i j hij
     rw [map_mul]
-    exact congrArg₂ HMul.hMul (x.2 i j hij) (y.2 i j hij)⟩
+    exact congrArg₂ HMul.hMul (x.property i j hij) (y.property i j hij)⟩
 
 /--
 Natural number casts in \(\mathbb{Z}_C\llbracket H\rrbracket\) are computed coordinatewise from
@@ -419,10 +419,10 @@ instance instIntCastZCCompletedGroupAlgebra : IntCast (ZCCompletedGroupAlgebra C
 
 /-- The completed group algebra has powers computed at every finite-stage coordinate. -/
 instance instPowZCCompletedGroupAlgebra : Pow (ZCCompletedGroupAlgebra C H) ℕ where
-  pow x n := ⟨fun i => x.1 i ^ n, by
+  pow x n := ⟨fun i => x.val i ^ n, by
     intro i j hij
     rw [map_pow]
-    exact congrArg (fun z => z ^ n) (x.2 i j hij)⟩
+    exact congrArg (fun z => z ^ n) (x.property i j hij)⟩
 
 /--
 The unit of \(\mathbb{Z}_C\llbracket H\rrbracket\) is represented by the compatible family of
@@ -601,7 +601,7 @@ theorem zcCompletedGroupAlgebraTransition_projection
     zcCompletedGroupAlgebraTransition C H hij
         (zcCompletedGroupAlgebraProjection C H j x) =
       zcCompletedGroupAlgebraProjection C H i x :=
-  x.2 i j hij
+  x.property i j hij
 
 /-- A finite stage projection as a linear map over the completed group algebra. -/
 def zcCompletedGroupAlgebraProjectionLinearMap
@@ -876,7 +876,7 @@ theorem zcCompletedGroupAlgebraTransition_sameCoeff
     (H : Type u) [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
     (coeff : ProCIntegerIndex C)
     {U V : OpenNormalSubgroupInClass C H}
-    (hUV : (V.1 : Subgroup H) ≤ (U.1 : Subgroup H)) :
+    (hUV : (V.val : Subgroup H) ≤ (U.val : Subgroup H)) :
     zcCompletedGroupAlgebraTransition C H
         (i := (coeff, OrderDual.toDual U))
         (j := (coeff, OrderDual.toDual V))
@@ -932,7 +932,7 @@ theorem zcCompletedGroupAlgebraProjection_surjective
   | @single_add q a x hq hx ih =>
       rcases ih with ⟨y, hy⟩
       rcases QuotientGroup.mk'_surjective
-          ((((OrderDual.ofDual i.2).1 : OpenNormalSubgroup H) : Subgroup H)) q with
+          ((((OrderDual.ofDual i.2).val : OpenNormalSubgroup H) : Subgroup H)) q with
         ⟨h, rfl⟩
       rcases ZMod.intCast_surjective a with ⟨t, rfl⟩
       let aLift : ZCCoeff C := (t : ProCIntegerLimitCarrier C)
@@ -971,7 +971,7 @@ If \(g\in\ker \psi\), then the completed coefficient homomorphism induced by \(\
 @[simp]
 theorem zcCompletedGroupAlgebraScalar_subtype_ker (ψ : G →* H) (g : ψ.ker) :
     zcCompletedGroupAlgebraScalar C ψ g = 1 := by
-  rw [zcCompletedGroupAlgebraScalar_apply, g.2, map_one]
+  rw [zcCompletedGroupAlgebraScalar_apply, g.property, map_one]
 
 /--
 The algebraic universal \(\mathbb{Z}_C\llbracket H\rrbracket\) differential module attached to
@@ -1015,7 +1015,7 @@ theorem zcCompletedGroupAlgebraBoundary_eq_zero_of_mem_ker
 theorem zcCompletedGroupAlgebraBoundary_subtype_ker
     (ψ : G →* H) (g : ψ.ker) :
     zcCompletedGroupAlgebraBoundary C ψ g = 0 :=
-  zcCompletedGroupAlgebraBoundary_eq_zero_of_mem_ker (C := C) (ψ := ψ) g.2
+  zcCompletedGroupAlgebraBoundary_eq_zero_of_mem_ker (C := C) (ψ := ψ) g.property
 
 section UniversalProperty
 

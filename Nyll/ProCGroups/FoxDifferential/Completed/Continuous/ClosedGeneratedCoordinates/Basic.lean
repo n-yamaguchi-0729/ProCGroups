@@ -438,7 +438,7 @@ theorem closedGenDerivativeCoordinatesLinearMapZC_stage_factorization_of_hasOpen
       (fun g : G =>
         zcCompletedGroupAlgebraProjection C H j (Dclosed g x))
     exact hproj.comp hcoord
-  let Utarget : OpenNormalSubgroup H := (OrderDual.ofDual j.2).1
+  let Utarget : OpenNormalSubgroup H := (OrderDual.ofDual j.2).val
   let W : Set G :=
     {g : G | D g = 0 ∧ psi.toMonoidHom g ∈ (Utarget : Subgroup H)}
   have hDzero_open : IsOpen {g : G | D g = 0} := by
@@ -459,52 +459,20 @@ theorem closedGenDerivativeCoordinatesLinearMapZC_stage_factorization_of_hasOpen
   let i : ZCCompletedDifferentialModuleIndex C psi.toMonoidHom :=
     { source := V
       target := j
-      compatible := by
-        intro g hg
-        exact (hVW hg).2 }
-  have hD_eq_of_mem :
-      ∀ a b : G, a⁻¹ * b ∈ (V.1 : Subgroup G) → D a = D b := by
-    intro a b hab
-    have hzero : D (a⁻¹ * b) = 0 := (hVW hab).1
-    have hmul := ScalarCrossedHom.map_mul D a (a⁻¹ * b)
-    have habmul : a * (a⁻¹ * b) = b := by simp only [mul_inv_cancel_left]
-    symm
-    calc
-      D b = D (a * (a⁻¹ * b)) := by rw [habmul]
-      _ = D a + zcCompletedGroupAlgebraScalar C psi.toMonoidHom a •
-            D (a⁻¹ * b) := hmul
-      _ = D a := by rw [hzero, smul_zero, add_zero]
+      compatible := fun _ hg => (hVW hg).2 }
   let Dstage : ScalarCrossedHom
       (zcCompletedDifferentialModuleStageScalar C psi.toMonoidHom i)
       (ZCCompletedGroupAlgebraStage C H j) :=
     { toFun := fun q => Quotient.liftOn' q D (by
         intro a b hab
-        have habi : a⁻¹ * b ∈ (i.source.1 : Subgroup G) := by
-          have hq : (a : G ⧸ (i.source.1 : Subgroup G)) = b := Quotient.sound' hab
-          exact QuotientGroup.eq.1 hq
-        exact hD_eq_of_mem a b (by simpa [i] using habi))
+        have hzero : D (a⁻¹ * b) = 0 :=
+          (hVW (QuotientGroup.eq.mp (Quotient.sound' hab))).1
+        simpa only [mul_inv_cancel_left, hzero, smul_zero, add_zero] using
+          (ScalarCrossedHom.map_mul D a (a⁻¹ * b)).symm)
       map_mul' := by
         intro q r
-        refine QuotientGroup.induction_on q ?_
-        intro a
-        refine QuotientGroup.induction_on r ?_
-        intro b
-        change D (a * b) =
-          D a + zcCompletedDifferentialModuleStageScalar C psi.toMonoidHom i
-            (QuotientGroup.mk' (i.source.1 : Subgroup G) a) • D b
-        have hscalar :
-            zcCompletedDifferentialModuleStageScalar C psi.toMonoidHom i
-                (QuotientGroup.mk' (i.source.1 : Subgroup G) a) =
-              zcCompletedGroupAlgebraProjectionRingHom C H j
-                (zcCompletedGroupAlgebraScalar C psi.toMonoidHom a) := by
-          dsimp [i, C, zcCompletedGroupAlgebraScalar]
-          rfl
-        have h := ScalarCrossedHom.map_mul D a b
-        change D (a * b) =
-          D a + zcCompletedGroupAlgebraProjectionRingHom C H j
-            (zcCompletedGroupAlgebraScalar C psi.toMonoidHom a) • D b at h
-        rw [hscalar]
-        exact h }
+        refine QuotientGroup.induction_on q fun a => QuotientGroup.induction_on r fun b => ?_
+        exact ScalarCrossedHom.map_mul D a b }
   let stageCoordFinite :
       ZCCompletedDifferentialModuleStage C psi.toMonoidHom i →ₗ[
         zcCompletedDifferentialModuleStageRing C psi.toMonoidHom i]
@@ -543,45 +511,18 @@ theorem closedGenDerivativeCoordinatesLinearMapZC_stage_factorization_of_hasOpen
         (zcCompletedDifferentialModuleStageProjection C psi.toMonoidHom i
           (zcUniversalDifferential C psi.toMonoidHom g)) =
       coordStage (L (zcUniversalDifferential C psi.toMonoidHom g))
-    calc
-      stageCoordLinear
-          (zcCompletedDifferentialModuleStageProjection C psi.toMonoidHom i
-            (zcUniversalDifferential C psi.toMonoidHom g)) =
-      stageCoordFinite
-          (zcCompletedDifferentialModuleStageDifferential C psi.toMonoidHom i g) := by
-            rw [zcCompletedDifferentialModuleStageProjection_universal]
-            rfl
-      _ = Dstage (zcCompletedDifferentialModuleStageSourceProj C psi.toMonoidHom i g) := by
-        change
-          crossedHomModuleLift
-              (zcCompletedDifferentialModuleStageScalar C psi.toMonoidHom i)
-              Dstage
-              (universalCrossedDifferential
-                (zcCompletedDifferentialModuleStageScalar C psi.toMonoidHom i)
-                (zcCompletedDifferentialModuleStageSourceProj
-                  C psi.toMonoidHom i g)) =
-            Dstage
-              (zcCompletedDifferentialModuleStageSourceProj C psi.toMonoidHom i g)
-        rw [crossedHomModuleLift_universal]
-      _ = D g := by
-            rfl
-      _ = coordStage (Dclosed g) := rfl
-      _ = coordStage (L (zcUniversalDifferential C psi.toMonoidHom g)) := by
-            change
-              coordStage
-                  (freeProCZCCompletedFoxDerivativeVectorViaClosedGenerated
-                    (C := C) hfree φ htarget hφconv g) =
-                coordStage (L (zcUniversalDifferential C psi.toMonoidHom g))
-            rw [closedGeneratedDerivativeCoordinatesLinearMapProCInteger_universal
-              (G := G) (H := H) C psi family hfree htarget hφconv
-              hH hφHconv hφHgen g]
-  refine ⟨i, fun m => stageCoordLinear m, ?_⟩
-  intro a
-  have h := congrArg (fun f => f a) hcomp
-  change coordStage (L a) =
-    stageCoordLinear
-      (zcCompletedDifferentialModuleStageProjection C psi.toMonoidHom i a)
-  exact h.symm
+    rw [zcCompletedDifferentialModuleStageProjection_universal]
+    change crossedHomModuleLift (zcCompletedDifferentialModuleStageScalar C psi.toMonoidHom i)
+        Dstage (universalCrossedDifferential
+          (zcCompletedDifferentialModuleStageScalar C psi.toMonoidHom i)
+          (zcCompletedDifferentialModuleStageSourceProj C psi.toMonoidHom i g)) = _
+    rw [crossedHomModuleLift_universal]
+    change coordStage (freeProCZCCompletedFoxDerivativeVectorViaClosedGenerated
+        (C := C) hfree φ htarget hφconv g) =
+      coordStage (L (zcUniversalDifferential C psi.toMonoidHom g))
+    rw [closedGeneratedDerivativeCoordinatesLinearMapProCInteger_universal
+      (G := G) (H := H) C psi family hfree htarget hφconv hH hφHconv hφHgen g]
+  exact ⟨i, stageCoordLinear, fun a => DFunLike.congr_fun hcomp.symm a⟩
 
 omit [Fintype X] in
 /--

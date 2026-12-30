@@ -26,6 +26,16 @@ namespace CompletedGroupAlgebra
 
 universe u v
 
+/-- The coefficient at an element of the target sums the coefficients in its fibre. -/
+theorem finiteGroupAlgebra_mapDomainRingHom_coeff
+    {R G H : Type*} [Semiring R] [Monoid G] [Monoid H] [Fintype G] [DecidableEq H]
+    (f : G →* H) (x : MonoidAlgebra R G) (h : H) :
+    (MonoidAlgebra.mapDomainRingHom R f x).coeff h =
+      ∑ g ∈ Finset.univ.filter (fun g : G ↦ f g = h), x.coeff g := by
+  change (Finsupp.mapDomain f x.coeff) h = _
+  rw [Finsupp.mapDomain_fintype, sum_apply, Finset.sum_filter]
+  simp only [Finsupp.single_apply, eq_comm]
+
 /-- Finite-stage group algebras are functorial by continuous ring homomorphisms. -/
 theorem finiteGroupAlgebra_mapDomainRingHom_continuous
     (R : Type u) (G H : Type v) [CommRing R] [TopologicalSpace R] [IsTopologicalRing R]
@@ -46,53 +56,10 @@ theorem finiteGroupAlgebra_mapDomainRingHom_continuous
   rw [he.continuous_iff]
   apply continuous_pi
   intro h
-  change Continuous fun x : MonoidAlgebra R G =>
-    (MonoidAlgebra.mapDomainRingHom R φ x : MonoidAlgebra R H).coeff h
-  rw [show (fun x : MonoidAlgebra R G =>
-        (MonoidAlgebra.mapDomainRingHom R φ x : MonoidAlgebra R H).coeff h) =
-      (fun x : MonoidAlgebra R G =>
-        ∑ g ∈ Finset.univ.filter (fun g : G => φ g = h), x.coeff g) from ?_]
-  · apply continuous_finsetSum
-    intro g _hg
-    exact hcoord g
-  · funext x
-    change (Finsupp.mapDomain φ x.coeff) h =
-      ∑ g ∈ Finset.univ.filter (fun g : G => φ g = h), x.coeff g
-    rw [Finsupp.mapDomain, Finsupp.sum]
-    rw [Finsupp.finsetSum_apply]
-    simp only [Finsupp.single_apply]
-    change (∑ g ∈ x.coeff.support, if φ g = h then x.coeff g else 0) =
-      ∑ g ∈ Finset.univ.filter (fun g : G => φ g = h), x.coeff g
-    rw [Finset.sum_filter]
-    exact Finset.sum_subset (by intro g _hg; simp only [Finset.mem_univ]) (by
-      intro g _hguniv hgnot
-      by_cases hφ : φ g = h
-      · simp only [hφ, ↓reduceIte, Finsupp.notMem_support_iff.mp hgnot]
-      · simp only [hφ, ↓reduceIte])
-
-/-- The finite-stage group algebra functor sends the identity homomorphism to the identity. -/
-theorem finiteGroupAlgebra_mapDomainRingHom_id
-    (R : Type u) (G : Type v) [CommRing R] [Group G] :
-    MonoidAlgebra.mapDomainRingHom R (MonoidHom.id G) = RingHom.id (MonoidAlgebra R G) := by
-  exact MonoidAlgebra.mapDomainRingHom_id
-
-/-- The finite-stage group algebra functor respects composition. -/
-theorem finiteGroupAlgebra_mapDomainRingHom_comp
-    (R : Type u) (G H K : Type v) [CommRing R] [Group G] [Group H] [Group K]
-    (φ : G →* H) (ψ : H →* K) :
-    (MonoidAlgebra.mapDomainRingHom R ψ).comp (MonoidAlgebra.mapDomainRingHom R φ) =
-      MonoidAlgebra.mapDomainRingHom R (ψ.comp φ) := by
-  exact (MonoidAlgebra.mapDomainRingHom_comp (R := R) ψ φ).symm
-
-/-- Functoriality on the canonical group-like basis elements of a finite-stage group algebra. -/
-theorem finiteGroupAlgebra_mapDomainRingHom_of
-    (R : Type u) (G H : Type v) [CommRing R] [Group G] [Group H]
-    (φ : G →* H) (g : G) :
-    MonoidAlgebra.mapDomainRingHom R φ (MonoidAlgebra.of R G g) =
-      MonoidAlgebra.of R H (φ g) := by
-  change MonoidAlgebra.mapDomain φ (MonoidAlgebra.single g 1) =
-    MonoidAlgebra.single (φ g) 1
-  exact MonoidAlgebra.mapDomain_single
+  change Continuous fun x : MonoidAlgebra R G ↦
+    (MonoidAlgebra.mapDomainRingHom R φ x).coeff h
+  simp_rw [finiteGroupAlgebra_mapDomainRingHom_coeff]
+  exact continuous_finsetSum _ (fun g _ ↦ hcoord g)
 
 /--
 A finite group-algebra relation is preserved by pushing the group variable along a homomorphism.
@@ -222,10 +189,8 @@ def finiteProductCyclicReduction (Q : Type*) [Group Q] (M K : ℕ) :
     Q × Multiplicative (ZMod (K * M)) →*
       Q × Multiplicative (ZMod M) where
   toFun x := (x.1, finiteCyclicReduction M K x.2)
-  map_one' := by
-    ext <;> simp [finiteCyclicReduction]
-  map_mul' x y := by
-    ext <;> simp [finiteCyclicReduction]
+  map_one' := Prod.ext rfl (map_one (finiteCyclicReduction M K))
+  map_mul' x y := Prod.ext rfl (map_mul (finiteCyclicReduction M K) x.2 y.2)
 
 /--
 An integer cast to \(\mathbb{Z}/n\mathbb{Z}\) is represented by either its absolute value or the
@@ -370,8 +335,8 @@ theorem finiteCyclicReduction_fiber_card
         Nat.card f.ker := by
     rw [Nat.card_eq_fintype_card]
     exact Fintype.card_congr
-      { toFun := fun t => ⟨t.1, MonoidHom.mem_ker.mpr t.2⟩
-        invFun := fun t => ⟨t.1, MonoidHom.mem_ker.mp t.2⟩
+      { toFun := fun t => ⟨t.val, MonoidHom.mem_ker.mpr t.property⟩
+        invFun := fun t => ⟨t.val, MonoidHom.mem_ker.mp t.property⟩
         left_inv := by intro t; rfl
         right_inv := by intro t; rfl }
   have hdomain : Nat.card (Multiplicative (ZMod (K * M))) = K * M := by
@@ -411,15 +376,15 @@ theorem finiteProductCyclicReduction_fiber_card
         {z : Multiplicative (ZMod (K * M)) //
           finiteCyclicReduction M K z = i.2} :=
   {
-    toFun t := ⟨t.1.2, by
-      simpa [finiteProductCyclicReduction] using congrArg Prod.snd t.2⟩
-    invFun z := ⟨(i.1, z.1), by
-      change (i.1, finiteCyclicReduction M K z.1) = i
-      exact Prod.ext rfl z.2⟩
+    toFun t := ⟨t.val.2, by
+      simpa [finiteProductCyclicReduction] using congrArg Prod.snd t.property⟩
+    invFun z := ⟨(i.1, z.val), by
+      change (i.1, finiteCyclicReduction M K z.val) = i
+      exact Prod.ext rfl z.property⟩
     left_inv t := by
       apply Subtype.ext
       apply Prod.ext
-      · exact (congrArg Prod.fst t.2).symm
+      · exact (congrArg Prod.fst t.property).symm
       · rfl
     right_inv z := by
       apply Subtype.ext
@@ -501,41 +466,15 @@ theorem mapDomain_coeff_eq_nsmul_of_fiber_const
     (MonoidAlgebra.mapDomainRingHom R f y).coeff h =
       Fintype.card {g : G // f g = h} • c := by
   classical
-  have hy : y = ∑ g : G, MonoidAlgebra.single g (y.coeff g) := by
-    have hsum : y.coeff.sum MonoidAlgebra.single = y :=
-      MonoidAlgebra.sum_coeff_single y
-    have hfin :
-        y.coeff.sum MonoidAlgebra.single =
-          ∑ g : G, MonoidAlgebra.single g (y.coeff g) :=
-      Finsupp.sum_fintype y.coeff (fun g r => MonoidAlgebra.single g r)
-        (by intro g; simp only [MonoidAlgebra.single_zero])
-    exact hsum.symm.trans hfin
-  rw [hy, map_sum]
-  simp only [MonoidAlgebra.mapDomainRingHom_apply, MonoidAlgebra.mapDomain_single]
-  rw [show (∑ g : G, MonoidAlgebra.single (f g) (y.coeff g)).coeff h =
-      ∑ g : G, (MonoidAlgebra.single (f g) (y.coeff g) :
-        MonoidAlgebra R H).coeff h by
-    simpa only [Finsupp.finsetSum_apply] using
-      congrArg (fun z : H →₀ R => z h)
-        (MonoidAlgebra.coeff_sum (R := R) (M := H) Finset.univ
-          (fun g : G => MonoidAlgebra.single (f g) (y.coeff g)))]
-  simp only [MonoidAlgebra.coeff_single, Finsupp.single_apply]
-  let s : Finset G := Finset.univ.filter fun x : G => f x = h
+  rw [finiteGroupAlgebra_mapDomainRingHom_coeff]
   calc
-    (∑ x : G, if f x = h then y.coeff x else 0)
-        = ∑ x ∈ s, y.coeff x := by
-            simp only [Finset.sum_filter, s]
-    _ = ∑ x ∈ s, c := by
-            apply Finset.sum_congr rfl
-            intro x hx
-            exact hconst x (by simpa [s] using (Finset.mem_filter.mp hx).2)
-    _ = ∑ x : {g : G // f g = h}, c := by
-            rw [← Finset.sum_subtype
-              (s := s)
-              (h := by intro x; simp only [Finset.mem_filter, Finset.mem_univ, true_and, s])
-              (f := fun _ => c)]
-    _ = Fintype.card {g : G // f g = h} • c := by
-          simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+    _ = ∑ _g ∈ Finset.univ.filter (fun g : G ↦ f g = h), c :=
+      Finset.sum_congr rfl fun g hg ↦ hconst g (Finset.mem_filter.mp hg).2
+    _ = ∑ _g : {g : G // f g = h}, c := by
+      rw [← Finset.sum_subtype (s := Finset.univ.filter (fun g : G ↦ f g = h))
+        (h := fun g ↦ by simp only [Finset.mem_filter, Finset.mem_univ, true_and])
+        (f := fun _ ↦ c)]
+    _ = _ := by rw [Finset.sum_const, Finset.card_univ]
 
 /-- Product-coordinate coefficient aggregation with the GCD-conditioned cyclic depth. -/
 theorem
@@ -604,7 +543,7 @@ theorem finiteProductCyclicGroupAlgebra_projection_eq_zero_of_int_sub_one_mul_eq
       rw [hcoeff]
       rw [nsmul_eq_mul]
       simp only [CharP.cast_eq_zero, zero_mul, MonoidAlgebra.coeff_zero,
-        Finsupp.zero_apply]
+        zero_apply]
 
 /--
 Product-coordinate vanishing when the first coordinate is killed by taking a finite integer
@@ -661,8 +600,8 @@ theorem finiteGroupAlgebra_mapDomainRingHom_of_preimage
         MonoidAlgebra.of R H h := by
   rcases hφ h with ⟨g, hg⟩
   refine ⟨g, hg, ?_⟩
-  rw [← hg]
-  exact finiteGroupAlgebra_mapDomainRingHom_of R G H φ g
+  simp only [MonoidAlgebra.mapDomainRingHom_apply, MonoidAlgebra.of_apply,
+    MonoidAlgebra.mapDomain_single, hg]
 
 /--
 A coefficient supported at a target group element has a coefficient-supported lift along a
@@ -683,16 +622,10 @@ theorem finiteGroupAlgebra_mapDomainRingHom_surjective
     (R : Type u) (G H : Type v) [CommRing R] [Group G] [Group H]
     (φ : MonoidHom G H) (hφ : Function.Surjective φ) :
     Function.Surjective (MonoidAlgebra.mapDomainRingHom R φ) := by
-  classical
-  intro x
-  induction x using MonoidAlgebra.induction with
-  | zero =>
-      exact ⟨0, map_zero _⟩
-  | single_add h r x _ _ ih =>
-      rcases hφ h with ⟨g, hg⟩
-      rcases ih with ⟨y, hy⟩
-      refine ⟨MonoidAlgebra.single g r + y, ?_⟩
-      rw [map_add, hy]
-      rw [MonoidAlgebra.mapDomainRingHom_apply, MonoidAlgebra.mapDomain_single, hg]
+  intro y
+  obtain ⟨x, hx⟩ := Finsupp.mapDomain_surjective hφ y.coeff
+  refine ⟨MonoidAlgebra.ofCoeff x, ?_⟩
+  change MonoidAlgebra.ofCoeff (Finsupp.mapDomain φ x) = y
+  rw [hx, MonoidAlgebra.ofCoeff_coeff]
 
 end CompletedGroupAlgebra

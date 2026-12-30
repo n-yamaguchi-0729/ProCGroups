@@ -97,34 +97,29 @@ theorem HasOpenNormalBasisInClass.of_subdirectProduct
     ⟨W, hW_nhds, hWU⟩
   rcases mem_nhds_iff.mp hW_nhds with ⟨W', hW'W, hW'open, h1W'⟩
   rcases (isOpen_pi_iff.mp hW'open) (1 : (i : ι) → Gs i) h1W' with ⟨J, WJ, hJ1, hJ2⟩
-  let V : ∀ j : J, OpenNormalSubgroup (Gs j) := fun j =>
-    Classical.choose <|
-      hGs j (WJ j) (hJ1 j j.property).1 (hJ1 j j.property).2
-  have hVsub : ∀ j : J, ((V j : Subgroup (Gs j)) : Set (Gs j)) ⊆ WJ j := fun j =>
-    (Classical.choose_spec <|
-      hGs j (WJ j) (hJ1 j j.property).1 (hJ1 j j.property).2).1
-  have hVquot : ∀ j : J, C (Gs j ⧸ (V j : Subgroup (Gs j))) := fun j =>
-    (Classical.choose_spec <|
-      hGs j (WJ j) (hJ1 j j.property).1 (hJ1 j j.property).2).2
+  obtain ⟨V, hV⟩ := Classical.axiomOfChoice (fun j : J =>
+    hGs j (WJ j) (hJ1 j j.property).1 (hJ1 j j.property).2)
+  have hVsub (j : J) : ((V j : Subgroup (Gs j)) : Set (Gs j)) ⊆ WJ j := (hV j).1
+  have hVquot (j : J) : C (Gs j ⧸ (V j : Subgroup (Gs j))) := (hV j).2
   let ψ : ∀ j : J, H →* Gs j := fun j =>
     { toFun := fun h => φ h j
       map_one' := by simp only [map_one, Pi.one_apply]
       map_mul' := by intro x y; simp only [map_mul, Pi.mul_apply]}
   let M : Subgroup H :=
     iInf fun j : J =>
-      ((OpenNormalSubgroup.comap (ψ j) ((continuous_apply j.1).comp hφcont) (V j) :
+      ((OpenNormalSubgroup.comap (ψ j) ((continuous_apply j.val).comp hφcont) (V j) :
         OpenNormalSubgroup H) : Subgroup H)
   let : M.Normal := by
     exact Subgroup.normal_iInf_normal fun j : J =>
-      (OpenNormalSubgroup.comap (ψ j) ((continuous_apply j.1).comp hφcont) (V j)).isNormal'
+      (OpenNormalSubgroup.comap (ψ j) ((continuous_apply j.val).comp hφcont) (V j)).isNormal'
   have hMU : M ≤ (U : Subgroup H) := by
     intro x hx
     have hxM :
         ∀ j : J,
-          x ∈ ((OpenNormalSubgroup.comap (ψ j) ((continuous_apply j.1).comp hφcont) (V j) :
+          x ∈ ((OpenNormalSubgroup.comap (ψ j) ((continuous_apply j.val).comp hφcont) (V j) :
             OpenNormalSubgroup H) : Subgroup H) := by
       change x ∈ iInf (fun j : J =>
-        ((OpenNormalSubgroup.comap (ψ j) ((continuous_apply j.1).comp hφcont) (V j) :
+        ((OpenNormalSubgroup.comap (ψ j) ((continuous_apply j.val).comp hφcont) (V j) :
           OpenNormalSubgroup H) : Subgroup H)) at hx
       exact (Subgroup.mem_iInf).1 hx
     have hxW' : φ x ∈ W' := by
@@ -173,10 +168,10 @@ theorem HasOpenNormalBasisInClass.of_subdirectProduct
     · intro hx
       have hxM :
           ∀ j : J,
-            x ∈ ((OpenNormalSubgroup.comap (ψ j) ((continuous_apply j.1).comp hφcont) (V j) :
+            x ∈ ((OpenNormalSubgroup.comap (ψ j) ((continuous_apply j.val).comp hφcont) (V j) :
               OpenNormalSubgroup H) : Subgroup H) := by
         change x ∈ iInf (fun j : J =>
-          ((OpenNormalSubgroup.comap (ψ j) ((continuous_apply j.1).comp hφcont) (V j) :
+          ((OpenNormalSubgroup.comap (ψ j) ((continuous_apply j.val).comp hφcont) (V j) :
             OpenNormalSubgroup H) : Subgroup H)) at hx
         exact (Subgroup.mem_iInf).1 hx
       change (fun j : J => QuotientGroup.mk' (V j : Subgroup (Gs j)) (φ x j)) = 1
@@ -191,7 +186,7 @@ theorem HasOpenNormalBasisInClass.of_subdirectProduct
         exact MonoidHom.mem_ker.mp hx
       have hxM :
           ∀ j : J,
-            x ∈ ((OpenNormalSubgroup.comap (ψ j) ((continuous_apply j.1).comp hφcont) (V j) :
+            x ∈ ((OpenNormalSubgroup.comap (ψ j) ((continuous_apply j.val).comp hφcont) (V j) :
               OpenNormalSubgroup H) : Subgroup H) := by
         intro j
         change φ x j ∈ (V j : Subgroup (Gs j))
@@ -200,7 +195,7 @@ theorem HasOpenNormalBasisInClass.of_subdirectProduct
             (fun f : (j : J) → Gs j ⧸ (V j : Subgroup (Gs j)) => f j)
             hxker)
       change x ∈ iInf (fun j : J =>
-        ((OpenNormalSubgroup.comap (ψ j) ((continuous_apply j.1).comp hφcont) (V j) :
+        ((OpenNormalSubgroup.comap (ψ j) ((continuous_apply j.val).comp hφcont) (V j) :
           OpenNormalSubgroup H) : Subgroup H))
       exact (Subgroup.mem_iInf).2 hxM
   have hQuotM : C (H ⧸ M) := by

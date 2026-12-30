@@ -132,8 +132,8 @@ theorem target_topologicalRank_eq_nat
         powerCommutatorQuotientMk p sourceData.carrier ''
             (t : Set sourceData.carrier) =
           (s : Set (powerCommutatorQuotient p sourceData.carrier)) := by
-      ext y
-      simp [t, liftQ, Function.surjInv_eq]
+      dsimp only [t, liftQ]
+      rw [Finset.coe_image, ← Set.image_comp, Function.comp_surjInv, Set.image_id]
     rw [himage]
     exact hsGen
   have hdle : (d : Cardinal) ≤ (n : Cardinal) := by

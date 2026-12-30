@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -28,7 +28,7 @@ variable (k E κ : Type*) [Field k] [Field E] [Field κ]
 pointwise fixing property has been proved. -/
 def algEquivOfPointwiseFixing
     (σ : Gal(κ/k)) (hσ : ∀ a : E, σ (algebraMap E κ a) = algebraMap E κ a) : Gal(κ/E) :=
-  { σ.toRingEquiv with commutes' := hσ }
+  AlgEquiv.ofCommutes σ.toRingEquiv hσ
 
 @[simp] theorem algEquivOfPointwiseFixing_restrictScalars
     (σ : Gal(κ/k)) (hσ : ∀ a : E, σ (algebraMap E κ a) = algebraMap E κ a) :

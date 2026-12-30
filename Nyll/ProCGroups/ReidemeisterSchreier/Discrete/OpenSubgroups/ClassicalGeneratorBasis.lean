@@ -51,15 +51,15 @@ theorem IsRightSchreierTransversal.exists_inverseSchreierBasisEquiv
     (ReidemeisterSchreier.Groupoid.endBasis (schreierPrefixTree (X := X) hT)).map
       (schreierRootEndMulEquiv (X := X) hT)
   let toSch : ↑C → ↥(schreierGeneratorSet (X := X) hT) := fun i =>
-    ⟨schreierGenerator (X := X) hT (((i.1.left.back : T) : FreeGroup X)) i.1.hom.1,
+    ⟨schreierGenerator (X := X) hT (((i.val.left.back : T) : FreeGroup X)) i.val.hom.val,
       by
         refine ⟨
-          ((i.1.left.back : T) : FreeGroup X), (i.1.left.back : T).property,
-          i.1.hom.1, rfl, ?_⟩
+          ((i.val.left.back : T) : FreeGroup X), (i.val.left.back : T).property,
+          i.val.hom.val, rfl, ?_⟩
         intro hgen
-        exact i.2 (show i.1 ∈ Quiver.wideSubquiverEquivSetTotal
+        exact i.property (show i.val ∈ Quiver.wideSubquiverEquivSetTotal
             (Quiver.wideSubquiverSymmetrify (schreierPrefixTree (X := X) hT)) from
-          schreierGenerator_eq_one_implies_mem_prefixTree (X := X) hT i.1.hom hgen)⟩
+          schreierGenerator_eq_one_implies_mem_prefixTree (X := X) hT i.val.hom hgen)⟩
   have hval : ∀ i : ↑C, (b i : L) =
       (((toSch i : ↥(schreierGeneratorSet (X := X) hT)) : L)⁻¹) := by
     intro i
@@ -80,15 +80,15 @@ theorem IsRightSchreierTransversal.exists_inverseSchreierBasisEquiv
       (hTree := by
         intro a b e he
         exact htree e he)
-      (q := IsFreeGroupoid.of i.1.hom)
+      (q := IsFreeGroupoid.of i.val.hom)
     let loop := ReidemeisterSchreier.Groupoid.rootLoopOfHom (schreierPrefixTree (X := X) hT)
-      (IsFreeGroupoid.of i.1.hom)
+      (IsFreeGroupoid.of i.val.hom)
     have hrootEq : (schreierRootEndMulEquiv (X := X) hT loop : L) =
         (schreierLabelFunctor (X := X) hT).map loop.asHom := by
       apply Subtype.ext
-      change loop.asHom.1 = (1 : FreeGroup X) * loop.asHom.1 * (1 : FreeGroup X)⁻¹
+      change loop.asHom.hom = (1 : FreeGroup X) * loop.asHom.hom * (1 : FreeGroup X)⁻¹
       simp only [one_mul, inv_one, mul_one]
-    exact hrootEq.trans <| hloop.trans <| schreierLabelFunctor_map_of (X := X) hT i.1.hom
+    exact hrootEq.trans <| hloop.trans <| schreierLabelFunctor_map_of (X := X) hT i.val.hom
   have hto_inj : Function.Injective toSch := by
     intro i j hij
     apply b.injective
@@ -99,7 +99,7 @@ theorem IsRightSchreierTransversal.exists_inverseSchreierBasisEquiv
     exact (hval i).trans (hz_inv.trans (hval j).symm)
   have hto_surj : Function.Surjective toSch := by
     intro z
-    rcases z.2 with ⟨t, ht, x, hz, hne⟩
+    rcases z.property with ⟨t, ht, x, hz, hne⟩
     let a : CategoryTheory.ActionCategory (FreeGroup X) T :=
       ((⟨t, ht⟩ : T) : CategoryTheory.ActionCategory (FreeGroup X) T)
     let b0 : CategoryTheory.ActionCategory (FreeGroup X) T :=
@@ -118,14 +118,14 @@ theorem IsRightSchreierTransversal.exists_inverseSchreierBasisEquiv
       intro he
       have hgen1_inv :
           (schreierGenerator (X := X) hT
-            ((show T from CategoryTheory.ActionCategory.back a) : FreeGroup X) e.1)⁻¹ = 1 := by
+            ((show T from CategoryTheory.ActionCategory.back a) : FreeGroup X) e.val)⁻¹ = 1 := by
         have htreeLabel :=
           schreierLabelFunctor_map_of_eq_one_of_mem_tree (X := X) hT e he
         rw [schreierLabelFunctor_map_of (X := X) hT e] at htreeLabel
         exact htreeLabel
       have hgen1 :
           schreierGenerator (X := X) hT
-            ((show T from CategoryTheory.ActionCategory.back a) : FreeGroup X) e.1 = 1 :=
+            ((show T from CategoryTheory.ActionCategory.back a) : FreeGroup X) e.val = 1 :=
         inv_eq_one.mp hgen1_inv
       exact hne (by simpa [a, e, hz] using hgen1)
     refine ⟨⟨⟨a, b0, e⟩, he_not⟩, ?_⟩

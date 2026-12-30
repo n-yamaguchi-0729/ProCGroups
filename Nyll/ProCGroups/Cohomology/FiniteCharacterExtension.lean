@@ -46,33 +46,33 @@ theorem exists_openNormal_character_extension
   let q := QuotientGroup.mk' (V : Subgroup G)
   let L : Subgroup (G ⧸ (V : Subgroup G)) := D.map q
   let ψ : D →* L :=
-    { toFun := fun d => ⟨q d.1, ⟨d.1, d.2, rfl⟩⟩
+    { toFun := fun d => ⟨q d.val, ⟨d.val, d.property, rfl⟩⟩
       map_one' := Subtype.ext (map_one q)
-      map_mul' := fun a b => Subtype.ext (map_mul q a.1 b.1) }
+      map_mul' := fun a b => Subtype.ext (map_mul q a.val b.val) }
   have hψsurj : Function.Surjective ψ := by
     intro z
-    obtain ⟨d, hd, hdz⟩ := z.2
+    obtain ⟨d, hd, hdz⟩ := z.property
     exact ⟨⟨d, hd⟩, Subtype.ext hdz⟩
   have hψker : ψ.ker ≤ χ.toMonoidHom.ker := by
     intro d hd
-    have hdV : d.1 ∈ (V : Subgroup G) :=
-      (QuotientGroup.eq_one_iff (N := (V : Subgroup G)) d.1).mp
+    have hdV : d.val ∈ (V : Subgroup G) :=
+      (QuotientGroup.eq_one_iff (N := (V : Subgroup G)) d.val).mp
         (congrArg Subtype.val hd)
     exact hW hdV.1
   let ψlift : L →* A := ψ.liftOfSurjective hψsurj ⟨χ.toMonoidHom, hψker⟩
   let qU : U →* L :=
-    { toFun := fun u => ⟨q u.1, by
+    { toFun := fun u => ⟨q u.val, by
         obtain ⟨d, hd, v, hv, hdv⟩ :=
-          (Subgroup.mem_sup_of_normal_right (s := D) (t := (V : Subgroup G))).mp u.2
+          (Subgroup.mem_sup_of_normal_right (s := D) (t := (V : Subgroup G))).mp u.property
         refine ⟨d, hd, ?_⟩
         have hqv : q v = 1 :=
           (QuotientGroup.eq_one_iff (N := (V : Subgroup G)) v).mpr hv
         rw [← hdv, map_mul, hqv, mul_one]⟩
       map_one' := Subtype.ext (map_one q)
-      map_mul' := fun a b => Subtype.ext (map_mul q a.1 b.1) }
+      map_mul' := fun a b => Subtype.ext (map_mul q a.val b.val) }
   have hqU : Continuous qU := by
-    exact (QuotientGroup.continuous_mk.comp continuous_subtype_val).subtype_mk
-      (fun u => (qU u).2)
+    exact (QuotientGroup.continuous_mk.comp continuous_subtypeVal).subtype_mk
+      (fun u => (qU u).property)
   let η : U →ₜ* A :=
     ⟨ψlift.comp qU, (show Continuous ψlift from continuous_of_discreteTopology).comp hqU⟩
   refine ⟨U, hDU, sup_le_sup le_rfl inf_le_right, η, ?_⟩

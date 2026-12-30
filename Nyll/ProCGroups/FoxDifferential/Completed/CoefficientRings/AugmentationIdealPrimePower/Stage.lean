@@ -143,18 +143,18 @@ def primePowerCompletedGroupAlgebraStageAugmentationIdealTransition
     primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) j →
       primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) i := by
   intro x
-  refine ⟨primePowerCompletedGroupAlgebraTransition (ℓ := ℓ) (G := G) hij x.1, ?_⟩
+  refine ⟨primePowerCompletedGroupAlgebraTransition (ℓ := ℓ) (G := G) hij x.val, ?_⟩
   rw [mem_primePowerCompletedGroupAlgebraStageAugmentationIdeal_iff]
   have hcomp := congrFun
     (congrArg DFunLike.coe
       (primePowerCompletedGroupAlgebraStageAugmentation_comp_transition
         (ℓ := ℓ) (G := G) hij))
-    x.1
+    x.val
   rw [RingHom.comp_apply] at hcomp
   have hx0 :
-      modNCompletedGroupAlgebraStageAugmentation (ℓ ^ j.1) G j.2 x.1 = 0 :=
+      modNCompletedGroupAlgebraStageAugmentation (ℓ ^ j.1) G j.2 x.val = 0 :=
     (mem_primePowerCompletedGroupAlgebraStageAugmentationIdeal_iff
-      (ℓ := ℓ) (G := G) (i := j) (x := x.1)).1 x.2
+      (ℓ := ℓ) (G := G) (i := j) (x := x.val)).1 x.property
   simpa [hx0] using hcomp
 
 omit [Fact (0 < ℓ)] in
@@ -170,7 +170,7 @@ theorem primePowerCompletedGroupAlgebraStageAugmentationIdealTransition_val
         (ℓ := ℓ) (G := G) hij x :
           primePowerCompletedGroupAlgebraStageAugmentationIdeal (ℓ := ℓ) (G := G) i) :
       PrimePowerCompletedGroupAlgebraStage ℓ G i) =
-      primePowerCompletedGroupAlgebraTransition (ℓ := ℓ) (G := G) hij x.1 := rfl
+      primePowerCompletedGroupAlgebraTransition (ℓ := ℓ) (G := G) hij x.val := rfl
 
 /-- The inverse system of prime-power finite-stage augmentation ideals. -/
 def primePowerCompletedGroupAlgebraAugmentationIdealSystem :
@@ -195,7 +195,7 @@ def primePowerCompletedGroupAlgebraAugmentationIdealSystem :
     apply Subtype.ext
     exact congrFun
       (congrArg DFunLike.coe
-        (primePowerCompletedGroupAlgebraTransition_id (ℓ := ℓ) (G := G) i)) x.1
+        (primePowerCompletedGroupAlgebraTransition_id (ℓ := ℓ) (G := G) i)) x.val
   map_comp := by
     intro i j k hij hjk
     funext x
@@ -203,7 +203,7 @@ def primePowerCompletedGroupAlgebraAugmentationIdealSystem :
     exact congrFun
       (congrArg DFunLike.coe
         (primePowerCompletedGroupAlgebraTransition_comp (ℓ := ℓ) (G := G) hij hjk))
-      x.1
+      x.val
 
 /-- The inverse-limit object of the prime-power augmentation-ideal system. -/
 abbrev PrimePowerCompletedGroupAlgebraAugmentationIdeal :=

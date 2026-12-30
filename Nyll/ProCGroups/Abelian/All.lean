@@ -7,10 +7,43 @@ Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 module
 
 public import Nyll.ProCGroups.Abelian.AbelianModPower
+public import Nyll.ProCGroups.Abelian.AbelianizationPowerKernel
+public import Nyll.ProCGroups.Abelian.ArithmeticDerivedRepointing
+public import Nyll.ProCGroups.Abelian.ArithmeticMixedFirstSquareSubset
+public import Nyll.ProCGroups.Abelian.BoundedCokernelCharacters
+public import Nyll.ProCGroups.Abelian.BoundedEigencharacters
+public import Nyll.ProCGroups.Abelian.DenseAction
+public import Nyll.ProCGroups.Abelian.DenseQuotient
+public import Nyll.ProCGroups.Abelian.DiscreteCokernel
+public import Nyll.ProCGroups.Abelian.FiniteRelativeQuotient
+public import Nyll.ProCGroups.Abelian.FiniteSetDetection
+public import Nyll.ProCGroups.Abelian.FirstInnerProjectionEquiv
+public import Nyll.ProCGroups.Abelian.FirstMapInnerLift
+public import Nyll.ProCGroups.Abelian.FirstMapOfProjectedInner
+public import Nyll.ProCGroups.Abelian.FullTateCoinvariantsTransport
+public import Nyll.ProCGroups.Abelian.FullTateConnecting
+public import Nyll.ProCGroups.Abelian.FullTateConnectingNaturality
+public import Nyll.ProCGroups.Abelian.FullTateDivisionDisplacement
+public import Nyll.ProCGroups.Abelian.FullTateDivisionSheets
+public import Nyll.ProCGroups.Abelian.FullTateFiniteKernel
+public import Nyll.ProCGroups.Abelian.FullTateFixedCoinvariants
+public import Nyll.ProCGroups.Abelian.FullTateFrobeniusTranslation
+public import Nyll.ProCGroups.Abelian.FullTateTorsionTransport
+public import Nyll.ProCGroups.Abelian.InvariantCharacterComparison
+public import Nyll.ProCGroups.Abelian.NilpotentNormalWeights
+public import Nyll.ProCGroups.Abelian.NormalCharacterDescent
+public import Nyll.ProCGroups.Abelian.PositiveDegreeQuotient
+public import Nyll.ProCGroups.Abelian.PowerQuotientComparison
 public import Nyll.ProCGroups.Abelian.PowerQuotientSpecialization
 public import Nyll.ProCGroups.Abelian.AddCommGroupApplyZsmulAddEq
 public import Nyll.ProCGroups.Abelian.AddCommGroupBasisSmulEq
 public import Nyll.ProCGroups.Abelian.AddCommGroupMemTorsionBySmulEq
+public import Nyll.ProCGroups.Abelian.ProcyclicBounds
+public import Nyll.ProCGroups.Abelian.ProcyclicEigenspaces
+public import Nyll.ProCGroups.Abelian.ProcyclicWeightOrder
+public import Nyll.ProCGroups.Abelian.QuotientTorsion
+public import Nyll.ProCGroups.Abelian.ReciprocalNormalWeights
+public import Nyll.ProCGroups.Abelian.SolvableArithmeticKernels
 public import Nyll.ProCGroups.Abelian.TorsionPresentation
 public import Nyll.ProCGroups.Abelian.AddCommGroupFiniteNatCardTorsionByLe
 public import Nyll.ProCGroups.Abelian.AddCommGroupNatCardPrimaryComponentKerAeval
@@ -30,6 +63,8 @@ public import Nyll.ProCGroups.Abelian.FinsuppListEqSumSingleSubSingle
 public import Nyll.ProCGroups.Abelian.FullTateCharacters
 public import Nyll.ProCGroups.Abelian.FullTateModule
 public import Nyll.ProCGroups.Abelian.FullTateModuleMap
+public import Nyll.ProCGroups.Abelian.FullTateProjection
+public import Nyll.ProCGroups.Abelian.FullTateCoinvariants
 public import Nyll.ProCGroups.Abelian.FullTateRestriction
 public import Nyll.ProCGroups.Abelian.PowerQuotientAction
 public import Nyll.ProCGroups.Abelian.PrimaryDetection
@@ -141,6 +176,11 @@ public import Nyll.ProCGroups.Abelian.SigmaCoverImage
 public import Nyll.ProCGroups.Abelian.SigmaExactSequence
 public import Nyll.ProCGroups.Abelian.SigmaFormationQuotient
 public import Nyll.ProCGroups.Abelian.SigmaMixedQuotient
+public import Nyll.ProCGroups.Abelian.FirstProjectionProSigma
+public import Nyll.ProCGroups.Abelian.ArithmeticMixedDescent
+public import Nyll.ProCGroups.Abelian.ArithmeticMixedEquivDescent
+public import Nyll.ProCGroups.Abelian.ArithmeticMixedFirstMap
+public import Nyll.ProCGroups.Abelian.ArithmeticMixedFirstSquare
 public import Nyll.ProCGroups.Abelian.AbelianProPKernel
 public import Nyll.ProCGroups.Abelian.ArithmeticPrimaryQuotient
 public import Nyll.ProCGroups.Abelian.ArithmeticPrimaryGeometricKernel
@@ -185,11 +225,41 @@ public import Nyll.ProCGroups.Abelian.PrimePowerCharacterComparison
 public import Nyll.ProCGroups.Abelian.ProcyclicNormalGeneration
 public import Nyll.ProCGroups.Abelian.ProfiniteCommutatorPowerCorrection
 public import Nyll.ProCGroups.Abelian.TwoGeneratorMetabelianSurjectivity
+public import Nyll.ProCGroups.Abelian.CharacterAnnihilator
+public import Nyll.ProCGroups.Abelian.CharacterDivisibility
+public import Nyll.ProCGroups.Abelian.CharacterValues
+public import Nyll.ProCGroups.Abelian.CompactCharacterSeparation
+public import Nyll.ProCGroups.Abelian.CompactConvolution
+public import Nyll.ProCGroups.Abelian.CompactIntegralPairing
+public import Nyll.ProCGroups.Abelian.ContinuousCharacterExtension
+public import Nyll.ProCGroups.Abelian.ConvolutionAdjoint
+public import Nyll.ProCGroups.Abelian.DirectLimitCharacters
+public import Nyll.ProCGroups.Abelian.DirectSumCharacters
+public import Nyll.ProCGroups.Abelian.DiscreteBidual
+public import Nyll.ProCGroups.Abelian.DoubleAnnihilator
+public import Nyll.ProCGroups.Abelian.DualExactness
+public import Nyll.ProCGroups.Abelian.FiniteSelfDuality
+public import Nyll.ProCGroups.Abelian.InverseLimitCharacters
+public import Nyll.ProCGroups.Abelian.OpenCharacterKernel
+public import Nyll.ProCGroups.Abelian.OperatorCharacterDetection
+public import Nyll.ProCGroups.Abelian.PadicIntegerCharacters
+public import Nyll.ProCGroups.Abelian.ProductCharacters
+public import Nyll.ProCGroups.Abelian.ProfiniteIntegerCharacters
+public import Nyll.ProCGroups.Abelian.RationalCharacters
+public import Nyll.ProCGroups.Abelian.RationalCircle
+public import Nyll.ProCGroups.Abelian.RationalSeparation
+public import Nyll.ProCGroups.Abelian.SymmetricOperatorCharacters
+public import Nyll.ProCGroups.Abelian.TranslationCharacters
+public import Nyll.ProCGroups.Abelian.TranslationOperators
+public import Nyll.ProCGroups.Abelian.FiniteCharacterRange
+public import Nyll.ProCGroups.Abelian.PrimaryBounds
+public import Nyll.ProCGroups.Abelian.TransferKernel
 
 
 /-!
 # Abelian constructions
 
 This aggregate module exposes topological abelianization, its functoriality, and its compatibility
-with inverse limits.
+with inverse limits. It also includes character separation, Pontryagin duality for profinite
+and discrete torsion groups, and duality for sums, products and limits.
 -/

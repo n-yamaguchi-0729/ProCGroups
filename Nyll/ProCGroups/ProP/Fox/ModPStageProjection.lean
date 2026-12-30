@@ -145,13 +145,8 @@ theorem presentationModPFiniteStageCoefficientMap_groupLike
   rw [presentationModPFiniteStageCoefficientMap, RingHom.comp_apply,
     presentationModPFiniteStageProjection_of,
     presentationModPFiniteStageQMapAlgebra]
-  exact finiteGroupAlgebra_mapDomainRingHom_of
-    (ZMod p)
-    (CompletedGroupAlgebra.CompletedGroupAlgebraQuotientInClass G
-      (FiniteGroupClass.pGroup p) (OrderDual.toDual ⟨U, hU⟩))
-    (presentationModPFiniteStageTarget P U hU)
-    (presentationModPFiniteStageQMapAtIndex P U hU)
-    (QuotientGroup.mk g)
+  simp only [MonoidAlgebra.mapDomainRingHom_apply, MonoidAlgebra.of_apply]
+  exact MonoidAlgebra.mapDomain_single
 
 @[simp]
 theorem presentationModPFiniteStageQMapAtIndex_generator
@@ -366,10 +361,7 @@ theorem presentationFoxDerivative_word
       (zcCompletedGroupAlgebraScalar
         (FiniteGroupClass.pGroup p) (ρ.comp (FreeGroup.lift ι)))
       (PresentationFoxCoordinates (p := p) (d := d) (G := G)) :=
-    { toFun := fun w ↦ D (FreeGroup.lift ι w)
-      map_mul' := by
-        intro a b
-        simp [ρ, D] }
+    ScalarCrossedHom.compMonoidHom D (FreeGroup.lift ι)
   have hbasis : ∀ i : ULift.{u} (Fin d),
       δ (FreeGroup.of i) =
         Pi.single i (1 : PresentationFoxCoefficientRing (p := p) (G := G)) := by
@@ -385,7 +377,8 @@ theorem presentationFoxDerivative_word
   have hρlift : ρ.comp (FreeGroup.lift ι) =
       FreeGroup.lift (fun i ↦ P.quotient (presentationChosenGenerator P i)) := by
     ext i
-    simp [ρ, ι]
+    rw [MonoidHom.comp_apply, FreeGroup.lift_apply_of, FreeGroup.lift_apply_of]
+    rfl
   have hw := congrArg
     (fun E : ScalarCrossedHom
       (zcCompletedGroupAlgebraScalar

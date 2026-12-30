@@ -1,0 +1,240 @@
+name: Lean, NanoDa and kernel replay
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  V: .github/scripts/publication/verification
+  LEAN_NUM_THREADS: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+  RUST_BACKTRACE: '1'
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check the audit and failure controls
+        run: python3 "$V/test_release.py"
+      - id: plan
+        name: Inventory sources, pins, public entries and full coverage
+        run: python3 "$V/check_release.py" plan
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: source-inventory
+          path: tmp/evidence
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 14
+      - uses: leanprover/lean-action@f061402b660e0c34644504b324e830f2991d4865
+        with:
+          auto-config: 'false'
+          build: 'false'
+          test: 'false'
+          lint: 'false'
+          use-mathlib-cache: 'false'
+          use-github-cache: 'false'
+      - name: Validate the pinned exporter and both kernels before the full build
+        run: |
+          set -euo pipefail
+          ulimit -s 65536
+          python3 "$V/setup_tools.py" --checkouts "$RUNNER_TEMP/tools" --output tmp/setup
+          python3 "$V/smoke.py" "$RUNNER_TEMP/tools"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: checker-setup
+          path: tmp/setup
+          overwrite: true
+          retention-days: 14
+
+  build:
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      LEAN_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Prepare hosted runner for large import graphs
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          if (( $(sysctl -n vm.max_map_count) < 1048576 )); then sudo sysctl -w vm.max_map_count=1048576; fi
+          sudo rm -rf -- /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache/CodeQL
+          echo "MATHLIB_CACHE_DIR=$RUNNER_TEMP/mathlib-downloads" >> "$GITHUB_ENV"
+          df -h .
+      - uses: leanprover/lean-action@f061402b660e0c34644504b324e830f2991d4865
+        with:
+          auto-config: 'false'
+          build: 'false'
+          test: 'false'
+          lint: 'false'
+          use-mathlib-cache: 'false'
+          use-github-cache: 'false'
+      - name: Resolve locked dependencies
+        run: |
+          set -euo pipefail
+          lake exe cache get Mathlib
+          lake exe cache clean!
+          git diff --exit-code -- lean-toolchain lakefile.toml lake-manifest.json
+          python3 "$V/check_release.py" packages
+          df -h .
+      - name: Restore previous build checkpoint
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            .lake/build
+            .lake/packages/Stacks/.lake/build
+          key: nyll437-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            nyll437-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}-${{ github.sha }}-
+            nyll437-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}-
+      - name: Build all sources and recheck their traces
+        id: compile
+        run: |
+          set -euo pipefail
+          mkdir -p tmp
+          ulimit -s 65536
+          timeout --kill-after=2m 255m lake --no-ansi --rehash --wfail build +Nyll 2>&1 | tee tmp/build.log
+          lake --no-ansi --rehash --no-build --wfail build +Nyll 2>&1 | tee tmp/rehash.log
+          git diff --exit-code -- Nyll Nyll.lean lean-toolchain lakefile.toml lake-manifest.json
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        name: Keep progress after a timeout or failure
+        if: failure() && steps.compile.outcome == 'failure'
+        with:
+          path: |
+            .lake/build
+            .lake/packages/Stacks/.lake/build
+          key: nyll437-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: build-logs-${{ github.run_attempt }}
+          path: tmp/*.log
+          retention-days: 14
+      - name: Bundle the checked build
+        run: |
+          set -euo pipefail
+          tar -cf - .lake/build .lake/packages/Stacks/.lake/build | zstd -T2 -3 -o "$RUNNER_TEMP/objects.tar.zst"
+          cd "$RUNNER_TEMP"
+          sha256sum objects.tar.zst > objects.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lean-objects
+          overwrite: true
+          path: |
+            ${{ runner.temp }}/objects.tar.zst
+            ${{ runner.temp }}/objects.sha256
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+
+  check:
+    name: 'Full verification ${{ matrix.shard }}'
+    needs: [audit, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix: ${{ fromJSON(needs.audit.outputs.matrix) }}
+    env:
+      GROUP_NAME: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Prepare hosted runner for large import graphs
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          if (( $(sysctl -n vm.max_map_count) < 1048576 )); then sudo sysctl -w vm.max_map_count=1048576; fi
+          sudo rm -rf -- /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache/CodeQL
+          echo "MATHLIB_CACHE_DIR=$RUNNER_TEMP/mathlib-downloads" >> "$GITHUB_ENV"
+          df -h .
+      - uses: leanprover/lean-action@f061402b660e0c34644504b324e830f2991d4865
+        with:
+          auto-config: 'false'
+          build: 'false'
+          test: 'false'
+          lint: 'false'
+          use-mathlib-cache: 'false'
+          use-github-cache: 'false'
+      - name: Resolve locked dependencies
+        run: |
+          set -euo pipefail
+          lake exe cache get Mathlib
+          lake exe cache clean!
+          git diff --exit-code -- lean-toolchain lakefile.toml lake-manifest.json
+          python3 "$V/check_release.py" packages
+          df -h .
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: lean-objects
+          path: ${{ runner.temp }}/bundle
+      - name: Check archive and recover the full build
+        run: |
+          set -euo pipefail
+          (cd "$RUNNER_TEMP/bundle" && sha256sum -c objects.sha256)
+          tar --zstd -xf "$RUNNER_TEMP/bundle/objects.tar.zst"
+          python3 "$V/check_release.py" plan
+          python3 "$V/setup_tools.py" --checkouts "$RUNNER_TEMP/tools" --output tmp/setup
+      - name: Require strict inventory, export coverage, NanoDa and official Lean replay
+        run: |
+          set -euo pipefail
+          ulimit -s 65536
+          python3 "$V/verify.py" --phase full --package-root . --shard "$GROUP_NAME" \
+            --config .github/scripts/proof-manifest-config.json --manifest tmp/evidence/modules.json \
+            --exporter-checkout "$RUNNER_TEMP/tools/lean4export" \
+            --nanoda-checkout "$RUNNER_TEMP/tools/nanoda_lib" \
+            --nanoda-binary "$RUNNER_TEMP/tools/nanoda_lib/target/release/nanoda_bin" \
+            --output tmp/checks
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: ${{ matrix.shard }}
+          overwrite: true
+          path: |
+            tmp/checks/*.json
+            tmp/checks/*.log
+          if-no-files-found: error
+          retention-days: 14
+
+  complete:
+    name: Require coverage for the exact commit
+    needs: [audit, build, check]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Reject failed, skipped or interrupted checks
+        run: |
+          test '${{ needs.audit.result }}' = success
+          test '${{ needs.build.result }}' = success
+          test '${{ needs.check.result }}' = success
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          pattern: check-*
+          path: tmp/receipts
+      - name: Match every independently regenerated scope with its full receipt
+        run: python3 "$V/check_release.py" finish --receipts tmp/receipts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: verified-${{ github.sha }}
+          overwrite: true
+          path: tmp/evidence/completed.json
+          if-no-files-found: error
+          retention-days: 60

@@ -46,7 +46,7 @@ theorem exists_reversePower_of_injective
   let p : B →ₜ* R :=
     { toMonoidHom := (powMonoidHom d).codRestrict R hPow
       continuous_toFun := (continuous_id.pow d).subtype_mk hPow }
-  refine ⟨(e.symm : R →ₜ* A).comp p, ?_, ?_⟩
+  refine ⟨(ContinuousMonoidHom.ofClass e.symm).comp p, ?_, ?_⟩
   · intro a
     apply e.injective
     change e (e.symm (p (f a))) = e (a ^ d)
@@ -68,9 +68,9 @@ private theorem pow_bijective_of_coprime_card (hC : FiniteGroupClass.Formation C
   · intro x y h
     apply hQ.eq_of_forall_openNormalSubgroupInClass_quotient_eq
     intro U
-    let : Finite (Q ⧸ (U.1 : Subgroup Q)) := C.finite_of_mem U.2
-    apply (hCard U.2).pow_left_bijective.injective
-    simpa only [map_pow] using congrArg (QuotientGroup.mk' (U.1 : Subgroup Q)) h
+    let : Finite (Q ⧸ (U.val : Subgroup Q)) := C.finite_of_mem U.property
+    apply (hCard U.property).pow_left_bijective.injective
+    simpa only [map_pow] using congrArg (QuotientGroup.mk' (U.val : Subgroup Q)) h
   · intro y
     let R := (powMonoidHom (α := Q) d).range
     have hR : IsClosed (R : Set Q) := isClosed_powMonoidHom_range_of_compact Q d

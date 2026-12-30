@@ -45,7 +45,7 @@ theorem finrank_le_of_topologicallyGeneratedByAtMost_zmod
   rcases hgen with ⟨s, hs_card, hs_gen⟩
   have hs_closure : Subgroup.closure (s : Set Q) = ⊤ :=
     (topologicallyGenerates_iff_subgroupClosure_eq_top_of_discrete).mp hs_gen
-  let v : {q : Q // q ∈ s} → Additive Q := fun q => Additive.ofMul q.1
+  let v : {q : Q // q ∈ s} → Additive Q := fun q => Additive.ofMul q.val
   let V : Submodule (ZMod p) (Additive Q) :=
     Submodule.span (ZMod p) (Set.range v)
   have hspan : Submodule.span (ZMod p) (Set.range v) = ⊤ := by

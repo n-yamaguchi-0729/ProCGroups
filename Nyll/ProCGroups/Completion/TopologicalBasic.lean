@@ -43,12 +43,12 @@ variable {G : Type u} [Group G] [TopologicalSpace G]
 /-- The underlying open normal subgroup. -/
 def toOpenNormalSubgroup (H : OpenFiniteIndexNormalSubgroup G) :
     OpenNormalSubgroup G :=
-  H.1
+  H.val
 
 /-- The finite-index witness carried by the subtype. -/
 theorem finiteIndex' (H : OpenFiniteIndexNormalSubgroup G) :
     H.toOpenNormalSubgroup.toSubgroup.FiniteIndex :=
-  H.2
+  H.property
 
 /-- Finite-index open normal subgroups are determined by their underlying open normal subgroups. -/
 @[ext]

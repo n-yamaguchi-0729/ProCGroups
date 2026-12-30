@@ -70,7 +70,7 @@ def primePowerCompletedGroupAlgebraToFoxAlgebraicStagePrimePowerSourceLimit
                   z) =
           primePowerCompletedGroupAlgebraProjection (ℓ := ℓ) (G := FreeGroup X)
             (a, foxAlgebraicStagePrimePowerSourceCompletedIndex (ℓ := ℓ) (X := X) N hfinite a) z
-        exact z.2
+        exact z.property
           (a, foxAlgebraicStagePrimePowerSourceCompletedIndex (ℓ := ℓ) (X := X) N hfinite a)
           (b, foxAlgebraicStagePrimePowerSourceCompletedIndex (ℓ := ℓ) (X := X) N hfinite b)
           ⟨hab,
@@ -209,7 +209,7 @@ theorem primePowerCompletedGroupAlgebraToFoxAlgebraicStagePrimePowerSourceLimit_
       primePowerCompletedGroupAlgebraProjection (ℓ := ℓ) (G := FreeGroup X)
         (a, foxAlgebraicStagePrimePowerSourceCompletedIndex (ℓ := ℓ) (X := X) N hfinite a)
         z
-    exact z.2
+    exact z.property
       (a, foxAlgebraicStagePrimePowerSourceCompletedIndex (ℓ := ℓ) (X := X) N hfinite a)
       (b, foxAlgebraicStagePrimePowerSourceCompletedIndex (ℓ := ℓ) (X := X) N hfinite b)
       ⟨hab,

@@ -53,7 +53,7 @@ theorem groupLikeDifference_mem_augmentationIdeal (g : G) :
   exact sub_self 1
 
 @[simp] theorem groupLikeDifference_one : groupLikeDifference p G 1 = 0 := by
-  simp [groupLikeDifference]
+  simp only [groupLikeDifference, completedGroupAlgebraOfInClass_one, sub_self]
 
 /-- The group-like-difference map is continuous. -/
 theorem continuous_groupLikeDifference : Continuous (groupLikeDifference p G) := by

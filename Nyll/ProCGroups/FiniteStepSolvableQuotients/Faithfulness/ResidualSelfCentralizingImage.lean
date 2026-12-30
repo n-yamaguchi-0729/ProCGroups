@@ -108,7 +108,7 @@ theorem injective_residualQuotientConjugation_of_selfCentralizing_image
   intro n
   let f : (N : Subgroup H) →ₜ* D :=
     { toMonoidHom := θ.toMonoidHom.comp (N : Subgroup H).subtype
-      continuous_toFun := θ.continuous_toFun.comp continuous_subtype_val }
+      continuous_toFun := θ.continuous_toFun.comp continuous_subtypeVal }
   rw [residualAbelianizationQuotientConjugation_mk] at hq
   have hab := DFunLike.congr_fun hq
     (TopologicalAbelianization.mk

@@ -41,7 +41,7 @@ theorem IsSigmaAbFaithful.of_continuousMulEquiv
   have : CompactSpace (V : Subgroup H) := V.isClosed.isClosedEmbedding_subtypeVal.compactSpace
   let f : (U : Subgroup G) ≃* (V : Subgroup H) :=
     (U : Subgroup G).equivMapOfInjective e.toMulEquiv.toMonoidHom e.injective
-  have hf : Continuous f := (e.continuous_toFun.comp continuous_subtype_val).subtype_mk _
+  have hf : Continuous f := (e.continuous_toFun.comp continuous_subtypeVal).subtype_mk _
   let t : (U : Subgroup G) ≃ₜ* (V : Subgroup H) :=
     { f with
       continuous_toFun := hf
@@ -49,7 +49,7 @@ theorem IsSigmaAbFaithful.of_continuousMulEquiv
         (f.toEquiv.toHomeomorphOfContinuousClosed hf hf.isClosedMap).continuous_invFun }
   intro N
   let M : OpenNormalSubgroup (V : Subgroup H) :=
-    ProC.OpenNormalSubgroup.map (t : (U : Subgroup G) →ₜ* (V : Subgroup H))
+    ProC.OpenNormalSubgroup.map (ContinuousMonoidHom.ofClass t)
       t.toHomeomorph.isOpenMap t.surjective N
   exact (residualAbelianizationQuotientConjugation_injective_map_iff
     (FiniteGroupClass.sigmaGroup_fullFormation sigma) t

@@ -9,6 +9,8 @@ module
 public import Nyll.GaloisCohomology.ProfiniteIntegers.ProfiniteInteger
 public import Mathlib.Data.ZMod.QuotientRing
 public import Mathlib.NumberTheory.Padics.RingHoms
+import Mathlib.Topology.Homeomorph.Lemmas
+import StacksFrontier.NumberTheory.TraceFormula.ProfiniteIntegersProcyclic
 
 /-!
 # Prime decomposition of the profinite integers
@@ -27,13 +29,13 @@ noncomputable section
 
 namespace ClassFormation
 
-local instance (p : Nat.Primes) : Fact p.1.Prime :=
-  ⟨p.2⟩
+local instance (p : Nat.Primes) : Fact p.val.Prime :=
+  ⟨p.property⟩
 
 /-- The product of the additive rings of `p`-adic integers over all
 rational primes. -/
 abbrev ProfiniteIntegerPrimeProduct :=
-  ∀ p : Nat.Primes, ℤ_[p.1]
+  ∀ p : Nat.Primes, ℤ_[p.val]
 
 /-- The ring form of the canonical reduction `ℤ̂ → ℤ/nℤ`. -/
 def zHatReductionRingHom (n : ℕ) (hn : 0 < n) :
@@ -52,22 +54,22 @@ theorem zHatReductionRingHom_apply
 
 /-- The compatible `p`-power reductions of a profinite integer. -/
 def zHatPadicReduction (p : Nat.Primes) (n : ℕ) :
-    ZHat →+* ZMod (p.1 ^ n) :=
-  zHatReductionRingHom (p.1 ^ n) (pow_pos p.2.pos n)
+    ZHat →+* ZMod (p.val ^ n) :=
+  zHatReductionRingHom (p.val ^ n) (pow_pos p.property.pos n)
 
 theorem zHatPadicReduction_compatible
     (p : Nat.Primes) (m n : ℕ) (hmn : m ≤ n) :
-    (ZMod.castHom (pow_dvd_pow p.1 hmn) (ZMod (p.1 ^ m))).comp
+    (ZMod.castHom (pow_dvd_pow p.val hmn) (ZMod (p.val ^ m))).comp
         (zHatPadicReduction p n) =
       zHatPadicReduction p m := by
   ext z
   exact zHatReduction_transition
-    (pow_pos p.2.pos m) (pow_pos p.2.pos n)
-    (pow_dvd_pow p.1 hmn) z
+    (pow_pos p.property.pos m) (pow_pos p.property.pos n)
+    (pow_dvd_pow p.val hmn) z
 
 /-- The `p`-adic coordinate of a profinite integer. -/
 def zHatToPadicInt (p : Nat.Primes) :
-    ZHat →+* ℤ_[p.1] :=
+    ZHat →+* ℤ_[p.val] :=
   PadicInt.lift (zHatPadicReduction_compatible p)
 
 @[simp]
@@ -98,34 +100,34 @@ theorem zHatToProfiniteIntegerPrimeProduct_injective :
   let e := ZMod.equivPi (n := n) hn.ne'
   apply e.injective
   funext p
-  have hpPrime : p.1.Prime :=
-    Nat.prime_of_mem_primeFactors p.2
-  let p' : Nat.Primes := ⟨p.1, hpPrime⟩
+  have hpPrime : p.val.Prime :=
+    Nat.prime_of_mem_primeFactors p.property
+  let p' : Nat.Primes := ⟨p.val, hpPrime⟩
   have hpCoord :=
     congrArg (fun z : ProfiniteIntegerPrimeProduct => z p') hxy
   have hpReduction :=
-    congrArg (PadicInt.toZModPow (n.factorization p.1)) hpCoord
+    congrArg (PadicInt.toZModPow (n.factorization p.val)) hpCoord
   change
-    ((PadicInt.toZModPow (n.factorization p.1)).comp
+    ((PadicInt.toZModPow (n.factorization p.val)).comp
         (zHatToPadicInt p')) x =
-      ((PadicInt.toZModPow (n.factorization p.1)).comp
+      ((PadicInt.toZModPow (n.factorization p.val)).comp
         (zHatToPadicInt p')) y at hpReduction
   rw [toZModPow_zHatToPadicInt] at hpReduction
   have hpReduction' :
-      zHatReduction (p.1 ^ n.factorization p.1)
+      zHatReduction (p.val ^ n.factorization p.val)
           (pow_pos hpPrime.pos _) x =
-        zHatReduction (p.1 ^ n.factorization p.1)
+        zHatReduction (p.val ^ n.factorization p.val)
           (pow_pos hpPrime.pos _) y := by
     exact hpReduction
   have hpowDvd :
-      p.1 ^ n.factorization p.1 ∣ n :=
+      p.val ^ n.factorization p.val ∣ n :=
     (hpPrime.pow_dvd_iff_le_factorization hn.ne').2 le_rfl
   have hcast :
       ZMod.castHom hpowDvd
-          (ZMod (p.1 ^ n.factorization p.1))
+          (ZMod (p.val ^ n.factorization p.val))
           (zHatReduction n hn x) =
         ZMod.castHom hpowDvd
-          (ZMod (p.1 ^ n.factorization p.1))
+          (ZMod (p.val ^ n.factorization p.val))
           (zHatReduction n hn y) := by
     rw [zHatReduction_transition
         (pow_pos hpPrime.pos _) hn hpowDvd x,
@@ -135,14 +137,14 @@ theorem zHatToProfiniteIntegerPrimeProduct_injective :
   have heval (z : ZMod n) :
       e z p =
         ZMod.castHom hpowDvd
-          (ZMod (p.1 ^ n.factorization p.1)) z := by
+          (ZMod (p.val ^ n.factorization p.val)) z := by
     change
       ((Pi.evalRingHom
           (fun q : n.primeFactors =>
-            ZMod (q.1 ^ n.factorization q.1)) p).comp
+            ZMod (q.val ^ n.factorization q.val)) p).comp
         e.toRingHom) z =
         ZMod.castHom hpowDvd
-          (ZMod (p.1 ^ n.factorization p.1)) z
+          (ZMod (p.val ^ n.factorization p.val)) z
     exact RingHom.congr_fun (Subsingleton.elim _ _) z
   rw [heval, heval]
   exact hcast
@@ -154,15 +156,15 @@ theorem continuous_zHatToPadicInt (p : Nat.Primes) :
     (zHatToPadicInt p).toAddMonoidHom
   rw [ContinuousAt, Metric.nhds_basis_closedBall.tendsto_right_iff]
   intro ε hε
-  obtain ⟨n, hn⟩ := PadicInt.exists_pow_neg_lt p.1 hε
+  obtain ⟨n, hn⟩ := PadicInt.exists_pow_neg_lt p.val hε
   let K : Set ZHat :=
     (zHatPadicReduction p n).toAddMonoidHom.ker
   have hKopen : IsOpen K := by
     change IsOpen
-      ((zHatReduction (p.1 ^ n) (pow_pos p.2.pos n)) ⁻¹'
-        ({0} : Set (ZMod (p.1 ^ n))))
-    exact (isOpen_discrete ({0} : Set (ZMod (p.1 ^ n)))).preimage
-      (zHatReduction (p.1 ^ n) (pow_pos p.2.pos n)).continuous
+      ((zHatReduction (p.val ^ n) (pow_pos p.property.pos n)) ⁻¹'
+        ({0} : Set (ZMod (p.val ^ n))))
+    exact (isOpen_discrete ({0} : Set (ZMod (p.val ^ n)))).preimage
+      (zHatReduction (p.val ^ n) (pow_pos p.property.pos n)).continuous
   have hKzero : (0 : ZHat) ∈ K := by
     change zHatPadicReduction p n 0 = 0
     exact map_zero _
@@ -178,12 +180,12 @@ theorem continuous_zHatToPadicInt (p : Nat.Primes) :
     exact hz
   have hmem :
       zHatToPadicInt p z ∈
-        Ideal.span ({(p.1 : ℤ_[p.1]) ^ n} : Set ℤ_[p.1]) := by
+        Ideal.span ({(p.val : ℤ_[p.val]) ^ n} : Set ℤ_[p.val]) := by
     rw [← PadicInt.ker_toZModPow n, RingHom.mem_ker]
     exact hmod
   simp only [Set.mem_ofPred_eq, map_zero]
   change zHatToPadicInt p z ∈
-    Metric.closedBall (0 : ℤ_[p.1]) ε
+    Metric.closedBall (0 : ℤ_[p.val]) ε
   rw [Metric.mem_closedBall, dist_zero_right]
   exact (PadicInt.norm_le_pow_iff_mem_span_pow
     (zHatToPadicInt p z) n).2 hmem |>.trans hn.le
@@ -194,99 +196,32 @@ theorem continuous_zHatToProfiniteIntegerPrimeProduct :
   continuous_pi continuous_zHatToPadicInt
 
 /-- The diagonal copy of `ℤ` is dense in the product of all `ℤ_p`.
-This is the topological form of the finite Chinese remainder theorem. -/
+For `q = 1`, the natural numbers are already dense in the same product. -/
 theorem denseRange_intCast_profiniteIntegerPrimeProduct :
     DenseRange
       (Int.castRingHom ProfiniteIntegerPrimeProduct) := by
-  apply dense_iff_inter_open.mpr
-  rintro U hU ⟨x, hx⟩
-  obtain ⟨S, u, hu, hSu⟩ :=
-    isOpen_pi_iff.mp hU x hx
-  have hNhd (p : ↥S) :
-      u p.1 ∈ 𝓝 (x p.1) :=
-    (hu p.1 p.2).1.mem_nhds (hu p.1 p.2).2
-  choose ε hε hεsub using fun p : ↥S =>
-    Metric.nhds_basis_closedBall.mem_iff.mp (hNhd p)
-  choose k hk using fun p : ↥S =>
-    PadicInt.exists_pow_neg_lt p.1.1 (hε p)
-  let modulus : ↥S → ℕ :=
-    fun p => p.1.1 ^ k p
-  have hcoprime :
-      Pairwise (fun p q : ↥S =>
-        Nat.Coprime (modulus p) (modulus q)) := by
-    intro p q hpq
-    apply Nat.coprime_pow_primes
-      (k p) (k q) p.1.2 q.1.2
-    intro hpval
-    apply hpq
-    apply Subtype.ext
-    apply Nat.Primes.coe_nat_injective
-    exact hpval
-  let target : ∀ p : ↥S, ZMod (modulus p) :=
-    fun p => PadicInt.toZModPow (k p) (x p.1)
-  let crt :=
-    ZMod.prodEquivPi modulus hcoprime
-  obtain ⟨a, ha⟩ :=
-    ZMod.intCast_surjective (crt.symm target)
-  use Int.castRingHom ProfiniteIntegerPrimeProduct a
-  refine ⟨hSu ?_, a, rfl⟩
-  intro p hp
-  let pS : ↥S := ⟨p, hp⟩
-  apply hεsub pS
-  rw [Metric.mem_closedBall, dist_eq_norm]
-  have hres :
-      PadicInt.toZModPow (k pS)
-          ((a : ℤ_[p.1])) =
-        PadicInt.toZModPow (k pS) (x p) := by
-    have heval (z : ZMod (∏ q : ↥S, modulus q)) :
-        crt z pS =
-          ZMod.castHom
-            (Finset.dvd_prod_of_mem modulus (Finset.mem_univ pS))
-            (ZMod (modulus pS)) z := by
-      change
-        ((Pi.evalRingHom
-            (fun q : ↥S => ZMod (modulus q)) pS).comp
-          crt.toRingHom) z =
-          ZMod.castHom
-            (Finset.dvd_prod_of_mem modulus (Finset.mem_univ pS))
-            (ZMod (modulus pS)) z
-      exact RingHom.congr_fun (Subsingleton.elim _ _) z
-    calc
-      PadicInt.toZModPow (k pS) ((a : ℤ_[p.1])) =
-          (a : ZMod (modulus pS)) := by
-            simp [modulus, pS]
-      _ =
-          ZMod.castHom
-            (Finset.dvd_prod_of_mem modulus (Finset.mem_univ pS))
-            (ZMod (modulus pS))
-            (a : ZMod (∏ q : ↥S, modulus q)) := by
-              exact
-                (map_intCast
-                  (ZMod.castHom
-                    (Finset.dvd_prod_of_mem modulus
-                      (Finset.mem_univ pS))
-                    (ZMod (modulus pS))) a).symm
-      _ = crt (a : ZMod (∏ q : ↥S, modulus q)) pS :=
-            (heval (a : ZMod (∏ q : ↥S, modulus q))).symm
-      _ = crt (crt.symm target) pS := by rw [ha]
-      _ = target pS := congrFun (crt.apply_symm_apply target) pS
-      _ = PadicInt.toZModPow (k pS) (x p) := by
-            rfl
-  have hmem :
-      (a : ℤ_[p.1]) - x p ∈
-        Ideal.span
-          ({(p.1 : ℤ_[p.1]) ^ k pS} : Set ℤ_[p.1]) := by
-    rw [← PadicInt.ker_toZModPow (k pS), RingHom.mem_ker,
-      map_sub, hres, sub_self]
-  exact
-    (PadicInt.norm_le_pow_iff_mem_span_pow
-      ((a : ℤ_[p.1]) - x p) (k pS)).2 hmem |>.trans
-      (hk pS).le
+  let e : Nat.Primes ≃ Stacks.TraceFormula.CoprimePrimes 1 :=
+    { toFun p := ⟨p.val, p.property, p.property.not_dvd_one⟩
+      invFun p := ⟨p.val, p.property.1⟩
+      left_inv _ := rfl
+      right_inv _ := rfl }
+  let reindex : Stacks.TraceFormula.RestrictedProfiniteIntegers 1 ≃ₜ
+      ProfiniteIntegerPrimeProduct :=
+    (Homeomorph.piCongrLeft (Y := fun p : Stacks.TraceFormula.CoprimePrimes 1 => ℤ_[p.val]) e).symm
+  have hdense := reindex.surjective.denseRange.comp
+    (Stacks.TraceFormula.denseRange_natCast_restrictedProfiniteIntegers 1)
+    reindex.continuous
+  refine hdense.mono ?_
+  rintro _ ⟨n, rfl⟩
+  refine ⟨(n : ℤ), ?_⟩
+  funext p
+  change ((n : ℤ) : ℤ_[p.val]) = (n : ℤ_[p.val])
+  exact Int.cast_natCast n
 
 @[simp]
 theorem zHatToPadicInt_intCast
     (p : Nat.Primes) (a : ℤ) :
-    zHatToPadicInt p (a : ZHat) = (a : ℤ_[p.1]) :=
+    zHatToPadicInt p (a : ZHat) = (a : ℤ_[p.val]) :=
   map_intCast (zHatToPadicInt p) a
 
 @[simp]

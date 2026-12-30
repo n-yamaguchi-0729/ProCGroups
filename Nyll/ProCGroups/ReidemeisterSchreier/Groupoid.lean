@@ -250,11 +250,11 @@ noncomputable def endBasis
     {G : Type u} [Groupoid.{u} G] [IsFreeGroupoid G]
     (T : WideSubquiver (Symmetrify <| IsFreeGroupoid.Generators G)) [Quiver.Arborescence T]
     (e : (((Quiver.wideSubquiverEquivSetTotal <| Quiver.wideSubquiverSymmetrify T)ᶜ : Set _))) :
-    endBasis T e = rootLoopOfHom T (generatorHom e.1.hom) := by
+    endBasis T e = rootLoopOfHom T (generatorHom e.val.hom) := by
   unfold endBasis FreeGroupBasis.ofUniqueLift
   change
-    FreeGroup.lift (fun e => rootLoopOfHom T (generatorHom e.1.hom))
-      (FreeGroup.of e) = rootLoopOfHom T (generatorHom e.1.hom)
+    FreeGroup.lift (fun e => rootLoopOfHom T (generatorHom e.val.hom))
+      (FreeGroup.of e) = rootLoopOfHom T (generatorHom e.val.hom)
   simp only [FreeGroup.lift_apply_of]
 
 end ReidemeisterSchreier.Groupoid

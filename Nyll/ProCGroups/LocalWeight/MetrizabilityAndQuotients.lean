@@ -109,15 +109,15 @@ theorem localWeight_openSubgroup_eq
       ⟨B, hBbasis, hBcard⟩
     let ι : Type u := {U : Set G // U ∈ B}
     let C : Set (Set ↥(H : Subgroup G)) :=
-      Set.range fun i : ι => ((↑) : ↥(H : Subgroup G) → G) ⁻¹' i.1
+      Set.range fun i : ι => ((↑) : ↥(H : Subgroup G) → G) ⁻¹' i.val
     have hCbasis :
         IsNeighborhoodBasisAt (X := ↥(H : Subgroup G)) (1 : ↥(H : Subgroup G)) C := by
       constructor
       · intro V hV
         rcases hV with ⟨i, rfl⟩
         constructor
-        · exact (hBbasis.1 i.1 i.2).1.preimage continuous_subtype_val
-        · simpa using (hBbasis.1 i.1 i.2).2
+        · exact (hBbasis.1 i.val i.property).1.preimage continuous_subtypeVal
+        · simpa using (hBbasis.1 i.val i.property).2
       · intro V hVopen hVone
         rcases isOpen_induced_iff.mp hVopen with ⟨O, hOopen, hOeq⟩
         have hOone : (1 : G) ∈ O := by
@@ -150,7 +150,7 @@ theorem localWeight_openSubgroup_eq
       (localWeightAt_image_le_of_continuous_open
         (X := ↥(H : Subgroup G)) (Y := G)
         (f := ((↑) : ↥(H : Subgroup G) → G)) (x := (1 : ↥(H : Subgroup G)))
-        continuous_subtype_val H.isOpen'.isOpenMap_subtype_val)
+        continuous_subtypeVal H.isOpen'.isOpenMap_subtypeVal)
   exact le_antisymm hle hge
 
 
@@ -174,7 +174,7 @@ theorem setInfinite_of_cardinal_ge_aleph0
   by_contra hXfin
   let : Finite X := Set.not_infinite.mp hXfin
   have hlt : Cardinal.mk X < ℵ₀ :=
-    (Cardinal.lt_aleph0_iff_finite (α := X)).2 inferInstance
+    (Cardinal.mk_lt_aleph0_iff (α := X)).2 inferInstance
   exact not_lt_of_ge hX hlt
 
 /--

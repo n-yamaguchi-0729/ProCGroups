@@ -28,13 +28,13 @@ theorem map_closedCommutator_subtype
     {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (D : Subgroup G) (hD : IsClosed (D : Set G)) :
     (Subgroup.closedCommutator D).map D.subtype = ⁅D, D⁆.topologicalClosure := by
-  let f : D →ₜ* G := ⟨D.subtype, continuous_subtype_val⟩
+  let f : D →ₜ* G := ⟨D.subtype, continuous_subtypeVal⟩
   have htop : (⊤ : Subgroup D).map f.toMonoidHom = D := by
     rw [Subgroup.map_top]
     exact D.range_subtype
   change (closedCommutator (⊤ : Subgroup D) ⊤).map f.toMonoidHom =
     closedCommutator D D
   apply map_closedCommutator_eq_of_map_eq (f := f) htop htop
-  exact hD.isClosedMap_subtype_val _ (Subgroup.isClosed_closedCommutator D)
+  exact hD.isClosedMap_subtypeVal _ (Subgroup.isClosed_closedCommutator D)
 
 end ProCGroups.Abelian

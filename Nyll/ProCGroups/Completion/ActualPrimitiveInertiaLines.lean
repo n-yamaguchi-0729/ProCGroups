@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -98,7 +98,7 @@ theorem actualFreeProPAbelian_primitive_lines_eq_of_intersection
   let x : Additive B := Additive.ofMul (α (TopologicalAbelianization.mk P (μ i)))
   let y : Additive B := Additive.ofMul (TopologicalAbelianization.mk Q (ν j))
   let fx : Additive B →ₗ[ℤ_[p]] ℤ_[p] := (actualFreeProPAbelianCoordinate hμ i).comp
-    (continuousHom_padicLinearMap p hB hA (ContinuousMonoidHom.toContinuousMonoidHom α.symm))
+    (continuousHom_padicLinearMap p hB hA (ContinuousMonoidHom.ofClass α.symm))
   let fy := actualFreeProPAbelianCoordinate hν j
   have hx : fx x = 1 := by
     change actualFreeProPAbelianCoordinate hμ i (Additive.ofMul

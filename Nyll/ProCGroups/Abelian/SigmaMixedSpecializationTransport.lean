@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -29,11 +29,11 @@ theorem finiteSpecializationFactorCriterion_comp_equiv
     [Group Y] [TopologicalSpace Y] [IsTopologicalGroup Y]
     (sp : X' →ₜ* Y) (e : X ≃ₜ* X') (hc : FiniteSpecializationFactorCriterion sp) :
     FiniteSpecializationFactorCriterion
-      (sp.comp (ContinuousMonoidHom.toContinuousMonoidHom e)) := by
+      (sp.comp (ContinuousMonoidHom.ofClass e)) := by
   intro Q _ _ _ _ _ f hf
   let E := TopologicalAbelianization.congr e
-  let e' := ContinuousMonoidHom.toContinuousMonoidHom e
-  let q := f.comp (ContinuousMonoidHom.toContinuousMonoidHom e.symm)
+  let e' := ContinuousMonoidHom.ofClass e
+  let q := f.comp (ContinuousMonoidHom.ofClass e.symm)
   have hab (v : TopologicalAbelianization X) :
       TopologicalAbelianization.map (sp.comp e') v = TopologicalAbelianization.map sp (E v) := by
     obtain ⟨x, rfl⟩ := TopologicalAbelianization.surjective_mk X v
@@ -86,19 +86,19 @@ theorem ker_abelianizationMap_mixedSpecialization_comp_equiv
     (hk : f.ker = g.ker.comap E.toMulEquiv.toMonoidHom) :
     (TopologicalAbelianization.map s).ker =
       (TopologicalAbelianization.map
-        (t.comp (ContinuousMonoidHom.toContinuousMonoidHom e))).ker := by
+        (t.comp (ContinuousMonoidHom.ofClass e))).ker := by
   ext v
   obtain ⟨x, rfl⟩ := (abelianizationMap_mixedQuotient_bijective (G := G) sigma).2 v
   have h₁ : TopologicalAbelianization.map s (a[G] x) = a[H] (f x) :=
     DFunLike.congr_fun hs x
-  have h₂ : TopologicalAbelianization.map (t.comp (ContinuousMonoidHom.toContinuousMonoidHom e))
+  have h₂ : TopologicalAbelianization.map (t.comp (ContinuousMonoidHom.ofClass e))
         (a[G] x) = a[H'] (g (E x)) := by
     rw [TopologicalAbelianization.map_comp]
     change TopologicalAbelianization.map t (TopologicalAbelianization.congr e (a[G] x)) = _
     rw [he]
     exact DFunLike.congr_fun ht (E x)
   change TopologicalAbelianization.map s (a[G] x) = 1 ↔
-    TopologicalAbelianization.map (t.comp (ContinuousMonoidHom.toContinuousMonoidHom e))
+    TopologicalAbelianization.map (t.comp (ContinuousMonoidHom.ofClass e))
       (a[G] x) = 1
   rw [h₁, h₂]
   have hH : Function.Injective (a[H]) := (abelianizationMap_mixedQuotient_bijective sigma).1

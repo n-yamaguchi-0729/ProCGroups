@@ -416,18 +416,18 @@ theorem permutationalWreathProductInlToKernel_bijective :
     change f s = g s at hs
     exact hs
   · intro x
-    refine ⟨x.1.left, ?_⟩
+    refine ⟨x.val.left, ?_⟩
     have hmem :
         (SemidirectProduct.rightHom : PermutationalWreathProduct A S G →* G)
-          x.1 = 1 := by
-      exact x.2
-    have hright : x.1.right = 1 := by
+          x.val = 1 := by
+      exact x.property
+    have hright : x.val.right = 1 := by
       simpa using hmem
     apply Subtype.ext
     apply SemidirectProduct.ext
     · rfl
-    · change (SemidirectProduct.inl x.1.left : PermutationalWreathProduct A S G).right =
-          x.1.right
+    · change (SemidirectProduct.inl x.val.left : PermutationalWreathProduct A S G).right =
+          x.val.right
       simp only [SemidirectProduct.right_inl, hright]
 
 /-- The kernel of the right projection is topologically isomorphic to the function factor. -/
@@ -591,10 +591,10 @@ theorem permutationalWreathProductMapLeft_surjective
     Function.Surjective (permutationalWreathProductMapLeft (S := S) (G := G) α) := by
   classical
   intro x
-  let f : S → A := fun s => Classical.choose (hα (x.left s))
+  obtain ⟨f, hf⟩ := Classical.axiomOfChoice (fun s : S => hα (x.left s))
   refine ⟨⟨f, x.right⟩, ?_⟩
   ext s
-  · exact Classical.choose_spec (hα (x.left s))
+  · exact hf s
   · rfl
 
 /-- If the wreath-product left-factor map is injective, then the original left-factor map is
@@ -974,7 +974,7 @@ def rightQuotientBasepointProjectionHom
     H →* A where
   toFun h :=
     wreathLeftCoordinate ψ
-      (Quotient.mk'' (1 : G) : Quotient (QuotientGroup.rightRel H)) h.1
+      (Quotient.mk'' (1 : G) : Quotient (QuotientGroup.rightRel H)) h.val
   map_one' := by
     simp only [wreathLeftCoordinate, OneMemClass.coe_one, map_one, SemidirectProduct.one_left,
         Pi.one_apply]
@@ -982,20 +982,20 @@ def rightQuotientBasepointProjectionHom
     change
       wreathLeftCoordinate ψ
           (Quotient.mk'' (1 : G) : Quotient (QuotientGroup.rightRel H))
-          (a.1 * b.1) =
+          (a.val * b.val) =
         wreathLeftCoordinate ψ
-            (Quotient.mk'' (1 : G) : Quotient (QuotientGroup.rightRel H)) a.1 *
+            (Quotient.mk'' (1 : G) : Quotient (QuotientGroup.rightRel H)) a.val *
           wreathLeftCoordinate ψ
-            (Quotient.mk'' (1 : G) : Quotient (QuotientGroup.rightRel H)) b.1
+            (Quotient.mk'' (1 : G) : Quotient (QuotientGroup.rightRel H)) b.val
     rw [wreathLeftCoordinate_mul (ψ := ψ) hψ
-      (Quotient.mk'' (1 : G) : Quotient (QuotientGroup.rightRel H)) a.1 b.1]
+      (Quotient.mk'' (1 : G) : Quotient (QuotientGroup.rightRel H)) a.val b.val]
     have ha :
-        a.1⁻¹ • (Quotient.mk'' (1 : G) : Quotient (QuotientGroup.rightRel H)) =
+        a.val⁻¹ • (Quotient.mk'' (1 : G) : Quotient (QuotientGroup.rightRel H)) =
           (Quotient.mk'' (1 : G) : Quotient (QuotientGroup.rightRel H)) := by
-      rw [rightCosetMulAction_inv_mk_smul (H := H) a.1 1]
+      rw [rightCosetMulAction_inv_mk_smul (H := H) a.val 1]
       apply Quotient.sound'
       rw [QuotientGroup.rightRel_apply]
-      simp only [one_mul, H.inv_mem a.2]
+      simp only [one_mul, H.inv_mem a.property]
     simp only [ha]
 
 /-- The basepoint projection on `H` evaluates the section cocycle by the corresponding left
@@ -1034,7 +1034,7 @@ def wreathStabilizerProjection (s : S) :
   map_one' := rfl
   map_mul' x y := by
     have hx : x.right⁻¹ • s = s := by
-      exact MulAction.mem_stabilizer_iff.mp x.right⁻¹.2
+      exact MulAction.mem_stabilizer_iff.mp x.right⁻¹.property
     simp only [permutationalWreathProduct_mul_left_apply, hx]
 
 /-- The stabilizer projection evaluates the function coordinate at the fixed point. -/

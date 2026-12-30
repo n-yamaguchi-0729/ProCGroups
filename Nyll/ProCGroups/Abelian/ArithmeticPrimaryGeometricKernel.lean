@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -61,7 +61,7 @@ variable [T2Space P]
 local instance arithmeticPrimaryQuotient_t2 : T2Space (ArithmeticPrimaryQuotient p D) := by
   have : IsClosed (arithmeticPrimaryKernel p D : Set P) :=
     (AbelianProPQuotient.kernel_isClosed p D).isCompact.image
-      continuous_subtype_val |>.isClosed
+      continuous_subtypeVal |>.isClosed
   infer_instance
 
 /-- A continuous surjection from a compact group to a Hausdorff group

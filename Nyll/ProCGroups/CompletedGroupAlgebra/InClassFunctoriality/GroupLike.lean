@@ -106,7 +106,7 @@ theorem continuous_completedGroupAlgebraStageMapInClass_of
     finite_completedGroupAlgebraQuotientInClass G C U
   let : DiscreteTopology (CompletedGroupAlgebraQuotientInClass G C U) :=
     QuotientGroup.discreteTopology
-      (ProCGroups.openNormalSubgroup_isOpen (G := G) ((OrderDual.ofDual U).1 :
+      (ProCGroups.openNormalSubgroup_isOpen (G := G) ((OrderDual.ofDual U).val :
           OpenNormalSubgroup G))
   have hbasis :
       @Continuous (CompletedGroupAlgebraQuotientInClass G C U)
@@ -117,7 +117,7 @@ theorem continuous_completedGroupAlgebraStageMapInClass_of
   have hproj :
       Continuous fun g : G => openNormalSubgroupInClassProj (C := C) (G := G) U g := by
     change Continuous
-      (QuotientGroup.mk' (((OrderDual.ofDual U).1 : OpenNormalSubgroup G) : Subgroup G))
+      (QuotientGroup.mk' (((OrderDual.ofDual U).val : OpenNormalSubgroup G) : Subgroup G))
     exact continuous_quotient_mk'
   have hcont := hbasis.comp hproj
   change @Continuous G (CompletedGroupAlgebraStageInClass C R G U) (‹TopologicalSpace G›)

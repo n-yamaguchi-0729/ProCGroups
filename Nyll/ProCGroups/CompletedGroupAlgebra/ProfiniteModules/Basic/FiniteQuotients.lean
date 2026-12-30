@@ -130,14 +130,14 @@ theorem exists_openSubmodule_le_finset
     {R : Type u} (N : Type v) [Ring R] [AddCommGroup N] [TopologicalSpace N] [Module R N]
     (s : Finset (ProfiniteModuleOpenSubmodule (R := R) N)) :
     ∃ K : ProfiniteModuleOpenSubmodule (R := R) N,
-      ∀ W ∈ s, K.1 ≤ W.1 := by
+      ∀ W ∈ s, K.val ≤ W.val := by
   classical
   refine Finset.induction_on s ?empty ?insert
   · refine ⟨⟨⊤, isOpen_univ⟩, ?_⟩
     simp only [Finset.notMem_empty, top_le_iff, IsEmpty.forall_iff, implies_true]
   · intro W s hWs ih
     rcases ih with ⟨K, hK⟩
-    refine ⟨⟨K.1 ⊓ W.1, K.2.inter W.2⟩, ?_⟩
+    refine ⟨⟨K.val ⊓ W.val, K.property.inter W.property⟩, ?_⟩
     intro V hV
     rw [Finset.mem_insert] at hV
     rcases hV with hVW | hVs

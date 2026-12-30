@@ -12,6 +12,9 @@ public import Nyll.ProCGroups.ProC.Quotients.DescendingClosedSubgroupQuotients
 public import Nyll.ProCGroups.ProC.Quotients.LeftQuotientMaps
 public import Nyll.ProCGroups.ProC.Quotients.LeftQuotientProjectionSections
 public import Nyll.ProCGroups.ProC.Quotients.OpenSubgroupSections
+public import Nyll.ProCGroups.ProC.Quotients.EpimorphismSections
+public import Nyll.ProCGroups.ProC.Quotients.EquivariantHomeomorph
+public import Nyll.ProCGroups.ProC.Quotients.EquivariantRetraction
 
 /-!
 # Quotients and sections of pro-\(C\) groups

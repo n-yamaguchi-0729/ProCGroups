@@ -36,6 +36,11 @@ public import Nyll.ProCGroups.GroupTheory.EquivalenceOfSurjectiveFamilies
 public import Nyll.ProCGroups.GroupTheory.AbelianKernelConjugation
 public import Nyll.ProCGroups.GroupTheory.EquivariantActions
 public import Nyll.ProCGroups.GroupTheory.RegularWreathKernel
+public import Nyll.ProCGroups.GroupTheory.CommutingAutomorphism
+public import Nyll.ProCGroups.GroupTheory.FrobeniusAction
+public import Nyll.ProCGroups.GroupTheory.IsolatedSubgroup
+public import Nyll.ProCGroups.GroupTheory.SmallOrderAutomorphisms
+public import Nyll.ProCGroups.GroupTheory.FiniteIndexKernel
 
 /-!
 # Group-theoretic tools

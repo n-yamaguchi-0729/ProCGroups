@@ -72,11 +72,11 @@ theorem containsLastDerived_iff_lastDerivedSubgroup_le_map_subtype
   · intro h x hx
     rcases h hx with ⟨y, hyN, hyx⟩
     refine ⟨by simp only [← hyx, Subgroup.subtype_apply, SetLike.coe_mem], ?_⟩
-    have hy : (⟨x, by simp only [← hyx, Subgroup.subtype_apply, y.2]⟩ :
+    have hy : (⟨x, by simp only [← hyx, Subgroup.subtype_apply, y.property]⟩ :
         ↥(H : Subgroup (MaxSolvQuot G m))) = y := by
       exact Subtype.ext hyx.symm
     change
-      (⟨x, by simp only [← hyx, Subgroup.subtype_apply, y.2]⟩ :
+      (⟨x, by simp only [← hyx, Subgroup.subtype_apply, y.property]⟩ :
           ↥(H : Subgroup (MaxSolvQuot G m))) ∈
         (N : Subgroup ↥(H : Subgroup (MaxSolvQuot G m)))
     rw [hy]
@@ -132,12 +132,7 @@ theorem topDerivedTop_one_eq_bot_of_closedDerivedSeries_eq_bot
     (hstep : closedDerivedSeries (G := Q) K 1 = ⊥) :
     topDerivedTop K 1 = ⊥ := by
   have hmapTop : (⊤ : Subgroup K).map K.subtype = K := by
-    ext x
-    constructor
-    · rintro ⟨y, -, rfl⟩
-      exact y.2
-    · intro hx
-      exact ⟨⟨x, hx⟩, by simp only [Subgroup.coe_top, Set.mem_univ], rfl⟩
+    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
   have hmap :
       (topDerivedTop K 1).map K.subtype = closedDerivedSeries (G := Q) K 1 := by
     calc
@@ -191,7 +186,7 @@ theorem topologicalAbelianization_kernel_closedDerivedSeries_one_map_subtype_eq_
     constructor
     · rintro ⟨z, -, rfl⟩
       change (z : G) ∈ topDerivedTop G 1
-      exact hN_eq ▸ z.2
+      exact hN_eq ▸ z.property
     · intro hy
       refine ⟨⟨y, hN_eq.symm ▸ hy⟩, by simp only [Subgroup.coe_top, Set.mem_univ], rfl⟩
   have hmap :

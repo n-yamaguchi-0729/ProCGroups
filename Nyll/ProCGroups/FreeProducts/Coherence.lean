@@ -61,14 +61,14 @@ noncomputable def swapEquiv : FreeProduct C A B ≃ₜ* FreeProduct C B A :=
 
 /-- Exchange carries the first factor to the second factor. -/
 theorem swapEquiv_inl :
-    (swapEquiv C hForm hHer A B : FreeProduct C A B →ₜ* FreeProduct C B A).comp
+    (ContinuousMonoidHom.ofClass (swapEquiv C hForm hHer A B)).comp
       (inl C A B) = inr C B A :=
   (isFreeProCProduct C A B hForm hHer).equiv_left
     (isFreeProCProduct_swap C hForm hHer A B)
 
 /-- Exchange carries the second factor to the first factor. -/
 theorem swapEquiv_inr :
-    (swapEquiv C hForm hHer A B : FreeProduct C A B →ₜ* FreeProduct C B A).comp
+    (ContinuousMonoidHom.ofClass (swapEquiv C hForm hHer A B)).comp
       (inr C A B) = inl C B A :=
   (isFreeProCProduct C A B hForm hHer).equiv_right
     (isFreeProCProduct_swap C hForm hHer A B)
@@ -102,14 +102,14 @@ noncomputable def rightUnitEquiv : FreeProduct C A B ≃ₜ* A :=
 
 /-- The right-unit comparison restricts to the identity on the nontrivial factor. -/
 theorem rightUnitEquiv_inl :
-    (rightUnitEquiv C hForm hHer A B hA : FreeProduct C A B →ₜ* A).comp
+    (ContinuousMonoidHom.ofClass (rightUnitEquiv C hForm hHer A B hA)).comp
       (inl C A B) = ContinuousMonoidHom.id A :=
   (isFreeProCProduct C A B hForm hHer).equiv_left
     (isFreeProCProduct_rightUnit C A B hA)
 
 /-- The right-unit comparison sends the trivial factor to one. -/
 theorem rightUnitEquiv_inr :
-    (rightUnitEquiv C hForm hHer A B hA : FreeProduct C A B →ₜ* A).comp
+    (ContinuousMonoidHom.ofClass (rightUnitEquiv C hForm hHer A B hA)).comp
       (inr C A B) = 1 :=
   (isFreeProCProduct C A B hForm hHer).equiv_right
     (isFreeProCProduct_rightUnit C A B hA)
@@ -120,19 +120,19 @@ noncomputable def leftUnitEquiv : FreeProduct C B A ≃ₜ* A :=
 
 /-- The left-unit comparison sends the trivial factor to one. -/
 theorem leftUnitEquiv_inl :
-    (leftUnitEquiv C hForm hHer A B hA : FreeProduct C B A →ₜ* A).comp
+    (ContinuousMonoidHom.ofClass (leftUnitEquiv C hForm hHer A B hA)).comp
       (inl C B A) = 1 := by
-  change (rightUnitEquiv C hForm hHer A B hA : FreeProduct C A B →ₜ* A).comp
-    ((swapEquiv C hForm hHer B A : FreeProduct C B A →ₜ* FreeProduct C A B).comp
+  change (ContinuousMonoidHom.ofClass (rightUnitEquiv C hForm hHer A B hA)).comp
+    ((ContinuousMonoidHom.ofClass (swapEquiv C hForm hHer B A)).comp
       (inl C B A)) = 1
   rw [swapEquiv_inl, rightUnitEquiv_inr]
 
 /-- The left-unit comparison restricts to the identity on the nontrivial factor. -/
 theorem leftUnitEquiv_inr :
-    (leftUnitEquiv C hForm hHer A B hA : FreeProduct C B A →ₜ* A).comp
+    (ContinuousMonoidHom.ofClass (leftUnitEquiv C hForm hHer A B hA)).comp
       (inr C B A) = ContinuousMonoidHom.id A := by
-  change (rightUnitEquiv C hForm hHer A B hA : FreeProduct C A B →ₜ* A).comp
-    ((swapEquiv C hForm hHer B A : FreeProduct C B A →ₜ* FreeProduct C A B).comp
+  change (ContinuousMonoidHom.ofClass (rightUnitEquiv C hForm hHer A B hA)).comp
+    ((ContinuousMonoidHom.ofClass (swapEquiv C hForm hHer B A)).comp
       (inr C B A)) = ContinuousMonoidHom.id A
   rw [swapEquiv_inr, rightUnitEquiv_inl]
 

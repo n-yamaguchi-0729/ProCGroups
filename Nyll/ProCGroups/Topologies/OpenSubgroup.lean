@@ -31,7 +31,7 @@ noncomputable def topContinuousMulEquiv
     (G : Type u) [TopologicalSpace G] [Group G] :
     ↥((⊤ : OpenSubgroup G) : Subgroup G) ≃ₜ* G :=
   { toMulEquiv :=
-      { toFun := fun x => x.1
+      { toFun := fun x => x.val
         invFun := fun x => ⟨x, by simp only [_root_.OpenSubgroup.toSubgroup_top, Subgroup.mem_top]⟩
         left_inv := by
           intro x
@@ -43,7 +43,7 @@ noncomputable def topContinuousMulEquiv
         map_mul' := by
           intro x y
           rfl }
-    continuous_toFun := continuous_subtype_val
+    continuous_toFun := continuous_subtypeVal
     continuous_invFun := by
       exact Continuous.subtype_mk continuous_id (by intro x; simp only
           [_root_.OpenSubgroup.toSubgroup_top, id_eq, Subgroup.mem_top]) }
@@ -52,7 +52,7 @@ noncomputable def topContinuousMulEquiv
 @[simp] theorem topContinuousMulEquiv_apply
     (G : Type u) [TopologicalSpace G] [Group G]
     (x : ↥((⊤ : OpenSubgroup G) : Subgroup G)) :
-    topContinuousMulEquiv G x = x.1 :=
+    topContinuousMulEquiv G x = x.val :=
   rfl
 
 /--

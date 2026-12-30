@@ -47,7 +47,7 @@ theorem firstEquivOfMarked_section_open_overgroups
     (s : Γ →ₜ* ArithmeticFirstQuotient π.toMonoidHom.ker)
     (hs : ∀ γ : Γ, arithmeticFirstProjection π (s γ) = γ) :
     let I := firstEquivOfMarked sigma π π' Φ hΦ
-    let s' := (ContinuousMonoidHom.toContinuousMonoidHom I).comp s
+    let s' := (ContinuousMonoidHom.ofClass I).comp s
     (∀ γ : Γ, arithmeticFirstProjection π' (s' γ) = γ) ∧
       ∀ H' : OpenSubgroup (ArithmeticFirstQuotient π'.toMonoidHom.ker),
         s'.toMonoidHom.range ≤ H'.toSubgroup →

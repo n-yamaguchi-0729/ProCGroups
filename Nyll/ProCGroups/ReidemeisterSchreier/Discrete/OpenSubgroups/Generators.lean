@@ -141,7 +141,7 @@ noncomputable def nontrivialSchreierPairGenerator {X : Type u} [DecidableEq X]
     {L : Subgroup (FreeGroup X)} {T : Set (FreeGroup X)}
     (hT : IsRightSchreierTransversal (X := X) L T) :
     NontrivialSchreierPair (X := X) hT → L :=
-  fun p => schreierGenerator (X := X) hT ((p.1.1 : T) : FreeGroup X) p.1.2
+  fun p => schreierGenerator (X := X) hT ((p.val.1 : T) : FreeGroup X) p.val.2
 
 /--
 The Schreier generator or pair map is evaluated by the chosen section and coset representative.
@@ -151,7 +151,7 @@ The Schreier generator or pair map is evaluated by the chosen section and coset 
     (hT : IsRightSchreierTransversal (X := X) L T)
     (p : NontrivialSchreierPair (X := X) hT) :
     nontrivialSchreierPairGenerator (X := X) hT p =
-      schreierGenerator (X := X) hT ((p.1.1 : T) : FreeGroup X) p.1.2 :=
+      schreierGenerator (X := X) hT ((p.val.1 : T) : FreeGroup X) p.val.2 :=
   rfl
 
 /--
@@ -213,7 +213,7 @@ theorem schreierGeneratorSet_eq_range_nontrivialSchreierPairGenerator
     · simp only [nontrivialSchreierPairGenerator, hz]
   · rintro ⟨p, rfl⟩
     exact schreierGenerator_mem_schreierGeneratorSet_of_ne_one
-      (X := X) hT p.1.1 p.1.2 p.2
+      (X := X) hT p.val.1 p.val.2 p.property
 
 /-- The Schreier generator is trivial exactly in the corresponding subgroup-membership case. -/
 @[simp] theorem schreierGenerator_eq_one_of_mem {X : Type u} [DecidableEq X]

@@ -153,12 +153,7 @@ theorem freeProCChosenULiftFamilyOfBasisCard_image_generates_of_surjective
       (G := sourceData.carrier) (H := H) psi hpsi hsourceGen
   have hrange :
       psi '' Set.range family = Set.range (fun i => psi (family i)) := by
-    ext h
-    constructor
-    · rintro ⟨g, ⟨i, rfl⟩, rfl⟩
-      exact ⟨i, rfl⟩
-    · rintro ⟨i, rfl⟩
-      exact ⟨family i, ⟨i, rfl⟩, rfl⟩
+    exact (Set.range_comp' psi family).symm
   simpa [family, hrange] using himage
 
 /-- For the lifted finite basis, the generated-target lift of a surjective target map is the
@@ -216,18 +211,18 @@ theorem freeProCChosenULiftFamilyOfBasisCard_quotient_lift_surjective
     {r : Nat} (hbasis : Cardinal.mk sourceData.basis = r)
     (V : OpenNormalSubgroupInClass C sourceData.carrier) :
     Function.Surjective
-      ((QuotientGroup.mk' (V.1 : Subgroup sourceData.carrier)).comp
+      ((QuotientGroup.mk' (V.val : Subgroup sourceData.carrier)).comp
         (FreeGroup.lift
           (freeProCChosenULiftFamilyOfBasisCard (C := C) sourceData hbasis))) := by
   classical
   let X : Type u := ULift.{u} (Fin r)
   let ι : X → sourceData.carrier :=
     freeProCChosenULiftFamilyOfBasisCard (C := C) sourceData hbasis
-  let Q : Type u := sourceData.carrier ⧸ (V.1 : Subgroup sourceData.carrier)
+  let Q : Type u := sourceData.carrier ⧸ (V.val : Subgroup sourceData.carrier)
   let : DiscreteTopology Q :=
-    QuotientGroup.discreteTopology V.1.toOpenSubgroup.isOpen'
+    QuotientGroup.discreteTopology V.val.toOpenSubgroup.isOpen'
   let g : X → Q :=
-    fun i => QuotientGroup.mk' (V.1 : Subgroup sourceData.carrier) (ι i)
+    fun i => QuotientGroup.mk' (V.val : Subgroup sourceData.carrier) (ι i)
   have hsource :
       ProCGroups.Generation.TopologicallyGenerates
         (G := sourceData.carrier) (Set.range ι) := by
@@ -236,18 +231,13 @@ theorem freeProCChosenULiftFamilyOfBasisCard_quotient_lift_surjective
   have hquot_image :
       ProCGroups.Generation.TopologicallyGenerates
         (G := Q)
-        ((QuotientGroup.mk' (V.1 : Subgroup sourceData.carrier)) '' Set.range ι) :=
+        ((QuotientGroup.mk' (V.val : Subgroup sourceData.carrier)) '' Set.range ι) :=
     ProCGroups.Generation.topologicallyGenerates_quotient_image
-      (G := sourceData.carrier) (N := (V.1 : Subgroup sourceData.carrier)) hsource
+      (G := sourceData.carrier) (N := (V.val : Subgroup sourceData.carrier)) hsource
   have hrange :
-      (QuotientGroup.mk' (V.1 : Subgroup sourceData.carrier)) '' Set.range ι =
+      (QuotientGroup.mk' (V.val : Subgroup sourceData.carrier)) '' Set.range ι =
         Set.range g := by
-    ext y
-    constructor
-    · rintro ⟨x, ⟨i, rfl⟩, rfl⟩
-      exact ⟨i, rfl⟩
-    · rintro ⟨i, rfl⟩
-      exact ⟨ι i, ⟨i, rfl⟩, rfl⟩
+    exact (Set.range_comp' (QuotientGroup.mk' (V.val : Subgroup sourceData.carrier)) ι).symm
   have hg :
       ProCGroups.Generation.TopologicallyGenerates (G := Q) (Set.range g) := by
     rw [← hrange]
@@ -258,7 +248,7 @@ theorem freeProCChosenULiftFamilyOfBasisCard_quotient_lift_surjective
       (G := Q) g hg
   have hlift :
       FreeGroup.lift g =
-        (QuotientGroup.mk' (V.1 : Subgroup sourceData.carrier)).comp
+        (QuotientGroup.mk' (V.val : Subgroup sourceData.carrier)).comp
           (FreeGroup.lift ι) := by
     apply FreeGroup.ext_hom
     intro i

@@ -40,11 +40,11 @@ theorem HasOpenNormalBasisInClass.eq_one_of_primePower_roots
   apply hG.eq_of_forall_openNormalSubgroupInClass_quotient_eq
   intro U
   rw [map_one]
-  have : Finite (G ⧸ (U.1 : Subgroup G)) := U.2.1
-  apply FiniteGroupClass.eq_one_of_primePower_roots U.2
+  have : Finite (G ⧸ (U.val : Subgroup G)) := U.property.1
+  apply FiniteGroupClass.eq_one_of_primePower_roots U.property
   intro ℓ hℓsigma hℓ s hs
   obtain ⟨y, hy⟩ := hx ℓ hℓsigma hℓ s hs
-  exact ⟨QuotientGroup.mk' (U.1 : Subgroup G) y, by
+  exact ⟨QuotientGroup.mk' (U.val : Subgroup G) y, by
     rw [← map_pow, hy]⟩
 
 

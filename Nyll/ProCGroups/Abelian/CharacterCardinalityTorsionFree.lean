@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -104,7 +104,7 @@ private theorem character_nsmul_zero_iff
   · intro h g
     have hp := congrArg (fun x : Additive (G →ₜ* A) => x.toMul g) h
     change (χ ^ n) g = 1 at hp
-    rw [ContinuousMonoidHom.pow_apply] at hp
+    rw [pow_apply] at hp
     exact hp
   · intro h
     apply Additive.toMul.injective
@@ -112,7 +112,7 @@ private theorem character_nsmul_zero_iff
     apply ContinuousMonoidHom.ext
     intro g
     change (χ ^ n) g = 1
-    rw [ContinuousMonoidHom.pow_apply]
+    rw [pow_apply]
     exact h g
 
 private def torsionCharacterEquiv
@@ -130,7 +130,7 @@ private def torsionCharacterEquiv
     invFun := fun χ =>
       ⟨Additive.ofMul
         ({ toMonoidHom := (rootsOfUnity (n : ℕ) K).subtype.comp χ.toMonoidHom
-           continuous_toFun := continuous_subtype_val.comp χ.continuous } : G →ₜ* Kˣ), by
+           continuous_toFun := continuous_subtypeVal.comp χ.continuous } : G →ₜ* Kˣ), by
         exact (character_nsmul_zero_iff _ (n : ℕ)).mpr
           (fun g => (χ g).property)⟩
     left_inv := by
@@ -179,7 +179,7 @@ theorem isMulTorsionFree_of_rootsOfUnity_character_card
   obtain ⟨y, hy⟩ := torsionTransition_surjective_of_card d hD n m x
   have hpoint := congrArg (fun z : torsionLevel D n => z.val.toMul g) hy
   change (((m : ℕ) • y.val).toMul g) = χu g at hpoint
-  rw [toMul_nsmul, ContinuousMonoidHom.pow_apply] at hpoint
+  rw [toMul_nsmul, pow_apply] at hpoint
   apply Subtype.ext
   change χu g = 1
   rw [← hpoint, ← map_pow]

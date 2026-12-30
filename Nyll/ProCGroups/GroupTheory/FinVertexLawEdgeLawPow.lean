@@ -1,222 +1,129 @@
 /-
-Anthropic FLT upstream notice: Copyright 2026 Anthropic, PBC.
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Adapted Anthropic FLT source (pinned comparison revision):
-https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b34692b16c70f699536de0d8e75b9a3e9ef/P2M/Sol/S_Fin_exists_forall_vertexLaw_and_edgeLaw_pow_of_pow_add_of_modEq_of_forall_flow_sum_mul_eq.lean
-Upstream NOTICE: https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b34692b16c70f699536de0d8e75b9a3e9ef/NOTICE
-Upstream per-file ATTRIBUTION (earlier FLT and Mathlib notices): https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b34692b16c70f699536de0d8e75b9a3e9ef/ATTRIBUTION.md
-
-Local adaptation and maintenance: Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
-AI assistance in local adaptation and maintenance: OpenAI Codex.
+Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
 module
 
 public import Nyll.ProCGroups.GroupTheory.FinSubSubModEqFlowSumMulModEqZero
-public import Mathlib.Algebra.EuclideanDomain.Int
+public import Mathlib.Algebra.Module.Pi
 public import Mathlib.Data.Int.ModEq
-public import Mathlib.Data.Fintype.Card
-public import Mathlib.Data.Fintype.BigOperators
-public import Mathlib.RingTheory.Noetherian.Defs
-public import Mathlib.RingTheory.Noetherian.Basic
-public import Mathlib.RingTheory.PrincipalIdealDomain
-public import Mathlib.Tactic.Ring.RingNF
-public import Mathlib.Tactic.Linarith.Frontend
-public import Mathlib.Tactic.LinearCombination
-public import Mathlib.Tactic.SplitIfs
-public import Mathlib.Tactic.Choose
+public import Mathlib.LinearAlgebra.Prod
 
-/-!
-# Fin exists forall vertex Law and edge Law pow of pow add of mod Eq of forall flow sum mul
-eq
+import Mathlib.Algebra.BigOperators.Pi
+import Mathlib.Algebra.EuclideanDomain.Int
+import Mathlib.RingTheory.Noetherian.Basic
+import Mathlib.RingTheory.PrincipalIdealDomain
+import Mathlib.Tactic.Abel
+import Mathlib.Tactic.Choose
+import Mathlib.Tactic.LinearCombination
+
+/-! # Uniform powers in the vertex and edge laws
+
+First take edge values modulo vertex coboundaries. The image of the resulting linear map
+then records both the vertex law and the edge law modulo potentials. Stabilization in its
+cokernel gives a uniform power, and lifting from the edge quotient recovers a potential.
 -/
 
 @[expose] public section
 
-section ProofImplementation
-
 namespace AlgebraicCurves.Foundations.Algebra.Proofs
 namespace Fin_exists_forall_vertexLaw_and_edgeLaw_pow_of_pow_add_of_modEq_of_forall_flow_sum_mul_eq
-
 namespace TropJac
 
 open Fin_exists_forall_sub_sub_modEq_of_forall_flow_sum_mul_modEq_zero.PhiFin
-  (IsFlow sum_mul_coboundary_eq_zero)
+  (IsFlow boundary boundary_apply)
 
 variable {n m : ℕ}
 
-theorem sum_ite_add (v : Fin m → Fin n) (i : Fin n) (f g : Fin m → ℤ) :
-    (∑ x, if v x = i then f x + g x else 0) = (∑ x, if v x = i then f x else 0) + ∑ x, if v x = i
-      then g x else 0 := by
-  rw [← Finset.sum_add_distrib]
-  exact Finset.sum_congr rfl fun e _ => by
-    split_ifs <;> simp only [zero_add]
-
-theorem sum_ite_mul (v : Fin m → Fin n) (i : Fin n) (c : ℤ) (f : Fin m → ℤ) :
-    (∑ x, if v x = i then c * f x else 0) = c * ∑ x, if v x = i then f x else 0 := by
-  rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun e _ => by split_ifs <;> simp only [mul_zero]
-
 /-- The outgoing weight minus the incoming weight at each vertex. -/
 def bd (src tgt : Fin m → Fin n) (σ : Fin m → ℤ) : Fin n → ℤ :=
-  fun i => (∑ e, if src e = i then σ e else 0) - (∑ e, if tgt e = i then σ e else 0)
+  boundary tgt src σ
+
+/-- The linear map sending a vertex potential to its differences along the edges. -/
+def coboundary (src tgt : Fin m → Fin n) : (Fin n → ℤ) →ₗ[ℤ] (Fin m → ℤ) :=
+  LinearMap.pi fun e ↦
+    LinearMap.proj (R := ℤ) (φ := fun _ : Fin n ↦ ℤ) (tgt e) - LinearMap.proj (src e)
 
 /-- The coboundary of a vertex potential, given by its target value minus its source value. -/
-def cbd (src tgt : Fin m → Fin n) (β : Fin n → ℤ) : Fin m → ℤ := fun e => β (tgt e) - β (src e)
+def cbd (src tgt : Fin m → Fin n) (β : Fin n → ℤ) : Fin m → ℤ := coboundary src tgt β
 
-/-- The linear map combining the edge boundary with weighted edge values plus the potential
-coboundary. -/
+/-- The linear map multiplying each edge coordinate by its weight. -/
+def weighted (w : Fin m → ℕ) : (Fin m → ℤ) →ₗ[ℤ] (Fin m → ℤ) :=
+  LinearMap.pi fun e ↦ (w e : ℤ) • LinearMap.proj e
+
+private theorem weighted_apply (w : Fin m → ℕ) (σ : Fin m → ℤ) (e : Fin m) :
+    weighted w σ e = (w e : ℤ) * σ e := by
+  change (w e : ℤ) • σ e = _
+  rw [smul_eq_mul]
+
+/-- The vertex boundary and the weighted edge values with a potential added. -/
 def Lam (src tgt : Fin m → Fin n) (w : Fin m → ℕ) :
-    ((Fin m → ℤ) × (Fin n → ℤ)) →ₗ[ℤ] ((Fin n → ℤ) × (Fin m → ℤ)) where
-  toFun p := (bd src tgt p.1, fun e => (w e : ℤ) * p.1 e + cbd src tgt p.2 e)
-  map_add' p p' := by
-    ext i
-    · simp only [bd, Prod.fst_add, Pi.add_apply, Prod.fst_add]
-      rw [sum_ite_add src, sum_ite_add tgt]
-      ring
-    · simp only [cbd, Prod.snd_add, Prod.fst_add, Pi.add_apply]
-      ring
-  map_smul' c p := by
-    ext i
-    · simp only [bd, Prod.smul_fst, Pi.smul_apply, smul_eq_mul, RingHom.id_apply, Prod.smul_fst]
-      rw [sum_ite_mul src, sum_ite_mul tgt]
-      ring
-    · simp only [cbd, Prod.smul_snd, Prod.smul_fst, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
-      ring
+    ((Fin m → ℤ) × (Fin n → ℤ)) →ₗ[ℤ] ((Fin n → ℤ) × (Fin m → ℤ)) :=
+  let edge := LinearMap.fst ℤ (Fin m → ℤ) (Fin n → ℤ)
+  let vertex := LinearMap.snd ℤ (Fin m → ℤ) (Fin n → ℤ)
+  ((boundary tgt src).comp edge).prod
+    ((weighted w).comp edge + (coboundary src tgt).comp vertex)
 
 theorem Lam_apply (src tgt : Fin m → Fin n) (w : Fin m → ℕ) (σ : Fin m → ℤ) (β : Fin n → ℤ) :
-    Lam src tgt w (σ, β) = (bd src tgt σ, fun e => (w e : ℤ) * σ e + cbd src tgt β e) := rfl
+    Lam src tgt w (σ, β) = (bd src tgt σ, fun e => (w e : ℤ) * σ e + cbd src tgt β e) := by
+  refine Prod.ext rfl (funext fun e ↦ ?_)
+  change weighted w σ e + cbd src tgt β e = _
+  rw [weighted_apply]
 
-/-- The pairs whose scalar multiple by the given prime power lies in the range of the incidence
-map. -/
-def S (src tgt : Fin m → Fin n) (w : Fin m → ℕ) (ℓ : ℕ) (j : ℕ) : Submodule ℤ ((Fin n → ℤ) × (Fin m
-  → ℤ)) :=
-  (LinearMap.range (Lam src tgt w)).comap ((ℓ : ℤ) ^ j • LinearMap.id)
+private def incoming (tgt : Fin m → Fin n) : (Fin m → ℤ) →ₗ[ℤ] (Fin n → ℤ) :=
+  Fintype.linearCombination ℤ (fun e ↦ Pi.single (tgt e) 1)
 
-theorem mem_S (src tgt : Fin m → Fin n) (w : Fin m → ℕ) (ℓ : ℕ) (j : ℕ) (x : (Fin n → ℤ) × (Fin m →
-  ℤ)) :
-    x ∈ S src tgt w ℓ j ↔ ((ℓ : ℤ) ^ j • x) ∈ LinearMap.range (Lam src tgt w) := Iff.rfl
+private theorem incoming_apply (tgt : Fin m → Fin n) (σ : Fin m → ℤ) (i : Fin n) :
+    incoming tgt σ i = ∑ e, if tgt e = i then σ e else 0 := by
+  rw [incoming, Fintype.linearCombination_apply, Finset.sum_apply]
+  simp only [Pi.smul_apply, Pi.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero, eq_comm]
 
-theorem S_mono (src tgt : Fin m → Fin n) (w : Fin m → ℕ) (ℓ : ℕ) : Monotone (S src tgt w ℓ) := by
-  intro j j' hjj' x hx
-  rw [mem_S] at hx ⊢
-  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hjj'
-  rw [pow_add, mul_comm, ← smul_smul]
-  exact Submodule.smul_mem _ _ hx
+private theorem vertexLaw_iff (src tgt : Fin m → Fin n) (c : ℤ) (d : Fin n → ℤ)
+    (M σ : Fin m → ℤ) :
+    (∀ i : Fin n, c * d i + (∑ e, if src e = i then σ e else 0) +
+      (∑ e, if tgt e = i then c * M e - σ e else 0) = 0) ↔
+      bd src tgt σ = c • (-(d + incoming tgt M)) := by
+  rw [funext_iff]
+  refine forall_congr' fun i ↦ ?_
+  have hsum : (∑ e, if tgt e = i then c * M e - σ e else 0) =
+      c * incoming tgt M i - incoming tgt σ i := by
+    calc
+      _ = incoming tgt (c • M - σ) i := by
+        rw [incoming_apply]
+        simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+      _ = _ := by rw [map_sub, map_smul, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+  rw [hsum, incoming_apply tgt σ, bd, boundary_apply]
+  simp only [Pi.smul_apply, Pi.neg_apply, Pi.add_apply, smul_eq_mul]
+  constructor <;> intro h <;> linear_combination h
 
-theorem exists_S_stable (src tgt : Fin m → Fin n) (w : Fin m → ℕ) (ℓ : ℕ) :
-    ∃ N : ℕ, ∀ j, N ≤ j → S src tgt w ℓ N = S src tgt w ℓ j := by
-  have h := (monotone_stabilizes_iff_noetherian (R := ℤ) (M := (Fin n → ℤ) × (Fin m → ℤ))).mpr
-    inferInstance
-    ⟨S src tgt w ℓ, S_mono src tgt w ℓ⟩
-  obtain ⟨N, hN⟩ := h
-  exact ⟨N, fun j hj => hN j hj⟩
+private theorem exists_range_power_bound {R V W : Type*} [CommRing R] [AddCommGroup V] [Module R V]
+    [AddCommGroup W] [Module R W] [IsNoetherian R W] (L : V →ₗ[R] W) (a : R) :
+    ∃ N : ℕ, ∀ (j : ℕ) (x : W), a ^ j • x ∈ LinearMap.range L →
+      a ^ N • x ∈ LinearMap.range L := by
+  let f : Module.End R (W ⧸ LinearMap.range L) :=
+    algebraMap R (Module.End R (W ⧸ LinearMap.range L)) a
+  have hker (j : ℕ) (x : W) : (LinearMap.range L).mkQ x ∈ LinearMap.ker (f ^ j) ↔
+      a ^ j • x ∈ LinearMap.range L := by
+    have hpow : f ^ j = algebraMap R (Module.End R (W ⧸ LinearMap.range L)) (a ^ j) :=
+      (map_pow (algebraMap R (Module.End R (W ⧸ LinearMap.range L))) a j).symm
+    rw [LinearMap.mem_ker, hpow]
+    change (a ^ j) • (LinearMap.range L).mkQ x = 0 ↔ _
+    rw [← (LinearMap.range L).mkQ.map_smul, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
+  have : IsNoetherian R (W ⧸ LinearMap.range L) :=
+    isNoetherian_of_surjective (LinearMap.range L).mkQ
+      (LinearMap.range_eq_top.mpr (LinearMap.range L).mkQ_surjective)
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp (LinearMap.eventually_iSup_ker_pow_eq f)
+  refine ⟨N, fun j x hx ↦ (hker N x).mp ?_⟩
+  rw [← hN N le_rfl]
+  exact le_iSup (fun k : ℕ ↦ LinearMap.ker (f ^ k)) j ((hker j x).mpr hx)
 
-private theorem _root_.TropJac.main (src tgt : Fin m → Fin n) (w : Fin m → ℕ) (ℓ : ℕ) (hℓ0 : ℓ ≠ 0)
-  :
-    ∃ N : ℕ, ∀ (k : ℕ) (d : Fin n → ℤ) (M τ : Fin m → ℤ) (φ : Fin n → ℤ) (σ' : Fin m → ℤ),
-      (∀ e : Fin m, τ e ≡ φ (tgt e) - φ (src e) [ZMOD ((ℓ : ℤ) ^ (k + N))]) →
-      (∀ i : Fin n, (ℓ : ℤ) ^ (k + N) * d i + (∑ e, if src e = i then σ' e else 0) +
-          (∑ e, if tgt e = i then (ℓ : ℤ) ^ (k + N) * M e - σ' e else 0) = 0) →
-      (∀ ε : Fin m → ℤ,
-        (∀ i : Fin n, (∑ e, if src e = i then ε e else 0) = (∑ e, if tgt e = i then ε e else 0)) →
-        (∑ e, ε e * ((ℓ : ℤ) ^ (k + N) * τ e)) =
-          ∑ e, ε e * ((ℓ : ℤ) ^ (k + N) * (w e : ℤ) * ((ℓ : ℤ) ^ (k + N) * M e - σ' e))) →
-      ∃ (σ : Fin m → ℤ) (α : Fin n → ℤ),
-        (∀ i : Fin n, (ℓ : ℤ) ^ N * d i + (∑ e, if src e = i then σ e else 0) +
-            (∑ e, if tgt e = i then (ℓ : ℤ) ^ N * M e - σ e else 0) = 0) ∧
-        (∀ e : Fin m, α (src e) + (ℓ : ℤ) ^ N * τ e =
-            α (tgt e) + (ℓ : ℤ) ^ (k + N) * (w e : ℤ) * ((ℓ : ℤ) ^ N * M e - σ e)) := by
-  classical
-  obtain ⟨N, hN⟩ := exists_S_stable src tgt w ℓ
-  refine ⟨N, ?_⟩
-  intro k d M τ φ σ' hτ hV hE
-  have hq0' : ((ℓ : ℤ) ^ (k + N)) ≠ 0 := pow_ne_zero _ (Int.natCast_ne_zero.mpr hℓ0)
-  generalize hq : ((ℓ : ℤ) ^ (k + N)) = q at hτ hV hE hq0' ⊢
-  have hq0 : q ≠ 0 := hq0'
-  have hr' : ∀ e, ∃ r : ℤ, φ (tgt e) - φ (src e) - τ e = q * r := fun e => Int.modEq_iff_dvd.mp (hτ
-    e)
-  choose r hr using hr'
-  set d' : Fin n → ℤ := fun i => d i + ∑ e, if tgt e = i then M e else 0 with hd'
-  have hsplit : ∀ (c : ℤ) (s : Fin m → ℤ) (i : Fin n), (∑ e, if tgt e = i then c * M e - s e else
-    0) =
-      c * (∑ e, if tgt e = i then M e else 0) - ∑ e, if tgt e = i then s e else 0 := by
-    intro c s i
-    rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-    exact Finset.sum_congr rfl fun e _ => by split_ifs <;> ring
-  have hbd' : ∀ i, bd src tgt σ' i = -(q * d' i) := by
-    intro i
-    have h := hV i
-    rw [hsplit] at h
-    simp only [bd, hd']
-    linear_combination h
-  have hperp : ∀ ε : Fin m → ℤ, IsFlow src tgt ε →
-      (∑ e, ε e * ((w e : ℤ) * σ' e - q * (r e + (w e : ℤ) * M e))) = 0 := by
-    intro ε hε
-    have h1 := hE ε hε
-    have h2 := sum_mul_coboundary_eq_zero src tgt φ ε hε
-    have h4 : ∑ e, ε e * (τ e - (w e : ℤ) * (q * M e - σ' e)) = 0 := by
-      have : q * ∑ e, ε e * (τ e - (w e : ℤ) * (q * M e - σ' e)) = 0 := by
-        rw [Finset.mul_sum, show (∑ e, q * (ε e * (τ e - (w e : ℤ) * (q * M e - σ' e)))) =
-          (∑ e, ε e * (q * τ e)) -
-            ∑ e, ε e * (q * (w e : ℤ) * (q * M e - σ' e)) from by
-          rw [← Finset.sum_sub_distrib]; exact Finset.sum_congr rfl fun e _ =>
-            by ring, h1, sub_self]
-      exact (mul_eq_zero.mp this).resolve_left hq0
-    have h5 : ∀ e, τ e = (φ (tgt e) - φ (src e)) - q * r e := fun e =>
-      by linear_combination (-1 : ℤ) * hr e
-    rw [show (∑ e, ε e * ((w e : ℤ) * σ' e - q * (r e + (w e : ℤ) * M e))) =
-        (∑ e, ε e * (τ e - (w e : ℤ) * (q * M e - σ' e))) - ∑ e, ε e * (φ (tgt e) - φ (src e)) from
-          by
-      rw [← Finset.sum_sub_distrib]
-      exact Finset.sum_congr rfl fun e _ => by rw [h5 e]; ring]
-    rw [h4, h2, sub_zero]
-  obtain ⟨β', hβ'⟩ :=
-    Fin.exists_forall_sub_sub_modEq_of_forall_flow_sum_mul_modEq_zero n m src tgt 0
-    (fun e => (w e : ℤ) * σ' e - q * (r e + (w e : ℤ) * M e)) (fun ε hε => by
-      rw [hperp ε hε])
-  have hβ : ∀ e, (w e : ℤ) * σ' e - q * (r e + (w e : ℤ) * M e) = β' (tgt e) - β' (src e) := by
-    intro e
-    have := hβ' e
-    unfold Int.ModEq at this
-    rwa [Int.emod_zero, Int.emod_zero] at this
-  set x : (Fin n → ℤ) × (Fin m → ℤ) := (fun i => -d' i, fun e => r e + (w e : ℤ) * M e) with hx
-  have hxK : x ∈ S src tgt w ℓ (k + N) := by
-    rw [mem_S]
-    refine ⟨(σ', fun i => -β' i), ?_⟩
-    rw [Lam_apply]
-    ext i
-    · change bd src tgt σ' i = ((ℓ : ℤ) ^ (k + N) • x).1 i
-      rw [hbd', Prod.smul_fst, Pi.smul_apply, smul_eq_mul, hx, hq]
-      change -(q * d' i) = q * -d' i
-      ring
-    · change (w i : ℤ) * σ' i + cbd src tgt (fun j => -β' j) i = ((ℓ : ℤ) ^ (k + N) • x).2 i
-      rw [Prod.smul_snd, Pi.smul_apply, smul_eq_mul, hx, hq]
-      change (w i : ℤ) * σ' i + (-β' (tgt i) - -β' (src i)) = q * (r i + (w i : ℤ) * M i)
-      linear_combination hβ i
-  have hxN : x ∈ S src tgt w ℓ N := by rw [hN (k + N) (Nat.le_add_left N k)]; exact hxK
-  rw [mem_S] at hxN
-  obtain ⟨⟨σ, β⟩, hσβ⟩ := hxN
-  rw [Lam_apply] at hσβ
-  have hσ1 : ∀ i, bd src tgt σ i = (ℓ : ℤ) ^ N * -d' i := fun i => by
-    have := congrFun (congrArg Prod.fst hσβ) i
-    rw [Prod.smul_fst, Pi.smul_apply, smul_eq_mul] at this
-    exact this
-  have hσ2 : ∀ e, (w e : ℤ) * σ e + (β (tgt e) - β (src e)) = (ℓ : ℤ) ^ N * (r e + (w e : ℤ) * M e)
-    := fun e => by
-    have := congrFun (congrArg Prod.snd hσβ) e
-    rw [Prod.smul_snd, Pi.smul_apply, smul_eq_mul] at this
-    exact this
-  refine ⟨σ, fun i => (ℓ : ℤ) ^ N * φ i - q * β i, ?_, ?_⟩
-  · intro i
-    rw [hsplit]
-    have h1 := hσ1 i
-    simp only [bd, hd'] at h1
-    linear_combination h1
-  · intro e
-    dsimp only
-    linear_combination (-((ℓ : ℤ) ^ N)) * hr e + q * hσ2 e
+private def pairing (ε : Fin m → ℤ) : (Fin m → ℤ) →ₗ[ℤ] ℤ :=
+  Fintype.linearCombination ℤ ε
 
-end TropJac
+private theorem pairing_apply (ε v : Fin m → ℤ) : pairing ε v = ∑ e, ε e * v e := by
+  simp only [pairing, Fintype.linearCombination_apply, smul_eq_mul, mul_comm]
 
 theorem
   _root_.Fin.exists_forall_vertexLaw_and_edgeLaw_pow_of_pow_add_of_modEq_of_forall_flow_sum_mul_eq
@@ -233,8 +140,79 @@ theorem
         (∀ i : Fin n, (ℓ : ℤ) ^ N * d i + (∑ e, if src e = i then σ e else 0) +
             (∑ e, if tgt e = i then (ℓ : ℤ) ^ N * M e - σ e else 0) = 0) ∧
         (∀ e : Fin m, α (src e) + (ℓ : ℤ) ^ N * τ e =
-            α (tgt e) + (ℓ : ℤ) ^ (k + N) * (w e : ℤ) * ((ℓ : ℤ) ^ N * M e - σ e)) :=
-  TropJac.main src tgt w ℓ (by omega)
+            α (tgt e) + (ℓ : ℤ) ^ (k + N) * (w e : ℤ) * ((ℓ : ℤ) ^ N * M e - σ e)) := by
+  classical
+  let C := LinearMap.range (coboundary src tgt)
+  let L : (Fin m → ℤ) →ₗ[ℤ] ((Fin n → ℤ) × ((Fin m → ℤ) ⧸ C)) :=
+    (boundary tgt src).prod (C.mkQ.comp (weighted w))
+  have hzero (v : Fin n → ℤ) : C.mkQ (coboundary src tgt v) = 0 := by
+    rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
+    exact ⟨v, rfl⟩
+  obtain ⟨N, hN⟩ := exists_range_power_bound L (ℓ : ℤ)
+  refine ⟨N, ?_⟩
+  intro k d M τ φ σ' hτ hV hE
+  let q : ℤ := (ℓ : ℤ) ^ (k + N)
+  let p : ℤ := (ℓ : ℤ) ^ N
+  have hq : q ≠ 0 := pow_ne_zero _ (Int.natCast_ne_zero.mpr (by omega))
+  let t := τ - weighted w (q • M - σ')
+  have hflow (ε : Fin m → ℤ) (hε : IsFlow src tgt ε) :
+      (∑ e, ε e * t e) ≡ 0 [ZMOD 0] := by
+    apply Int.modEq_zero_iff.mpr
+    have hscaled : pairing ε (q • τ) = pairing ε (q • weighted w (q • M - σ')) := by
+      simpa only [pairing_apply, Pi.smul_apply, Pi.sub_apply, weighted_apply, smul_eq_mul,
+        mul_assoc]
+        using hE ε hε
+    have hcancel : pairing ε τ = pairing ε (weighted w (q • M - σ')) :=
+      mul_left_cancel₀ hq (by simpa only [map_smul, smul_eq_mul] using hscaled)
+    rw [← pairing_apply]
+    change pairing ε (τ - weighted w (q • M - σ')) = 0
+    rw [map_sub, hcancel, sub_self]
+  obtain ⟨γ, hγ⟩ := Fin.exists_forall_sub_sub_modEq_of_forall_flow_sum_mul_modEq_zero
+    n m src tgt 0 t hflow
+  have hclass : C.mkQ t = 0 := by
+    rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
+    exact ⟨γ, funext fun e ↦ (Int.modEq_zero_iff.mp (hγ e)).symm⟩
+  have hτclass : C.mkQ τ = C.mkQ (weighted w (q • M - σ')) := by
+    change C.mkQ (τ - weighted w (q • M - σ')) = 0 at hclass
+    rw [map_sub] at hclass
+    exact sub_eq_zero.mp hclass
+  have hr' (e : Fin m) : ∃ r : ℤ, φ (tgt e) - φ (src e) - τ e = q * r :=
+    Int.modEq_iff_dvd.mp (hτ e)
+  choose r hr using hr'
+  have hφ : coboundary src tgt φ - τ = q • r := funext hr
+  have hτlift : C.mkQ τ = -(q • C.mkQ r) := by
+    have h := congrArg C.mkQ hφ
+    rw [map_sub, hzero, zero_sub, map_smul] at h
+    exact neg_eq_iff_eq_neg.mp h
+  let z := r + weighted w M
+  let x : (Fin n → ℤ) × ((Fin m → ℤ) ⧸ C) := (-(d + incoming tgt M), C.mkQ z)
+  have hx : q • x ∈ LinearMap.range L := by
+    refine ⟨σ', Prod.ext ((vertexLaw_iff src tgt q d M σ').mp hV) ?_⟩
+    change C.mkQ (weighted w σ') = q • C.mkQ (r + weighted w M)
+    rw [map_add, smul_add]
+    rw [map_sub, map_smul, map_sub, map_smul, hτlift] at hτclass
+    calc
+      _ = (q • C.mkQ (weighted w M) - C.mkQ (weighted w σ')) + C.mkQ (weighted w σ') -
+          (-(q • C.mkQ r)) := by rw [← hτclass]; abel
+      _ = _ := by abel
+  have hp : p • x ∈ LinearMap.range L := hN (k + N) x hx
+  obtain ⟨σ, hσ⟩ := hp
+  have hvertex : bd src tgt σ = p • (-(d + incoming tgt M)) := congrArg Prod.fst hσ
+  have hedge : C.mkQ (weighted w σ) = p • C.mkQ z := congrArg Prod.snd hσ
+  have hβ : p • z - weighted w σ ∈ C := by
+    rw [← Submodule.Quotient.mk_eq_zero]
+    change C.mkQ (p • z - weighted w σ) = 0
+    rw [map_sub, map_smul, hedge, sub_self]
+  obtain ⟨β, hβ⟩ := hβ
+  refine ⟨σ, fun v ↦ p * φ v - q * β v, (vertexLaw_iff src tgt p d M σ).mpr hvertex, ?_⟩
+  intro e
+  have he := congrFun hβ e
+  change β (tgt e) - β (src e) = (p • z - weighted w σ) e at he
+  simp only [z, Pi.sub_apply, Pi.smul_apply, Pi.add_apply, weighted_apply, smul_eq_mul] at he
+  change (p * φ (src e) - q * β (src e)) + p * τ e =
+    (p * φ (tgt e) - q * β (tgt e)) + q * (w e : ℤ) * (p * M e - σ e)
+  linear_combination (-p) * hr e + q * he
+
+end TropJac
 end Fin_exists_forall_vertexLaw_and_edgeLaw_pow_of_pow_add_of_modEq_of_forall_flow_sum_mul_eq
 end AlgebraicCurves.Foundations.Algebra.Proofs
-end ProofImplementation
