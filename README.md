@@ -1,6 +1,6 @@
 # Pro-C groups
 
-[![Lean verification](https://github.com/n-yamaguchi-0729/ProCGroups/actions/workflows/lean.yml/badge.svg?branch=main)](https://github.com/n-yamaguchi-0729/ProCGroups/actions/workflows/lean.yml)
+[![Lean build](https://github.com/n-yamaguchi-0729/ProCGroups/actions/workflows/lean.yml/badge.svg?branch=main)](https://github.com/n-yamaguchi-0729/ProCGroups/actions/workflows/lean.yml)
 [![Lean 4.37.0](https://img.shields.io/badge/Lean-4.37.0-235E77)](lean-toolchain)
 [![Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-4B6A54)](LICENSE)
 
@@ -96,7 +96,7 @@ import Nyll.GaloisCohomology.ClosedShapiro.All
 import Nyll.GaloisCohomology.FiniteQuotientCohomology.All
 ```
 
-## Build and verification
+## Build
 
 Run these commands from the root of a checkout with the committed manifest.
 
@@ -110,9 +110,9 @@ entry point and its imports with warnings treated as failures. This edition
 contains **2,415 Lean source files** and depends on **484 Stacks modules**
 through direct and transitive imports. These are source counts.
 
-For verification, check the Lean build, the declaration audit, NanoDa and
-Lean kernel replay in the [workflow](https://github.com/n-yamaguchi-0729/ProCGroups/actions/workflows/lean.yml).
-Inspect the run for the exact commit and the outcome of each stage.
+The [build badge](https://github.com/n-yamaguchi-0729/ProCGroups/actions/workflows/lean.yml) tracks the Lean build. CI reuses a successful
+build when the Lean source tree, toolchain and dependency files are unchanged.
+It reports compilation status only.
 The Lean declarations specify the statements and assumptions.
 Their mathematical interpretation requires separate review.
 
