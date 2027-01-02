@@ -66,7 +66,7 @@ jobs:
           overwrite: true
           if-no-files-found: error
           retention-days: 14
-      - uses: leanprover/lean-action@f061402b660e0c34644504b324e830f2991d4865
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c
         with:
           auto-config: 'false'
           build: 'false'
