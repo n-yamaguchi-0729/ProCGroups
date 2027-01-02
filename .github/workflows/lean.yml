@@ -94,3 +94,28 @@ jobs:
           set -euo pipefail
           ulimit -s 65536
           lake --no-ansi --rehash --wfail build +Nyll
+      - name: Recheck traces and package objects
+        if: steps.prior.outputs.reused != 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          set -euo pipefail
+          ulimit -s 65536
+          lake --no-ansi --rehash --no-build --wfail build +Nyll
+          git diff --exit-code -- Nyll Nyll.lean lean-toolchain lakefile.toml lake-manifest.json
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          df -h .
+          tar --exclude='*.setup.json' -cf - .lake/build .lake/packages/Stacks/.lake/build | zstd -T2 -6 -o "$RUNNER_TEMP/objects.tar.zst"
+          cd "$RUNNER_TEMP"
+          zstd -t objects.tar.zst
+          sha256sum objects.tar.zst > objects.sha256
+      - name: Upload checked Lean objects
+        if: steps.prior.outputs.reused != 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lean-objects
+          overwrite: true
+          path: |
+            ${{ runner.temp }}/objects.tar.zst
+            ${{ runner.temp }}/objects.sha256
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: error

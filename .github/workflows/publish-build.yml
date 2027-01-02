@@ -1,0 +1,107 @@
+name: Publish build cache
+on:
+  workflow_run:
+    workflows: [Lean build]
+    branches: [main]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: publish-cache-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+env:
+  V: .github/scripts/publication/verification
+  LEAN_NUM_THREADS: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+  RUST_BACKTRACE: '1'
+  BUILD_RUN: ${{ github.event.workflow_run.id }}
+
+jobs:
+  source:
+    name: Check build and published files
+    if: >-
+      github.ref == 'refs/heads/main' && !github.event.repository.private &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_sha == github.sha &&
+      github.event.workflow_run.conclusion == 'success' &&
+      (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    outputs:
+      mode: ${{ steps.verify.outputs.mode }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - id: verify
+        name: Verify archived inputs or select a new build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/cache_from_build.py inspect
+
+  audit:
+    name: Audit cache inputs
+    needs: source
+    if: needs.source.outputs.mode == 'fresh'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check the audit and failure controls
+        run: python3 "$V/test_release.py"
+      - id: plan
+        name: Inventory sources, pins, public entries and full coverage
+        run: python3 "$V/check_release.py" plan
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: source-inventory
+          path: tmp/evidence
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 14
+      - uses: leanprover/lean-action@f061402b660e0c34644504b324e830f2991d4865
+        with:
+          auto-config: 'false'
+          build: 'false'
+          test: 'false'
+          lint: 'false'
+          use-mathlib-cache: 'false'
+          use-github-cache: 'false'
+      - name: Validate the pinned exporter and both kernels before the full build
+        run: |
+          set -euo pipefail
+          ulimit -s 65536
+          python3 "$V/setup_tools.py" --checkouts "$RUNNER_TEMP/tools" --output tmp/setup
+          python3 "$V/smoke.py" "$RUNNER_TEMP/tools"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: checker-setup
+          path: tmp/setup
+          overwrite: true
+          retention-days: 14
+
+  release:
+    needs: [source, audit]
+    if: needs.source.outputs.mode == 'fresh' && needs.audit.result == 'success'
+    name: Publish audited build objects
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Publish this build after validating provenance and the full archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/cache_from_build.py release

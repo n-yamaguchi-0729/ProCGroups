@@ -196,6 +196,10 @@ def upload(paths, title, notes):
 
 def publish(src):
     check(successful(), 'Build has not succeeded')
+    publish_checked(src)
+
+
+def publish_checked(src):
     temp.mkdir()
     artifact, obj, checksum = retrieve(src)
     counts = inspect_archive(obj)
